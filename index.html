@@ -54,47 +54,61 @@ button.alt{background:rgba(62,74,146,.88);color:#fff;box-shadow:none}
 button.alt:hover{background:rgba(140,156,235,.8)}
 #side .row{justify-content:center}
 #tokitchen{width:100%;font-size:calc(var(--u)*7);padding:calc(var(--u)*2.6) 0;border-radius:calc(var(--u)*3.4)}
-/* kitchen: the rocket itself stands in the free space at the left and swells as it eats */
-#kitchen{flex-direction:row;align-items:stretch;gap:calc(var(--u)*4);padding:calc(var(--u)*4);box-sizing:border-box}
-#kleft{width:calc(var(--u)*104);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center}
-#kport{flex:1;min-height:0;width:100%}
-#kname{font-size:calc(var(--u)*7);line-height:1.05;font-weight:700;color:var(--gold);-webkit-text-stroke:calc(var(--u)*1.2) #141a3c;paint-order:stroke fill}
-#kweight{font-size:calc(var(--u)*4);line-height:1.3;text-shadow:0 0 calc(var(--u)*1) #141a3c,0 0 calc(var(--u)*2) #141a3c}
-#ktot{margin-top:calc(var(--u)*1.6);width:100%;box-sizing:border-box;display:grid;grid-template-columns:auto auto;gap:0 calc(var(--u)*3);font-size:calc(var(--u)*3.7);line-height:1.38;color:var(--dim);background:var(--glass);border-radius:calc(var(--u)*3.4);padding:calc(var(--u)*2) calc(var(--u)*4)}
-#ktot span{text-align:left}#ktot span+b,#ktot span+i,#ktot span+em{text-align:right;white-space:nowrap}
-#kleft button{width:100%;margin-top:calc(var(--u)*2)}
-#kleft button.sm{font-size:calc(var(--u)*3.7);padding:calc(var(--u)*1.7) 0;border-radius:calc(var(--u)*2.2)}
-#launch{font-size:calc(var(--u)*8)!important;padding:calc(var(--u)*2) 0;border-radius:calc(var(--u)*3.4)}
-#kleft button.off{background:rgba(52,60,98,.94);color:#c3cae8;box-shadow:none;font-size:calc(var(--u)*5)!important}
-#kbtns{width:100%}
+/* kitchen: the rocket stands on the stage and eats; every food is one tile, its lower strip takes food back */
+#kitchen{display:grid;align-items:stretch;grid-template:minmax(0,1fr) auto/calc(var(--u)*124) minmax(0,1fr);grid-template-areas:"s f" "b f";gap:calc(var(--u)*3) calc(var(--u)*4);padding:calc(var(--u)*4);box-sizing:border-box}
 #pick{background:linear-gradient(rgba(10,14,38,.3),rgba(10,14,38,0) 45%)}
-.row2{display:flex;gap:calc(var(--u)*2);width:100%}.row2 button{flex:1}
-#kright{flex:1;display:flex;flex-direction:column;min-width:0;background:rgba(13,17,42,.87);border-radius:calc(var(--u)*4);overflow:hidden}
-#khead{font-size:calc(var(--u)*3.9);line-height:1.3;padding:calc(var(--u)*2.6) calc(var(--u)*4) calc(var(--u)*2);color:var(--lime)}
-#khead.warn{color:#fff;background:#c8303c;animation:wf .25s 4}
+#kstage{grid-area:s;position:relative;min-width:0;min-height:0}
+#kport{position:absolute;inset:calc(var(--u)*24) 0 calc(var(--u)*17);cursor:pointer}
+#kback{position:absolute;left:0;top:0;font-size:calc(var(--u)*3.7);padding:calc(var(--u)*1.7) calc(var(--u)*3.4);border-radius:calc(var(--u)*2.2)}
+#kmeta{position:absolute;left:0;right:0;bottom:0;text-align:center;background:var(--glass);border-radius:calc(var(--u)*3.4);padding:calc(var(--u)*1.6) calc(var(--u)*2);font-size:calc(var(--u)*3.8);line-height:1.35;pointer-events:none}
+#kname{font-size:calc(var(--u)*5.4);line-height:1.1;font-weight:700;color:var(--gold)}
+#kbub{position:absolute;max-width:calc(var(--u)*46);background:#fff;color:#18204a;font-weight:700;font-size:calc(var(--u)*4.6);line-height:1.1;text-align:center;padding:calc(var(--u)*1.8) calc(var(--u)*3);border-radius:calc(var(--u)*4);transform:translate(0,-100%) scale(0);transform-origin:0 100%;transition:transform .16s cubic-bezier(.3,1.7,.6,1);pointer-events:none;box-shadow:0 calc(var(--u)*.8) 0 rgba(8,11,28,.4);z-index:2}
+#kbub.on{transform:translate(0,-100%) scale(1)}
+#kbub:after{content:'';position:absolute;left:calc(var(--u)*2);bottom:calc(var(--u)*-2.4);border:calc(var(--u)*1.7) solid transparent;border-top-color:#fff;border-left-color:#fff}
+#kbub.love{background:var(--lime)}#kbub.love:after{border-top-color:var(--lime);border-left-color:var(--lime)}
+#kbub.hate{background:#ff8f8f}#kbub.hate:after{border-top-color:#ff8f8f;border-left-color:#ff8f8f}
+#ktoast{position:absolute;left:0;right:0;top:calc(var(--u)*11);text-align:center;font-size:calc(var(--u)*7);line-height:1.02;font-weight:700;color:var(--gold);-webkit-text-stroke:calc(var(--u)*1.3) #141a3c;paint-order:stroke fill;pointer-events:none;opacity:0;z-index:2}
+#ktoast.on{animation:toast 1.7s both}
+@keyframes toast{0%{opacity:0;transform:scale(.3)}12%{opacity:1;transform:scale(1.18)}20%,80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(calc(var(--u)*-5))}}
+#kbar{grid-area:b;display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*2)}
+#kbar button{padding:calc(var(--u)*2.1) 0;font-size:calc(var(--u)*4.4);border-radius:calc(var(--u)*2.4)}
+#kbar #launch{grid-column:1/3;font-size:calc(var(--u)*8);padding:calc(var(--u)*2) 0;border-radius:calc(var(--u)*3.4)}
+#kbar #launch.off,#kbar button.off{background:rgba(52,60,98,.94);color:#a9b1d6;box-shadow:none}
+#launch.go{animation:go .7s infinite alternate}
+@keyframes go{to{background:var(--gold);transform:scale(1.025)}}
+#kright{grid-area:f;display:flex;flex-direction:column;min-width:0;min-height:0;background:rgba(13,17,42,.87);border-radius:calc(var(--u)*4);overflow:hidden}
+#gauge{position:relative;display:flex;flex:none;gap:calc(var(--u)*.6);height:calc(var(--u)*8);margin:calc(var(--u)*4) calc(var(--u)*4) 0;font-size:calc(var(--u)*3.3);font-weight:600;line-height:calc(var(--u)*8);text-align:center}
+#gauge .z{overflow:hidden;white-space:nowrap;box-sizing:border-box}#gauge .z1{width:40%;background:#49538a;border-radius:calc(var(--u)*4) 0 0 calc(var(--u)*4)}#gauge .z2{width:16%;background:#2f7fe6}#gauge .z3{width:16%;background:#8790b0}#gauge .z5{width:16%;background:var(--gold);color:#18210a}#gauge .z4{width:12%;background:#b8404c;border-radius:0 calc(var(--u)*4) calc(var(--u)*4) 0}
+#gmark{position:absolute;top:calc(var(--u)*-1.6);bottom:calc(var(--u)*-1.6);width:calc(var(--u)*2.4);margin-left:calc(var(--u)*-1.2);background:#fff;border-radius:calc(var(--u)*1.2);box-shadow:0 0 0 calc(var(--u)*.8) #141a3c;transition:left .12s linear}
+#coach{flex:none;box-sizing:border-box;font-size:calc(var(--u)*4);line-height:1.3;padding:calc(var(--u)*3) calc(var(--u)*4) 0;height:calc(var(--u)*14.6);overflow:hidden}
+#coach.warn{color:#fff;background:#c8303c;animation:wf .25s 4}
 @keyframes wf{50%{background:#ff5f6d}}
-#gauge{position:relative;display:flex;gap:calc(var(--u)*.6);height:calc(var(--u)*7);margin:calc(var(--u)*1.4) calc(var(--u)*4) 0;font-size:calc(var(--u)*3.3);font-weight:600;line-height:calc(var(--u)*7);text-align:center}
-#gauge .z{overflow:hidden;white-space:nowrap;box-sizing:border-box}#gauge .z1{width:40%;background:#49538a;border-radius:calc(var(--u)*3.5) 0 0 calc(var(--u)*3.5)}#gauge .z2{width:16%;background:#2f7fe6}#gauge .z3{width:16%;background:#8790b0}#gauge .z5{width:16%;background:var(--gold);color:#18210a}#gauge .z4{width:12%;background:#b8404c;border-radius:0 calc(var(--u)*3.5) calc(var(--u)*3.5) 0}
-#gmark{position:absolute;top:calc(var(--u)*-1.6);bottom:calc(var(--u)*-1.6);width:calc(var(--u)*2.4);margin-left:calc(var(--u)*-1.2);background:#fff;border-radius:calc(var(--u)*1.2);box-shadow:0 0 0 calc(var(--u)*.8) #141a3c;transition:left .25s cubic-bezier(.3,1.5,.6,1)}
-#coach{font-size:calc(var(--u)*3.8);line-height:1.35;padding:calc(var(--u)*3) calc(var(--u)*4) calc(var(--u)*1);min-height:calc(var(--u)*11)}
-#foods{flex:1;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*2);padding:calc(var(--u)*2) calc(var(--u)*3) calc(var(--u)*14);align-content:start;scrollbar-width:thin;scrollbar-color:rgba(150,165,235,.6) transparent}
-.fd{position:relative;background:rgba(96,110,186,.24);border:calc(var(--u)*.6) solid transparent;border-radius:calc(var(--u)*3);padding:calc(var(--u)*1.8);font-size:calc(var(--u)*3.3);line-height:1.3}
-.fd.fan{background:rgba(74,130,52,.42)}
-.fd.hate{background:rgba(170,48,62,.4)}
-.fd.hate .fn{color:#ffb4b4}
-.fd.has{border-color:var(--gold)}
-.fd img{width:calc(var(--u)*17);height:calc(var(--u)*17);float:left;margin:calc(var(--u)*-1.4) calc(var(--u)*1.6) calc(var(--u)*-.6) calc(var(--u)*-.8);filter:drop-shadow(0 calc(var(--u)*.6) calc(var(--u)*.4) rgba(8,11,28,.4))}
-.fd .fn{font-size:calc(var(--u)*4.2);font-weight:600;color:#fff}
-.fd .fs{color:#c3caeb;white-space:nowrap}
-.fd .fx s{display:inline-block;width:calc(var(--u)*1.7);height:calc(var(--u)*1.7);border-radius:50%;background:var(--lime);margin-right:calc(var(--u)*.5);vertical-align:4%}
-.fd .fq{position:absolute;right:calc(var(--u)*2);top:calc(var(--u)*1.5);font-size:calc(var(--u)*4.4);font-weight:700;color:var(--gold)}
-.fd .fb{clear:both;display:flex;gap:calc(var(--u)*1);padding-top:calc(var(--u)*1.2)}
-.fd .fb button{flex:1;font-size:calc(var(--u)*3.4);padding:calc(var(--u)*1.1) 0;border-radius:calc(var(--u)*1.8);background:rgba(120,136,220,.55);color:#fff;box-shadow:none}
-.fd .fb button:hover{background:var(--lime);color:#18210a}
-.fd .fb.fm{padding-top:calc(var(--u)*1)}
-.fd .fb.fm button{background:rgba(20,26,60,.55);color:#dfe4ff}
-.fd .fb.fm button:hover{background:#ff8a8a;color:#111}
-.fd .fb button.z{flex:1.4}
+#foods{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:max-content;gap:calc(var(--u)*1.6);padding:calc(var(--u)*1) calc(var(--u)*3);align-content:start;scrollbar-width:none;-webkit-touch-callout:none}
+#foods::-webkit-scrollbar{display:none}
+#kinfo{flex:none;font-size:calc(var(--u)*3.4);line-height:calc(var(--u)*7);height:calc(var(--u)*7);padding:0 calc(var(--u)*56) calc(var(--u)*2) calc(var(--u)*4);color:#c3caeb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fd{position:relative;display:flex;flex-direction:column;min-width:0;background:rgba(96,110,186,.34);border-radius:calc(var(--u)*3);box-shadow:inset 0 0 0 calc(var(--u)*.5) transparent;overflow:hidden}
+.fd.fan{background:rgba(80,146,54,.6)}
+.fd.hate{background:rgba(170,48,62,.52)}
+.fd.has{box-shadow:inset 0 0 0 calc(var(--u)*.6) var(--gold)}
+.fd button{box-shadow:none;color:#fff;background:none;touch-action:pan-y;border-radius:0;padding:0;-webkit-tap-highlight-color:transparent}
+.fd button:active{transform:none}
+.fd .eat{position:relative;display:flex;flex-direction:column;align-items:center;height:calc(var(--u)*30.6);flex:none;width:100%}
+.fd .eat:hover{background:rgba(255,255,255,.1)}
+.fd img{width:calc(var(--u)*20.6);height:calc(var(--u)*20.6);margin-top:calc(var(--u)*-.2);pointer-events:none;filter:drop-shadow(0 calc(var(--u)*.6) calc(var(--u)*.4) rgba(8,11,28,.4));transition:transform .1s}
+.fd .eat:hover img{transform:scale(1.12)}
+.fd.press .eat img{transform:scale(.8)}
+.fd.gob .eat img{animation:gob .13s infinite alternate}
+@keyframes gob{from{transform:scale(1.05) rotate(-9deg)}to{transform:scale(1.25) rotate(9deg)}}
+.fd .fn{font-size:calc(var(--u)*3.1);line-height:1.02;font-weight:600;height:calc(var(--u)*6.2);display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;padding:0 calc(var(--u)*.4);margin-top:calc(var(--u)*-.6);letter-spacing:0}
+.fd .pw{display:flex;gap:calc(var(--u)*.6);margin-top:calc(var(--u)*.6)}
+.fd .pw s{width:calc(var(--u)*1.7);height:calc(var(--u)*1.7);border-radius:50%;background:rgba(8,11,28,.4)}.fd .pw s.on{background:var(--lime)}
+.fd .hp{position:absolute;right:calc(var(--u)*1.2);top:calc(var(--u)*1);font-size:calc(var(--u)*3.3);line-height:1;color:var(--lime);text-shadow:0 0 calc(var(--u)*.8) #141a3c,0 0 calc(var(--u)*.8) #141a3c}
+.fd svg{position:absolute;left:calc(var(--u)*1.2);top:calc(var(--u)*1.2);width:calc(var(--u)*4.4);height:calc(var(--u)*4.4)}
+.fd .less{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.4);width:100%;flex:none;height:calc(var(--u)*9.8);font-size:calc(var(--u)*4.3);background:rgba(8,11,28,.42);color:#7d87b8}
+.fd .less u{text-decoration:none;display:block;flex:none;position:relative;width:calc(var(--u)*5);height:calc(var(--u)*5);border-radius:50%;background:rgba(125,135,184,.28)}
+.fd .less u:after{content:'';position:absolute;left:24%;right:24%;top:43%;height:14%;background:currentColor;border-radius:1em}
+.fd.has .less{color:var(--gold)}.fd.has .less u{background:#e0505c;color:#fff}.fd.has .less:hover{background:rgba(224,80,92,.45)}
+.fly{position:absolute;left:0;top:0;z-index:4;pointer-events:none;will-change:transform}
 /* result */
 #result{justify-content:center}
 #panel{background:rgba(13,17,42,.9);border-radius:calc(var(--u)*5);box-shadow:0 0 0 1px var(--line),0 calc(var(--u)*3) calc(var(--u)*12) rgba(4,6,20,.5);padding:calc(var(--u)*6) calc(var(--u)*12) calc(var(--u)*7);text-align:center;display:flex;flex-direction:column;align-items:center;max-width:calc(var(--u)*320);box-sizing:border-box}
@@ -121,26 +135,23 @@ button.alt:hover{background:rgba(140,156,235,.8)}
 .port #info .ls{font-size:calc(var(--u)*2.9);margin-top:calc(var(--u)*.8)}
 .port #tokitchen{font-size:calc(var(--u)*6.4);padding:calc(var(--u)*3) 0}
 .port button{font-size:calc(var(--u)*5);padding:calc(var(--u)*3) calc(var(--u)*5)}
-.port #kitchen{flex-direction:column;overflow:hidden;padding:calc(var(--u)*2);gap:calc(var(--u)*2)}
-.port #kright{min-height:0}
-.port #kleft{width:100%;display:grid;grid-template-columns:calc(var(--u)*36) 1fr 1fr;grid-template-areas:"p n n" "p t t" "p l l" "r r r";gap:calc(var(--u)*1.4) calc(var(--u)*2);text-align:left;align-items:center;padding-top:calc(var(--u)*7)}
-.port #kport{grid-area:p;height:100%;min-height:calc(var(--u)*38);width:100%}
-.port #kname{grid-area:n;font-size:calc(var(--u)*5.6)}
-.port #kweight{display:none}
-.port #ktot{grid-area:t;margin:0;font-size:calc(var(--u)*3);line-height:1.32;padding:calc(var(--u)*1.4) calc(var(--u)*2.4);gap:0 calc(var(--u)*2)}
-.port #launch{grid-area:l;margin:0;font-size:calc(var(--u)*7)!important;padding:calc(var(--u)*2.4) 0}
-.port #kbtns{grid-area:r;display:flex;gap:calc(var(--u)*2)}
-.port #kleft button{margin-top:0}
-.port #kleft button.sm{font-size:calc(var(--u)*3.1);padding:calc(var(--u)*2.4) 0}
-.port #khead{font-size:calc(var(--u)*3.2);padding:calc(var(--u)*2) calc(var(--u)*3) calc(var(--u)*1.4)}
-.port #gauge{height:calc(var(--u)*7);line-height:calc(var(--u)*7);font-size:calc(var(--u)*3.1);margin:calc(var(--u)*1.4) calc(var(--u)*3) 0}
+.port #kitchen{grid-template:minmax(calc(var(--u)*52),1fr) minmax(0,calc(var(--u)*156)) auto/minmax(0,1fr);grid-template-areas:"s" "f" "b";padding:calc(var(--u)*2);gap:calc(var(--u)*2)}
+.port #kport{inset:calc(var(--u)*12) calc(var(--u)*34) calc(var(--u)*9) 0}
+.port #kback{font-size:calc(var(--u)*2.9);padding:calc(var(--u)*1.4) calc(var(--u)*2.4)}
+.port #kmeta{font-size:calc(var(--u)*3.3);padding:calc(var(--u)*1.2)}.port #kname{display:none}
+.port #kbub{font-size:calc(var(--u)*4.4);max-width:calc(var(--u)*42)}
+.port #ktoast{font-size:calc(var(--u)*6.4);top:auto;bottom:calc(var(--u)*9.5)}
+.port #kbar{grid-template-columns:1fr 1fr 2.4fr}
+.port #kbar button{font-size:calc(var(--u)*3.8);padding:0}
+.port #kbar #launch{grid-column:auto;font-size:calc(var(--u)*6.4);padding:calc(var(--u)*3) 0}
+.port #gauge{margin:calc(var(--u)*3.2) calc(var(--u)*3) 0;font-size:calc(var(--u)*3.1)}
 .port #gauge .lg{display:none}.port #gauge .sm{display:inline}
-.port #coach{font-size:calc(var(--u)*3.4);padding:calc(var(--u)*2.8) calc(var(--u)*3) calc(var(--u)*.6)}
-.port #foods{grid-template-columns:1fr;gap:calc(var(--u)*2);padding:calc(var(--u)*2)}
-.port .fd{font-size:calc(var(--u)*3.4);padding:calc(var(--u)*2)}
-.port .fd .fn{font-size:calc(var(--u)*4.4)}
-.port .fd .fq{font-size:calc(var(--u)*4.8)}
-.port .fd .fb button{font-size:calc(var(--u)*3.8);padding:calc(var(--u)*2.3) 0}
+.port #coach{font-size:calc(var(--u)*3.5);padding:calc(var(--u)*2.6) calc(var(--u)*3) 0;height:calc(var(--u)*13)}
+.port #foods{grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(var(--u)*1.4);padding:calc(var(--u)*.6) calc(var(--u)*2)}
+.port .fd button{padding:0}.port .fd .eat{height:calc(var(--u)*21)}.port .fd img{width:calc(var(--u)*13.4);height:calc(var(--u)*12.6);margin-top:calc(var(--u)*1.4);margin-left:calc(var(--u)*-1)}.port .fd .hp{font-size:calc(var(--u)*2.9);z-index:1}
+.port .fd .fn{font-size:calc(var(--u)*2.6);height:calc(var(--u)*5.4)}.port .fd .pw{margin-top:calc(var(--u)*.2)}
+.port .fd .less{height:calc(var(--u)*7.8)}
+.port #kinfo{font-size:calc(var(--u)*2.9);padding:0 calc(var(--u)*3);line-height:calc(var(--u)*6);height:calc(var(--u)*6)}
 .port #panel{max-width:calc(var(--u)*106);padding:calc(var(--u)*5) calc(var(--u)*4)}
 .port #panel h2{font-size:calc(var(--u)*9.4)}
 .port #stats{font-size:calc(var(--u)*3.7)}
@@ -165,18 +176,19 @@ button.alt:hover{background:rgba(140,156,235,.8)}
     </div>
   </div>
   <div id="kitchen" class="scr hide">
-    <div id="kleft">
+    <div id="kstage">
       <div id="kport"></div>
-      <div id="kname"></div>
-      <div id="kweight"></div>
-      <div id="ktot"></div>
-      <button id="launch" tabindex="-1">LAUNCH!</button>
-      <div id="kbtns"><div class="row2"><button id="clear" class="alt sm" tabindex="-1">CLEAR PLATE</button><button id="kback" class="alt sm" tabindex="-1">CHANGE ROCKET</button></div></div>
+      <button id="kback" class="alt" tabindex="-1">CHANGE ROCKET</button>
+      <div id="ktoast"></div><div id="kbub"></div>
+      <div id="kmeta"><div id="kname"></div><div id="kate"></div></div>
     </div>
     <div id="kright">
-      <div id="khead"></div>
+      <div id="gauge"><div class="z z1"><span class="lg">SHORT OF ORBIT</span><span class="sm">TOO LOW</span></div><div class="z z2">ORBIT</div><div class="z z3"><span class="lg">MOON CRASH</span><span class="sm">CRASH</span></div><div class="z z5"><span class="lg">MOON LANDING</span><span class="sm">LAND</span></div><div class="z z4">LOST</div><div id="gmark"></div></div>
+      <div id="coach"></div>
       <div id="foods"></div>
+      <div id="kinfo"></div>
     </div>
+    <div id="kbar"><button id="undo" class="alt" tabindex="-1">UNDO</button><button id="clear" class="alt" tabindex="-1">EMPTY</button><button id="launch" tabindex="-1">LAUNCH!</button></div>
   </div>
   <div id="result" class="scr hide">
     <div id="panel">
@@ -376,8 +388,8 @@ const DUST=['#f2f2f6','#d8d8e0','#b9b9c6'],FIRE=['#ff8a3b','#ffd23f','#ff5f3b'];
 const buildPieces=()=>['legL','armL','legR','armR','head','torso'].map(k=>({k:k,off:false,x:0,y:0,vx:0,vy:0,rot:0,vr:0,landT:0,down:false,b:0}));
 function show(id){['pick','kitchen','result'].forEach(s=>$(s).classList.toggle('hide',s!==id));}
 
-function warn(s){const h=$('khead');h.textContent=s;h.classList.remove('warn');void h.offsetWidth;h.classList.add('warn');SFX.nope();}
-function startFlight(){const ch=cur(),T=totals(ch);if(T.mf<=0){warn('YOUR PLATE IS EMPTY! ADD FOOD WITH THE +1 / +10 / MAX BUTTONS FIRST.');return;}
+function warn(s){const h=$('coach');h.textContent=s;h.classList.remove('warn');void h.offsetWidth;h.classList.add('warn');SFX.nope();}
+function startFlight(){const ch=cur(),T=totals(ch);if(T.mf<=0){warn('YOUR PLATE IS EMPTY! TAP A FOOD TO FEED YOUR ROCKET FIRST.');return;}
   FL.sick=.3;FL.hit=false;FL.chunks=[];FL.bad=FOODS.filter(f=>hates(f,ch)&&(order[f.id]||0)>0).map(f=>f.id);
   const res=simulate(ch);FL.res=res;FL.ph='count';FL.t=0;FL.p=0;FL.F=0;FL.h=0;FL.v=0;FL.burn=false;FL.rot=0;FL.ang=0;FL.fuel=1;FL.next=0;FL.pop=null;FL.puffs=[];
   FL.pieces=buildPieces();FL.nOff=res.apo>1e5?5:res.apo>1e4?4:res.apo>1000?3:res.apo>150?1:0;FL.popped=0;
@@ -569,7 +581,8 @@ function fig(c,o){o=o||{};const t=o.t||0,pose=o.pose||'stand',b=o.b||0,on=k=>o.o
     if(sl===2){cap(A,E,w*1.22,w*1.02,q);cap(E,D,w*1.02,w*.86,q);}else{cap(A,E,w*.98,w*.84,skin);cap(E,D,w*.84,w*.62,skin);const m=E.map((v,i)=>A[i]+(v-A[i])*(sl?.72:.12));cap(A,m,w*1.28,w*1.24,q);}
     const H=D.map((v,i)=>v+(v-E[i])*.14);cap(D,H,.044,.04,skin);}
   /* head */
-  if(on('head'))at(0,(o.only?1.42+L:S)+.235,.01,()=>{const lid=dk(skin,.86),gulp=pose==='fly'||pose==='fall',eye=[-.047,.047],blk='#1b1b22';
+  const maw=o.mouth||0,chew=o.chew||0,hs=o.hs||1;
+  if(on('head'))at(0,(o.only?1.42+L:S)+.235+(hs-1)*.12,.01,()=>{const lid=dk(skin,.86),gulp=pose==='fly'||pose==='fall'||maw>.3,eye=[-.047,.047],blk='#1b1b22';
     cap([0,.012,0],[0,-.052,.016],.122,.094,skin);ball(0,-.018,.128,.021,blend(skin,'#d8604a',.22));for(const s of [-1,1])ball(s*.12,-.01,-.005,.026,skin,{x:.6});
     /* eyes, brows, mouth */
     const wide=gulp?1.35:1,shut=o.dead;
@@ -578,8 +591,11 @@ function fig(c,o){o=o||{};const t=o.t||0,pose=o.pose||'stand',b=o.b||0,on=k=>o.o
     if(c.glasses==='nerd'){for(const x of eye){at(x,.014,.125,()=>sol('hoop',0,0,0,.038,.09,.038,blk),0,1.5708);}cap([-.012,.02,.134],[.012,.02,.134],.006,.006,blk);for(const s of [-1,1])cap([s*.085,.02,.12],[s*.122,.02,.0],.006,.006,blk);}
     if(c.glasses==='shades'){for(const x of eye)cap([x-.016,.014,.112],[x+.016,.014,.112],.03,.03,'#15151c',.45);cap([-.02,.026,.122],[.02,.026,.122],.008,.008,'#15151c');for(const s of [-1,1])cap([s*.07,.024,.1],[s*.122,.02,.0],.008,.008,'#15151c');}
     if(c.beard){cap([-.05,-.075,.055],[.05,-.075,.055],.052,.052,hc);cap([0,-.09,.05],[0,-.13,.045],.062,.045,hc);for(const s of [-1,1])cap([s*.1,-.0,.03],[s*.075,-.07,.05],.024,.04,hc);}
-    if(gulp&&!shut)ball(0,-.068,.098,.026,'#6a1a22',{y:1.25,z:.8});else if(c.grin){cap([-.034,-.064,.103],[.034,-.064,.103],.0235,.0235,dk(skin,.5),.5);cap([-.032,-.062,.108],[.032,-.062,.108],.019,.019,'#ffffff',.5);}
+    if(maw>.05){const r=.022+.042*maw;ball(0,-.066,.1,r+.007,dk(skin,.72),{y:1.12,z:.6});ball(0,-.066,.112,r,'#6a1a22',{y:1.12,z:.6});ball(0,-.066-r*.5,.124,r*.62,'#ff7f92',{y:.55,z:.6});box(0,-.066+r*.34,.146,r*1.1,r*.3,.012,'#ffffff');}
+    else if(o.yuck){cap([-.034,-.078,.1],[0,-.062,.112],.009,.009,'#6a1a22');cap([0,-.062,.112],[.034,-.078,.1],.009,.009,'#6a1a22');cap([.004,-.072,.118],[.008,-.118,.128],.02,.018,'#ff7f92',.5);}
+    else if(gulp&&!shut)ball(0,-.068,.098,.026,'#6a1a22',{y:1.25,z:.8});else if(c.grin){cap([-.034,-.064,.103],[.034,-.064,.103],.0235,.0235,dk(skin,.5),.5);cap([-.032,-.062,.108],[.032,-.062,.108],.019,.019,'#ffffff',.5);}
     else cap([-.024,-.064,.106],[.024,-.064+(c.lips===2?-.004:.004),.106],c.lips?.013:.008,c.lips?.013:.008,c.lips===1?'#e0115f':c.lips===2?'#3a0a3a':dk(skin,.58));
+    if(chew>.02)for(const s of [-1,1])ball(s*.086,-.05,.05,.03+.034*chew,skin);
     if(c.mustache)for(const s of [-1,1])cap([s*.006,-.04,.12],[s*.045,-.052,.104],.016,.01,'#3a2414');
     if(c.pod)for(const s of [-1,1])cap([s*.135,-.012,.008],[s*.135,-.045,.02],.012,.008,'#ffffff');
     /* hair and hats */
@@ -594,7 +610,7 @@ function fig(c,o){o=o||{};const t=o.t||0,pose=o.pose||'stand',b=o.b||0,on=k=>o.o
     if(h==='cap'){nape(.106);hd(.137,.022,-.004,-.14,c.hatCol);at(0,.045,-.12,()=>sol('dome',0,0,0,.09,.016,.1,dk(c.hatCol,.82)),0,-.1);ball(0,.158,.015,.014,dk(c.hatCol,.8));}
     if(h==='trucker'){nape(.106);hd(.138,.026,-.004,-.12,c.hatCol);at(0,.112,.094,()=>{cap([-.026,0,0],[.026,0,0],.034,.034,'#f7f7f4',.6);},0,-.62);at(0,.052,.115,()=>sol('dome',0,0,0,.095,.016,.11,c.hatCol),0,.14);}
     if(h==='beanie'){nape(.106);hd(.138,.045,-.008,-.2,c.hatCol,.15);at(0,.03,-.004,()=>cyl(0,0,0,.15,.05,blend(c.hatCol,'#ffffff',.3)),0,-.2);ball(0,.21,-.045,.034,blend(c.hatCol,'#ffffff',.3));}
-  },o.look||0,o.nod||0);}
+  },o.look||0,o.nod||0,0,hs*(1+maw*.16));}
 /* a soft patch of shade on the ground */
 const shade=(x,z,r,a,y)=>clear(a||.22,()=>sol('disc',x,y||.03,z,r,.004,r*.8,'#101634'));
 
@@ -644,6 +660,7 @@ function update(dt){G.t+=dt;if(G.shake>0)G.shake-=dt;if(G.flash>0)G.flash-=dt;
   for(const q of FL.puffs){q.t-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;if(q.g)q.vy-=q.g*dt;else{const k=1-dt*1.5;q.vx*=k;q.vy*=k;q.vz*=k;}q.r+=q.gr*dt;}FL.puffs=FL.puffs.filter(q=>q.t>0);
   for(const q of FL.chunks){q.t-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy-=24*dt;q.rot+=q.vr*dt;}FL.chunks=FL.chunks.filter(q=>q.t>0);
   if(FL.pop){FL.pop.t-=dt;if(FL.pop.t<=0)FL.pop=null;}
+  if(G.state==='kitchen')eatTick(dt);
   if(G.state!=='play')return;
   const r=FL.res;FL.t+=dt;
   if(FL.ph==='count'){if(FL.t>2&&rnd()<.5)puff((rnd()-.5)*.7,.35,(rnd()-.5)*5,.3,.12,.7,.6);
@@ -830,7 +847,8 @@ let DT=.016;
 function drawScene(){const F=FL.F,h=FL.h,ch=cur(),r=FL.res,play=G.state==='play',fly=play&&FL.ph!=='count'&&FL.ph!=='dud',y=F*KY,b=bulk(ch,fuelNow(r,ch)),menu=!play;
   /* the camera */
   let dist,ax,ay,ty=y,eye,hy=headY(r,ch)+.3;const fov=.76,tn=Math.tan(fov/2)*2,asp=gc.width/gc.height;
-  if(G.state==='pick'||G.state==='kitchen'){const q=heroBox(G.state==='pick'?'hero':'kport');dist=Math.max(hy*1.1/(tn*Math.max(.05,q[2])),Math.max(1.35,b*1.05)/(tn*asp*Math.max(.05,q[3])));ax=q[0];ay=q[1]+q[2]*.93;eye=1.7;}
+  if(G.state==='kitchen'){/* from the thighs up, so that the face can be seen eating */const q=heroBox('kport'),cut=.62;hy+=(headBig(b)-1)*.27;dist=Math.max((hy-cut)*1.02/(tn*Math.max(.05,q[2])),Math.max(1.35,b*1.05)/(tn*asp*Math.max(.05,q[3])));ax=q[0];ay=q[1]+q[2]+cut/(dist*tn);eye=1.7;}
+  else if(G.state==='pick'){const q=heroBox('hero');dist=Math.max(hy*1.1/(tn*Math.max(.05,q[2])),Math.max(1.35,b*1.05)/(tn*asp*Math.max(.05,q[3])));ax=q[0];ay=q[1]+q[2]*.93;eye=1.7;}
   else if(G.state==='result'){dist=12;ax=.5;ay=.86;eye=2;}
   else{dist=PORT?13:11.5;ax=.5;ay=fly?.72:.8;eye=fly?1.9:1.6;if(FL.ph==='land'){dist=PORT?13:9.5;ay=.8;}}
   dist=glide('dist',dist,DT);ax=glide('ax',ax,DT);ay=glide('ay',ay,DT);eye=glide('eye',eye,DT);
@@ -857,7 +875,8 @@ function drawScene(){const F=FL.F,h=FL.h,ch=cur(),r=FL.res,play=G.state==='play'
     if(FL.ph==='land'&&!FL.nOff)at(0,.18,0,()=>fig(ch,{pose:'sit',t:G.t,dead:1}),.5);
     else at(0,y+MID+ly,0,()=>at(0,-MID,0,()=>fig(ch,{skip:skip,pose:FL.ph==='land'?'stand':'fall',t:G.t,dead:FL.ph==='land'}),.35),0,0,br);
     if(FL.ph==='land')for(let k=0;k<4;k++){const a=G.t*5+k*1.571,hx=FL.nOff?0:.1;ball(hx+Math.cos(a)*.62,(FL.nOff?1.0:1.45)+Math.sin(a*2)*.05,Math.sin(a)*.4,.075,'#ffd23f',{e:.6});}}
-  else{const pose=fly?'fly':'stand',yaw=G.state==='pick'?.2+Math.sin(G.t*.7)*1.0:G.state==='kitchen'?.3+Math.sin(G.t*.6)*.35:.6;
+  else{const pose=fly?'fly':'stand',yaw=G.state==='pick'?.2+Math.sin(G.t*.7)*1.0:.6;
+    if(G.state==='kitchen')eater(ch,b);else
     at(wob+cs,y+(fly?0:.17),0,()=>{at(0,MID,0,()=>at(0,-MID,0,()=>fig(ch,{pose:pose,b:b,t:G.t,sick:fly&&r?r.upset*1.2:G.state==='kitchen'?totals(ch).upset*.8:0}),yaw),0,0,fly?-wob*.25:0);});
     if(fly&&FL.burn)at(wob,y+.62,0,()=>jet3(0,.8+b*.4,1+b*.5));}
   flush();
@@ -961,49 +980,129 @@ function toPick(){G.state='pick';FL.ph='idle';FL.F=0;FL.h=0;FL.puffs=[];show('pi
 const foodsEl=$('foods');
 /* each food as a small picture of its model */
 const FURL={};FOODS.forEach(f=>{FURL[f.id]=snap(160,160,()=>at(0,0,0,()=>FOOD3[f.id](),.45),[0,1.35,3.3,0,-.39,.37,.5,.5]).toDataURL();});
+/* one tile a food: the picture feeds (a tap is a helping, holding it gobbles), the strip below takes back in the same way */
+const HEART='<svg viewBox="0 0 20 20"><path d="M10 18C3 12.500 1 9.500 1 6.500A4.600 4.600 0 0 1 10 4.500A4.600 4.600 0 0 1 19 6.500C19 9.500 17 12.500 10 18Z" fill="#ff6b88" stroke="#fff" stroke-width="1.600"/></svg>',
+  YUCK='<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.800" fill="#9ccf5a" stroke="#fff" stroke-width="1.600"/><path d="M5 6l3 2-3 1.500M15 6l-3 2 3 1.500M5.500 14.500q2.200-3 4.500 0t4.500 0" fill="none" stroke="#18210a" stroke-width="1.700"/></svg>';
+const TILE={};
 FOODS.forEach(f=>{const d=document.createElement('div');d.className='fd';d.dataset.id=f.id;
-  d.innerHTML='<img src="'+FURL[f.id]+'"><div class="fn">'+f.name+'</div><div class="fs">'+f.kcal+' KCAL &nbsp;'+(f.g>=1000?(f.g/1000)+' KG':f.g+' G')+' &nbsp;'+money(f.price)+'</div><div class="fs fx"></div><div class="fq">0</div>'
-    +'<div class="fb"><button data-a="1">+1</button><button data-a="10">+10</button><button data-a="100">+100</button><button data-a="1000">+1K</button><button data-a="10000">+10K</button></div>'
-    +'<div class="fb fm"><button data-a="-1">-1</button><button data-a="-10">-10</button><button data-a="-100">-100</button><button data-a="-1000">-1K</button><button data-a="-10000">-10K</button><button class="z" data-a="0">NONE</button></div>';
-  d.querySelectorAll('button').forEach(b=>{b.tabIndex=-1;b.addEventListener('click',()=>{audioInit();addFood(f,b.dataset.a);});});foodsEl.appendChild(d);});
-function addFood(f,a){if(a==='0'){order[f.id]=0;SFX.blip();}
-  else if(+a<0){if(!(order[f.id]>0)){SFX.nope();return;}order[f.id]=Math.max(0,order[f.id]+(+a));beep(320,.05,'square',.04,-80);}
-  else{order[f.id]=Math.min(1e9,(order[f.id]||0)+(+a));beep(500+Math.min(600,+a/5),.05,'square',.04);}
+  d.innerHTML='<button class="eat" tabindex="-1" aria-label="FEED '+f.name+'"><img src="'+FURL[f.id]+'" alt=""><span class="fn">'+f.name+'</span><span class="pw">'+'<s></s>'.repeat(5)+'</span><span class="hp"></span></button><button class="less" tabindex="-1" aria-label="TAKE BACK '+f.name+'"><u></u><span></span></button>';
+  const e=d.firstChild,l=d.lastChild;TILE[f.id]={d:d,e:e,l:l,q:l.lastChild,hp:e.lastChild,pw:e.querySelector('.pw')};
+  d.addEventListener('pointerenter',()=>about(f));
+  for(const [b,dir] of [[e,1],[l,-1]]){b.addEventListener('pointerdown',v=>{if(v.button)return;audioInit();press(f,dir,v);});
+    /* a click without a pointer: keyboards and screen readers */b.addEventListener('click',v=>{if(!v.detail){audioInit();helping(f,dir);}});}
+  foodsEl.appendChild(d);});
+const nice=x=>{if(x<1.5)return 1;const p=Math.pow(10,Math.floor(Math.log10(x))),m=x/p;return Math.round((m<1.5?1:m<3.5?2:m<7.5?5:10)*p);};
+const shortQ=n=>n<1e4?comma(n):n<1e6?+(n/1e3).toPrecision(3)+'K':n<1e9?+(n/1e6).toPrecision(3)+'M':+(n/1e9).toPrecision(3)+'B';
+/* exhaust speed of a food on its own, and the speed a whole meal gives; the flight itself is worked out in simulate */
+const veOf=(f,c)=>Math.sqrt(2*f.kcal*4184*eta(f,c)/(f.g/1000))*(hates(f,c)?.8:1),dvOf=(T,mb)=>T.mf>0?Math.sqrt(2*T.E/T.mf)*(1-.2*T.upset)*Math.log((mb+T.mf)/mb):0;
+/* how many of a food move the needle by dv: the same feel for one carrot as for a million */
+function worth(f,c,T,dv,most){const ve=Math.max(veOf(f,c),T.mf>0?Math.sqrt(2*T.E/T.mf)*(1-.2*T.upset):0);return Math.min(dv/ve,most)*(KG[c.id]+T.mf)/(f.g/1000);}
+const portion=(f,c,T)=>nice(worth(f,c,T,350,.3));
+const PAST=[];function remember(){PAST.push(Object.assign({},order));if(PAST.length>200)PAST.shift();}
+/* what goes on in the face and the belly while eating */
+const EAT={mouth:0,want:0,chew:0,jig:0,mood:'',moodT:0,bubT:0,sayT:0,zone:0,big:0,gas:1,wob:0,m:null,spawn:0,ui:0};
+let HOLD=null,flying=0;
+/* love line, hate line */
+const SAY={frat:['BRO. YES.','NOT COOL, BRO.'],geek:['OPTIMAL FUEL!','SYNTAX ERROR.'],big:['COME TO PAPA!','IS THIS A LEAF?'],dem:['THIS POLLS WELL!','I DEMAND A RECOUNT.'],rep:['NOW THAT IS FREEDOM!','I VOTE NO.'],valley:['OBSESSED!','EW. LIKE, EW.'],glam:['FABULOUS, DARLING!','TAKE IT AWAY.'],
+  mullet:['HELL YEAH!','THAT AIN\'T FOOD.'],slick:['SMOOOOTH.','NOT ON THE SUIT!'],goth:['I FELT A FEELING.','DARKER THAN MY SOUL.'],mill:['WORTH THE RENT!','I CANNOT EVEN.'],genz:['IT\'S BUSSIN!','THAT\'S MID.'],evan:['HALLELUJAH!','GET BEHIND ME!'],sales:['SOLD!','I WANT A REFUND.'],
+  rock:['ENCORE!','BOOOO!'],tech:['THIS SCALES!','HARD PIVOT.'],vegan:['PLANT POWER!','IT HAD A MOTHER!']};
+const EATM=[[5,'A FAT CAT'],[30,'A LABRADOR'],[100,'A BABY ELEPHANT'],[480,'A GRAND PIANO'],[720,'A COW'],[1500,'A HIPPO'],[6000,'AN ELEPHANT'],[12000,'A CITY BUS'],[30000,'A HUMPBACK WHALE'],[150000,'A BLUE WHALE'],[400000,'A JUMBO JET'],[2900000,'A MOON ROCKET'],[10100000,'THE EIFFEL TOWER'],[52000000,'THE TITANIC'],[5.75e9,'THE GREAT PYRAMID']];
+const ZONES=[0,DV_ORBIT,DV_MOON,DV_LAND,DV_ESC],zoneOf=dv=>{let z=0;while(z<4&&dv>=ZONES[z+1])z++;return z;};
+const any=a=>a[(rnd()*a.length)|0],CALM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function munch(){beep(170+rnd()*110,.05,'sawtooth',.045,-70);beep(420+rnd()*200,.03,'square',.018,-200,.03);}
+function burp(big){const d=big?.75:.3;beep(120+rnd()*20,d,'sawtooth',.1,-55);beep(88,d*.9,'square',.05,-40,.04);const y=headY(null,cur())+.1;for(let k=0;k<(big?16:6);k++)puff(.05,y,.6+rnd()*2.2,.3+rnd()*1.1,.04+rnd()*.03,.14,.5+rnd()*.5,null,{z:.2,vz:rnd()*.35});if(big)EAT.mouth=1.2;EAT.jig=Math.max(EAT.jig,big?1:.5);}
+function toot(){SFX.fart(false);const b=bulk(cur(),totals(cur()).mf);for(let k=0;k<9;k++)puff(-.25-b*.2,.95,-1.2-rnd()*2.4,(rnd()-.4)*1.2,.06+rnd()*.05,.26,.6+rnd()*.5,null,{z:-.2,vz:-rnd()*.8});EAT.jig=1;}
+function say(s,cls,t){const b=$('kbub');b.textContent=s;b.className='on '+(cls||'');EAT.bubT=t||1.3;}
+function toast(s){const e=$('ktoast');e.textContent=s;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');}
+/* pictures that fly over the panels: food on its way, hearts */
+function mouthAt(){const m=EAT.m||[VW*.2,VH*.4],k=wrap.clientWidth/VW;return[m[0]*k,m[1]*k];}
+function fly(html,size,from,to,ms,o,done){if(CALM||flying>34||!wrap.animate){if(done)done();return;}flying++;const e=document.createElement('div');e.className='fly';e.innerHTML=html;const c=e.firstChild;c.style.cssText='display:block;width:'+size+'px;height:'+size+'px';wrap.appendChild(e);
+  const h=size/2,mx=(from[0]+to[0])/2,my=Math.min(from[1],to[1])-(o.arc||0),r=o.spin||0,T=(p,s,a)=>'translate('+(p[0]-h)+'px,'+(p[1]-h)+'px) scale('+s+') rotate('+a+'deg)';
+  const a=e.animate([{transform:T(from,o.s0||1,0),opacity:1},{transform:T([mx,my],o.s1||1,r/2),opacity:1},{transform:T(to,o.s2||.3,r),opacity:o.fade?0:1}],{duration:ms,easing:'linear'});
+  a.onfinish=a.oncancel=()=>{flying--;e.remove();if(done&&G.state==='kitchen')done();};}
+function tileAt(f){const w=wrap.getBoundingClientRect(),b=TILE[f.id].e.getBoundingClientRect(),p=foodsEl.getBoundingClientRect();return[b.left+b.width/2-w.left+(rnd()-.5)*b.width*.3,clamp(b.top+b.height*.35,p.top,p.bottom)-w.top];}
+function toss(f,n){const sz=TILE[f.id].d.offsetWidth*.55;for(let i=0;i<n;i++)setTimeout(()=>{if(G.state==='kitchen')fly('<img src="'+FURL[f.id]+'">',sz,tileAt(f),mouthAt(),300+rnd()*90,{arc:sz*(.5+rnd()),spin:(rnd()-.5)*500},()=>swallow(f));},i*70);EAT.want=1;}
+function spit(f,n){const sz=TILE[f.id].d.offsetWidth*.55;EAT.mouth=1;EAT.want=.35;for(let i=0;i<n;i++)setTimeout(()=>{if(G.state==='kitchen')fly('<img src="'+FURL[f.id]+'">',sz,mouthAt(),tileAt(f),330,{arc:sz,spin:(rnd()-.5)*600,s0:.35,s2:.8},null);},i*60);}
+function swallow(f){const c=cur(),love=f.fans.includes(c.id),bad=hates(f,c),y=headY(null,c)+.08;munch();EAT.chew=1;EAT.jig=Math.max(EAT.jig,.45);if(!HOLD)EAT.want=0;
+  for(let k=0;k<4;k++)drop(0,y,(rnd()-.5)*2.4,.8+rnd()*1.6,.45,bad?'#9ccf5a':any(['#e8b45a','#c9803a','#ffe2a0','#d9583a']),.009+rnd()*.009).z=.3;
+  if(love&&!(EAT.mood==='hate'&&HOLD)){EAT.mood='love';EAT.moodT=.9;if(rnd()<.6){const m=mouthAt(),s=wrap.clientWidth*(PORT?.05:.017);fly(HEART,s,[m[0]+(rnd()-.5)*s*4,m[1]-s],[m[0]+(rnd()-.5)*s*9,m[1]-s*5],800,{s0:.3,s1:1.3,s2:1,fade:1});}}
+  if(bad){EAT.mood='hate';EAT.moodT=1.2;}
+  const kind=love?'love':bad?'hate':'';if(EAT.sayT<=0||kind!==EAT.kind){EAT.kind=kind;EAT.sayT=HOLD?1.5:1.1;if(love)say(rnd()<.5?SAY[c.id][0]:any(['MORE! MORE!','YUM!','OH YEAH!','GET IN MY BELLY!']),'love');else if(bad){say(rnd()<.55?SAY[c.id][1]:any(['BLEURGH!','WHY?!','I FEEL ILL...','EWWW!']),'hate');beep(210,.3,'sawtooth',.05,-120);}else say(HOLD?'NOM NOM NOM':any(['MUNCH','NOT BAD.','CHOMP','IT\'LL DO.','GULP']));}}
+/* put n more (or fewer) of a food on board; true if anything changed */
+function change(f,n){const q=order[f.id]||0,v=clamp(q+n,0,1e9);if(v===q)return false;order[f.id]=v;return true;}
+function helping(f,dir){if(G.state!=='kitchen')return;const c=cur(),n=portion(f,c,totals(c));about(f);
+  if(dir<0&&!(order[f.id]>0)){SFX.nope();return;}
+  remember();change(f,dir*n);
+  if(dir>0){toss(f,n>=5?3:n>1?2:1);if(rnd()<.14)setTimeout(()=>{if(G.state==='kitchen')toot();},420);}
+  else{spit(f,2);beep(320,.09,'square',.04,-140);if(EAT.sayT<=0){EAT.sayT=1.3;say(hates(f,c)?any(['THANK YOU.','GOOD RIDDANCE!']):any(['HEY! MINE!','PTOOEY!','I WAS EATING THAT!']));}}
   renderKitchen();}
-{const gz=document.createElement('div');gz.id='gauge';gz.innerHTML='<div class="z z1"><span class="lg">SHORT OF ORBIT</span><span class="sm">TOO LOW</span></div><div class="z z2">ORBIT</div><div class="z z3"><span class="lg">MOON CRASH</span><span class="sm">CRASH</span></div><div class="z z5"><span class="lg">MOON LANDING</span><span class="sm">LAND</span></div><div class="z z4">LOST</div><div id="gmark"></div>';$('khead').after(gz);
-  const co=document.createElement('div');co.id='coach';gz.after(co);
-  const rw=document.createElement('div');rw.className='row2';rw.innerHTML='<button class="alt sm" tabindex="-1">HALVE IT</button><button class="alt sm" tabindex="-1">DOUBLE IT</button>';$('kbtns').prepend(rw);
-  rw.children[0].addEventListener('click',()=>{for(const k in order)order[k]=Math.floor(order[k]/2);SFX.blip();renderKitchen();});
-  rw.children[1].addEventListener('click',()=>{for(const k in order)order[k]=Math.min(1e9,order[k]*2);SFX.blip();renderKitchen();});}
+/* a press is a tap until it lasts; a finger that scrolls the list gets its press cancelled by the browser */
+function press(f,dir,v){if(HOLD){if(HOLD.on)return;const h=HOLD;letGo();helping(h.f,h.dir);}
+  TILE[f.id].d.classList.add('press');about(f);HOLD={f:f,dir:dir,id:v.pointerId,x:v.clientX,y:v.clientY,t:0,on:false,part:0,rest:0};}
+function letGo(){const h=HOLD;HOLD=null;EAT.want=0;if(!h)return;TILE[h.f.id].d.classList.remove('press','gob');if(h.on){renderKitchen();if(h.dir>0&&h.t>1.1&&G.state==='kitchen'){say(any(['BUUUURP!','BWOOOARP!','EXCUSE ME.']),'',1.4);burp(true);}}}
+addEventListener('pointerup',v=>{const h=HOLD;if(!h||h.id!==v.pointerId)return;letGo();if(!h.on)helping(h.f,h.dir);});
+addEventListener('pointercancel',v=>{if(HOLD&&HOLD.id===v.pointerId)letGo();});
+addEventListener('pointermove',v=>{if(HOLD&&!HOLD.on&&HOLD.id===v.pointerId&&Math.hypot(v.clientX-HOLD.x,v.clientY-HOLD.y)>12)letGo();});
+addEventListener('blur',letGo);document.addEventListener('visibilitychange',letGo);
+foodsEl.addEventListener('touchmove',v=>{if(HOLD&&HOLD.on&&v.cancelable)v.preventDefault();},{passive:false});
+foodsEl.addEventListener('contextmenu',v=>v.preventDefault());foodsEl.addEventListener('dragstart',v=>v.preventDefault());
+/* holding: the needle glides at an even speed whatever the food, and rests a moment on each new stretch of the gauge */
+function gobble(dt){const h=HOLD,f=h.f,c=cur();h.t+=dt;
+  if(!h.on){if(h.t<.28)return;if(h.dir<0&&!(order[f.id]>0)){SFX.nope();letGo();return;}h.on=true;h.t=0;remember();TILE[f.id].d.classList.add('gob');}
+  if(h.rest>0){h.rest-=dt;return;}
+  const T=totals(c),z=zoneOf(dvOf(T,KG[c.id]));h.part+=worth(f,c,T,(250+1650*Math.min(1,h.t/1.1))*dt,1.6*dt);const n=Math.floor(h.part);if(n>0){h.part-=n;change(f,h.dir*n);}
+  const z2=zoneOf(dvOf(totals(c),KG[c.id]));if(z2!==z&&h.dir*(z2-z)>0)h.rest=.55;
+  EAT.spawn-=dt;if(EAT.spawn<=0){EAT.spawn=.085;if(h.dir>0)toss(f,1);else{spit(f,1);beep(260+rnd()*120,.05,'square',.03,-90);}}
+  EAT.ui-=dt;if(EAT.ui<=0){EAT.ui=.07;renderKitchen();}
+  if(h.dir<0&&!(order[f.id]>0))letGo();}
+function eatTick(dt){if(HOLD)gobble(dt);const e=EAT;
+  e.mouth+=(e.want*(HOLD&&HOLD.on?.7+.5*Math.sin(G.t*26):1)-e.mouth)*Math.min(1,dt*(e.want?22:9));e.chew=Math.max(0,e.chew-dt*1.1);e.jig=Math.max(0,e.jig-dt*1.6);e.sayT-=dt;
+  if(e.moodT>0&&(e.moodT-=dt)<=0)e.mood='';if(e.bubT>0&&(e.bubT-=dt)<=0)$('kbub').className='';
+  if(HOLD&&HOLD.on&&HOLD.dir>0&&(e.gas-=dt)<=0){e.gas=.7+rnd()*1.2;toot();}
+  const m=mouthAt(),st=$('kstage'),b=$('kbub'),k=wrap.clientWidth/(PORT?112:W);if(e.bubT>0){b.style.left=clamp(m[0]-st.offsetLeft+k*(PORT?9:11),0,Math.max(0,st.clientWidth-b.offsetWidth))+'px';b.style.top=Math.max(b.offsetHeight+k*10,m[1]-st.offsetTop-k*3)+'px';}}
+/* the rocket at the table, called by drawScene */
+const headBig=b=>1+b*.32;/* a face has to be seen over a belly that size */
+function eater(c,b){const e=EAT,hs=headBig(b),love=e.mood==='love',bad=e.mood==='hate',hop=love&&!e.chew?0:love?Math.abs(Math.sin(G.t*13))*.07:0,big=b+e.jig*.09*Math.sin(G.t*30)*(1+b),yaw=.12+Math.sin(G.t*.6)*.16,y=headY(null,c);
+  at(e.jig*.02*Math.sin(G.t*37),.17+hop,0,()=>fig(c,{hs:hs,pose:love&&b<.9?'cheer':'stand',b:Math.max(0,big),t:G.t,sick:Math.max(bad?.75:0,totals(c).upset*.8),mouth:e.mouth>.05?e.mouth:0,chew:e.chew*(.6+.4*Math.sin(G.t*24)),yuck:bad,look:bad?Math.sin(G.t*20)*.32:0,nod:e.chew>.1?Math.sin(G.t*24)*.05:0}),yaw);
+  e.m=onScreen(Math.sin(yaw)*.12*hs,.17+hop+y+(hs-1)*.12-.066*hs,Math.cos(yaw)*.12*hs);}
+function undo(){if(!PAST.length){SFX.nope();return;}letGo();const was=order,now=PAST.pop();order=now;const f=FOODS.find(x=>(was[x.id]||0)>(now[x.id]||0)),g=FOODS.find(x=>(was[x.id]||0)<(now[x.id]||0));if(f){spit(f,3);burp(false);EAT.sayT=1;say(any(['BURP! TAKE IT BACK.','PTOOEY!','IT NEVER HAPPENED.']));}else if(g)toss(g,3);renderKitchen();}
+function emptyPlate(){const L=FOODS.filter(f=>order[f.id]>0);if(!L.length){SFX.nope();return;}letGo();remember();order={};L.slice(0,8).forEach(f=>spit(f,2));burp(true);EAT.sayT=1.5;say('BLEEEEURGH!','hate',1.5);renderKitchen();}
+/* a poke in the belly */
+$('kport').addEventListener('click',()=>{audioInit();if(totals(cur()).mf>0){toot();say(any(['HEY!','OOF!','CAREFUL!','PARDON ME.']));}else{EAT.jig=1;SFX.blip();say(any(['FEED ME!','I\'M STARVING!','HELLO? FOOD?']));}});
+function about(f){const c=cur(),s=f.name+':&nbsp; '+f.kcal+' KCAL &nbsp;'+(f.g>=1000?(f.g/1000)+' KG':f.g+' G')+' &nbsp;'+money(f.price)+(f.fans.includes(c.id)?' &nbsp;<i>FAVOURITE, +50% GAS</i>':hates(f,c)?' &nbsp;<em>UPSETS THE STOMACH</em>':'');if(EAT.about!==s){EAT.about=s;$('kinfo').innerHTML=s;}}
 function gpos(dv){const seg=[[0,0],[DV_ORBIT,40],[DV_MOON,56],[DV_LAND,72],[DV_ESC,88],[19000,100]];for(let i=1;i<seg.length;i++)if(dv<seg[i][0])return seg[i-1][1]+(seg[i][1]-seg[i-1][1])*(dv-seg[i-1][0])/(seg[i][0]-seg[i-1][0]);return 100;}
-function coach(c,T){const mb=KG[c.id];if(T.mf<=0)return 'MISSION: <b>ORBIT THE EARTH</b> OR <b>LAND ON THE MOON</b>. PILE FOOD ON THE PLATE AND WATCH THE GAUGE.';
-  const ve=Math.sqrt(2*T.E/T.mf)*(1-.2*T.upset),dv=ve*Math.log((mb+T.mf)/mb),need=v=>mb*(Math.exp(v/ve)-1),kgs=x=>x>=1e7?'AN ABSURD AMOUNT':comma(x)+' KG';
-  let s='THIS MEAL GIVES <b>'+comma(dv)+' M/S</b>. ';
-  if(dv>=DV_ESC)return s+'<em>TOO MUCH! YOU WILL SHOOT PAST THE MOON AND NEVER COME BACK.</em> FOR A LANDING EAT ABOUT <b>'+kgs(need(15800))+'</b> OF THIS MIX (YOU HAVE '+kgs(T.mf)+'). USE HALVE IT.';
-  if(dv>=DV_LAND)return s+'<i>ENOUGH TO REACH THE MOON AND BRAKE FOR A SOFT LANDING. LAUNCH!</i>';
-  if(dv>=DV_MOON)return s+'<em>YOU WILL REACH THE MOON BUT CRASH: NO GAS LEFT TO BRAKE.</em> FOR A SOFT LANDING EAT ABOUT <b>'+kgs(need(15800))+'</b> OF THIS MIX (YOU HAVE '+kgs(T.mf)+').';
-  if(dv>=DV_ORBIT)return s+'<i>ENOUGH FOR ORBIT. LAUNCH!</i> OR FOR A MOON LANDING EAT ABOUT <b>'+kgs(need(15800))+'</b> OF THIS MIX (YOU HAVE '+kgs(T.mf)+').';
-  s+='ORBIT NEEDS '+comma(DV_ORBIT)+'. ';const n=need(DV_ORBIT);
-  if(T.upset>.1)return s+'<em>THE RED FOODS ARE WRECKING THE THRUST. CLEAR THEM OFF THE PLATE.</em>';
-  if(n>60*mb)return s+'<em>THIS MIX IS TOO WEAK: ORBIT WOULD TAKE '+kgs(n)+'.</em> SWAP IN GREEN FAVOURITES THAT ARE GASSY OR CALORIE-DENSE.';
-  return s+'EAT ABOUT <b>'+(n/T.mf<10?(n/T.mf).toFixed(1):comma(n/T.mf))+'X AS MUCH</b> OF THIS MIX: <b>'+kgs(n)+'</b> IN TOTAL (YOU HAVE '+kgs(T.mf)+'). USE DOUBLE IT.';}
-function renderKitchen(){const c=cur(),T=totals(c),kg=KG[c.id];
-  {const mb=kg,dv=T.mf>0?Math.sqrt(2*T.E/T.mf)*(1-.2*T.upset)*Math.log((mb+T.mf)/mb):0;$('gmark').style.left=gpos(dv)+'%';$('coach').innerHTML=coach(c,T);}
-  $('kname').textContent=c.name;$('kweight').innerHTML=kg+' KG ROCKET';
-  const kv=(k,v,t)=>'<span>'+k+'</span><'+(t||'b')+'>'+v+'</'+(t||'b')+'>';
-  $('ktot').innerHTML=kv('FOOD',(T.mf<10?T.mf.toFixed(1):comma(T.mf))+' KG')+kv('ENERGY',comma(T.kcal)+' KCAL')+kv('ON THE PAD',comma(kg+T.mf)+' KG')+kv('GROCERY BILL',money(T.cost))+kv('FAVOURITES',Math.round(100*(T.mf?T.good/T.mf:0))+'%','i')
-    +(T.upset>.02?kv('STOMACH',T.upset>.5?'VIOLENTLY ILL':T.upset>.2?'QUEASY':'GRUMBLING','em')+kv('BAD FOOD '+Math.round(T.upset*100)+'%','THRUST -'+Math.round(100*(1-(T.Ec?Math.sqrt(T.E/T.Ec)*(1-.2*T.upset):1)))+'%','em'):kv('STOMACH','HAPPY','i'));
-  $('khead').classList.remove('warn');$('khead').textContent=T.mf>0?'READY! HIT LAUNCH, OR KEEP EATING. GREEN = FAVOURITE, RED = UPSETS THE STOMACH.':'ADD ANY FOOD WITH THE + BUTTONS, THEN LAUNCH. GREEN = FAVOURITE, RED = UPSETS THE STOMACH.';$('launch').classList.toggle('off',T.mf<=0);$('launch').textContent=T.mf>0?'LAUNCH!':'ADD FOOD FIRST';
-  [...foodsEl.children].forEach(d=>{const f=FOODS.find(x=>x.id===d.dataset.id),q=order[f.id]||0,fan=f.fans.includes(c.id),bad=hates(f,c);
-    d.className='fd'+(fan?' fan':bad?' hate':'')+(q?' has':'');d.querySelector('.fq').textContent=q?'X'+comma(q):'';
-    d.querySelector('.fx').innerHTML='GAS '+'<s></s>'.repeat(Math.round(f.gas*2))+(fan?' <i>+50%</i>':bad?' <em>UPSETS -70%</em>':'');});
-  const kids=[...foodsEl.children];kids.sort((a,b)=>{const fa=FOODS.find(x=>x.id===a.dataset.id),fb=FOODS.find(x=>x.id===b.dataset.id);const rk=x=>x.fans.includes(c.id)?0:hates(x,c)?2:1;return rk(fa)-rk(fb)||FOODS.indexOf(fa)-FOODS.indexOf(fb);});
-  kids.forEach(k=>foodsEl.appendChild(k));
+function coach(c,T){const mb=KG[c.id];if(T.mf<=0)return '<b>TAP</b> A FOOD FOR A HELPING, <b>HOLD</b> IT TO GOBBLE. FILL THE BAR TO <b>ORBIT</b> OR <b>MOON LANDING</b>. GREEN DOTS = THRUST.';
+  const dv=dvOf(T,mb),ve=dv/Math.log((mb+T.mf)/mb),n=mb*(Math.exp(DV_ORBIT/ve)-1);
+  if(dv>=DV_ESC)return '<em>TOO MUCH! YOU WILL SHOOT PAST THE MOON AND NEVER COME BACK.</em> HOLD A RED MINUS TO SPIT SOME OUT.';
+  if(dv>=DV_LAND)return '<i>PERFECT! ENOUGH GAS TO REACH THE MOON AND LAND SOFTLY.</i> STOP EATING AND LAUNCH!';
+  if(dv>=DV_MOON)return '<em>THIS HITS THE MOON WITH NO GAS LEFT TO BRAKE.</em> EAT A LITTLE MORE TO LAND SOFTLY.';
+  if(dv>=DV_ORBIT)return '<i>ENOUGH FOR ORBIT. LAUNCH!</i> OR KEEP EATING AND GO FOR THE MOON.';
+  const s='<b>'+Math.floor(dv/DV_ORBIT*100)+'%</b> OF THE SPEED FOR ORBIT. ';
+  if(T.upset>.1)return s+'<em>THE RED FOODS ARE WRECKING THE THRUST. SPIT THEM OUT.</em>';
+  if(n>60*mb)return s+'<em>THIS MIX IS TOO WEAK.</em> PICK FOODS WITH MORE GREEN DOTS.';
+  return s+'KEEP EATING: ABOUT <b>'+comma(Math.max(1,n-T.mf))+' KG</b> MORE OF THIS MIX.';}
+const setT=(e,s)=>{if(e.textContent!==s)e.textContent=s;};
+function renderKitchen(){const c=cur(),T=totals(c),kg=KG[c.id],dv=dvOf(T,kg),z=zoneOf(dv);
+  $('gmark').style.left=gpos(dv)+'%';$('coach').classList.remove('warn');$('coach').innerHTML=coach(c,T);
+  let big=0;while(big<EATM.length&&T.mf>=EATM[big][0])big++;
+  setT($('kname'),c.name+', '+kg+' KG');$('kate').innerHTML=T.mf>0?'ATE <b>'+(T.mf<10?T.mf.toFixed(1):comma(T.mf))+' KG</b> &nbsp;BILL <b>'+money(T.cost)+'</b>'+(PORT?' &nbsp; ':'<br>')+(T.upset>.02?'<em>'+(T.upset>.5?'VIOLENTLY ILL':T.upset>.2?'QUEASY':'STOMACH GRUMBLING')+'</em>':big?'<i>AS MUCH AS '+EATM[big-1][1]+'</i>':'<i>PECKISH</i>'):'STOMACH <em>EMPTY</em>';
+  /* news: a new stretch of the gauge, or a meal as heavy as something famous */
+  if(z>EAT.zone){toast(['','READY FOR ORBIT!','MOON... CRASH?','READY TO LAND ON THE MOON!','TOO MUCH!'][z]);if(z===1||z===3){SFX.unlock();confetti();}else SFX.bad();}
+  else if(big>EAT.big){toast('AS HEAVY AS '+EATM[big-1][1]+'!');beep(660,.07,'square',.04);beep(990,.1,'square',.04,0,.07);}
+  EAT.zone=z;EAT.big=big;
+  const L=$('launch');L.classList.toggle('off',T.mf<=0);L.classList.toggle('go',z===1||z===3);setT(L,T.mf<=0?'FEED ME FIRST':z===1?'TO ORBIT!':z===3?'TO THE MOON!':'LAUNCH!');
+  $('undo').classList.toggle('off',!PAST.length);$('clear').classList.toggle('off',T.mf<=0);
+  for(const f of FOODS){const t=TILE[f.id],q=order[f.id]||0;t.d.classList.toggle('has',q>0);setT(t.q,shortQ(q));setT(t.hp,'+'+shortQ(portion(f,c,T)));}
   $('mute').textContent=muted?'SOUND OFF':'SOUND ON';}
-function toKitchen(){G.state='kitchen';FL.ph='idle';FL.F=0;FL.h=0;FL.puffs=[];show('kitchen');renderKitchen();foodsEl.scrollTop=0;}
-$('tokitchen').addEventListener('click',()=>{audioInit();order={};toKitchen();});
+function confetti(){const y=headY(null,cur());for(let k=0;k<46;k++)drop((rnd()-.5)*1.4,y+.2,(rnd()-.5)*5,2.5+rnd()*3.5,1.3,any(['#ffd23f','#ff6b88','#4de1ff','#c9e86a','#ffffff']),.025+rnd()*.02).g=7;}
+/* favourites first, what upsets the stomach last; only on the way in, so that no tile moves under a finger */
+function setTable(){const c=cur(),rk=f=>f.fans.includes(c.id)?0:hates(f,c)?2:1;
+  FOODS.map((f,i)=>[rk(f),i,f]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).forEach(([k,i,f])=>{const t=TILE[f.id],n=clamp(Math.round(veOf(f,c)/600),0,5);foodsEl.appendChild(t.d);t.d.className='fd'+['  fan','',' hate'][k];const o=t.e.querySelector('svg');if(o)o.remove();if(k!==1)t.e.insertAdjacentHTML('afterbegin',k?YUCK:HEART);[...t.pw.children].forEach((s,j)=>s.className=j<n?'on':'');});}
+function toKitchen(){const c=cur(),T=totals(c);letGo();Object.assign(EAT,{mouth:0,want:0,chew:0,jig:0,mood:'',moodT:0,bubT:0,sayT:0,zone:zoneOf(dvOf(T,KG[c.id])),big:99,m:null,about:''});G.state='kitchen';FL.ph='idle';FL.F=0;FL.h=0;FL.puffs=[];show('kitchen');setTable();$('ktoast').className='';$('kbub').className='';$('kinfo').innerHTML='<i>HEART = FAVOURITE</i> &nbsp; <em>GREEN FACE = UPSETS THE STOMACH</em>';renderKitchen();foodsEl.scrollTop=0;say(T.mf>0?'STILL HUNGRY!':'FEED ME!');}
+$('tokitchen').addEventListener('click',()=>{audioInit();order={};PAST.length=0;toKitchen();});
 $('launch').addEventListener('click',()=>{audioInit();startFlight();});
-$('clear').addEventListener('click',()=>{order={};SFX.blip();renderKitchen();});
+$('undo').addEventListener('click',()=>{audioInit();undo();});
+$('clear').addEventListener('click',()=>{audioInit();emptyPlate();});
 $('kback').addEventListener('click',toPick);$('rback').addEventListener('click',toPick);
 $('again').addEventListener('click',()=>{audioInit();toKitchen();});
 $('mute').addEventListener('click',()=>{muted=!muted;SAVE.muted=muted;save();$('mute').textContent=muted?'SOUND OFF':'SOUND ON';});
@@ -1019,8 +1118,8 @@ $('mute').addEventListener('click',()=>{muted=!muted;SAVE.muted=muted;save();$('
 addEventListener('keydown',e=>{const k=e.code;if(e.repeat)return;audioInit();
   if(G.state==='pick'){const i=CHARS.findIndex(c=>c.id===SAVE.sel),mv={ArrowLeft:-1,KeyA:-1,ArrowRight:1,KeyD:1,ArrowUp:-6,KeyW:-6,ArrowDown:6,KeyS:6}[k];
     if(mv){e.preventDefault();SAVE.sel=CHARS[clamp(i+mv,0,CHARS.length-1)].id;SFX.blip();save();renderPick();}
-    else if(k==='Enter'||k==='Space'){e.preventDefault();order={};toKitchen();}}
-  else if(G.state==='kitchen'){if(k==='Enter'){e.preventDefault();startFlight();}else if(k==='Escape')toPick();}
+    else if(k==='Enter'||k==='Space'){e.preventDefault();order={};PAST.length=0;toKitchen();}}
+  else if(G.state==='kitchen'){if(k==='Enter'){e.preventDefault();startFlight();}else if(k==='Escape')toPick();else if(k==='Backspace'||k==='KeyZ'){e.preventDefault();undo();}}
   else if(G.state==='result'){if(k==='Enter'||k==='Space'){e.preventDefault();toKitchen();}else if(k==='Escape')toPick();}});
 const wrap=$('wrap');
 function fit(){PORT=innerHeight>innerWidth*1.15;document.body.classList.toggle('port',PORT);
