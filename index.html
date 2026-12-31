@@ -151,7 +151,7 @@ button.alt:hover{background:rgba(140,156,235,.8)}
 #wuse{width:calc(var(--u)*27);height:calc(var(--u)*27);font-size:calc(var(--u)*4.8);background:var(--gold)}
 #wact{width:calc(var(--u)*23);height:calc(var(--u)*23);font-size:calc(var(--u)*4)}
 #moonui.open #wtop,#moonui.open #wpad{display:none}
-#moonui.sit #wtop button,#moonui.sit #wact,#moonui.sit #wfart,#moonui.sky #wres,#moonui.sky #wagain,#moonui.sky #wact,#moonui.sky #wfart,#moonui.sky #wjump{display:none}
+#moonui.golf #wtop button,#moonui.golf #wact,#moonui.golf #wfart,#moonui.race #wtop button,#moonui.race #wact,#moonui.sit #wtop button,#moonui.sit #wact,#moonui.sit #wfart,#moonui.sky #wres,#moonui.sky #wagain,#moonui.sky #wact,#moonui.sky #wfart,#moonui.sky #wjump{display:none}
 #wuse{width:calc(var(--u)*23);height:calc(var(--u)*23);font-size:calc(var(--u)*4.6);background:var(--gold)}
 #tgo{position:absolute;right:calc(var(--u)*7);bottom:calc(var(--u)*14);min-width:calc(var(--u)*62);font-size:calc(var(--u)*7);padding:calc(var(--u)*4) calc(var(--u)*6);touch-action:none}#tgo.wait{background:rgba(62,74,146,.88);color:#fff}
 #tskip{position:absolute;right:calc(var(--u)*4);top:calc(var(--u)*4);font-size:calc(var(--u)*4);padding:calc(var(--u)*1.8) calc(var(--u)*3.6)}
@@ -1569,6 +1569,7 @@ let PLACES=[
   {id:'orbit',n:'LOW MOON ORBIT',l:'ONCE ROUND THE MOON IN A SINGLE JUMP! HOLD BACK TO COME DOWN.',m:'JUMP AT FULL SPEED, THEN HOLD|FART AND STEER FORWARD: ORBIT!'}];
 let WD=null;/* the world he is on, null for the Moon (see WORLDS) */const LANDK=()=>WD?WD.id:'land';
 const PL={};for(const p of PLACES){PL[p.id]=p;if(!p.m)p.d=dirOf(p.la,p.lo);}
+/* where the golf flags stand (see the mini games): the land is flat there */const GREENS=[[-16,-24],[6,-28],[-16,34]].map(a=>dirOf(...a));
 /* the kiosks: one film each, and what is known about it; dur: how long its scene plays, cap: what is said meanwhile [from, words], the last one REAL.
    The scenes are in SCENE. Facts come from the sources listed in FACTS.md; mark every one REAL or MOVIE */
 const FILMS=[
@@ -1650,6 +1651,7 @@ function moonH(d){if(WD)return WD.h(d);let h=.16*sn(d[0]*13+1)*sn(d[1]*11+2)+.13
   for(const c of HILL){const k=dot3(d,c[0]);if(k<c.lim)continue;const u=MR*Math.acos(Math.min(1,k))/c[1];if(u<1)h+=c[2]*Math.pow(1-u*u,1.7)*(1+.1*sn(d[0]*60)*sn(d[1]*50+d[2]*40)*(u>.15?1:0));}
   /* the Straight Wall: a step in the ground, 14 m long */{const k=dot3(d,PL.recta.d);if(k>.97){const x=dot3(d,RECTA)*MR,z=dot3(d,RECTA.slice(6))*MR;h+=1.8*smooth(-1.1,1.1,x)*smooth(8,2.5,x)*smooth(8,5.5,ab(z));}}
   for(const p of [PL.pad,PL.picnic]){const k=dot3(d,p.d);if(k>.97)h*=smooth(6,10,MR*Math.acos(Math.min(1,k)));}
+  for(const q of GREENS){const k=dot3(d,q);if(k>.99)h*=smooth(2.2,5,MR*Math.acos(Math.min(1,k)));}
   return h-2.3*rille(d);}
 let TONE=['#8d92a8','#a4a8bb','#b9bdcc','#ccd0dc','#dee1e9','#f1f3f7','#f6ead0','#ffd45a','#f0b93a','#c4ecff'];
 const GAMMA=axes(PL.gamma.d);
@@ -1763,7 +1765,7 @@ const KEYS={},STICK={id:null,x:0,y:0,x0:0,y0:0};let jumpDown=false;
 const onMoonNow=()=>FL.ph==='moon'&&FL.res&&FL.res.land&&FL.t>=SHOW&&(G.state==='play'||G.state==='result');
 const walking=()=>!LD.on&&onMoonNow()&&FL.t>=SHOW+1.3;
 const upNow=()=>WK.q.slice(3,6),toView=d=>[dot3(WK.q,d),dot3(WK.q.slice(3),d),dot3(WK.q.slice(6),d)],toMoon=v=>[0,1,2].map(i=>WK.q[i]*v[0]+WK.q[3+i]*v[1]+WK.q[6+i]*v[2]);
-function walkInit(){Object.assign(WK,{res:FL.res,q:axes(START),v:[0,0,0],air:false,cam:0,hd:.4,vs:0,ph:0,run:0,still:0,jb:0,hold:0,top:0,v0:0,at:0,trav:0,gas:1,jet:0,jx:0,jz:0,spit:0,last:null,lastT:0,news:null,newsT:0,bits:[],prints:[],pr:0,men:[0,1,2,3,4].map(()=>0),moved:false,hid:false,ow:0,antic:false,ride:null,rc:0,fold:false,sq:0,sky:false,sp:0,show:null,use:null,near:null,goal:null,sit:null,pn:null});closeCard();WK.r=MR+moonH(START);WK.rc=WK.r;WK.g=WK.r;STICK.id=null;jumpDown=false;WK.trip=null;WK.map=false;vehReset();}
+function walkInit(){Object.assign(WK,{res:FL.res,q:axes(START),v:[0,0,0],air:false,cam:0,hd:.4,vs:0,ph:0,run:0,still:0,jb:0,hold:0,top:0,v0:0,at:0,trav:0,gas:1,jet:0,jx:0,jz:0,spit:0,last:null,lastT:0,news:null,newsT:0,bits:[],prints:[],pr:0,men:[0,1,2,3,4].map(()=>0),moved:false,hid:false,ow:0,antic:false,ride:null,rc:0,fold:false,sq:0,sky:false,sp:0,show:null,use:null,near:null,goal:null,sit:null,pn:null,golf:null,race:null});closeCard();WK.r=MR+moonH(START);WK.rc=WK.r;WK.g=WK.r;STICK.id=null;jumpDown=false;WK.trip=null;WK.map=false;vehReset();}
 /* the panel with the results is folded away while he runs about */
 function fold(on){if(!on&&WK.sky)lookUp(false);WK.fold=on;$('panel').classList.toggle('hide',on);$('moonui').classList.toggle('open',!on&&G.state==='result');}
 /* the user's rule: nothing carries a name or a mark, neither in the world nor on a map, before he has found it. known(p) asks for a place, a kiosk (found by
@@ -1781,7 +1783,7 @@ function dust(n,s){for(let k=0;k<n;k++){const a=rnd()*TAU;moonBit([cs(a)*.2,.06,
 function roll3(dx,dz,dr){const W=WK,p=[dx,W.r+dr,dz],l=Math.hypot(...p),x=p[0]/l,z=p[2]/l,c=p[1]/l,k=1/(1+c),v=[-z,0,x],T=u=>{const a=cross3(v,u),b=cross3(v,a);return[0,1,2].map(i=>u[i]+a[i]+b[i]*k);};
   W.v=T(W.v);const q=W.q,C=[0,1,2].map(i=>T([q[i],q[3+i],q[6+i]]));let u=unit(C.map(a=>a[1])),X=C.map(a=>a[0]);const d=dot3(X,u);X=unit(X.map((a,i)=>a-u[i]*d));W.q=[...X,...u,...cross3(X,u)];W.r=l;return Math.acos(clamp(c,-1,1));}
 /* the floor under a place for somebody at height r, and on what he stands */
-function floorAt(d,r){let g=MR+moonH(d),on=null;for(const s of SOLID)if(s.g>g&&r>=s.g-.3&&(!s.id||built(s.id))&&arc(d,s.d)<s.r){g=s.g;on=s;}return[g,on];}
+function floorAt(d,r){let g=MR+moonH(d)+(WK.race?rampAt(d):0),on=null;for(const s of SOLID)if(s.g>g&&r>=s.g-.3&&(!s.id||built(s.id))&&arc(d,s.d)<s.r){g=s.g;on=s;}return[g,on];}
 /* the highest point a flight with this speed leads to */
 function apex(r,v){const E=.5*(v[0]*v[0]+v[1]*v[1]+v[2]*v[2])-MG*MR*MR/r,L=r*Math.hypot(v[0],v[2]),mu=MG*MR*MR;if(E>=0)return 1e9;return(mu+Math.sqrt(Math.max(0,mu*mu+2*E*L*L)))/(-2*E);}
 /* the jet: as long as he holds it and there is gas, it carries him up, or level and forward where he steers. It never lifts anybody out of
@@ -1797,12 +1799,12 @@ function jetTick(dt,wx,wz,m,on){const W=WK;if(!on||W.show||W.gas<=0){if(on&&W.ga
   for(let i=0;i<2;i++)moonBit([(rnd()-.5)*.25-W.jx*.4,.7,(rnd()-.5)*.25-W.jz*.4],[W.v[0]-W.jx*4.5+(rnd()-.5)*1.5,W.v[1]-3-rnd()*1.6,W.v[2]-W.jz*4.5+(rnd()-.5)*1.5],.1+rnd()*.08,.75,any(GAS),{gr:.55,g:0});}
 function walkTick(dt){const W=WK;if(W.res!==FL.res)walkInit();showTick(dt);W.newsT-=dt;W.lastT-=dt;W.ow=Math.max(0,W.ow-dt);W.sq=Math.max(0,W.sq-dt);W.at+=dt;
   for(const b of W.bits){b.t-=dt;const l=Math.hypot(...b.p),g=b.g?MG*MR*MR/(l*l):0;for(let i=0;i<3;i++){b.v[i]-=b.p[i]/l*g*dt;b.p[i]+=b.v[i]*dt;}b.r+=b.gr*dt;if(b.g&&l<MR+3.5&&dot3(b.v,b.p)<0&&l<MR+moonH(b.p.map(v=>v/l)))b.t=0;}W.bits=W.bits.filter(b=>b.t>0);
-  if(W.goal&&!W.map&&(arc(upNow(),W.goal.d)<3&&(!W.goal.p.up||SAVE.found.includes(W.goal.p.id))||hasPart(W.goal.p.id)))W.goal=null;meet();useTick();if(W.trip){tripTick(dt);return;}if(!WD)padTick(dt);picnicTick(dt);pnBeans(dt);if(W.sit){sitTick(dt);return;}
+  if(W.goal&&!W.map&&(arc(upNow(),W.goal.d)<3&&(!W.goal.p.up||SAVE.found.includes(W.goal.p.id))||hasPart(W.goal.p.id)))W.goal=null;meet();useTick();if(W.trip){tripTick(dt);return;}if(W.golf){golfTick(dt);return;}const go=!W.race||raceTick(dt);if(!WD)padTick(dt);picnicTick(dt);pnBeans(dt);if(W.sit){sitTick(dt);return;}
   /* what the player wants: keys, or the finger */
-  let ix=0,iy=0;if(walking()&&!W.map&&!W.show){const K=(...k)=>k.some(c=>KEYS[c])?1:0;ix=K('ArrowRight','KeyD')-K('ArrowLeft','KeyA');iy=K('ArrowUp','KeyW')-K('ArrowDown','KeyS');if(STICK.id!==null){ix+=STICK.x;iy+=STICK.y;}}
+  let ix=0,iy=0;if(walking()&&go&&!W.map&&!W.show){const K=(...k)=>k.some(c=>KEYS[c])?1:0;ix=K('ArrowRight','KeyD')-K('ArrowLeft','KeyA');iy=K('ArrowUp','KeyW')-K('ArrowDown','KeyS');if(STICK.id!==null){ix+=STICK.x;iy+=STICK.y;}}
   if(W.sky){lookTick(dt,ix,iy);ix=iy=0;}
   let m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m;m=1;}if(m<.12)m=ix=iy=0;
-  const J=walking()&&!W.map&&!W.sky&&(!!KEYS.KeyG||fartDown||W.sj&&(jumpDown||!!KEYS.Space));if(!J){W.dry=false;W.sj=false;}
+  const J=walking()&&go&&!W.map&&!W.sky&&(!!KEYS.KeyG||fartDown||W.sj&&(jumpDown||!!KEYS.Space));if(!J){W.dry=false;W.sj=false;}
   if(m||W.jb>0||J){if(!W.moved)W.moved=true;if(!W.fold&&G.state==='result')fold(true);}
   W.cam-=ix*dt*1.35;const c=cs(W.cam),s=sn(W.cam),wx=c*ix-s*iy,wz=-s*ix-c*iy;
   if(m){let d=Math.atan2(wx,wz)-W.hd;d-=TAU*Math.round(d/TAU);W.hd+=d*Math.min(1,dt*(W.air?4:11));}
@@ -1813,7 +1815,7 @@ function walkTick(dt){const W=WK;if(W.res!==FL.res)walkInit();showTick(dt);W.new
     if(W.jb>0){W.jb=0;W.air=true;W.at=0;W.v[1]=2.15+Math.max(0,W.vs*.6);W.hold=.24;W.top=W.r;W.r0=W.r;W.v0=W.v[1];W.trav=0;SFX.jump(false);dust(8,.9);}
     else if(J&&W.gas>.12){W.air=true;W.at=0;W.hold=0;W.v[1]=.8;W.top=W.r;W.r0=W.r;W.v0=0;W.trav=0;dust(8,1);}
     else{W.gas=Math.min(1,W.gas+dt/1.3);const r0=W.r;roll3(W.v[0]*dt,W.v[2]*dt,0);W.v[1]=0;W.r=r0;bump();const [g,on]=floorAt(upNow(),W.r),vg=(g-r0)/Math.max(dt,.001);W.vs=Math.max(Math.min(vg,3.2),W.vs-MG*dt);
-      if(r0-g>.35||W.vs-vg>2.1){W.air=true;W.at=0;W.hold=0;W.v[1]=Math.max(0,W.vs);W.top=W.r;W.r0=W.r;W.v0=0;W.trav=0;}
+      if(W.race?raceLip():r0-g>.35||W.vs-vg>2.1){W.air=true;W.at=0;W.hold=0;W.v[1]=Math.max(0,W.vs);W.top=W.r;W.r0=W.r;W.v0=0;W.trav=0;}
       else{W.r=g;const sp=Math.hypot(W.v[0],W.v[2]);W.ph+=(3+sp*1.15)*dt*Math.min(1,sp);W.pr+=sp*dt;if(W.pr>.8&&!on){W.pr=0;W.foot=!W.foot;const n=W.foot?.13:-.13;W.prints.push({d:toMoon([cs(W.hd)*n,g,-sn(W.hd)*n]).map(v=>v/g),h:W.hd,f:toMoon([sn(W.hd),0,cs(W.hd)])});if(W.prints.length>260)W.prints.shift();if(sp>2)dust(2,.7);}}}}
   else{/* in flight: only gravity, and a little gas to steer with */
     if(W.hold>0){if(jumpDown||KEYS.Space){W.v[1]+=3.6*dt;W.v0=W.v[1];}else W.hold=0;W.hold-=dt;}
@@ -1836,7 +1838,7 @@ const MANS=[[2.2,2.6,.5],[-1.4,-2.2,-.42],[4,-1,.36],[-5,.4,.4],[0,4.6,-.45]];
 const manAt=i=>{const [x,z,w]=MANS[i],a=G.t*w+i*2;return near(PL.verne.d,x+cs(a)*1.9,z+sn(a)*1.9);};
 const MAN={name:'',skin:'#b9c86a',shirt:'#7a8f3a',sleeve:2,pants:'#5a6a2a',shoes:'#3a4a1a',bw:5,tall:2,hair:'none',hairCol:'#4a5a1a'};
 /* the turns on the Moon: idle ones when he stands about, the ones of the flight in a jump that lasts, and any at the press of a button */
-function moonAct(dt){const W=WK,A=ACT,c=cur(),long=W.air&&(WD&&WD.gas?W.r-W.g>3.6||A.asked||W.at%15<1.5:W.v[1]>.2||W.r-W.g>2.2)&&W.at>.35,busy=W.air?!long:!(W.still>1.1||A.asked),want=W.air?'up':'moon';if(W.show||W.ride||W.sit){A.e=null;A.line='';A.asked=W.antic=false;return;}
+function moonAct(dt){const W=WK,A=ACT,c=cur(),long=W.air&&(WD&&WD.gas?W.r-W.g>3.6||A.asked||W.at%15<1.5:W.v[1]>.2||W.r-W.g>2.2)&&W.at>.35,busy=W.air?!long:!(W.still>1.1||A.asked),want=W.air?'up':'moon';if(W.show||W.ride||W.sit||W.golf){A.e=null;A.line='';A.asked=W.antic=false;return;}
   if(W.antic){W.antic=false;if(!A.e){A.asked=true;A.gap=0;}}
   if(!A.e){A.line='';if(!A.key.startsWith(c.id+'walk')){A.key=c.id+'walk';A.bag=[];}if(busy){A.gap=W.air?0:.3;return;}if((A.gap-=dt)>0)return;
     const L=ANTICS[c.id][W.air?'fly':'idle'].filter(e=>e!==A.last&&(W.still>0||W.air||fits(e,'legs')));A.e=A.last=any(L);A.key=c.id+'walk'+(W.air?'up':'moon');A.line=A.e[1];A.t=0;A.k=0;A.ran=!W.still&&!W.air;}
@@ -1849,7 +1851,7 @@ function showM(R,F){const m=CAM.m,o=new Float32Array(16);for(let i=0;i<4;i++)for
 /* where the walker is, seen from a place, in the axes of that place */
 const eyed=d=>{const l=toView(d).map(v=>v*MR),A=axes(d),e=toMoon([-l[0],WK.r-l[1],-l[2]]);return[dot3(e,A),dot3(e,A.slice(3)),dot3(e,A.slice(6))];};
 function drawWalk(){const W=WK,ch=cur();if(W.res!==FL.res)walkInit();if(W.trip&&W.trip.ph==='space')return drawTrip();moonBuild(true);{const s=W.show;if(s&&s.f.own&&(s.p==='on'||s.p==='out'&&s.was==='on'&&!s.off))return s.f.own(s.p==='on'?s.t:s.f.dur);}
-  const t=FL.t-SHOW,high=Math.max(0,W.rc-MR-2),si=glide('si',W.sit&&!W.sit.off?1:0,DT),dist=glide('md',(W.sit&&!W.sit.off?(PORT?11.5:6.7):PORT?12.5:9.5)+(inVeh('lander')?(PORT?6:5):W.ride?1.5:0)+high*.45,DT),lift=(PORT?6.2:4.7)-(PORT?2.6:2)*si+high*.12,S=W.show&&W.show.p==='on'?W.show:null,k=Math.min(1,DT*(W.trip?14:W.air?5:7));W.rc=LOOK.cut?W.r:W.rc+(W.r-W.rc)*k;
+  const t=FL.t-SHOW,high=Math.max(0,W.rc-MR-2),si=glide('si',W.sit&&!W.sit.off?1:0,DT),dist=glide('md',(W.sit&&!W.sit.off?(PORT?11.5:6.7):W.golf&&!W.air?(PORT?10:7.5):PORT?12.5:9.5)+(inVeh('lander')?(PORT?6:5):W.ride?1.5:0)+high*.45,DT),lift=(PORT?6.2:4.7)-(PORT?2.6:2)*si+high*.12,S=W.show&&W.show.p==='on'?W.show:null,k=Math.min(1,DT*(W.trip?14:W.air?5:7));W.rc=LOOK.cut?W.r:W.rc+(W.r-W.rc)*k;
   let ex=sn(W.cam)*dist,ez=cs(W.cam)*dist,ey=W.rc+lift;{const d=unit([ex,ey,ez]),g=MR+moonH(toMoon(d))+1.3,l=Math.hypot(ex,ey,ez);if(l<g){ey+=g-l;}
     /* over a rim that would stand in the way */let u=0;for(const f of [.25,.45,.65,.85]){const p=[ex*f,W.rc+.5+(ey-W.rc-.5)*f,ez*f],n=Math.hypot(...p),q=MR+moonH(toMoon(p.map(v=>v/n)))+.3-n;if(q>0)u=Math.max(u,q/f);}ey+=glide('mu',Math.min(9,u),DT);}
   const lk=glide('lk',W.sky?1:0,DT);if(lk>.004){const d=[sn(W.cam)*5,W.rc+1.5,cs(W.cam)*5],n=Math.hypot(...d),g=MR+moonH(toMoon(d.map(v=>v/n)))+.7;if(n<g)d[1]+=g-n;ex+=(d[0]-ex)*lk;ey+=(d[1]-ey)*lk;ez+=(d[2]-ez)*lk;}
@@ -1871,18 +1873,18 @@ function drawWalk(){const W=WK,ch=cur();if(W.res!==FL.res)walkInit();if(W.trip&&
     if(see(PL.verne.d,44))W.men.forEach((m,i)=>{if(m>0)return;const d=manAt(i),w=MANS[i][2],a=G.t*w+i*2,h=.22*ab(sn(G.t*5+i));onMoon(d,()=>{const st={};for(const s of [-1,1])st[s]=[0,.12+.1*cs(G.t*5+s*1.57),.2*sn(G.t*5+s*1.57)];fig(MAN,{t:G.t+i,step:st,hand:{1:[.42,1.25,.25]}});bar([.42,.2,.28],[.42,2.3,.28],.025,'#8a5a2b');cap([.42,2.3,.28],[.42,2.55,.28],.07,.01,'#d8dce8');for(const s of [-1,1])cap([s*.08,1.9,0],[s*.2,2.2,-.05],.03,.015,'#b9c86a');},Math.atan2(-sn(a)*w,cs(a)*w),.85,h);});
     for(const b of W.bits)ball(b.p[0],b.p[1],b.p[2],b.r*Math.min(1,b.t*2.5),b.col,{e:.1});});
   /* his shadow lies on the slope below him: the way to see where he will come down */
-  {const h=(x,z)=>floorAt(toMoon(unit([x,W.g,z])),W.r)[0],gx=h(.4,0)-h(-.4,0),gz=h(0,.4)-h(0,-.4),a=W.r-W.g,s=(W.ride?1.5:.55)*(1+Math.min(1,a*.06));clear(clamp(.4-a*.012,.2,.4),()=>at(0,W.g+.05,0,()=>sol('disc',0,0,0,s,.012,s,'#15182c'),0,Math.atan(clamp(gz/.8,-1,1)),-Math.atan(clamp(gx/.8,-1,1))));}
+  {if(W.golf)W.g=MR+moonH(upNow());const h=(x,z)=>floorAt(toMoon(unit([x,W.g,z])),W.r)[0],gx=h(.4,0)-h(-.4,0),gz=h(0,.4)-h(0,-.4),a=W.r-W.g,s=(W.golf?.14:W.ride?1.5:.55)*(1+Math.min(1,a*.06));clear(clamp(.4-a*.012,.2,.4),()=>at(0,W.g+.05,0,()=>sol('disc',0,0,0,s,.012,s,'#15182c'),0,Math.atan(clamp(gz/.8,-1,1)),-Math.atan(clamp(gx/.8,-1,1))));}
   if(LUNCH){at(0,W.r-.17,0,()=>{eater(ch,bulk(ch,totals(ch).mf));bits();});if(WD&&WD.gas){const b=bulk(ch,totals(ch).mf);balloon(headY(null,ch)-headTop(ch)+(headBig(b)-1)*.3+b*.35);}flush();return;}
   if(S)under(stageAxes(),()=>SCENE[S.f.id](S.t,S));
   const Q=W.sit?pnGuest():walking()?acting():null,qk=W.sit?W.sit.k:ACT.k,R=W.run,st={},hd={},w=(ch.belly?.5:.33)+ch.bw*.008,F=W.air?1-ACT.k:0,ta=W.at;
   for(const s of [-1,1]){const a=W.ph+(s>0?0:3.1416);st[s]=[0,(.15+.15*cs(a))*R+F*(s>0?.24:.1),sn(a)*.36*R+F*(s>0?.22:-.2)];
     hd[s]=W.air?[s*(w+.2),1.38+.1*sn(ta*3+s),.12]:R>.08?[s*w,.86+.3*R+.08*R*sn(a+3.1416),.05+.3*R*sn(a+3.1416)]:null;}
   const O={t:G.t,step:st,hand:W.air||R>.08?hd:null};if(S){if(S.t>S.f.dur-2.5)O.pose='cheer';else O.hand={1:[.2,1.78,.24]};}else if(!W.moved&&t>1.5&&!Q)O.pose='cheer';if(!W.moved&&t>.7&&t<=1.5)O.hand={1:[.62,1.25,.2]};if(W.trip)O.b=tripBelly(W.trip);
-  const sq=W.sq>0?1-.12*sn(W.sq/.25*3.1416):1;at(0,W.r+.02+(W.sit?W.sit.y-.52*qk:0),0,()=>under([1,0,0,0,sq,0,0,0,1,0,0,0],()=>W.ride?0:perform(ch,O,Q,qk,0)),W.hd,.16*R+(W.air?.1*F:0)+.5*W.jet*Math.min(1,Math.hypot(W.jx,W.jz)),0);
+  const sq=W.sq>0?1-.12*sn(W.sq/.25*3.1416):1;at(0,W.r+.02+(W.sit?W.sit.y-.52*qk:0),0,()=>under([1,0,0,0,sq,0,0,0,1,0,0,0],()=>W.ride||W.golf?0:perform(ch,O,Q,qk,0)),W.hd,.16*R+(W.air?.1*F:0)+.5*W.jet*Math.min(1,Math.hypot(W.jx,W.jz)),0);
   if(WD&&WD.gas&&!(W.trip&&W.trip.ph==='up')){const m=W.trip&&W.trip.ph==='count'&&W.trip.meal;balloon(m?headY({mf:m.mf},ch)-headTop(ch):0);}if(W.ride)drawRide(ch);if(W.jet>.02)at(0,W.r+.86,0,()=>jet3(0,.8*W.jet,1.1),W.hd,.75*Math.min(1,Math.hypot(W.jx,W.jz)),0);flush();
   const p=onScreen(0,W.r+1.95,0);if(p)BUB=[p[0]-(PORT?7:8),p[1]+4,PORT?6:5.6,4,VW*DOCK.x-4];}
 /* over the moonwalk: how many places are found, the way to the next one, names, news */
-function walkWords(){const W=WK;if(W.show&&showWords())return;if(W.sky){skyWords(true);return;}if(W.sit&&!W.map){sitWords();return;}if(!W.trip&&!W.map&&W.moved&&W.fold&&W.newsT<=0&&!(W.ow>0))skyWords(false);const z=PORT?5:4.8,up=upNow(),left=PLACES.filter(p=>!SAVE.found.includes(p.id)),go=W.goal||[...left,...(WD?[]:FILMS.filter(f=>!known(f))),...(WD||quest()?[]:PARTS)].filter(p=>p.d).sort((a,b)=>arc(up,a.d)-arc(up,b.d))[0],C={al:'center'};
+function walkWords(){const W=WK;if(W.show&&showWords())return;if(W.sky){skyWords(true);return;}if(W.sit&&!W.map){sitWords();return;}if(W.golf){golfWords();return;}if(W.race){raceWords();return;}if(!W.trip&&!W.map&&W.moved&&W.fold&&W.newsT<=0&&!(W.ow>0))skyWords(false);const z=PORT?5:4.8,up=upNow(),left=PLACES.filter(p=>!SAVE.found.includes(p.id)),go=W.goal||[...left,...(WD?[]:FILMS.filter(f=>!known(f))),...(WD||quest()?[]:PARTS)].filter(p=>p.d).sort((a,b)=>arc(up,a.d)-arc(up,b.d))[0],C={al:'center'};
   const rc=Math.hypot(...CAM.e),e=unit(CAM.e);
   if(!W.trip&&(W.fold||G.state==='play'))for(const p of WD?PLACES:ALLP){if(!p.d||!known(p)||W.news===p&&W.newsT>.6)continue;const h=MR+moonH(p.d)+p.t,v=toView(p.d),a=Math.acos(clamp(dot3(v,e),-1,1)),far=arc(up,p.d);if(far>40||a>Math.acos(Math.min(1,MR/rc))+Math.acos(MR/Math.max(h,MR)))continue;const q=onScreen(v[0]*h,v[1]*h,v[2]*h);if(!q||q[0]<6||q[0]>VW-6||q[1]>VH*.85)continue;/* what towers over the picture has its name at the top edge */{const lo=PORT?74:q[0]<125?72:24;if(q[1]<lo){if(far>24)continue;q[1]=lo;}}if((W.newsT>0||W.ow>0||!W.moved)&&q[1]<(PORT?112:80))continue;
     const s=p.n,k=clamp(1.25-far/60,.7,1.1),w=txw(s,z*k,700)+7*k,x=clamp(q[0]-w/2,2,VW-w-2);glass(x,q[1]-9*k,w,8.6*k,3.6*k,.7);tx(s,x+w/2,q[1]-2.9*k,z*k,p.by?'#ff9ecb':'#ffffff',{al:'center',w:700});}
@@ -1902,8 +1904,8 @@ function walkWords(){const W=WK;if(W.show&&showWords())return;if(W.sky){skyWords
 function gasBar(){const W=WK,g=Math.round(W.gas*50)/50;if(W.gb!==g){W.gb=g;$('wfart').style.setProperty('--gas',g);}if(W.gas>.985)return;const p=onScreen(0,W.r+1,0);if(!p)return;const x=p[0]+(PORT?15:13),y=p[1]-11,h=22;
   glass(x,y,5,h,2.5,.8);const q=(h-2)*W.gas;ctx.fillStyle=W.gas<.25?'#ff7a7a':'#c9e86a';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x+1,y+h-1-q,3,q,Math.min(1.5,q/2));else ctx.rect(x+1,y+h-1-q,3,q);ctx.fill();tx('GAS',x+2.5,y+h+5.5,4,'#ffffff',{al:'center',w:700,ol:1});}
 let TOUCHY=!!(window.matchMedia&&matchMedia('(pointer: coarse)').matches);
-const moonKey0=k=>WK.map&&/^(Arrow.*|Key[WASDFM]|Space|Enter|Escape)$/.test(k)||/^(Arrow.*|Key[WASDEGFMQ]|Space|Enter)$/.test(k)||k==='Escape'&&(G.state==='result'||CARD||WK.trip||WK.show||WK.sit);
-function moonKey(k){if(WK.trip){if(/^(Space|Enter|KeyF)$/.test(k))tripGo();else if(k==='Escape')tripSkip();return true;}if(WK.map==='atlas'){atlasKey(k);return true;}if(WK.map){mapKey(k);return true;}if(k==='KeyM'){openAtlas();return true;}if(WK.show){if(k==='Escape'||k==='KeyF')endShow();return true;}if(CARD&&(k==='Escape'||k==='KeyF'||k==='Enter')){if(CARD.btn&&k!=='Escape')cardGo();else closeCard();return true;}if(k==='KeyF'){useIt();return true;}if(WK.sit&&k==='Escape'){pnStand();return true;}if(k==='KeyQ'||WK.sky&&(k==='Escape'||k==='Enter')){lookUp(!WK.sky);return true;}if(k==='Space'){WK.jb=.15;return true;}if(k==='KeyE'){WK.antic=true;return true;}if(/^(Arrow|Key[WASDG]$)/.test(k))return true;
+const moonKey0=k=>WK.map&&/^(Arrow.*|Key[WASDFM]|Space|Enter|Escape)$/.test(k)||/^(Arrow.*|Key[WASDEGFMQ]|Space|Enter)$/.test(k)||k==='Escape'&&(G.state==='result'||CARD||WK.trip||WK.show||WK.sit||WK.golf||WK.race);
+function moonKey(k){if(WK.trip){if(/^(Space|Enter|KeyF)$/.test(k))tripGo();else if(k==='Escape')tripSkip();return true;}if(WK.map==='atlas'){atlasKey(k);return true;}if(WK.map){mapKey(k);return true;}if(k==='KeyM'&&!WK.golf&&!WK.race){openAtlas();return true;}if(WK.show){if(k==='Escape'||k==='KeyF')endShow();return true;}if(CARD&&(k==='Escape'||k==='KeyF'||k==='Enter')){if(CARD.btn&&k!=='Escape')cardGo();else closeCard();return true;}if(k==='KeyF'){useIt();return true;}if(WK.sit&&k==='Escape'){pnStand();return true;}if((WK.golf||WK.race)&&/^(Escape|Key[QEM]|Enter|Arrow(Up|Down)|Key[WS])$/.test(k)){if(k==='Escape')gameOff();else if(/^(ArrowUp|KeyW)$/.test(k))golfClub(1);else if(/^(ArrowDown|KeyS)$/.test(k))golfClub(-1);return true;}if(k==='KeyQ'||WK.sky&&(k==='Escape'||k==='Enter')){lookUp(!WK.sky);return true;}if(k==='Space'){WK.jb=.15;return true;}if(k==='KeyE'){WK.antic=true;return true;}if(/^(Arrow|Key[WASDG]$)/.test(k))return true;
   if(k==='Escape'&&G.state==='result'){if(WK.fold)fold(false);else toPick();return true;}if(k==='Enter'){if(G.state==='result'&&!WK.fold)fold(true);WK.moved=true;return true;}return false;}
 
 /* ---------- fact cards, the use button and the film kiosks ----------
@@ -1916,7 +1918,7 @@ function card(o){CARD=o;WK.newsT=0;$('fname').textContent=o.n;$('fsub').textCont
   $('fgo').textContent=o.btn?o.btn[0]:'';$('fgo').classList.toggle('hide',!o.btn);$('fact').classList.remove('hide');$('fact').scrollTop=0;SFX.blip();}
 function closeCard(){CARD=null;$('fact').classList.add('hide');if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}
 function cardGo(){const b=CARD&&CARD.btn;closeCard();if(b)b[1]();}
-const placeCard=p=>card({n:p.n,facts:FACTS[p.id],at:p.d&&{d:p.d,r:p.f+2}});
+const placeCard=p=>card({n:p.n,facts:FACTS[p.id],at:p.d&&{d:p.d,r:p.f+2},btn:!WK.ride&&GAMES[p.id]?GAMES[p.id]():null});
 const filmCard=f=>card({n:f.n,sub:f.y+', BY '+f.by,facts:f.facts,at:{d:f.d,r:6.5},btn:[SAVE.films.includes(f.id)?'PLAY IT AGAIN':'PLAY THE SCENE',()=>startShow(f)]});
 const USES=[
   ()=>{if(WD)return null;const f=FILMS.find(f=>arc(upNow(),f.d)<4.2&&WK.r-MR<8);return f&&{l:'MOVIE',go:()=>filmCard(f)};},
@@ -1927,7 +1929,7 @@ function useIt(){if(CARD){closeCard();return;}if(WK.use)WK.use.go();}
 
 /* the film starts and ends behind a short darkness, so the Earth in the scene never has to turn back into the real one before our eyes */
 const DARK=.4;
-function startShow(f){const W=WK;if(W.show||W.air||!walking())return;closeCard();W.show={f:f,t:0,p:'in',c:{},cam:W.cam,q:W.q,r:W.r,quit:0};W.v=[0,0,0];W.newsT=W.lastT=0;W.moved=true;if(G.state==='result')fold(true);STICK.id=null;$('wstick').classList.remove('on');
+function startShow(f){const W=WK;if(W.show||W.air||W.golf||W.race||!walking())return;closeCard();W.show={f:f,t:0,p:'in',c:{},cam:W.cam,q:W.q,r:W.r,quit:0};W.v=[0,0,0];W.newsT=W.lastT=0;W.moved=true;if(G.state==='result')fold(true);STICK.id=null;$('wstick').classList.remove('on');
   /* the kiosk to his right, the scene in front of him */
   const v=toView(f.d);W.show.yaw=Math.atan2(-v[2],v[0]);$('wleave').textContent=f.skip||'LEAVE THE MOVIE';noise(.5,1800,.05,.05);beep(180,.3,'triangle',.06,160);}
 function endShow(){const s=WK.show;if(!s||s.p==='out')return;s.dk=s.p==='in'?s.t/DARK:0;s.was=s.p;s.p='out';s.t=0;}
@@ -2306,12 +2308,12 @@ function chartAt(g,P,x,y,R,z){paintLand(P);g.save();g.beginPath();g.arc(x,y,R+z*
   /* he himself, pointing where he looks */g.translate(x,y);g.rotate(Math.PI-WK.hd+WK.cam);const u=z*1.35;poly([[0,-u*1.35],[u,u],[0,u*.45],[-u,u]]);done('#ffffff');g.restore();return M;}
 const miniAt=()=>{const R=PORT?25:30;return[R+(PORT?6:7),VH-(PORT?9:7)-(WD?0:9)-R,R];};
 function miniMap(){chartTick(3);if(WK.map||WK.sky)return;const [x,y,R]=miniAt();if(!PIC)PIC=landPic(84);chartAt(ctx,PIC,x,y,R,WD?1.7:1.4);
-  if(!TOUCHY){glass(x+R*.78,y-R*.98,8,8,2.5);tx('M',x+R*.78+4,y-R*.98+5.9,5,'#ffffff',{al:'center',w:700});}
+  if(!TOUCHY&&!WK.race){glass(x+R*.78,y-R*.98,8,8,2.5);tx('M',x+R*.78+4,y-R*.98+5.9,5,'#ffffff',{al:'center',w:700});}
   /* the six parts of the launch pad: missing, with him, in place */
   if(!WD&&quest()){const Y=y+R+3;glass(x-R,Y,R*2,8,4);if(padDone())tx('LAUNCH PAD READY',x,Y+5.7,4.4,MARK.ok,{al:'center',w:700,max:R*2-6});else PARTS.forEach((p,i)=>{const X=x+(i-2.5)*R*.3,r=2.1;ctx.beginPath();ctx.moveTo(X,Y+4-r);ctx.lineTo(X+r,Y+4);ctx.lineTo(X,Y+4+r);ctx.lineTo(X-r,Y+4);ctx.closePath();if(inPad(p.id)||hasPart(p.id)){ctx.fillStyle=inPad(p.id)?MARK.ok:MARK.part;ctx.fill();}else{ctx.lineWidth=.7;ctx.strokeStyle='#8a94c8';ctx.stroke();}});}}
 const onMini=(cx,cy)=>{const b=wrap.getBoundingClientRect(),[x,y,R]=miniAt();return walking()&&!WK.sky&&!WK.map&&!WK.trip&&!WK.show&&(WK.fold||G.state==='play')&&Math.hypot((cx-b.left)/b.width*VW-x,(cy-b.top)/b.height*VH-y)<R+2;};
 let AROW=[],ASEL=-1;
-function openAtlas(){if(WK.map||WK.trip||WK.show||WK.sky)return;closeCard();WK.map='atlas';WK.moved=true;if(G.state==='result')fold(true);STICK.id=null;for(const k in KEYS)delete KEYS[k];jumpDown=fartDown=false;chartTick(CHH);SFX.blip();
+function openAtlas(){if(WK.map||WK.trip||WK.show||WK.sky||WK.golf||WK.race)return;closeCard();WK.map='atlas';WK.moved=true;if(G.state==='result')fold(true);STICK.id=null;for(const k in KEYS)delete KEYS[k];jumpDown=fartDown=false;chartTick(CHH);SFX.blip();
   $('aname').textContent=WD?'MAP OF '+WD.n:'MAP OF THE MOON';const L=$('alist'),up=upNow(),m=d=>Math.round(arc(up,d))+' M';L.textContent='';AROW=[];ASEL=-1;
   const part=(t,n)=>{const h=document.createElement('h4'),b=document.createElement('b'),g=document.createElement('div');h.append(t,b);b.textContent=n;g.className='agr';L.append(h,g);return g;},
     row=(g,o)=>{const b=document.createElement('button'),i=document.createElement('i'),e=document.createElement('span'),r=document.createElement('s');b.tabIndex=-1;i.className=o.sh||'';i.style.background=o.hol?'none':o.c;if(o.hol)i.style.border='calc(var(--u)*.6) solid '+o.c;e.textContent=o.n;r.textContent=o.r||'';b.append(i,e,r);if(o.un)b.className='un';g.append(b);if(o.p){const k=AROW.length;AROW.push({p:o.p,b:b,d:o.d,n:o.n});b.addEventListener('click',()=>pickRow(k));}};
@@ -2652,6 +2654,162 @@ function rideWords(){const W=WK,R=W.ride,C={al:'center',w:700,ol:1.4};if(!R&&W.m
   if(!R)return;if(R.k==='lander'){const p=onScreen(0,W.r-.5,0),s=Math.hypot(W.v[0],W.v[2]),d=-W.v[1];if(p&&W.air){tx((d<0?'UP ':'DOWN ')+ab(d).toFixed(1),p[0]-3,p[1]+8,6,d<3.6?'#c9e86a':'#ff9a9a',{al:'right',w:700,ol:1.4});tx('SIDE '+s.toFixed(1),p[0]+3,p[1]+8,6,s<3.2?'#c9e86a':'#ff9a9a',{al:'left',w:700,ol:1.4});}else if(p&&R.lastT>0)tx((R.last<.8?'LIKE A FEATHER! ':R.last<2?'NICE LANDING! ':'BUMPY! ')+R.last.toFixed(1)+' M/S',p[0],p[1]+9,6.4,'#ffd23f',C);}
   if(R.told>0&&W.newsT<=0){const a=R.k==='buggy'?[[TOUCHY?'DRAG TO DRIVE, JUMP TO HOP':'ARROWS TO DRIVE, SPACE TO HOP','#fff'],['STOP AND '+(TOUCHY?'TAP':'PRESS F TO')+' GET OUT','#c9e86a']]:[[TOUCHY?'HOLD FART TO CLIMB, DRAG TO TILT':'HOLD SPACE OR G TO CLIMB, ARROWS TO TILT','#fff'],[TOUCHY?'LET GO OF THE STICK, HOLD FART: IT BRAKES':'LET GO OF THE ARROWS, HOLD SPACE: IT BRAKES','#c9e86a'],['REAL: IN 1969 NASA HAD SUCH OPEN FLYERS STUDIED. THE BUGGY WON.','#aeb6dc']],w=Math.min(VW*.94,Math.max(...a.map(l=>txw(l[0],5.4)))+12),Y=VH-(PORT?108:42)-a.length*8;glass(VW/2-w/2,Y,w,a.length*8+4,4);a.forEach((l,i)=>tx(l[0],VW/2,Y+7.6+i*8,5.4,l[1],{al:'center',max:w-8}));}}
 
+/* ---------- mini games on the Moon: golf and the rover course ----------
+   Both are optional, and nothing of them shows before their place is found. GAMES puts a button on the card of a place; standing at the tee, or with the
+   buggy on the start line, the use button starts them too. Neither touches money or flight records.
+   Golf: WK.golf. The ball takes the place of the walker: WK.q, r and v are those of the ball, so the camera, gravity and roll3 are the same as for a jump, and
+   the golfer (gm: axes and place) stays behind. ph: aim, up (the bar moves while HIT is held), swing, fly, roll, rest, in, gone, card.
+   HOLES: where the flags are and par; GREENS (up at PLACES) keeps the land flat there; CLUBS: loft in degrees, fastest hit in m/s.
+   Records in SAVE.golf: rounds, best (fewest strokes), far (longest shot in metres).
+   The course: WK.race, driven in the buggy with the rules of the moonwalk. ROAD are its gates from start to finish, CONES, RAMPS, VENTS and WHEELS what lies in
+   between, all given by trk(gate, share of the way to the next, metres to the side). A ramp is ground (floorAt) only during the race. SAVE.rover: best time */
+if(!SAVE.golf)SAVE.golf={n:0,best:0,far:0};if(!SAVE.rover)SAVE.rover={n:0,best:0};
+const forw=()=>[-sn(WK.cam),0,-cs(WK.cam)],faceTo=d=>{const v=toView(d);WK.cam=Math.atan2(-v[0],-v[2]);};
+function gameOn(){const W=WK;closeCard();W.moved=true;W.v=[0,0,0];W.vs=W.jb=W.run=W.jet=0;W.air=W.sj=W.antic=false;W.newsT=W.lastT=0;if(G.state==='result')fold(true);STICK.id=null;STICK.x=STICK.y=0;$('wstick').classList.remove('on');ACT.e=null;ACT.line='';for(const k in KEYS)delete KEYS[k];jumpDown=fartDown=false;W.bits=[];LOOK.cut=1;}
+function putAt(d){const W=WK;W.q=axes(d);W.r=W.rc=W.g=MR+moonH(d);W.v=[0,0,0];W.vs=0;W.air=false;LOOK.cut=1;}
+
+const TEE=near(PL.a14.d,-2.7,.6),HOLES=GREENS.map((d,i)=>({d:d,par:[2,2,3][i]})),SHEP=37,MAXS=9,BR=.11,
+  CLUBS=[{n:'SPOON',a:25,v:3.6,m:[1,2,4]},{n:'IRON',a:45,v:6.5,m:[5,10,20,30]},{n:'DRIVER',a:32,v:10.6,m:[20,40,70,120],red:.93}];
+/* how far a ball flies on the bare ball, along the ground, and how hard to hit it for that */
+const carry=(c,p)=>{const v=c.v*p,q=v*v/(1.62*MR),a=c.a*TAU/360;return 2*MR*Math.atan2(q*sn(a)*cs(a),1-q*cs(a)*cs(a));};
+const force=(c,m)=>{let a=0,b=c.red||1;if(carry(c,b)<m)return 0;for(let i=0;i<24;i++){const k=(a+b)/2;if(carry(c,k)<m)a=k;else b=k;}return a;};
+const clubFor=m=>{const i=CLUBS.findIndex(c=>force(c,m*.95)>0&&force(c,m*.95)<.93);return i<0?2:i;};
+function golfStart(){if(WK.golf||WK.race||WK.sit||WK.ride||WK.show||WK.trip||WD)return;gameOn();WK.golf={h:0,n:0,sum:0,S:[],ph:'aim',t:0,far:0,tr:[],told:9,fast:1};$('wleave').textContent='LEAVE GOLF';golfTee(TEE);SFX.good();}
+/* he steps up to the ball, wherever it lies, and looks at the flag */
+function golfTee(d,puff){const W=WK,g=W.golf,H=HOLES[g.h];putAt(d);faceTo(H.d);/* not quite at the flag: aiming is up to him */W.cam+=(rnd()<.5?-1:1)*(.07+rnd()*.12);W.r+=BR;g.ph='aim';g.t=0;g.p=0;g.tr=[];g.from=d;g.kt=0;g.club=clubFor(arc(d,H.d));golfer();
+  if(puff){SFX.fart(false);const f=forw();for(let i=0;i<14;i++)moonBit([f[2]*.8+(rnd()-.5)*.5,.3+rnd()*1.2,-f[0]*.8+(rnd()-.5)*.5],[(rnd()-.5)*1.4,rnd()*.7,(rnd()-.5)*1.4],.16+rnd()*.12,.8,any(GAS),{gr:.5,g:0});}}
+function golfer(){const g=WK.golf,f=forw(),s=[f[2]*.78,0,-f[0]*.78],d=toMoon(unit([s[0],WK.r,s[2]])),X=toMoon(f),x=unit(X.map((v,i)=>v-d[i]*dot3(X,d)));g.gm=[...x,...d,...cross3(x,d),...d.map(v=>v*(MR+moonH(d)))];}
+function golfSay(n,l,c){Object.assign(WK.golf,{msg:n,ml:l||[],mc:c||'#ffd23f'});}
+function golfEnd(){const W=WK,g=W.golf;if(!g)return;W.golf=null;for(const k in KEYS)delete KEYS[k];jumpDown=false;putAt(TEE);W.cam=0;W.hd=.6;W.bits=[];W.jb=0;W.still=0;SFX.blip();}
+/* the slope of the ground at the ball, in the picture */
+function lean2(){const h=(x,z)=>moonH(toMoon(unit([x,WK.r,z])));return[(h(.3,0)-h(-.3,0))/.6,(h(0,.3)-h(0,-.3))/.6];}
+function golfTick(dt){const W=WK,g=W.golf,c=CLUBS[g.club],H=HOLES[g.h];g.t+=dt;W.jb=0;W.run=W.jet=0;W.still=0;W.antic=false;W.gas=1;W.air=g.ph==='fly';const hold=jumpDown||!!KEYS.Space||!!KEYS.Enter;
+  if(g.ph==='aim'||g.ph==='up'){let ix=(KEYS.ArrowRight||KEYS.KeyD?1:0)-(KEYS.ArrowLeft||KEYS.KeyA?1:0);if(STICK.id!==null&&ab(STICK.x)>.12)ix+=STICK.x*ab(STICK.x);
+    /* slowly at first, for the last degree */g.kt=ix?g.kt+dt:0;W.cam-=ix*dt*Math.min(1.3,.12+g.kt*.7);if(ix)golfer();
+    if(g.ph==='aim'){g.p=0;if(!hold)g.free=true;if(hold&&g.free&&g.t>.25){g.ph='up';g.k=0;g.free=false;}}
+    else{g.k+=dt*.7;g.p=g.k<1?g.k:Math.max(0,2-g.k);if(g.k>=2){g.ph='aim';g.free=false;}else if(!hold){if(g.p<.03){g.ph='aim';}else{g.ph='swing';g.t=0;noise(.2,1500,.06,.08);}}}return;}
+  if(g.ph==='swing'){if(g.t>=.16)golfHit(c);return;}
+  g.sw=Math.min(1,g.sw+dt*5);
+  if(g.ph==='fly'){g.fast=g.t>2.2?Math.min(3,g.fast+dt*2):1;for(let i=0,n=Math.ceil(g.fast*2);i<n&&g.ph==='fly';i++)golfFly(dt*g.fast/n);}
+  else if(g.ph==='roll')for(let i=0;i<2&&g.ph==='roll';i++)golfRoll(dt/2);
+  else if(g.ph==='gone'){W.r+=dt*26;const v=forw();roll3(v[0]*dt*9,v[2]*dt*9,0);if(g.t>4){g.n++;golfTee(g.from,true);golfSay('ONE MORE STROKE');}}
+  else if(g.ph==='rest'){if(g.t>2.4){if(g.n>=MAXS)golfNext(true);else{const d=upNow();golfTee(d,true);}}}
+  else if(g.ph==='in'){if(g.t>3)golfNext(false);}
+  else if(g.ph==='card'&&g.t>.8&&(g.t>14||hold&&g.free))golfEnd();
+  if(!hold)g.free=true;
+  if(g.ph==='fly'||g.ph==='roll'||g.ph==='gone'){const p=upNow().map(v=>v*W.r),l=g.tr[g.tr.length-1];if(!l||Math.hypot(...p.map((v,i)=>v-l[i]))>.7){g.tr.push(p);if(g.tr.length>70)g.tr.shift();}}}
+function golfHit(c){const W=WK,g=W.golf,f=forw(),a=c.a*TAU/360;golfer();g.last0=g.p;g.lc=g.club;g.n++;g.t=0;g.sw=0;g.msg='';g.tr=[];g.fast=1;g.b=0;g.told--;beep(1150,.05,'square',.07,-500);beep(260,.12,'triangle',.12,-120);dust(7,1);
+  if(c.red&&g.p>c.red){g.ph='gone';golfSay('THERE IT GOES',['TOO HARD. THAT ONE IS NOT COMING DOWN AGAIN.','ONE STROKE ON TOP FOR LITTERING IN SPACE.'],'#ff9a9a');SFX.fart(true);return;}
+  const v=c.v*g.p;W.v=[f[0]*v*cs(a),v*sn(a),f[2]*v*cs(a)];g.ph='fly';}
+const cupAt=()=>arc(upNow(),HOLES[WK.golf.h].d);
+function golfFly(dt){const W=WK,g=W.golf;W.v[1]-=MG*MR*MR/(W.r*W.r)*dt;roll3(W.v[0]*dt,W.v[2]*dt,W.v[1]*dt);const u=upNow();
+  for(const s of SOLID){if(s.id&&!built(s.id)||W.r-BR>=s.g||W.r<s.g-s.t-3)continue;const a=arc(u,s.d),w=s.r+BR;if(a>=w)continue;
+    /* on top it bounces off and away, at the side it comes back */
+    const v=toView(s.d),l=Math.hypot(v[0],v[2])||1,x=-v[0]/l,z=-v[2]/l;if(W.r-BR>s.g-.35&&W.v[1]<0){W.r=s.g+BR+.01;W.v[1]=Math.max(1,-W.v[1]*(s.b?.95:.5));W.v[0]+=x*.7;W.v[2]+=z*.7;}
+    else{const y=W.v[1];roll3(x*(w-a),z*(w-a),0);const q=W.v[0]*x+W.v[2]*z;if(q<0){W.v[0]-=x*q*1.6;W.v[2]-=z*q*1.6;}W.v[1]=y;}
+    beep(s.id==='good'?300:420,.12,s.id==='good'?'sawtooth':'square',.06,-140);if(s.id==='good')golfSay('OW!',['HE HAS HAD A HARD CENTURY.'],'#ff9a9a');break;}
+  const G0y=MR+moonH(upNow())+BR;if(W.r>G0y)return;W.r=G0y;const [sx,sz]=lean2(),n=unit([-sx,1,-sz]),q=dot3(W.v,n);g.b++;
+  if(q<0){const cup=cupAt()<2,e=cup?.12:.4,k=cup?.35:.66;W.v=W.v.map((v,i)=>(v-n[i]*q)*k-n[i]*q*e);if(-q>.5){dust(Math.min(9,2-q*2|0),.5);beep(170,.08,'sine',.08,-50);}if(-q*e<.42){g.ph='roll';g.rt=0;W.v[1]=0;}}}
+function golfRoll(dt){const W=WK,g=W.golf,H=HOLES[g.h];g.rt+=dt;const [sx,sz]=lean2();W.v[0]-=MG*sx*dt;W.v[2]-=MG*sz*dt;let a=cupAt();
+  /* the green is a shallow bowl: it takes what comes slowly */
+  if(a<2){const v=toView(H.d),l=Math.hypot(v[0],v[2])||1,k=1-Math.min(1,dt*1.6);W.v[0]=W.v[0]*k+v[0]/l*2.2*dt;W.v[2]=W.v[2]*k+v[2]/l*2.2*dt;}
+  const s=Math.hypot(W.v[0],W.v[2]),f=a<2?.2:1.5,k=Math.max(0,s-f*dt)/(s||1);W.v[0]*=k;W.v[2]*=k;W.v[1]=0;const r=W.r;roll3(W.v[0]*dt,W.v[2]*dt,0);W.v[1]=0;W.r=MR+moonH(upNow())+BR;
+  if(cupAt()<.32&&s<3.4){g.ph='in';g.t=0;golfDone();return;}
+  if(s*k<.06&&a>=2&&Math.hypot(sx,sz)<1||g.rt>7){golfFar();g.ph='rest';g.t=0;W.v=[0,0,0];if(!g.msg||g.msg==='ONE MORE STROKE'){const m=Math.round(g.last),b=m>SHEP;golfSay(m+' M',g.n>=MAXS?['THAT WILL DO. PICK IT UP.']:g.rec&&b?['YOUR LONGEST YET. ALAN SHEPARD, 1971: '+SHEP+' M']:b?['FURTHER THAN ALAN SHEPARD IN 1971: '+SHEP+' M']:[Math.round(cupAt())+' M TO GO'],'#ffffff');}}}
+/* how far it went, along the ground */
+function golfFar(){const g=WK.golf,S=SAVE.golf;g.last=arc(g.from,upNow());g.rec=g.last>S.far+.5;if(g.last>S.far){S.far=Math.round(g.last*10)/10;save();}}
+function golfDone(){const W=WK,g=W.golf,H=HOLES[g.h],k=g.n-H.par;golfFar();W.v=[0,0,0];SFX.clear();golfSay(g.n===1?'HOLE IN ONE!':k<=-2?'EAGLE!':k===-1?'BIRDIE!':k===0?'PAR!':k===1?'BOGEY!':'IN AT LAST!',[g.n+(g.n===1?' STROKE':' STROKES')+', PAR '+H.par]);
+  for(let i=0;i<34;i++)moonBit([(rnd()-.5)*.5,.3,(rnd()-.5)*.5],[(rnd()-.5)*3.4,2+rnd()*2.4,(rnd()-.5)*3.4],.05+rnd()*.04,2.6,any(['#ffd23f','#ff6b88','#4de1ff','#c9e86a','#ffffff']));}
+function golfNext(up){const g=WK.golf,H=HOLES[g.h];g.S.push(g.n);g.sum+=g.n;g.n=0;g.msg='';
+  if(g.h<HOLES.length-1){const d=up?near(H.d,.2,.2):H.d;g.h++;golfTee(d,true);return;}
+  const S=SAVE.golf,P=HOLES.reduce((a,h)=>a+h.par,0),k=g.sum-P;g.rec=!S.best||g.sum<S.best;S.n++;if(g.rec)S.best=g.sum;save();g.ph='card';g.t=0;g.free=false;SFX.unlock();
+  golfSay(g.sum+' STROKES',[HOLES.map((h,i)=>'HOLE '+(i+1)+': '+g.S[i]).join('   '),(k<0?-k+' UNDER PAR':k?k+' OVER PAR':'EXACTLY PAR')+(g.rec?'. YOUR BEST ROUND!':'. YOUR BEST: '+S.best),'YOUR LONGEST SHOT '+Math.round(S.far)+' M. SHEPARD, 1971: '+SHEP+' M']);}
+/* drawn in the coordinates of the Moon */
+function drawGolf(){const W=WK,g=W.golf,ch=cur(),p=upNow(),high=Math.max(0,W.r-MR-1);
+  HOLES.forEach((h,i)=>{if(i!==g.h&&g.ph!=='gone')return;onMoon(h.d,()=>{cyl(0,-.06,0,2,.1,'#58b04a');sol('hoop',0,.02,0,2.05,.3,2.05,'#3c8a34');cyl(0,.035,0,.34,.02,'#141a2c');bar([.0,0,0],[0,3.1,0],.035,'#ffffff');at(0,2.35,0,()=>{for(let k=0;k<5;k++)box(.14+k*.2,.06+.03*sn(G.t*5-k),0,.21,.62-k*.05,.04,'#ff6b88');sign3(i+1,.45,.16,.05,.075,'#ffffff');},Math.atan2(...(e=>[e[0],e[2]])(eyed(h.d))));});});
+  if(g.ph!=='in'){const r=BR*(1+Math.max(0,high)*.16+(g.ph==='gone'?3:0));ball(...p.map(v=>v*W.r),r,'#ffffff',{k:'orb',e:.45});}
+  g.tr.forEach((q,i)=>{const k=i/g.tr.length;clear(.55*k,()=>ball(...q,.05+.05*k*(1+high*.12),'#ffffff',{e:.6}));});
+  /* a dotted line shows where he aims */
+  if(g.ph==='aim'||g.ph==='up'){const f=forw(),A=(G.t*1.4)%1;for(let i=0;i<7;i++){const s=1+(i+A)*.8,d=toMoon(unit([f[0]*s,W.r,f[2]*s]));clear(.8*(1-(i+A)/7.2),()=>onMoon(d,()=>ball(0,.07,0,.07,'#ffd23f',{e:.7})));}}
+  under(g.gm,()=>{const t=g.t,back=-2.5,a=g.ph==='up'?back*Math.min(1,.15+g.p):g.ph==='swing'?back*(.15+g.p)*(1-smooth(0,.16,t)):g.ph==='aim'?.05*sn(G.t*2.2):2.5*(1-Math.pow(1-(g.sw||0),2)),z=.34+.0*a,H=[sn(a)*.5,1.27-cs(a)*.5,z],E=[sn(a)*1.27,Math.max(.05,1.3-1.25*cs(a)),z+.42*Math.max(.2,cs(a))];
+    const cheer=(g.ph==='in'||g.ph==='card')&&g.t>.3;fig(ch,cheer?{t:G.t,pose:'cheer'}:{t:G.t,look:g.sw&&g.ph!=='aim'&&g.ph!=='up'?.9:0,hand:{1:[H[0]+.05,H[1]+.05,H[2]],'-1':[H[0]-.05,H[1]-.05,H[2]]}});
+    if(!cheer){bar(H,E,.018,'#d8dce8');ball(...E,g.club===2?.11:.08,g.club===2?'#6a4a2a':'#c3cad8',{y:.8,x:g.club?1.2:1});}});}
+function golfWords(){const W=WK,g=W.golf,c=CLUBS[g.club],H=HOLES[g.h],C={al:'center',w:700},lime='#c9e86a',m=arc(upNow(),H.d),aim=g.ph==='aim'||g.ph==='up'||g.ph==='swing';
+  if(g.ph!=='card'){const w=PORT?84:92;glass(4,4,w,32,5);tx('HOLE '+(g.h+1)+' OF '+HOLES.length,9,13.5,5.4,'#ffd23f',{w:700});tx('PAR '+H.par,w-1,13.5,5,'#aeb6dc',{al:'right'});tx('STROKES',9,22,5,'#aeb6dc');tx(g.n,w-1,22.5,7,'#ffffff',{al:'right',w:700});tx('FLAG',9,31,5,'#aeb6dc');tx((m<10?m.toFixed(1):Math.round(m))+' M',w-1,31.5,7,lime,{al:'right',w:700});}
+  /* a name for the flag */if(g.ph!=='card'&&g.ph!=='in'){const h=MR+moonH(H.d)+3.5,v=toView(H.d),q=onScreen(v[0]*h,v[1]*h,v[2]*h);if(q&&v[1]>.6&&q[1]>40&&q[0]>10&&q[0]<VW-10)tx(Math.round(m)+' M',q[0],q[1],PORT?6:5.4,'#ffffff',{al:'center',w:700,ol:1.4});}
+  if(g.ph==='fly'){const h=W.r-MR-moonH(upNow());tx(Math.round(arc(g.from,upNow()))+' M FAR   '+Math.max(0,h).toFixed(h<10?1:0)+' M HIGH'+(g.fast>1.5?'   TIME X'+Math.round(g.fast):''),VW/2,VH*.8,PORT?6.4:6,'#ffffff',{al:'center',w:700,ol:1.4});}
+  if(g.msg)head(g.msg,PORT?70:22,PORT?17:19,g.mc,g.ml.length?g.ml.map((l,i)=>[l,i?'#aeb6dc':'#fff']):null);
+  if(g.ph==='card'&&g.t>.8)tx(TOUCHY?'TAP HIT TO GO ON':'SPACE TO GO ON',VW/2,(PORT?70:22)+50,5,lime,{al:'center',w:700,ol:1.2});
+  if(!aim)return;
+  /* the bar: how hard, with metres on it, and a flag where the flag is */
+  const w=PORT?128:176,x=PORT?8:VW/2-w/2-14,y=VH-(PORT?26:22),X=p=>x+6+(w-12)*p;glass(x,y-14,w,PORT?30:29,4);tx(c.n,x+6,y-6.6,5.2,'#ffffff',{w:700});ctx.fillStyle='rgba(255,255,255,.16)';ctx.fillRect(X(0),y,w-12,6);if(c.red){ctx.fillStyle='#c8404e';ctx.fillRect(X(c.red),y,(w-12)*(1-c.red),6);}
+  if(g.last0!=null&&g.lc===g.club){ctx.fillStyle='rgba(255,255,255,.45)';ctx.fillRect(X(g.last0)-.5,y-1,1,8);}
+  if(g.ph!=='aim'){ctx.fillStyle=c.red&&g.p>c.red?'#ff5f6d':lime;ctx.fillRect(X(0),y,(w-12)*g.p,6);}
+  for(const q of c.m){const p=force(c,q);if(!p)continue;ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(X(p)-.3,y+6,.6,1.6);tx(q,X(p),y+12,4,'#aeb6dc',{al:'center'});}
+  const F=force(c,m);if(F){const q=X(F);ctx.fillStyle='#ff6b88';ctx.fillRect(q-.5,y-8,1,14);ctx.beginPath();ctx.moveTo(q,y-8.5);ctx.lineTo(q+7,y-6);ctx.lineTo(q,y-3.5);ctx.fill();}
+  if(g.ph==='aim'&&g.told>7&&!g.msg){const L=TOUCHY?[['DRAG SIDEWAYS TO AIM','#fff'],['HOLD HIT, LET GO AT THE FLAG ON THE BAR',lime]]:[['LEFT AND RIGHT TO AIM, UP AND DOWN FOR ANOTHER CLUB','#fff'],['HOLD SPACE, LET GO AT THE FLAG ON THE BAR',lime]];head('HIT THE BALL!',PORT?70:22,PORT?17:19,'#ffd23f',L);}
+  else if(g.ph==='aim'&&g.msg==='ONE MORE STROKE'&&g.t>2)g.msg='';}
+function golfClub(k){const g=WK.golf;if(g&&g.ph==='aim'){g.club=(g.club+k+3)%3;SFX.blip();}}
+
+/* the way from gate to gate; [latitude, longitude] */
+const ROAD=[[36,70],[43,80],[47,104],[42,116],[41,130],[34,138],[28,128],[31,98],[29,86],[33,76]].map(a=>({d:dirOf(...a)})),GW=2.7;
+const along3=(d,to)=>{const k=dot3(d,to),F=unit(to.map((v,i)=>v-d[i]*k));return{d:d,F:F,X:cross3(d,F)};};
+ROAD.forEach((g,i)=>{const a=ROAD[i-1],b=ROAD[i+1],F=a&&b?unit(along3(g.d,b.d).F.map((v,k)=>v-along3(g.d,a.d).F[k])):a?along3(g.d,a.d).F.map(v=>-v):along3(g.d,b.d).F;g.F=F;g.X=cross3(g.d,F);});
+/* a place on the road from gate i to the next: f from 0 to 1, x metres to the side; F points along the road */
+const trk=(i,f,x)=>{const a=ROAD[i].d,b=ROAD[i+1].d,d=unit(a.map((v,k)=>v+(b[k]-v)*f)),o=along3(d,b);return x?along3(unit(d.map((v,k)=>v*MR+o.X[k]*x)),b):o;};
+const inFr=(o,u)=>[dot3(u,o.X)*MR,dot3(u,o.F)*MR],onFr=(o,fn,up)=>under([...o.X,...o.d,...o.F,...o.d.map(v=>v*(MR+moonH(o.d)+(up||0)))],fn);
+const CONES=[[2,.3,.9],[2,.5,-.9],[2,.7,.9],[3,.35,0],[3,.7,-1.2],[3,.7,1.2],[7,.4,-.8],[7,.7,.8],[8,.4,.8],[8,.65,-.8],[4,.5,0]].map(a=>({o:trk(...a)})),
+  RAMPS=[Object.assign(trk(6,.2,0),{L:4.4,h:.55,w:1.9})],RINGS=[Object.assign(trk(6,.56,0),{up:2.1})],
+  VENTS=[[1,.45,0,0],[1,.7,-1.3,.9],[1,.7,1.3,1.8]].map(a=>Object.assign(trk(a[0],a[1],a[2]),{s:a[3]})),WHEELS=[[5,.35,0],[5,.7,2]].map(a=>({o:trk(a[0],a[1],0),s:a[2]})),
+  MEDAL=[[16,'GOLD','#ffd23f'],[20,'SILVER','#dfe5f0'],[28,'BRONZE','#e9a05a']];
+const ventOn=v=>(G.t+v.s)%2.7<.75,wheelX=w=>4.6*sn(G.t*.95+w.s),ringUp=r=>MR+moonH(r.d)+r.up;
+const rampAt=(d,r)=>{for(const o of RAMPS){const [x,z]=inFr(o,d);if(dot3(d,o.d)>.9&&ab(x)<o.w&&z>0&&z<o.L)return o.h*z/o.L;}return 0;};
+function raceStart(){const W=WK;if(W.race||W.golf||W.sit||W.show||W.trip||WD||W.ride&&W.ride.k!=='buggy')return;gameOn();const v=VEH.buggy,o=ROAD[0];v.off=0;v.told=0;W.ride=v;putAt(near3(o,0,-2.2));faceTo(unit(o.d.map((q,i)=>q*MR+o.F[i]*3)));W.hd=W.cam+3.1416;W.gas=1;
+  W.race={ph:'ready',t:0,pen:0,i:1,miss:0,top:0,hit:{},c:4,msg:'',mt:0,cool:0,ring:false};$('wleave').textContent='LEAVE THE COURSE';}
+const near3=(o,x,z)=>unit(o.d.map((v,i)=>v*MR+o.X[i]*x+o.F[i]*z));
+function raceEnd(){const W=WK;if(!W.race)return;W.race=null;if(W.ride)W.ride.told=4;SFX.blip();}
+function raceSay(s,c){Object.assign(WK.race,{msg:s,mc:c||'#ff9a9a',mt:1.5});}
+/* gives back whether he may drive yet */
+function raceTick(dt){const W=WK,R=W.race,u=upNow(),alt=W.r-W.g;R.mt-=dt;R.cool-=dt;if(!W.ride){W.race=null;return true;}
+  if(R.ph==='ready'){R.t+=dt;const c=3-Math.floor(R.t);if(c!==R.c&&c>0){R.c=c;beep(440,.12,'square',.06);}if(R.t>=3){R.ph='go';R.t=0;beep(880,.3,'square',.07);SFX.fart(false);return true;}W.jb=0;return false;}
+  if(R.ph==='done'){R.t2+=dt;if(R.t2>9)raceEnd();return true;}
+  R.t+=dt;R.top=Math.max(R.top,Math.hypot(W.v[0],W.v[2]));
+  /* the next gate, or the one after it: then one was missed */
+  for(const k of [0,1]){const i=R.i+k,g=ROAD[i];if(!g||dot3(u,g.d)<.9)continue;const [x,z]=inFr(g,u);if(ab(x)>GW||ab(z)>.9||alt>4)continue;if(k){R.pen+=5;R.miss++;raceSay('GATE MISSED: +5 S');SFX.nope();SFX.nope();}else{beep(660+i*50,.08,'square',.05);beep(990+i*50,.1,'square',.05,0,.06);}R.i=i+1;
+    if(R.i>=ROAD.length){raceDone();return true;}break;}
+  if(alt<.75)CONES.forEach((c,i)=>{if(R.hit[i]!=null||arc(u,c.o.d)>1.05)return;R.hit[i]=G.t;c.go=toMoon(unit([W.v[0]+(rnd()-.5),.01,W.v[2]+(rnd()-.5)]));R.pen+=1;raceSay('CONE: +1 S');beep(300,.09,'square',.06,-120);});
+  if(!R.ring)for(const r of RINGS)if(arc(u,r.d)<2&&ab(W.r+.9-ringUp(r))<1.8){R.ring=true;R.pen-=3;raceSay('THROUGH THE RING: -3 S','#c9e86a');SFX.good();}
+  if(R.cool>0)return true;
+  for(const v of VENTS)if(ventOn(v)&&alt<.7&&arc(u,v.d)<1.15){R.cool=1;W.v[1]=1.9;W.air=true;W.at=0;W.hold=0;W.top=W.r0=W.r;W.v0=0;W.trav=0;SFX.fart(true);raceSay('THE MOON FARTED','#c9e86a');}
+  for(const w of WHEELS){const [x,z]=inFr(w.o,u);if(dot3(u,w.o.d)>.9&&ab(x-wheelX(w))<1.5&&ab(z)<1.05&&alt<1.5){R.cool=1.6;R.pen+=2;raceSay('CHEESED: +2 S');SFX.hit();G.shake=.3;const b=toView(near3(w.o,wheelX(w),0)),l=Math.hypot(b[0],b[2])||1;W.v[0]=-b[0]/l*4;W.v[2]=-b[2]/l*4;W.v[1]=1;W.air=true;W.at=0;W.hold=0;W.top=W.r0=W.r;W.v0=0;W.trav=0;}}
+  return true;}
+/* on the course only the end of the ramp lifts him off the ground, not every bump: at this speed he would hardly ever touch it */
+function raceLip(){const R=WK.race,h=rampAt(upNow()),o=R.rp||0;R.rp=h;return o>.35&&!h;}
+function raceDone(){const R=WK.race,S=SAVE.rover;R.ph='done';R.t2=0;R.end=Math.round((R.t+R.pen)*10)/10;R.rec=!S.best||R.end<S.best;R.old=S.best;S.n++;if(R.rec)S.best=R.end;save();R.med=MEDAL.find(m=>R.end<=m[0]);SFX.clear();
+  for(let i=0;i<40;i++)moonBit([(rnd()-.5)*2,1.5,(rnd()-.5)*2],[WK.v[0]*.6+(rnd()-.5)*4,2+rnd()*2.5,WK.v[2]*.6+(rnd()-.5)*4],.05+rnd()*.05,2.6,any(['#ffd23f','#ff6b88','#4de1ff','#c9e86a','#ffffff']));}
+function drawRace(see){const R=WK.race,arch=(o,s,c)=>onFr(o,()=>{for(const k of [-1,1]){cyl(k*GW,-.2,0,.14,3.3,'#eef0f6');cyl(k*GW,.6,0,.15,.4,c);cyl(k*GW,1.6,0,.15,.4,c);}box(0,2.75,0,GW*2+.5,.75,.16,c);at(0,0,0,()=>sign3(s,0,2.87,.11,.1,'#ffffff'),3.1416);sign3(s,0,2.87,.11,.1,'#ffffff');});
+  if(!R){if(SAVE.found.includes('a17')&&see(ROAD[0].d))arch(ROAD[0],'START','#e9853a');return;}
+  ROAD.forEach((g,i)=>{if(!see(g.d,44))return;if(!i||i===ROAD.length-1)return arch(g,i?'FINISH':'START',i&&R.i===i?'#d8a400':'#e9853a');const n=R.i===i,c=i<R.i?'#5f6b8a':n?'#ffb400':'#4f83c4';
+    onFr(g,()=>{for(const k of [-1,1]){cyl(k*GW,-.2,0,.1,2.5,'#eef0f6');box(k*GW,1.35,0,.12,.8,.75,c,1,n?.35:0);ball(k*GW,2.4,0,n?.2+.04*sn(G.t*8):.14,c,{e:n?.8:.1});}at(-GW,2.75,0,()=>sign3(i,0,0,0,.11,n?'#ffd23f':'#ffffff',.4),3.1416);});});
+  CONES.forEach((c,i)=>{if(!see(c.o.d))return;const t=R.hit[i]!=null?G.t-R.hit[i]:-1,up=t<0?0:Math.max(0,2.6*t-.81*t*t),s=t<0?0:Math.min(t,3.2)*3.4,d=t<0?c.o.d:unit(c.o.d.map((v,k)=>v*MR+c.go[k]*s));if(t>5)return;onMoon(d,()=>at(0,.25,0,()=>{box(0,-.25,0,.62,.07,.62,'#e9693a');cap([0,-.2,0],[0,.62,0],.25,.05,'#ff7a35');cyl(0,.05,0,.2,.16,'#ffffff',.8);},0,up>0?t*7:t<0?0:1.5),0,1.1,up);});
+  for(const o of RAMPS)if(see(o.d))onFr(o,()=>{const a=Math.atan2(o.h,o.L),l=Math.hypot(o.h,o.L);at(0,0,0,()=>{box(0,-.34,l/2,o.w*2,.36,l,'#8a90a4');for(let i=0;i<4;i++)box(0,.02,.5+i*1.05,o.w*1.7,.02,.42,i%2?'#ffd23f':'#ff7a35',1,.2);},0,-a);});
+  for(const r of RINGS)if(see(r.d,44))onFr(r,()=>{const N=18,c=R.ring?'#c9e86a':'#ffd23f';for(let i=0;i<N;i++){const p=k=>[cs(k/N*TAU)*2,r.up+sn(k/N*TAU)*2+.1,0];cap(p(i),p(i+1),.12,.12,i%2?c:'#ffffff',1,.4);}for(const k of [-1,1])bar([k*2,-.2,0],[k*2,r.up,0],.05,'#c3cad8');});
+  for(const v of VENTS)if(see(v.d))onFr(v,()=>{cyl(0,-.1,0,.85,.24,'#7a7f94',.6);cyl(0,.1,0,.42,.06,'#5a7a1c');const f=(G.t+v.s)%2.7;if(f<1.1)for(let i=0;i<9;i++){const q=(f*1.5+i/9)%1;clear(.8*(1-q)*smooth(1.1,.7,f),()=>ball(.3*sn(i*7+f*3)*(1+q*2),.2+q*3.2,.3*cs(i*5)*(1+q*2),.2+q*.5,GAS[i%GAS.length],{e:.15}));}else if(f>2.2)for(let i=0;i<3;i++)ball(.2*sn(i*2+G.t*9),.25+.1*ab(sn(G.t*14+i)),.2*cs(i*2),.12,GAS[i%GAS.length]);});
+  for(const w of WHEELS)if(see(w.o.d))onFr(w.o,()=>{const x=wheelX(w);at(x,1,0,()=>{at(0,0,-.35,()=>{cyl(0,0,0,1,.7,'#ffc83c');cyl(0,-.01,0,.9,.72,'#ffe08a');for(let i=0;i<5;i++)cyl(cs(i*1.3)*.55,-.02,sn(i*1.3)*.55,.14,.74,'#d9971e');},0,1.5708);},0,0,-x);});}
+function raceWords(){const W=WK,R=W.race,lime='#c9e86a',w=PORT?84:92,f=v=>v.toFixed(1)+' S';if(R.ph==='done'){const L=[[f(R.t)+(R.pen?(R.pen>0?' PLUS ':' MINUS ')+Math.abs(R.pen)+' S MAKES '+f(R.end):', NOTHING ADDED'),'#fff'],[R.rec?(R.old?'YOUR BEST YET! BEFORE: '+f(R.old):'YOUR FIRST TIME ROUND'):'YOUR BEST: '+f(SAVE.rover.best),lime],['TOP SPEED '+Math.round(R.top*3.6)+' KM/H. THE REAL ONE, 1972: 18 KM/H','#aeb6dc']];{const n=R.med?MEDAL[MEDAL.indexOf(R.med)-1]:MEDAL[2];if(n)L.push(['NEXT MEDAL: '+n[1]+' AT '+f(n[0]),'#ffd23f']);}head(R.med?R.med[1]+' MEDAL!':'FINISHED!',PORT?70:22,PORT?17:19,R.med?R.med[2]:'#ffffff',L);return;}
+  miniMap();{const [x,y,r]=miniAt();for(const k of [1,0]){const g=ROAD[R.i+k];if(!g)continue;const c=chartXY(g.d);ctx.fillStyle=k?'#8fb4ff':'#ffd23f';ctx.strokeStyle='#0d112a';ctx.lineWidth=.8;ctx.beginPath();ctx.arc(x+c[0]*r,y+c[1]*r,k?1.4:2.2,0,TAU);ctx.fill();ctx.stroke();}}
+  glass(4,4,w,32,5);tx('TIME',9,14,5,'#aeb6dc');tx(R.ph==='ready'?'0.0':(R.t+R.pen).toFixed(1),w-1,15,9,'#ffd23f',{al:'right',w:700});const g=ROAD[R.i],v=toView(g.d),a=Math.atan2(v[0],-v[2])+W.cam;ctx.save();ctx.translate(12,27);ctx.rotate(a);ctx.fillStyle=lime;ctx.beginPath();ctx.moveTo(0,-5.5);ctx.lineTo(4.4,4.4);ctx.lineTo(0,2);ctx.lineTo(-4.4,4.4);ctx.fill();ctx.restore();
+  tx(R.i===ROAD.length-1?'FINISH':'GATE '+R.i+' OF '+(ROAD.length-1),20,29.4,5,'#ffffff',{max:w-44});tx(Math.round(arc(upNow(),g.d))+' M',w-1,29.6,6,lime,{al:'right',w:700});gasBar();
+  if(R.ph==='ready')head(String(Math.max(1,3-Math.floor(R.t))),PORT?74:27,PORT?26:28,'#ffd23f',TOUCHY?[['DRAG TO DRIVE. FOLLOW THE YELLOW GATES','#fff'],['MISSED GATE +5 S, CHEESE +2 S, CONE +1 S',lime],['HOLD FART FOR SPEED','#aeb6dc']]:[['ARROWS TO DRIVE. FOLLOW THE YELLOW GATES','#fff'],['MISSED GATE +5 S, CHEESE +2 S, CONE +1 S',lime],['HOLD G TO FART FOR SPEED, SPACE TO HOP','#aeb6dc']]);
+  else if(R.t<.9)head('GO!',PORT?74:27,PORT?26:28,lime);else if(R.mt>0)head(R.msg,PORT?74:27,PORT?13:14,R.mc);}
+
+const GAMES={a14:()=>['PLAY GOLF',golfStart],a17:()=>['DRIVE THE COURSE',raceStart]};
+/* true when Escape belonged to a game */
+function gameOff(){if(WK.golf)golfEnd();else if(WK.race)raceEnd();else return false;return true;}
+function drawGames(see){if(WK.golf)drawGolf();else if(SAVE.found.includes('a14')&&see(TEE))onMoon(TEE,()=>{cyl(0,-.05,0,.5,.08,'#58b04a');ball(0,.13,0,.09,'#ffffff',{k:'orb',e:.2});at(-.9,0,-.5,()=>plank('TEE|OFF',.7,'#ffffff','#2f7a34',.035),.25,0,0,1.3);});drawRace(see);}
+USES.unshift(()=>{const W=WK;if(WD||W.sit||W.sky||W.map||W.trip)return null;if(W.golf)return W.golf.ph==='aim'?{l:'CLUB',go:()=>golfClub(1)}:{l:'',go(){}};if(W.race)return W.race.ph==='done'&&W.race.t2>1?{l:'AGAIN',go:()=>{W.race=null;raceStart();}}:{l:'',go(){}};
+  if(W.air)return null;const u=upNow();if(!W.ride&&SAVE.found.includes('a14')&&arc(u,TEE)<1.7)return{l:'GOLF',go:golfStart};if(inVeh('buggy')&&SAVE.found.includes('a17')&&arc(u,ROAD[0].d)<3)return{l:'RACE',go:raceStart};return null;});
+
 /* ---------- the creatures of the Moon ----------
    mouse, penguin and the rest are drawn afresh every frame from the clock G.t, each on a round of its own. critters is called by drawWalk
    in the coordinates of the Moon */
@@ -2699,7 +2857,7 @@ function nextDoor(){const D=PL.home.d,H=moonH(D);onMoon(near(D,-4.5,1),ufo,0,1,1
 /* the sunbather sips something green and wiggles the toes */
 const TANNED=Object.assign({},LITTLE,{glasses:'shades'});
 function sunbather(){onMoon(PL.peak.d,()=>at(0,.32,.05,()=>{const t=G.t%8,a={arm:{},held:{},foot:{},knee:{},ps:1.1},sip=smooth(1,1.7,t)*(1-smooth(3.6,4.2,t));hand(a,-1,[.12,-.42,.12]);hand(a,1,[.12-.1*sip,-.3+.42*sip,.3-.08*sip],()=>cup('#c9e86a'));a.mouth=sip>.9?.35:0;a.smile=t>4.4&&t<6.4;a.nod=-.16*sip;for(const s of [-1,1])a.foot[s]=[0,.05*ab(sn(G.t*2.4+s*.9)),0];perform(TANNED,{pose:'sit',t:G.t},a,1);},0,-.25,0,.8));}
-function critters(see){if(see(PL.ice.d))penguin();if(see(PL.peak.d))sunbather();if(see(PL.home.d,38))nextDoor();if(see(PL.cheese.d))mice();drawPicnic(see);}
+function critters(see){if(see(PL.ice.d))penguin();if(see(PL.peak.d))sunbather();if(see(PL.home.d,38))nextDoor();if(see(PL.cheese.d))mice();drawPicnic(see);drawGames(see);}
 
 /* ---------- the picnic ----------
    Aunt Ottilie, who has run out of cheese, and Pickle the goose come to the Moon in a teapot. PNF is their trip, shown like a film the first
@@ -2982,7 +3140,7 @@ function labels(){if(!gl)return;if(FL.ph==='count'||FL.ph==='dud')return tags();
 function hud(){const ph=FL.ph,gold='#ffd23f',lime='#c9e86a';
   glass(4,4,PORT?80:86,46,5);tx('ALTITUDE',9,12,4.6,'#aeb6dc');tx(fmtAlt(FL.h),9,24.5,12.5,'#fff',{w:700,max:PORT?71:77});tx('SPEED',9,33,4.6,'#aeb6dc');tx(fmtV(FL.v),PORT?79:85,33,6.6,gold,{al:'right'});
   const fu=ph==='count'||ph==='dud'?1:FL.fuel,bw=PORT?70:76;ctx.fillStyle='rgba(255,255,255,.16)';ctx.fillRect(9,43,bw,2.6);ctx.fillStyle=fu<.2?'#ff7a7a':lime;ctx.fillRect(9,43,bw*fu,2.6);tx('FOOD LEFT',9,40.6,4.6,'#aeb6dc');tx(Math.round(fu*100)+'%',PORT?79:85,40.6,4.6,lime,{al:'right'});}
-function draw(){const k=cv.width/VW;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(k,0,0,k,0,0);const play=G.state==='play',ph=FL.ph;dock();{const w=walking();if(w!==WK.ui){WK.ui=w;$('moonui').classList.toggle('hide',!w);if(!w)STICK.id=null;}$('wtop').classList.toggle('hide',G.state!=='result'||!!(WK.show||WK.trip));$('wleave').classList.toggle('hide',!WK.show);{const k=!!WK.sky;if(k!==WK.uk){WK.uk=k;$('moonui').classList.toggle('sky',k);$('wsky').textContent=k?'BACK':'SKY';}const q=!!WK.sit;if(q!==WK.us){WK.us=q;$('moonui').classList.toggle('sit',q);$('wjump').textContent=q?'SNAP!':'JUMP';}}$('wsky').classList.toggle('hide',!!(WD&&(!WD.stars||WD.gas)));tripUI();$('wpad').classList.toggle('hide',!!(WK.show||WK.trip));if(CARD&&!w)closeCard();}
+function draw(){const k=cv.width/VW;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(k,0,0,k,0,0);const play=G.state==='play',ph=FL.ph;dock();{const w=walking();if(w!==WK.ui){WK.ui=w;$('moonui').classList.toggle('hide',!w);if(!w)STICK.id=null;}$('wtop').classList.toggle('hide',G.state!=='result'||!!(WK.show||WK.trip));$('wleave').classList.toggle('hide',!WK.show&&!WK.golf&&!WK.race);{const k=!!WK.sky;if(k!==WK.uk){WK.uk=k;$('moonui').classList.toggle('sky',k);$('wsky').textContent=k?'BACK':'SKY';}const q=WK.sit?'sit':WK.golf?'golf':WK.race?'race':'';if(q!==WK.us){WK.us=q;for(const c of ['sit','golf','race'])$('moonui').classList.toggle(c,q===c);$('wjump').textContent=q==='sit'?'SNAP!':q==='golf'?'HIT':q==='race'?'HOP':'JUMP';}}$('wsky').classList.toggle('hide',!!(WD&&(!WD.stars||WD.gas)));tripUI();$('wpad').classList.toggle('hide',!!(WK.show||WK.trip));if(CARD&&!w)closeCard();}
   if(gl&&!gl.isContextLost()){gl.viewport(0,0,gc.width,gc.height);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const far=play||G.state==='result';/* the panel comes up over the place one got to */if(LD.on)ldDraw();else if(far&&ph==='orbit')drawOrbit();else if(far&&ph==='moon')drawMoonHit();else if(LUNCH)drawWalk();else drawScene();}
   else if(!gl)tx('THIS BROWSER CANNOT SHOW THE 3D PICTURE (WEBGL 2 IS OFF)',VW/2,VH-6,5,'#ff9a9a',{al:'center',max:VW*.9});
   if(LD.on){ldWords();return;}
@@ -3179,7 +3337,7 @@ addEventListener('keyup',e=>{delete KEYS[e.code];});addEventListener('blur',()=>
   U.addEventListener('pointerdown',e=>{if(e.target.closest('button')||STICK.id!==null)return;STICK.tap=onMini(e.clientX,e.clientY)?performance.now():0;audioInit();TOUCHY=e.pointerType!=='mouse';const b=wrap.getBoundingClientRect();Object.assign(STICK,{id:e.pointerId,x0:e.clientX,y0:e.clientY,x:0,y:0,lx:e.clientX,ly:e.clientY,dx:0,dy:0});try{U.setPointerCapture(e.pointerId);}catch(_){}K.style.left=e.clientX-b.left+'px';K.style.top=e.clientY-b.top+'px';K.firstElementChild.style.transform='';K.classList.toggle('on',!WK.sky);});
   U.addEventListener('pointermove',e=>{if(e.pointerId!==STICK.id)return;STICK.dx+=e.clientX-STICK.lx;STICK.dy+=e.clientY-STICK.ly;STICK.lx=e.clientX;STICK.ly=e.clientY;const r=K.offsetWidth/2;let x=(e.clientX-STICK.x0)/r,y=(e.clientY-STICK.y0)/r;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l;}STICK.x=x;STICK.y=-y;K.firstElementChild.style.transform='translate('+x*r+'px,'+y*r+'px)';});
   U.addEventListener('pointerup',stop);U.addEventListener('pointercancel',stop);
-  tap('wjump',()=>{jumpDown=true;WK.jb=.15;},()=>{jumpDown=false;});tap('wuse',()=>useIt());$('wleave').addEventListener('click',()=>{endShow();$('wleave').blur();});$('fclose').addEventListener('click',closeCard);$('fgo').addEventListener('click',()=>{audioInit();cardGo();});tap('tgo',()=>tripGo());tap('tskip',()=>tripSkip());tap('wfart',()=>{fartDown=true;},()=>{fartDown=false;});tap('wact',()=>{WK.antic=true;WK.moved=true;if(G.state==='result')fold(true);});
+  tap('wjump',()=>{jumpDown=true;WK.jb=.15;},()=>{jumpDown=false;});tap('wuse',()=>useIt());$('wleave').addEventListener('click',()=>{if(!gameOff())endShow();$('wleave').blur();});$('fclose').addEventListener('click',closeCard);$('fgo').addEventListener('click',()=>{audioInit();cardGo();});tap('tgo',()=>tripGo());tap('tskip',()=>tripSkip());tap('wfart',()=>{fartDown=true;},()=>{fartDown=false;});tap('wact',()=>{WK.antic=true;WK.moved=true;if(G.state==='result')fold(true);});
   $('wsky').addEventListener('click',()=>{audioInit();lookUp(!WK.sky);$('wsky').blur();});$('wres').addEventListener('click',()=>{fold(false);$('wres').blur();});$('wagain').addEventListener('click',()=>{audioInit();toKitchen();});$('explore').addEventListener('click',()=>{audioInit();WK.moved=true;fold(true);$('explore').blur();});}
 const wrap=$('wrap');
 function fit(){PORT=innerHeight>innerWidth*1.15;document.body.classList.toggle('port',PORT);
