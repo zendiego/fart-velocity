@@ -701,11 +701,12 @@ function update(dt){G.t+=dt;if(G.shake>0)G.shake-=dt;if(G.flash>0)G.flash-=dt;
         else{p.down=true;p.rot=Math.round(p.rot/3.1416)*3.1416+1.5708;if(p.k==='head'){p.rot=-.35;p.y=.14;}}}}
     if(FL.t>FL.Tl)finish();return;}
   if(FL.ph==='orbit'){FL.ang+=dt*2.1;const p=orbitAt(FL.ang);for(let k=0;k<2;k++)FL.puffs.push({x:p[0],y:p[1],z:p[2],vx:(rnd()-.5)*.3,vy:(rnd()-.5)*.3,vz:(rnd()-.5)*.3,r:.07+rnd()*.05,gr:.1,t:1.1,t0:1.1,col:GAS[(rnd()*5)|0],g:0});if(FL.t>6)finish();return;}
-  if(FL.ph==='moon'){if(r.land){const p=Math.min(1,FL.t/3);if(p<1){const y=moonY(p);for(let k=0;k<2;k++)puff((rnd()-.5)*.35,y-.2,(rnd()-.5)*1.6,-13.6*Math.pow(1-p,1.4)-3.5-rnd()*3,.16+rnd()*.12,.8,.5,null,{y:y-.2});if(y<5)puff(0,0,(rnd()-.5)*12,.6,.2,.9,.6,DUST[(rnd()*3)|0],{y:.2});}
-      if(!FL.hit&&p>=1){FL.hit=true;SFX.clear();for(let k=0;k<16;k++)puff((rnd()-.5)*1.2,0,(rnd()-.5)*8,.6*rnd(),.18,.7,.9,DUST[(rnd()*3)|0],{y:.15});}if(FL.t>6.5)finish();return;}
-    if(!FL.hit&&FL.t>=2.4){FL.hit=true;G.shake=.8;G.flash=.2;SFX.hit();beep(70,.6,'sawtooth',.12,-30);FL.puffs=[];for(let k=0;k<44;k++){const a=rnd()*6.283,v=2+rnd()*9;puff(0,0,Math.cos(a)*v,2+rnd()*7,.25+rnd()*.3,1.3,.8+rnd()*1.1,DUST[(rnd()*3)|0],{y:.3,vz:Math.sin(a)*v});}}
-    else if(!FL.hit){const s=crashAt(Math.min(1,FL.t/2.4));for(let k=0;k<2;k++)FL.puffs.push({x:s[0]-.5,y:s[1]-.2,z:s[2],vx:-3-rnd()*3,vy:(rnd()-.5)*1.4,vz:(rnd()-.5),r:.14+rnd()*.1,gr:.6,t:.7,t0:.7,col:GAS[(rnd()*5)|0],g:0});}
-    if(FL.t>5.5)finish();return;}
+  if(FL.ph==='moon'){const A=arrive(FL.t,r.land),u=FL.t-HITT[r.land?1:0],toot=(n,x,y,z,s)=>{for(let k=0;k<n;k++)FL.puffs.push({x:x,y:y,z:z,vx:(rnd()-.2)*3*s,vy:(rnd()*1.4)*s,vz:rnd()*2.5*s,r:.12*s,gr:.7*s,t:1,t0:1,col:GAS[(rnd()*GAS.length)|0],g:0});};
+    if(!FL.hit){const w=r.land?-1:1;for(let k=0;k<2;k++)FL.puffs.push({x:A.pos[0]+A.o[0]*w*(r.land?.7:1.6),y:A.pos[1]+A.o[1]*w*(r.land?.7:1.6),z:A.pos[2]+A.o[2]*w*(r.land?.7:1.6),vx:A.o[0]*w*4+(rnd()-.5)*1.6,vy:A.o[1]*w*4+(rnd()-.5)*1.6,vz:A.o[2]*w*4+(rnd()-.5),r:.12+rnd()*.1,gr:.6,t:.6,t0:.6,col:GAS[(rnd()*5)|0],g:0});
+      if(u>=0){FL.hit=true;FL.puffs=[];G.shake=r.land?.35:.8;beep(r.land?300:90,.3,'sine',.14,r.land?-220:-50);if(r.land)SFX.clear();else{G.flash=.2;SFX.hit();beep(70,.6,'sawtooth',.12,-30);}}}
+    else{const b=u-dt;for(const T of r.land?[1.6]:[1.4,2.6,3.6])if(b<T&&u>=T){SFX.fart(false);const s=PORT?.7:1;if(r.land)toot(9,A.pos[0],A.pos[1]+.2,A.pos[2]+.5,s);else toot(6,A.pos[0]+A.o[0]*2.2*s,A.pos[1]+A.o[1]*2.2*s,A.pos[2]+A.o[2]*2.2*s,s*.7);}
+      if(r.land&&FL.t>=SHOW-.6&&FL.t-dt<SHOW-.6)FL.puffs=[];}
+    if(FL.t>(r.land?SHOW+4:7))finish();return;}
   if(FL.ph==='escape'){FL.F+=dt*60;FL.h=fInv(FL.F);if(FL.t>4)finish();return;}
 }
 
@@ -764,18 +765,77 @@ const HOME=bake(()=>{const r=rng(12);
   for(let i=0;i<16;i++){const x=(i<8?-1:1)*(24+((i*37)%50)),z=-64-((i*23)%30),h=6+((i*17)%11);box(x,0,z,3.6,h,3.6,['#e9c7a4','#c9d6e6','#f2e3c4','#d9a98c'][i%4]);for(let y=1;y<h-1;y+=1.3)box(x,y,z+1.8,3.1,.55,.06,'#4f7398');box(x,h,z,3.8,.2,3.8,'#ffffff');}
 });
 function tree3(x,y,z,s){at(x,y,z,()=>{cap([0,0,0],[0,1.4,0],.2,.14,'#8a6242');ball(0,2.1,0,1.1,'#5cab3c');ball(.7,1.8,.2,.75,'#70c048');},x,0,0,s);}
-/* a planet of radius 1 with its lands: [latitude, longitude, size, colour] */
-function lands(L,thick,lift){for(const [la,lo,s,c,q] of L){const a=la*.01745,b=lo*.01745;at(0,0,0,()=>at(0,0,lift||.985,()=>sol('orb',0,0,0,s,s*(q||1),thick||.045,c)),b,-a);}}
-const EARTHB=bake(()=>{sol('globe',0,0,0,1,1,1,'#2b7fe0');const g='#6cc04a',d='#4fa63e',s='#e6c878',w='#f4fbff';
-  lands([[48,-98,.27,g],[60,-112,.24,d],[36,-92,.2,g],[66,-85,.17,d],[33,-105,.13,s],[20,-101,.1,g],[14,-88,.06,g],[-3,-62,.2,d],[-14,-55,.21,g],[-28,-61,.14,g],[-42,-69,.08,g,1.6],[8,-70,.1,d],[16,4,.22,s],[22,22,.21,s],[4,20,.18,d],[-10,24,.18,g],[-24,24,.13,g],[8,42,.1,s],[47,8,.13,g],[52,25,.16,d],[62,18,.1,d],[40,-4,.07,g],[54,-3,.045,g],[56,50,.22,g],[60,80,.25,d],[62,108,.25,d],[64,138,.2,g],[45,72,.2,s],[38,98,.21,s],[34,112,.15,g],[25,45,.12,s],[21,78,.12,g],[16,102,.09,d],[37,139,.045,g,1.8],[0,113,.08,d],[-3,140,.08,d,.6],[-25,134,.17,s],[-30,146,.09,g],[-20,47,.05,g,1.8],[-42,173,.045,g,1.6],[72,-40,.17,w],[88,0,.22,w],[-88,0,.34,w],[-74,60,.2,w],[-74,-60,.18,w],[-76,170,.2,w]]);
-  lands([[25,-40,.13,'#ffffff',.3],[30,-30,.09,'#ffffff',.4],[-12,-95,.15,'#ffffff',.28],[-35,10,.17,'#ffffff',.26],[5,72,.13,'#ffffff',.3],[42,160,.17,'#ffffff',.3],[10,-150,.16,'#ffffff',.26],[-30,90,.15,'#ffffff',.3],[50,-30,.12,'#ffffff',.3],[-8,160,.12,'#ffffff',.3],[0,-20,.1,'#ffffff',.3],[70,40,.12,'#ffffff',.3],[18,130,.12,'#ffffff',.3]],.02,1.03);});
-const MOONB=bake(()=>{sol('globe',0,0,0,1,1,1,'#e2e4ee');lands([[18,-18,.3,'#c9ccdb'],[5,22,.24,'#cfd2df'],[32,14,.2,'#c9ccdb'],[-22,-30,.16,'#cfd2df'],[-40,20,.12,'#c3c6d6'],[48,-40,.1,'#c3c6d6'],[-8,58,.13,'#c3c6d6'],[-55,-20,.09,'#cfd2df'],[-20,5,.07,'#b9bdce'],[60,20,.08,'#cfd2df'],[0,180,.3,'#c9ccdb'],[30,120,.2,'#cfd2df'],[-30,-120,.2,'#c9ccdb']],.02,.992);});
-/* the ground of the Moon, with the pit that somebody left in it */
+/* ---------- the Earth ----------
+   LAND holds the real coastlines (Natural Earth, public domain, in quarter degrees); earthMaps paints them once into two maps of
+   the whole globe, and a shader of its own wraps those round a ball: sea, land, clouds, air */
+const LAND="1`&SPEQNQKS>WIRERNNJXDOCLCGFI>FLGKOLJRKNOOHKFPGRKUONJNOPLQMJKNRUMRFDHXBR9KGKKJ?NFJINHQNQQONTDdPMMRQKKUPXOLXU_SSTNRQPPJPPLQSMMONQPNMOPONOPPOMNPTNQKMLPPSLNPMORVWPKQZJRPMLOMPPPMLJLNLG]ESLRUQbOO 3<&>PKHNOP 2~&2YFFR 0z!.RQLKQLJNPIKQMTPR .@$oSMKMOMINNR *%*?KLGNPP 0P!MWYOK 0e!YPMJKNS 0h!OKQQSOM 0p!]PHHT 0^!aQMMJJS 2;&hKNLS 1M&bKMORQNOM 1*&xQLOLJPHNMMOQ 0f&aBMQPULPQ 0[&]QLGO 0T&bQNNLEMPQQLOOLO 0#!$QKNLHROP ,1*]~KELGOKR -L*gTMCLEN -L*8GLOQ -u*;KMIP ,:(aXMHMIO ,e(aHJKP +e)ZKJKRSO %a#dLLGNMP %J#fWJAP &c#kQMROOL5P !j#gMLHOPP (+$%KMLOTR ##*AXM?L (P$fRLGL !l%.KNPTPL !i$nNKMPKMPR (G)3OMPPPMGMRS #E)zYLJM !^!uRLHNLO (2!uPNMLINNP $7)bQMGKKQRMNP %-)~SKOKGR %$)dQKJNLP %0)TOLQPLJKP 2+&rPNLIHKEPTOOPOLPNRPMQ 0x&a?GOQTQ 1g%8SLVPMDKPLKKNIV /U*gQK8NSQ /Z*dNLQOTMLJ4QVP /o*`LLSPTK7LUS 1S*RTP]KILGQRK=MGRTP 1~*KSK?N 1n*P^MDM 3(%ORMPHQLNQPISMSOLHJNMJHILOPRHRQPPU 3!%6SONKGHPKJOKLLHHKDOPS]WSVQO 0s!PPFMJLRLGNPIPORLOMMJOLKORSQOKURNQ 0_!uSNOHJGOJPMPOOLOOPMMNPIHTNKKQJMORLONLLOMTPMOX 19!(PNOHQJZUhESJNKVKNLKMTFQNNLQMMMRMLLDQGVHPKNOLLMINSLKLHNISJMMRPNKOMS=VMQKJMQKPUOOPGMMQJNOQSP 0o!/IK@NMKQKQPVNEITDIMNQLPNQMNLMODJNNTNPLNMQRVNQPRQOYLSR 0(&kTKUMOPULPKTNNJ.TNOIOQQ /U!@RNZBPMNOVHLLSNMKRLOHQNPLMCJOMLBYIXJRKTBZMQ 0N!FPOPKMMPNNMSLJMOLJMOLKMRIMMSJJNLGKMLKOKLJIKLRLMKPILNPHNMUKQMVQPTLOSTPRSTPNP .:*T4J=FCNTU[QpSTM -`*HSNIIVH?ONQFOUT 1^)UV7KPJNLHRHNMJQLKOcLR 1b)+RNPONLPMGLKJHPINQKIMMRQQRNOW 1X(xQGJIMDLLLMNQKJMOLLINMPNKJKLPOPKODLNLIOVTZNQVPNMLOMRPTUOUPPPMMO 1<(~PLLLLOJKMQLMRQ 10(YPNOLIFNQMLMOOSMPNLLMMQSQ 0_(-MLLUSTPM 07(#JHINNQPQ .k!RQLRFNKJLKOMPNTOSPN -I&QRAMMLPLCF4EKJPKXSXLXPSVOQSQNNRQPPS #w#L;OMPUO !z#LIP`R ).#PUMNI8M9M^SST`NQL (L#JKK5QbNSP (##vUDJKBMLPXNGNSOHOGLIPZPLOZMHPUOEPLQUP (&$`^E3PUNMQOLSMIPQQJNNP !L(0VMdC@LPRKNKQBQNPBJQR ,/*dSMQP_L=K;PSQ +v*caIEMDFCRZPANZQ@LDTZNIMTMPPUK +Z(wMGKMLURP +Y)&MIKQ +q(lLHDROP (h*;QLHMHPQP %F)FULWGHONPKMJPOOHPOOKO !s!zVNUILMENLLLPFMLPWNIS (t!*SNMIGMMT +!)eIJXNHIPNJMTNWFNLKORLMMSNPLIJRMLM>MEKLOTRUPKMFOSQKOPPTNNRKOPPFMPSKNOOKJPTJNSU *n)WROQKKLNG@KOOKNNPTPIMRQJOPOLPTNORPMPO ##*7aISHLQQO^IJLKOOMHOPKJKEPLQDNKQIHJMFPPMDNTOWKSHLLFP=IDHJPBKNQIKIOGFSMNHLMNPKLNIFLNJHMLIIKI_PTQRTO]XUPPSSOJOIMMJCKNSAMCFRL>MRODPJL5N1=TLNKRPLKSPNLOQRNUJKMQKJHLE<;EJHPFHNJEJNLVEMGCJMRPPLRQOMQFPQPMQJPBIRULPCGINNKSLNKUPVMLKFLJHRLPHRJGOQNSJGKULLMPNLMNJKMKILNPLKMONNLGJOMHIGMLLKQNKBJMJLQOPJNLPGJIF[@QBLIGKKNNKMPOLKOPLIKMMOTHPNQMMKSHPNQJMK>PNQFRLUHOEQGKNEUI~IULNQ~IZNUJRNKLNNMKKMOLNNPLLOTLUNMLOPOGSLTMQLLLRMGMQLKNPMLMOMLNPMMLNNPNLILNJHLIHGINLFKL8LNMKPMJMJJJRAlL[MUPOLNOPLNMJHLHTSOOPKMJOMPOOIOJT:L?QJTFKASHXLMLPMLKNOLLNRGTJPFOSPNMGQMWOWVOGVJRIIGKMNIEILKDLMK@G;HKQJ_HWHSKYJPE]KNPTKGGWOJZ:NJRJQARKRDUJVEKKQNRJQNeTPMMIPNLMMKC:/1JFLIQJMHPHQKNEOGJG:AQDNFCHMC;<EJBNCKHPLTPONQAdL]C`NWVaKVPQIWQOKNLSEWKUPONPQNKOQXMRKNKRNLIONMMONLKNLPNQGRDMAHIPJNAJGQAXIXGSPOLOPOJMKQONMONQSNJMJTRRPWLSORKQNMNSRURRPTRPPSTOSSRZWTRUQOPKYM[TXPTMSOTMUPQLQNKLPJJJOLVJZMPJ[IRPNTUQ[JOL]KVQRNNLUOQOTZOWHNFKHQHLKPHNQOJNNRJOOPQMMRJNOPPPWNQOLPVMVRUNTKVMUNTRMQ;XROQPKQTP@KKLOPMKPLRONLDLLPJPRPGOMORNKQNLJMJKMJLOLHJJTHHNIJPQGOIMPLLNOMIPPIKLTLNLJOPLKNPJLOMMHTQOTNEONPGTOS@UHUKLNRLNJMOIVFUMMLXIMLIQLKQKIJMNPRLR<XJTHPCHFPKMNIDIJIPKEFENHKJSEMOTLOPOKMQ~LRTPeLPOPVPLKSKPOPDPLQ[OMRWMSTXPKNQNMPTSUNPPQMNPSLJQLSNRROMOKMOOVQMIQNHJOJULTPTKKPQM~QTMTRLLQNPXQOSKQONRKNMRiQGQ8JHQNY]ULQENGFAIMGUJKKFMQMJEINLKJMC`MKKNIKHMIPRRIMNOURGKPRKOXODNNQUMHPYPINQORMOQVNQPHLLO[TNQSOJNOPWPJNRNKPYQJNURTONMPPMKYRPMTRRMKK[RNKPPWMEMRLWOSJXOcHOJDK3SYIOHXKPOJSYKQOKQXRULOWJPYMQKGMTKWS]OSQLKeQQKST[M_IQQEPMTYVVNSMJIUBFGDNZLYTORTOQIUMHOOS>OPSIRVQMPRH[MBRWNOP`KKIQPNJPUCQMRhPMJKPTOGRSPgQ[NWOQLKQYNLPZQVMGL[NJL`OYKMLJOPK/EdRLOYNQIOQ`NSLYNVQ`KOJHP[GUSRLWNVMOOUNKQTQdLFMXNHLVPWNLL~JgOWHMJQRUO`NYJNSdN -N)7AIKIQJOPNIXDKNLINI[IUOMWLOOQLMMPOQQMROJSKMMKMTIPJSSNLPPOUNMT *M*,ROMKSMIJ>J>OSRDNVOOPCNSOMPRMLPTLOKRQQMQPPLNPQMSP 2g#VWMDM -^*gZMBN $-!wLQOPRK !9*?UNIRUNHQTNIO~QUJKKSPSLMOSNJOTOVMJKUOKKSPLMZNHKVOKKTPTMHLWOPLFMXMDLXMMLQOMLTOSLJMUNKLUOQMIMMKKNNKFQRPIMIQJMQLHO_DMLLPOJ>RZG9RFTHOFLIOQRUKMPWOJQWRDUGMORCQOLCNPM/QKPWNDPPTTQYNGJUH (%*oZNFMaNXL0J^O;JINKK8MXL>N^M>HAO~JDMGPCLAONOJMYQJPZLVPDMRQLOKLFOQPbOCNFSfKDQgPFOUP>K=MIO[P<LHO_O<MVP=OiOHOTOdKBQ]OHO_LIP`MNO &r*BYHHLXMKMRJRRSLQHXTKR[NRJIMRHFKHQSKBOQLHK>Q`KJJFNKKBQZJHLMLKNHGMHQKOPQNPGWOaGPLYNQCRLNKQOQLLPPOOMPRIXVPSRLTHRSSJQQQKQROXLRPWIVMMJJNTKJLUNLKRPOLTQOMTURJLMSMKLROKLSNLLSLNMINWJMKQONLPPUKBKOLYROKQOPMOKLMPMIKHMHJ4NAFIOSMML=EOMKMSPc[YPSMNLDLVMLKQKULQNRLAKIJKOOQTQOMROHNNQIKJNNLJMKNHKKHRLIMMONMDKNPNHJKLPPPLMPIJIOQLQPQKMOIJPOPMLRLKOQIJOSMPILROKJORLLLKOPKJNLKCHKIT<LHLNGWNTIRIMMPHOJMNPMLFNQMMLPLJPNMLNIPMMHPJLMONLKLJNOMKMMJMOPHL@U?TLVPRMQQPU[POLJINHMPMLNHKK^NUKNJLBUERMVQSLRJMPSRORQPOMOPRNUSOLKLPKLJPKPQLSUPLPOOOKSMOKVORKTPLOWNJMOLVKKKONRNTKOLMKQOQLNKOPYNNKPPXGPGQJFDKMUPPJSOLJUVPNYJNLONMJPQNMQO~MYEUMQGLEFFJHLNL:G=JJCN@DLOOMMBA@TTKPHAHHFMHPKQOSMGSJPGHHCLIOMECNOJPLQPOKHNQMJLLHIMLKQJRMNKGJLJJNPMJIRKELLIIQQMPQIKLOOPSOINMLKOQOJMMQUMNPKOQMJMHSOPRKNPMMKPRQKTRMMPLMLOPONQHNUSLKQPNKNRQNLPQPLORYIMLQQULVTWQWN]QYQaMZ7]CgIUIQOOMRTWNPLKKPRZRPPRQPQSLOOWITOPPMGQJKPKKMMQMMLPGOMQHROKKPNRFVPNMOJNBQCWOMJPHK2XFUOTLSEWIQNQDVIYKOIPOG[@QDSKLLFULTDTRNNQGSG~ASGZPNMPQNHNKRK]P~QNKNOQJTVMLJQQMKPQKTJNNQMLLONQIMLPIORPJNOPQMMQJJNSIPSMLPJLKPQULLNRLILSJLPQFRLSKNLROIIQKNRLLMASOPJMJOCNLQIMMPGNOOKIJNEKPTWOJOOOAIOMHKQL:CBLGKTSTMNPYSQUHKOPKNMLIPFMOVLKHMIQUPHNIQUTSMWQNRGM@NKQQNGP~QQLYOIQVL4UPQXNUSVOOMNP[QPKQO[LqLnIKOTQOLaQ?ITQQMWPQQXIRROJWPjJRMIKcOYHKSWQDMNOVP^I[NOOSLIQRORLQOOGOTVPMPKMRPDPLTSQ !K)wGKOQ &m*ZWNCM &u*OJMFOTQ &4*^OL?N &F*GIQUM &[*KZMHKVMNJGNLL>TPOVNIP !?*(aHKMEQEIMQHMTW !d*4PKGMMQ !U*JWMRK@NJR &d*UNIDMRQAMTOJPWMJP &M*`~LQJ8PTPEP !#*hjFDLLOKKIOPMCNFQZO?NPPFOWOENPPVMHOWOJO &r*WQLWOVLENXKiOYKDLHPJL2OHTENGP &j*]SLFMIR &1*[OLBNNP %u*XGJKPFJKPGM~S &:*SSMSOMK4KGO[P4NWPFNWOGNUPfJIRTO &v*LYL<GKU &e*:WJIMBPTQ %y*EUPTMLLUQWIMTWMSF~JNMDNUKCMEQCK@MKQCOKPdO3Q[PBNNR~Q %d*KWOVK0DCRVUJP[O &R*SJMJP (])IIFPPQNKLRNNLQPRMLKROKKNMROMILPKMNQHJRR<NW[ +r*5HMUR )0*kDQWM )k*q_M5MjO[L-KeMZOGI[RWM[OYM9JOM?MSKCHWNJMWL=MYKOKCMTMQOQKFMKPSJHMAPQMCM[OWLMJDRFMVOMKZLPIJOKM?SSLCMLLXNJLVO[M=I<KIPDFJNFJPQJONKFMPMIMQLIMRLJKKOOLJNRJJIJNRLJMMPINQPIMOQDLPOHPPPHPPPKMJSSOHNUPJPJJLRTPHMJPWREKRQIPSOVMGOHMPQUMOPEMPOUNRQNQ=Q]MMPFOSPGMMQMKHNQS?Z;P:MIPTOAObPBN@QjRTQDNMPdQRQ^KCQaORLPP~MLPcKKR_N:OfOVMPP ###:mMnLmMNP+OSP%SlLkMfRLQBPrODQXP.RUP@OLQpLSQYLNQ>P_MLP]PTMdRjNiNgOQPPJWOPPNJoOVLXO=T]O>ONPfMfMWPOLYN~LUQULVNMMoQVRFXUOLWRMYWgUQLHNLKINFKMKUNLMGNNLJPNLGKOJWNKMYDIKTNLLSLFMRIINNLJONK2I2NTKZMFL3P^KMMDN@QYHaNMLAN[NTK_NpKAMSNGLdNEMSJVNdSmOPLjTlPmP8P9PFPWRbSdPcOQRZPGNMPbRPQIOTNPPTKRRUNNLbNPLXQkQXLSQbLROPKTOQPSLROXLfRRSUJ]LSTgTVKQQKOVMMQ~Q[KKKTOTLwMLFGLVMCCQN^UVUXN[TdSlPkM~RiITRVOYJGKgPJMhR[KRQ~OQLROpKQMLLVORK^NOLUNRPTK_LXHPQmIMJGNRLBNSLDLLPQJFNDKULSDTOTK=MJPIHFLWNMKZKEL~O]KLMfLfLN7%N%N%N$N%N%N%N%N%N%N$N%N%N%N%N%N%N$N%N%N%N%N%N%N$N%N%N%N%N%N%N$N%N%N%N";
+let EM=null,PE,UE={};
+function earthMaps(){if(EM||!gl)return;const cvs=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;},W2=2048,H2=1024,m=cvs(W2,H2),g=m.getContext('2d',{willReadFrequently:true});
+  g.fillStyle='#000';g.fillRect(0,0,W2,H2);g.fillStyle='#fff';g.beginPath();const k=W2/1440;
+  for(const r of LAND.replace(/~/g,'\\').replace(/!/g,"'").split(' ')){const c=i=>r.charCodeAt(i)-35;const x=c(0)*88+c(1),y=c(2)*88+c(3);for(const o of [0,-1440,1440]){let X=x+o,Y=y;g.moveTo(X*k,H2-Y*k);for(let i=4;i<r.length;i+=2){X+=c(i)-43;Y+=c(i+1)-43;g.lineTo(X*k,H2-Y*k);}g.closePath();}}g.fill('evenodd');
+  const D=g.getImageData(0,0,W2,H2),big=c=>{const q=cvs(W2,H2),z=q.getContext('2d',{willReadFrequently:true});z.imageSmoothingEnabled=true;z.imageSmoothingQuality='high';z.drawImage(c,0,0,W2,H2);return z.getImageData(0,0,W2,H2).data;};
+  /* the shallow water: the land out of focus */
+  const a=cvs(512,256),b=cvs(128,64);for(const [c,f] of [[a,m],[b,a]]){const z=c.getContext('2d');z.imageSmoothingQuality='high';z.drawImage(f,0,0,c.width,c.height);}const shelf=big(b);
+  /* clouds: noise on the ball itself, drawn out into streaks */
+  const h3=(x,y,z)=>{let n=Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(z,1440662683)|0;n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967295;},
+    no=(x,y,z)=>{const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z);x-=X;y-=Y;z-=Z;x=x*x*(3-2*x);y=y*y*(3-2*y);z=z*z*(3-2*z);const l=(a,b,t)=>a+(b-a)*t,e=Z=>l(l(h3(X,Y,Z),h3(X+1,Y,Z),x),l(h3(X,Y+1,Z),h3(X+1,Y+1,Z),x),y);return l(e(Z),e(Z+1),z);},
+    cw=512,cl=cvs(cw,256),cz=cl.getContext('2d'),I=cz.createImageData(cw,256);
+  for(let j=0;j<256;j++){const la=(.5-(j+.5)/256)*Math.PI,cy=Math.cos(la),sy=Math.sin(la),dg=la*57.3,wet=.07*Math.exp(-dg*dg/90)+.08*Math.exp(-Math.pow(Math.abs(dg)-55,2)/260)-.07*Math.exp(-Math.pow(Math.abs(dg)-24,2)/110);
+    for(let i=0;i<cw;i++){const lo=(i+.5)/cw*6.28319,x=Math.cos(lo)*cy+9,z=Math.sin(lo)*cy+9,y=sy+9,q=no(x*2.1,y*2.1,z*2.1)*2.2,X=x*2.6+q,Y=y*5.2+q*.7,Z=z*2.6-q,v=no(X,Y,Z)*.52+no(X*2.1,Y*2.1,Z*2.1)*.27+no(X*4.3,Y*4.3,Z*4.3)*.14+no(X*8.7,Y*8.7,Z*8.7)*.07+wet,n=(j*cw+i)*4;I.data[n]=I.data[n+1]=I.data[n+2]=clamp((v-wet-.5)*4.2+.4+wet*2.2,0,1)*255;I.data[n+3]=255;}}
+  cz.putImageData(I,0,0);const cloud=big(cl);for(let i=0;i<D.data.length;i+=4){D.data[i+1]=shelf[i];D.data[i+2]=cloud[i];D.data[i+3]=255;}
+  /* what grows where */
+  const p=cvs(1024,512),z=p.getContext('2d'),Y=la=>(90-la)/180*512,X=lo=>(lo+180)/360*1024,G2=z.createLinearGradient(0,0,0,512);
+  for(const [la,c] of [[90,'#ffffff'],[76,'#eef6f8'],[70,'#a9b79a'],[63,'#5c9155'],[52,'#6dab4c'],[42,'#7fb950'],[33,'#a9bd5e'],[25,'#c9bf6c'],[14,'#a6bb54'],[6,'#3f9a45'],[-7,'#3a9442'],[-16,'#8fb350'],[-24,'#b9b95e'],[-34,'#8fb955'],[-48,'#7fae58'],[-58,'#cfdcd6'],[-63,'#ffffff'],[-90,'#ffffff']])G2.addColorStop((90-la)/180,c);z.fillStyle=G2;z.fillRect(0,0,1024,512);
+  const S='#e6c987',S2='#d9ad68',F='#3b9341',Q='#5fa84a',T='#c0a274',N='#ffffff';
+  for(const [la,lo,rx,ry,c,al] of [[23,-6,16,9,S],[24,12,17,10,S],[22,28,14,9,S],[25,45,12,9,S],[31,62,13,7,S2],[41,62,14,6,S],[42,98,18,6,S2],[38,84,11,4,S],[27,72,5,5,S],[33,89,13,5,T],[-25,130,17,10,S2],[-24,124,12,8,S],[-23,20,9,7,S],[-22,-69,3,9,S2],[-42,-68,5,9,T],[35,-112,10,7,S2],[27,-104,7,7,S],[41,-114,8,6,T],[9,44,7,8,S2],
+    [35,-84,12,8,Q],[47,-80,14,6,Q],[45,-122,4,7,F],[16,-90,8,6,F],[-4,-62,15,11,F],[-12,-50,9,8,Q],[-26,-53,8,7,Q],[2,20,15,8,F],[7,-8,12,4,F],[-19,47,3,7,Q],[22,80,9,8,Q],[14,77,5,8,Q],[25,92,8,5,F],[17,102,9,10,F],[27,112,13,8,Q],[0,113,14,8,F],[-5,141,11,6,F],[-17,145,5,8,Q],[-34,148,6,6,Q],[36,138,6,8,F],[49,8,16,7,Q],[62,95,60,6,F],[58,-115,30,6,F],[60,25,18,6,F],
+    [29,84,11,2,N,.9],[36,75,5,3,N,.8],[46,10,4,1.3,N,.7],[72,-42,26,13,N],[74,-90,30,7,N,.8],[-15,-72,2,14,T],[50,-118,4,9,T,.7]]){z.save();z.translate(X(lo),Y(la));z.scale(rx*2.84*1.25,ry*2.84*1.25);const q=z.createRadialGradient(0,0,0,0,0,1);q.addColorStop(0,c);q.addColorStop(.62,c);q.addColorStop(1,c+'00');z.globalAlpha=al||1;z.fillStyle=q;z.fillRect(-1,-1,2,2);z.restore();}
+  const tex=(src)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t;};EM=[tex(D),tex(p)];}
+if(gl){const sh=(t,q)=>{const o=gl.createShader(t);gl.shaderSource(o,'#version 300 es\nprecision highp float;\n'+q);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o;};PE=gl.createProgram();
+  gl.attachShader(PE,sh(gl.VERTEX_SHADER,'layout(location=0)in vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));gl.attachShader(PE,sh(gl.FRAGMENT_SHADER,`uniform vec3 C,S;uniform vec4 Q;uniform mat3 A;uniform float D;uniform sampler2D M,L;out vec4 o;
+    void main(){vec2 p=(gl_FragCoord.xy-C.xy)/C.z;float d=length(p);gl_FragDepth=D;vec3 air=vec3(.45,.76,1.);
+      if(Q.w>.5){float g=exp(-max(0.,d-1.)/Q.z)*(.45+.55*smoothstep(-.7,.5,dot(vec3(p/max(d,.001),0.),S)));o=vec4(air*g,g*.75);return;}
+      if(d>1.+1./C.z)discard;float z=sqrt(max(0.,1.-d*d));vec3 n=vec3(p,z),b=n*A;vec2 u=vec2(atan(b.x,b.z)/6.2831853+.5,.5-asin(clamp(b.y,-1.,1.))/3.1415927);
+      float e=clamp(.6*exp2(Q.x),.05,.5),lod=max(0.,Q.x+.6*(1.-z));vec4 m=textureLod(M,u,lod);
+      vec3 c=mix(vec3(.05,.27,.66),vec3(.10,.42,.82),smoothstep(.02,.22,m.g));c=mix(c,vec3(.24,.66,.90),smoothstep(.22,.5,m.g));
+      float l=dot(n,S),w=1.-smoothstep(.5-e,.5+e,m.r);vec3 h=normalize(S+vec3(0.,0.,1.));c+=w*vec3(.5,.55,.5)*smoothstep(.90,1.,dot(n,h))*.4;
+      c=mix(textureLod(L,u,max(0.,lod-1.)).rgb,c,w);
+      vec2 v=u+vec2(Q.y,0.);float f=max(.05,e*.3),sh=smoothstep(.7-f,.7+f,textureLod(M,v+vec2(-.004,-.004),lod).b),k=smoothstep(.7-f,.7+f,textureLod(M,v,lod).b);c*=1.-.28*sh;c=mix(c,vec3(1.),k*.94);
+      c*=mix(vec3(.20,.26,.50),vec3(1.06,1.04,1.),smoothstep(-.28,.5,l));float r=pow(1.-z,2.6);c=mix(c,air*(.35+.75*smoothstep(-.3,.4,l)),r*.8);
+      float a=clamp((1.-d)*C.z+.5,0.,1.);o=vec4(c*a,a);}`));gl.linkProgram(PE);for(const n of ['C','S','Q','A','D','M','L'])UE[n]=gl.getUniformLocation(PE,n);setTimeout(earthMaps,700);}
+/* the ball itself: middle and radius in units of the display, depth 0 to 1; ry turns it east, rx tips the north pole to us; air: how far the glow reaches */
+function earthDisc(x,y,r,z,ry,rx,air){earthMaps();const k=gc.width/VW,X=x*k,Y=(VH-y)*k,R=r*k,c=Math.cos(ry),n=Math.sin(ry),p=Math.cos(rx),q=Math.sin(rx),W=R*(1+air*7),x0=Math.max(0,Math.floor(X-W)),y0=Math.max(0,Math.floor(Y-W)),x1=Math.min(gc.width,Math.ceil(X+W)),y1=Math.min(gc.height,Math.ceil(Y+W));if(x1<=x0||y1<=y0)return;
+  gl.useProgram(PE);gl.bindVertexArray(QV);EM.forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);});gl.activeTexture(gl.TEXTURE0);gl.uniform1i(UE.M,0);gl.uniform1i(UE.L,1);gl.uniform3f(UE.C,X,Y,R);gl.uniform3f(UE.S,.5,.5,.707);gl.uniform1f(UE.D,z);gl.uniformMatrix3fv(UE.A,false,[c,0,-n,n*q,p,c*q,n*p,-q,c*p]);
+  gl.enable(gl.SCISSOR_TEST);gl.scissor(x0,y0,x1-x0,y1-y0);gl.enable(gl.BLEND);gl.depthMask(false);const Q=w=>{gl.uniform4f(UE.Q,Math.log2(2048/6.28/R),G.t*.003,air,w);gl.drawArrays(gl.TRIANGLES,0,3);};
+  Q(1);gl.depthMask(true);Q(0);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.useProgram(PG);}
+/* the same as a thing in the scene, r in metres */
+function earthAt(x,y,z,r,ry,rx,air){const p=onScreen(x,y,z);if(!p)return;const m=CAM.m,d=(m[2]*x+m[6]*y+m[10]*z+m[14])/p[2];earthDisc(p[0],p[1],r/Math.tan(.38)/p[2]*VH/2,d*.5+.5,ry,rx,air||.03);}
+
+/* ---------- the Man in the Moon ----------
+   radius 1, looking along +z. open: eyelids left and right (0 shut, 1 wide), look: where the eyes go, smile -1 to 1, mouth 0 shut to 1 wide,
+   cross: brows, up: brows raised, green: how ill he feels */
+const EYE=[.34,.17,.88];
+function aim(x,y,z,o,fn,s){at(x,y,z,fn,Math.atan2(o[0],o[2]),Math.acos(clamp(o[1],-1,1)),0,s);}
+function moonFace(o){o=o||{};const c=o.green>.01?blend('#fbf3dc','#a4c83c',o.green):'#fbf3dc',c2=dk(c,.9),c3=dk(c,.76),op=o.open||[.8,.8],L=o.look||[0,0],sm=o.smile||0,mo=o.mouth||0,Z=(x,y)=>Math.sqrt(Math.max(.02,1-x*x-y*y));
+  ball(0,0,0,1,c2,{k:'globe'});
+  /* he looks out of a hole in a thick crust */
+  ball(0,-.02,.17,.86,c,{k:'globe',z:.98});for(let i=0;i<28;i++){const a=i/28*6.283,r=.105+.05*((i*7)%5)/4;ball(Math.cos(a)*(.85+.03*(i%3)),Math.sin(a)*(.85+.03*(i%2)),.44,r,i%3?c2:c,{z:1.1});}
+  for(const [x,y,r] of [[-.3,.64,.1],[.1,.72,.075],[.42,.62,.055],[-.02,.52,.05],[-.68,-.12,.07],[.7,-.2,.085],[-.5,-.56,.08],[.47,-.6,.06],[-.62,.34,.05]]){const z=Z(x,y),n=[x,y,z];aim(x*1.005,y*1.005,z*1.0+.02,n,()=>{sol('ring',0,0,0,r,r*.7,r,c2);sol('disc',0,-.01,0,r*.75,.025,r*.75,c3);});}
+  /* cheeks, nose, chin */
+  for(const s of [-1,1]){ball(s*(.43+sm*.02),-.2+Math.max(0,sm)*.06,.8,.2,blend(c,'#f0a58c',.3),{z:.75,k:'orb'});ball(s*.09,-.13,1.03,.07,c);}
+  cap([0,.16,.95],[0,-.1,1.08],.065,.115,c);ball(0,-.72,.7,.17,c,{y:.8,k:'orb'});
+  /* eyes: ball, iris, lids */
+  [-1,1].forEach((s,i)=>{const x=s*EYE[0],y=EYE[1],z=EYE[2],l=Math.hypot(L[0],L[1],1.15);ball(x,y,z-.05,.215,c3,{z:.8,k:'orb'});if(!(o.gone&&s>0)){ball(x,y,z,.175,'#ffffff',{k:'orb'});const e=(r,q,k)=>ball(x+L[0]/l*r,y+L[1]/l*r,z+1.15/l*r,q,k,{k:'orb'});e(.118,.085,'#4f83c4');e(.165,.05,'#1b1b22');}
+    at(x,y,z,()=>dome(0,0,0,.195,.195,c),0,1.5*(1-op[i])-.12);const q=o.squint||0;if(q)at(x,y,z,()=>dome(0,0,0,.192,.192,c),0,-1.35*q,Math.PI);
+    const cr=(o.cross||0)*.11,u=.5*0+.445+(o.up||0)*.09;cap([x-s*.17,u-cr,Z(x-s*.17,u)+.06],[x+s*.17,u+.0+cr*.6,Z(x+s*.17,u)+.05],.05,.032,c3);});
+  /* the mouth */
+  if(mo>.04){const h=.05+.17*mo,w=.2+.06*(1-mo)+Math.abs(sm)*.05,y=-.45;ball(0,y,.82,1,'#d98f7c',{x:w+.045,y:h+.045,z:.13,k:'orb'});ball(0,y,.85,1,'#54182a',{x:w,y:h,z:.125,k:'orb'});ball(0,y-h*.55,.88,1,'#f0788a',{x:w*.6,y:h*.42,z:.1,k:'orb'});cap([-w*.58,y+h*.6,.925],[w*.58,y+h*.6,.925],.028+h*.12,.028+h*.12,'#ffffff',.6);}
+  else{let p=null;for(let i=0;i<=8;i++){const u=i/4-1,x=u*.28,y=-.46+sm*.13*(u*u-.35),q=[x,y,Z(x,y)+.03];if(p)cap(p,q,.03,.03,'#a8574a');p=q;}for(const s of [-1,1])ball(s*.31,-.46+sm*.1,Z(.31,-.4)+.0,.045,c3);}}
+/* the ground of the Moon */
 const hole=(x,z,r)=>{at(x,0,z,()=>{sol('ring',0,.02,0,r,r*.75,r,'#cdd0de');sol('disc',0,.03,0,r*.72,.02,r*.72,'#a9adc0');});};
-const moonLand=pit=>bake(()=>{const r=rng(8);sol('globe',0,-160,0,160,160,160,'#dcdee9');for(let i=0;i<30;i++){const a=r()*6.283,d=5+r()*34,x=Math.cos(a)*d,z=-Math.abs(Math.sin(a)*d)+3;at(0,-160,0,()=>at(0,160.0,0,()=>hole(0,0,.5+r()*2),0),0,Math.atan2(z,160),-Math.atan2(x,160));}
-  for(let i=0;i<26;i++){const a=r()*6.283,d=4+r()*24;const x=Math.cos(a)*d,z=-Math.abs(Math.sin(a)*d);ball(x,-(x*x+z*z)/320,z,.15+r()*.4,'#b9bdce',{y:.7});}for(const [x,z,s] of [[-26,-46,9],[-10,-52,6],[24,-48,10],[38,-44,7]])sol('rock',x,-9,z,s*1.5,s+7,s,'#c3c7d8');
-  if(pit){sol('ring',0,.03,0,1.25,.8,1.25,'#c9ccdb');sol('disc',0,.05,0,.95,.03,.95,'#6f7389');for(let i=0;i<9;i++){const a=i*.7;cap([Math.cos(a)*1.7,.04,Math.sin(a)*1.7],[Math.cos(a)*(2.4+(i%3)*.5),.0,Math.sin(a)*(2.4+(i%3)*.5)],.13,.04,'#b9bdce',.6);}}});
-let MLAND=null,MPIT=null;
+const moonLand=()=>bake(()=>{const r=rng(8);sol('globe',0,-160,0,160,160,160,'#dcdee9');for(let i=0;i<30;i++){const a=r()*6.283,d=5+r()*34,x=Math.cos(a)*d,z=-Math.abs(Math.sin(a)*d)+3;at(0,-160,0,()=>at(0,160.0,0,()=>hole(0,0,.5+r()*2),0),0,Math.atan2(z,160),-Math.atan2(x,160));}
+  for(let i=0;i<26;i++){const a=r()*6.283,d=4+r()*24;const x=Math.cos(a)*d,z=-Math.abs(Math.sin(a)*d);ball(x,-(x*x+z*z)/320,z,.15+r()*.4,'#b9bdce',{y:.7});}for(const [x,z,s] of [[-26,-46,9],[-10,-52,6],[24,-48,10],[38,-44,7]])sol('rock',x,-9,z,s*1.5,s+7,s,'#c3c7d8');});
+let MLAND=null;
 const JET=bake(()=>{cap([-2.6,0,0],[2.5,0,0],.42,.42,'#ffffff');cap([-2.6,0,0],[-3.7,.25,0],.42,.12,'#ffffff');for(let i=0;i<11;i++)box(-2.1+i*.4,.04,.4,.17,.17,.06,'#3d6f9a');box(0,-.16,0,5.1,.08,.85,'#ff6b78');box(2.62,.12,0,.35,.16,.55,'#24406a');for(const s of [-1,1]){rod('cap',[.4,-.12,s*.3],[-1.1,.05,s*3.4],.5,.2,'#dfe6f2',.14);cap([.35,-.4,s*1.35],[-.45,-.4,s*1.35],.2,.17,'#ff6b78');rod('cap',[-3.1,.25,s*.1],[-3.7,.32,s*1.2],.26,.12,'#dfe6f2',.2);}rod('cap',[-2.9,.3,0],[-3.9,1.5,0],.42,.22,'#ff6b78',.16);});
 /* a jet, a balloon, a jumper with his capsule, the edge of space, the station, a satellite, the Moon */
 const px=x=>PORT?x*.6:x;
@@ -857,8 +917,9 @@ function drawScene(){const F=FL.F,h=FL.h,ch=cur(),r=FL.res,play=G.state==='play'
   const hz=ay-eye*f/dist/2,[top,hor]=skyAt(h),sp=smooth(4.2,5.1,Math.log10(h+1));
   camera(ex,ey,ez,sw,0,fov,ax,hz);sky(top,hor,CAM.hy,sp,y,[PORT?.55:.62,.66,1-sp]);
   /* the planet, once one can see that it is one */
-  if(h>25000){const t=clamp((Math.log10(h)-4.4)/4.2,0,1),rr=1500-(1500-24)*Math.pow(t,.6),up=smooth(4.4,4.75,Math.log10(h)),py=VH+8-up*(VH*.14)-(VH*.36)*t+rr,px=VW*(.5+.24*t);flatCam();fog([0,0,0],0);
-    showP(EARTHB,px,py,rr,.35+G.t*.02+(1-t)*.6,.45,'#8fd4ff',rr*.012+1.6);gl.clear(gl.DEPTH_BUFFER_BIT);camera(ex,ey,ez,sw,0,fov,ax,hz);}
+  if(h>25000){const t=clamp((Math.log10(h)-4.4)/4.2,0,1),rr=1500-(1500-24)*Math.pow(t,.6),up=smooth(4.4,4.75,Math.log10(h)),py=VH+8-up*(VH*.14)-(VH*.36)*t+rr,px=VW*(.5+.24*t);
+    /* first the way north from the launch site, later the whole of it */
+    earthDisc(px,py,rr,.999,-.16+t*.75,-.5+.85*smooth(.1,.75,t),.012+.03*t);gl.clear(gl.DEPTH_BUFFER_BIT);}
   const haze=1/(430-320*smooth(8,54,y));fog(hor,haze);
   if(y<58)showB(HOME,0,0,0);if(y<24)crowd(ch);
   /* clouds, high ones and low ones */
@@ -867,7 +928,10 @@ function drawScene(){const F=FL.F,h=FL.h,ch=cur(),r=FL.res,play=G.state==='play'
   if(h>1e5&&play){traffic(ey);flush();fog(hor,0);faraway(ey);shooting(0,ey+5,PORT?16:44,14,-40);flush();fog(hor,haze);}
   if(play)lines(ey);
   for(const l of LATER)showB(l[0],l[1],l[2],l[3]);LATER.length=0;
-  {const my=topOf(384400000);if(Math.abs(my-ey)<55&&play&&r.kind!=='sub'){fog(hor,0);showS(MOONB,PORT?5:13,my+4,-34,10.5,-.4);fog(hor,haze);}}
+  {const my=topOf(384400000);if(Math.abs(my-ey)<55&&play&&r.kind!=='sub'){flush();fog(hor,0);
+    /* he sees somebody coming, and then he sees where they are heading */
+    const q=smooth(7.4,8.55,Math.log10(h+1)),gone=FL.ph==='escape'?smooth(.3,1.4,FL.t):0,near=smooth(8.3,8.58,Math.log10(h+1))*(1-gone),mx=PORT?5:13,bl=(G.t%3.7)<.13?0:1;
+    at(mx,my+4,-34,()=>moonFace({open:[bl*(.5+.55*q-.2*gone),bl*(.5+.55*q-.2*gone)],look:[PORT?-.35:-.9,clamp((ey-my-5)*.05,-.9,.5)],smile:.75-1.1*near,mouth:near*.75,up:q*(1-gone)}),PORT?-.12:-.3,PORT?.06:.1,.03*Math.sin(G.t*.8),PORT?8.6:10);flush();fog(hor,haze);}}
   /* the one it is all about */
   bits();const wob=FL.burn&&fly?.06*Math.sin(G.t*50)+(r?r.upset:0)*.5*Math.sin(G.t*9):0,cs=FL.ph==='count'&&FL.t>2?.03*Math.sin(G.t*34):0;
   if(y<14)shade(wob,0,(.55+b*.5)*(1+y*.12),.3*(1-y/14),.19);
@@ -885,15 +949,12 @@ function drawScene(){const F=FL.F,h=FL.h,ch=cur(),r=FL.res,play=G.state==='play'
 function showS(R,x,y,z,s,ry,rx){const m=CAM.m,c=Math.cos(ry||0),n=Math.sin(ry||0),p=Math.cos(rx||0),q=Math.sin(rx||0),A=[[c*s,0,-n*s,0],[n*q*s,p*s,c*q*s,0],[n*p*s,-q*s,c*p*s,0],[x,y,z,1]],o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++)o[i*4+j]=m[j]*A[i][0]+m[4+j]*A[i][1]+m[8+j]*A[i][2]+m[12+j]*A[i][3];turnS(ry||0,rx||0,()=>{gl.uniformMatrix4fv(UL.V,false,o);gl.uniform3f(UL.E,(CAM.e[0]-x)/s,(CAM.e[1]-y)/s,(CAM.e[2]-z)/s);showB(R,0,0,0);});gl.uniformMatrix4fv(UL.V,false,m);gl.uniform3f(UL.E,...CAM.e);}
 /* the sun as a turned thing sees it */
 function turnS(ry,rx,fn){const c=Math.cos(ry),n=Math.sin(ry),p=Math.cos(rx),q=Math.sin(rx),v=SUN,x=c*v[0]-n*v[2],z=n*v[0]+c*v[2],y=p*v[1]+q*z,w=-q*v[1]+p*z;gl.uniform3f(UL.S,x,y,w);fn();gl.uniform3f(UL.S,...SUN);}
-/* a planet on the flat camera, middle and radius in units of the display, with a rim of air */
-function showP(R,x,y,r,ry,rx,rim,rw){const c=Math.cos(ry),n=Math.sin(ry),p=Math.cos(rx),q=Math.sin(rx),go=(s,z,fn)=>{const A=[[c*s,0,-n*s],[n*q*s,p*s,c*q*s],[n*p*s,-q*s,c*p*s]],o=new Float32Array(16);for(let i=0;i<3;i++){o[i*4]=A[i][0]*2/VW;o[i*4+1]=A[i][1]*2/VH;o[i*4+2]=-A[i][2]/4000;}o[12]=x*2/VW-1;o[13]=1-y*2/VH;o[14]=z;o[15]=1;gl.uniformMatrix4fv(UL.V,false,o);fn();};
-  if(rim){gl.disable(gl.DEPTH_TEST);go(r+rw,.5,()=>{sol('globe',0,0,0,1,1,1,rim,1);flush();});gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);}turnS(ry,rx,()=>go(r,.2,()=>showB(R,0,0,0)));}
 /* once round the Earth */
 const orbitAt=a=>{const x=Math.cos(a)*(PORT?3.3:5.1),z=-Math.sin(a)*3.9;return[x,z*-.34+x*.12,z];};
 function drawOrbit(){const ch=cur(),d=PORT?20.5:14.5;camera(0,1.1,d,0,0,.76,.5,.5);sky(rgb('#060818'),rgb('#0d1538'),-1,1,G.t*.05,0);fog([0,0,0],0);
-  showS(MOONB,PORT?4.5:12,7.4,-16,1.3,.5);
-  /* a rim of air, then the globe */
-  gl.disable(gl.DEPTH_TEST);sol('globe',0,.4,0,2.86,2.86,2.86,'#8fd4ff',1);flush();gl.enable(gl.DEPTH_TEST);showS(EARTHB,0,.4,0,2.75,-.7+FL.t*.3,.35);
+  at(PORT?4.5:12,7.4,-16,()=>moonFace({open:[(G.t%4)<.15?0:.8,(G.t%4)<.15?0:.8],look:[-.7,-.5],smile:.8}),-.3,.2,.06*Math.sin(G.t),1.6);
+  /* the globe; what is behind its middle hides behind it */
+  flush();earthAt(0,.4,0,2.75,-.45+FL.t*.28,.3,.035);
   for(let i=0;i<64;i++){const p=orbitAt(i/64*6.283);ball(p[0],p[1]+.4,p[2],.026,'#ffffff',{e:.8});}
   for(const q of FL.puffs)q.t>0&&sol('ball',q.x,q.y+.4,q.z,q.r*Math.min(1,q.t*1.4),q.r*Math.min(1,q.t*1.4),q.r*Math.min(1,q.t*1.4),q.col,.3);
   /* the neighbours, each on a round of its own */
@@ -906,17 +967,36 @@ function jury(m,t){at(PORT?-1.8:-6.2,PORT?5.2:3.0+Math.sin(G.t*1.3)*.15,-9,()=>u
   if(t>0)m.forEach((s,i)=>at((PORT?[-2.3,-1.3]:[-4.3,-2.9])[i],-1.75+1.8*Math.min(1,Math.max(0,t-i*.25)*3),PORT?-3.2:-1.6,()=>little(t>1.2+i*.3?s:null),PORT?.3:.35,0,0,PORT?.75:.82));
   shooting(0,9,PORT?14:36,8,-30);}
 /* the Moon: the landing, or the other thing */
-const moonY=p=>17*Math.pow(1-p,2.4),crashAt=p=>[-7+13.4*p*p,1.6-1.5*p*p,2-3*p*p];
-function moonGround(R){showB(R,0,0,0);showS(EARTHB,PORT?-4.5:-15,PORT?22:14,-46,4.2,2.2,.3);}
-function drawMoonHit(){const ch=cur(),t=FL.t,land=FL.res.land,sk=()=>sky(rgb('#060818'),rgb('#0d1538'),-1,1,0,0),sh=G.shake>0?(rnd()-.5)*.35:0;
-  if(land){const p=Math.min(1,t/3),y=moonY(p),d=PORT?13:10.5;if(!MLAND)MLAND=moonLand(0);camera(sh,1.9+y*.62,d,0,0,.76,PORT?.5:.58,.72);sk();fog([0,0,0],0);moonGround(MLAND);
-    clear(.3*(1-y/18),()=>sol('disc',0,.06,0,.6+y*.06,.01,.5+y*.05,'#20243c'));at(0,y+.06,0,()=>{fig(ch,{pose:FL.hit?(t>4.6?'cheer':'stand'):'fly',t:G.t,hand:FL.hit&&t>3.8&&t<=4.6?{1:[.62,1.25,.2]}:null});if(!FL.hit)at(0,.62,0,()=>jet3(0,.9*(1-p*.4),1));},.4);
-    jury(['10','10'],t-3.4);if(t>3.8)flagF(1.15,.05+Math.max(0,3.95-t)*8,.1);bits();flush();return;}
-  if(!FL.hit){const p=Math.min(1,t/2.4),s=crashAt(p),d=PORT?17:12;camera(sh,1.4,d,0,0,.76,.5,.5);sk();fog([0,0,0],0);showS(EARTHB,PORT?-3.5:-13,PORT?9:7,-24,2.0,2.2,.3);showS(MOONB,PORT?8.8:11.4,-.4,-3,PORT?6:6.4,-.5+t*.05);
-    at(s[0]*(PORT?.55:1),s[1],s[2],()=>at(0,-MID,0,()=>fig(ch,{pose:'fall',t:G.t}),.6),0,0,-1.3,1-p*.3);bits();flush();return;}
-  if(!MPIT)MPIT=moonLand(1);camera(sh,2.3,PORT?11:8.6,0,0,.76,PORT?.5:.56,.6);sk();fog([0,0,0],0);moonGround(MPIT);
-  at(0,.62,0,()=>at(0,0,0,()=>fig(ch,{pose:'kick',t:t<4?G.t:0,skip:{head:1,torso:1,armL:1,armR:1}}),0,Math.PI),.4,0,0);
-  jury(['2','10'],t-2.9);if(t>3.4)flagF(1.7,Math.max(0,3.55-t)*8,.3);bits();flush();}
+/* as in the film of 1902: he comes closer and closer, and then he gets it in the eye. T: when that is, SHOW: when the picture changes to the ground */
+const HITT=[2.4,3],SHOW=6.9,MOONX=()=>PORT?[0,-.9,0]:[0,-.75,0];
+function arrive(t,land){const p=Math.min(1,t/HITT[land?1:0]),R=(PORT?3.1:4.1)*(.3+.7*Math.pow(p,1.5)),M=MOONX(),E=[M[0]+EYE[0]*R,M[1]+EYE[1]*R,M[2]+(EYE[2]+.12)*R],S=PORT?[2.2,7.2,7]:[8.2,5.4,5],k=land?1-Math.pow(1-p,1.8):p*p*(.6+.4*p),o=land?[.34,.8,.5]:[.62,.66,.42];
+  return{p:p,R:R,M:M,o:o,pos:[0,1,2].map(i=>S[i]+(E[i]-S[i])*k)};}
+/* cream flies when somebody lands in it */
+function splash(u,big){if(u<0||u>1.7)return;const r=rng(5);for(let i=0;i<(big?26:14);i++){const a=r()*6.283,v=(big?1.5:.8)*(.4+r()),q=.05+r()*.06;ball(EYE[0]+Math.cos(a)*v*u,EYE[1]+Math.sin(a)*v*u+.5*u-1.3*u*u,EYE[2]+.25+(.3+r())*u,q*(1-u/1.9),i%3?'#fffaf0':'#f0e4c4');}}
+function moonEye(ch,t,land){const u=t-HITT[land?1:0],A=arrive(t,land),d=PORT?17:14,G2=G.t,hit=u>=0,sh=G.shake>0?(rnd()-.5)*.35:0;camera(sh,.4,d,0,0,.76,.5,PORT?.5:.54);sky(rgb('#060818'),rgb('#141c4a'),-1,1,0,0);fog([0,0,0],0);
+  earthAt(PORT?-2.6:-10.5,PORT?-7.2:-4.4,-12,PORT?1.5:2,-.9+G2*.05,.3,.05);shooting(0,5,PORT?12:34,8,-24);
+  const wob=hit?Math.sin(u*21)*.09*Math.exp(-u*2.2):0,back=hit?-.16*Math.exp(-u*3):0,ow=hit?Math.max(0,1-u/(land?1.3:2.4)):0,sick=hit?.38*smooth(land?1.7:1.5,land?2.3:2.2,u)*(land?1-smooth(2.9,3.6,u):1):0,ok=land?smooth(1.5,2.2,u):0,b=(G2%2.9)<.12?0:1;
+  const face=hit?{gone:1,open:[land?(u<1.2?.12:.9*b):u<1.1?.05:.62*b,0],squint:land?0:.12,look:[.95,.25],smile:land?-.7+1.6*ok:-1,mouth:land?ow:Math.max(ow,.3+.22*Math.sin(G2*7)),cross:land?.7*(1-ok):1,up:land?ok:0,green:sick}
+    :{open:[.75+.4*A.p,.75+.4*A.p],look:[.9-.45*A.p,.8-.5*A.p],smile:.8-1.7*smooth(.35,.75,A.p),mouth:smooth(.6,.9,A.p),up:A.p,cross:0};
+  at(A.M[0],A.M[1],A.M[2]+back*A.R,()=>{moonFace(face);
+    if(hit){splash(u,!land);/* what stays round the hole */for(let i=0;i<13;i++){const a=i/13*6.283+.2;ball(EYE[0]+Math.cos(a)*.19,EYE[1]+Math.sin(a)*.19,EYE[2]+.08,.05+.018*(i%3),i%2?'#fffaf0':'#efe3c2');}
+      const s=(land?1.6:1.85)*(PORT?.85:1)/A.R,big=land?1+.12*Math.exp(-u*3)*Math.sin(u*16):1;
+      if(land)aim(EYE[0],EYE[1],EYE[2]+.1,[.2,.92,.34],()=>at(0,-.86,0,()=>fig(ch,{pose:u<.7?'fall':'cheer',t:G2,skip:{legL:1,legR:1}}),.25),s*big);
+      else aim(EYE[0],EYE[1],EYE[2]+.1,[-A.o[0],-A.o[1],-A.o[2]],()=>at(0,-1.12,0,()=>fig(ch,{pose:'kick',t:G2,skip:{head:1}}),.4),s);
+      /* tears */
+      if(land?u<2.4:1)for(let i=0;i<4;i++){const f=(G2*.55+i*.25)%1;for(const x of land?[EYE[0]+.06]:[EYE[0]+.06,-EYE[0]-.05]){const y=EYE[1]-.2-f*.55;ball(x+f*.07,y,Math.sqrt(Math.max(.05,1-x*x-y*y))+.1-.06*f,.035,'#7cc8ff',{y:1.5,k:'orb',e:.25});}}}},0,0,wob,A.R);
+  if(!hit){aim(...A.pos,land?A.o:A.o.map(v=>-v),()=>at(0,land?-.6:-1.3,0,()=>{fig(ch,{pose:land?'fly':'fall',t:G2});if(land)at(0,.62,0,()=>jet3(0,.9,1));},land?-.4:.3),PORT?1.35:1.6);}
+  /* the jury has come by saucer */
+  if(!land&&u>.9)at(PORT?1.2:-6.6,(PORT?-6.3:2.5)+(1-Math.min(1,(u-.9)*1.6))*(PORT?-6:9),PORT?1:-1,()=>{ufo();for(const [x,m] of [[-.75,'2'],[.75,'10']])at(x,.2,.3,()=>little(u>1.8?m:null),.1,0,0,.8);},.0,.1,.05*Math.sin(G2*1.4),PORT?.72:.95);
+  bits();flush();}
+function moonGround(R){showB(R,0,0,0);earthAt(PORT?-4.5:-15,PORT?22:14,-46,4.4,.35+G.t*.05,.3,.05);}
+function drawMoonHit(){const ch=cur(),land=FL.res.land;if(!land||FL.t<SHOW)return moonEye(ch,FL.t,land);
+  /* and then he stands there and has made it */
+  const t=FL.t-SHOW;if(!MLAND)MLAND=moonLand();camera(0,1.9,PORT?13:10.5,0,0,.76,PORT?.5:.58,.72);sky(rgb('#060818'),rgb('#0d1538'),-1,1,0,0);fog([0,0,0],0);moonGround(MLAND);
+  clear(.3,()=>sol('disc',0,.06,0,.6,.01,.5,'#20243c'));at(0,.06,0,()=>fig(ch,{pose:t>1.5?'cheer':'stand',t:G.t,hand:t>.7&&t<=1.5?{1:[.62,1.25,.2]}:null}),.4);
+  jury(['10','10'],t-.3);if(t>.7)flagF(1.15,.05+Math.max(0,.85-t)*8,.1);bits();flush();}
+/* a black ring closes and opens, as it did in the old films */
+function iris(){const t=FL.t-SHOW;if(!FL.res.land||Math.abs(t)>.55)return;const M=Math.hypot(VW,VH)*.6,r=M*Math.pow(Math.abs(t)/.55,1.4),x=t<0?VW*(PORT?.66:.6):VW*(PORT?.5:.58),y=t<0?VH*.47:VH*.64;ctx.fillStyle='#05060f';ctx.beginPath();ctx.rect(0,0,VW,VH);ctx.arc(x,y,Math.max(.01,r),0,6.2832,true);ctx.fill();}
 
 /* ---------- the display: glass panels and one round font ---------- */
 const FT=(s,w)=>(w||600)+' '+s+"px Fredoka,'Trebuchet MS',system-ui,sans-serif";
@@ -944,8 +1024,8 @@ function draw(){const k=cv.width/VW;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(
   else if(!gl)tx('THIS BROWSER CANNOT SHOW THE 3D PICTURE (WEBGL 2 IS OFF)',VW/2,VH-6,5,'#ff9a9a',{al:'center',max:VW*.9});
   if(!play)return;const r=FL.res,ch=cur(),gold='#ffd23f',lime='#c9e86a',red='#ff9a9a',bl=n=>((G.t*n|0)&1)?gold:'#ffffff',C={al:'center'};
   if(ph==='orbit'){head('ORBIT ACHIEVED!',PORT?46:24,PORT?21:20,bl(6),[[ch.name+' IS CIRCLING THE EARTH AT '+fmtAlt(r.apo),lime],[fmtV(r.vmax)+' - ONE LAP EVERY '+Math.round(2*Math.PI*Math.sqrt(Math.pow(RE+r.apo,3)/MU)/60)+' MINUTES','#fff']]);return;}
-  if(ph==='moon'){const y=PORT?60:28;if(r.land){if(FL.hit)head('TOUCHDOWN!',y,22,bl(6),[[ch.name+' HAS LANDED ON THE MOON',lime],['ONE SMALL TOOT FOR MAN','#fff']]);else head('BRAKING BURN...',y,16,bl(8));}
-    else if(!FL.hit)head('INCOMING!',y,22,bl(8));else head('SPLAT!',y,24,bl(6),[[ch.name+' REACHED THE MOON BUT COULD NOT BRAKE',red],['384,400 KM FROM THE NEAREST BATHROOM','#fff']]);return;}
+  if(ph==='moon'){const y=PORT?60:28;iris();if(r.land){if(FL.t>=SHOW)head('TOUCHDOWN!',y,22,bl(6),[[ch.name+' IS STANDING ON THE MOON',lime],['ONE SMALL TOOT FOR MAN','#fff']]);else if(FL.hit)head('RIGHT IN THE EYE!',y,PORT?18:20,bl(6),[[ch.name+' HAS LANDED ON THE MOON',lime],['SOFT ENOUGH. HE WILL GET OVER IT.','#fff']]);else head('BRAKING BURN...',y,16,bl(8));}
+    else if(!FL.hit)head('INCOMING!',y,22,bl(8));else head('SPLAT! IN THE EYE!',y,PORT?18:20,bl(6),[[ch.name+' REACHED THE MOON BUT COULD NOT BRAKE',red],['384,400 KM FROM THE NEAREST BATHROOM','#fff']]);return;}
   if(ph!=='land')labels();
   /* top left: how high, how fast, what is left in the tank */
   glass(4,4,PORT?80:86,46,5);tx('ALTITUDE',9,12,4.6,'#aeb6dc');tx(fmtAlt(FL.h),9,24.5,12.5,'#fff',{w:700,max:PORT?71:77});tx('SPEED',9,33,4.6,'#aeb6dc');tx(fmtV(FL.v),PORT?79:85,33,6.6,gold,{al:'right'});
