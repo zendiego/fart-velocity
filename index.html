@@ -2658,7 +2658,7 @@ function probe(up,b){const W=WK,y=W.r+.04*sn(G.t*1.7),r=1.05+(b||0)*.5,h=up||0;a
     bar([r*.7,.7,-r*.6],[r*.7,2.5+h,-r*.6],.025,'#c3cad8');ball(r*.7,2.52+h,-r*.6,.07,'#ff5f5f',{e:(G.t*2|0)&1?.9:.1});
     clear(.13,()=>sol('dome',0,.76,0,r,1.75+h,r,'#bfe8ff'));},W.hd);}
 /* his ship passes overhead while he is down there, all in lights */
-function shipOver(){const a=G.t*.11,p=[sn(a)*85,WK.r+34+6*sn(a*2),cs(a)*85];at(p[0],p[1],p[2],()=>{drawShip(WD.id);ball(0,-1.2,0,.5,(G.t*2|0)&1?'#ff5f5f':'#ffd23f',{k:'orb',e:1});},a+TAU/4,0,.1,2.6);}
+function shipOver(){if(WK.show&&WK.show.f.re)return;const a=G.t*.11,p=[sn(a)*85,WK.r+34+6*sn(a*2),cs(a)*85];at(p[0],p[1],p[2],()=>{drawShip(WD.id);ball(0,-1.2,0,.5,(G.t*2|0)&1?'#ff5f5f':'#ffd23f',{k:'orb',e:1});},a+TAU/4,0,.1,2.6);}
 
 /* ---------- the ship to the Sun ----------
    The goal of it all (the user's wish): one piece of the Sun ship is hidden on every planet, always at the quietest spot (nooks()[0]). SAVE.sun holds the ones
