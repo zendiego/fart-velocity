@@ -93,6 +93,7 @@ button.alt:hover{background:rgba(140,156,235,.8)}
 #kright{grid-area:f;display:flex;flex-direction:column;min-width:0;min-height:0;background:rgba(13,17,42,.87);border-radius:calc(var(--u)*4);overflow:hidden}
 #gauge{position:relative;display:flex;flex:none;gap:calc(var(--u)*.6);height:calc(var(--u)*8);margin:calc(var(--u)*4) calc(var(--u)*4) 0;font-size:calc(var(--u)*3.3);font-weight:600;line-height:calc(var(--u)*8);text-align:center}
 #gauge .z{overflow:hidden;white-space:nowrap;box-sizing:border-box}#gauge .z1{width:40%;background:#49538a;border-radius:calc(var(--u)*4) 0 0 calc(var(--u)*4)}#gauge .z2{width:16%;background:#2f7fe6}#gauge .z3{width:16%;background:#8790b0}#gauge .z5{width:16%;background:var(--gold);color:#18210a}#gauge .z4{width:12%;background:#b8404c;border-radius:0 calc(var(--u)*4) calc(var(--u)*4) 0}
+#gauge .l1,#gauge .l2,#gauge .l3,#gauge .l4,.lunch #gauge .z1,.lunch #gauge .z2,.lunch #gauge .z3,.lunch #gauge .z5,.lunch #gauge .z4{display:none}.lunch #gauge .l1{display:block;width:36%;background:#49538a;border-radius:calc(var(--u)*4) 0 0 calc(var(--u)*4)}.lunch #gauge .l2{display:block;width:20%;background:#2f7fe6}.lunch #gauge .l3{display:block;width:20%;background:#8790b0}.lunch #gauge .l4{display:block;width:24%;background:var(--gold);color:#18210a;border-radius:0 calc(var(--u)*4) calc(var(--u)*4) 0}
 #gmark{position:absolute;top:calc(var(--u)*-1.6);bottom:calc(var(--u)*-1.6);width:calc(var(--u)*2.4);margin-left:calc(var(--u)*-1.2);background:#fff;border-radius:calc(var(--u)*1.2);box-shadow:0 0 0 calc(var(--u)*.8) #141a3c;transition:left .12s linear}
 #coach{flex:none;box-sizing:border-box;font-size:calc(var(--u)*4);line-height:1.3;padding:calc(var(--u)*3) calc(var(--u)*4) 0;height:calc(var(--u)*14.6);overflow:hidden}
 #coach.warn{color:#fff;background:#c8303c;animation:wf .25s 4}
@@ -266,7 +267,7 @@ button.alt:hover{background:rgba(140,156,235,.8)}
       <div id="kmeta"><div id="kname"></div><div id="kate"></div></div>
     </div>
     <div id="kright">
-      <div id="gauge"><div class="z z1"><span class="lg">SHORT OF ORBIT</span><span class="sm">TOO LOW</span></div><div class="z z2">ORBIT</div><div class="z z3"><span class="lg">MOON CRASH</span><span class="sm">CRASH</span></div><div class="z z5"><span class="lg">MOON LANDING</span><span class="sm">LAND</span></div><div class="z z4">LOST</div><div id="gmark"></div></div>
+      <div id="gauge"><div class="z z1"><span class="lg">SHORT OF ORBIT</span><span class="sm">TOO LOW</span></div><div class="z z2">ORBIT</div><div class="z z3"><span class="lg">MOON CRASH</span><span class="sm">CRASH</span></div><div class="z z5"><span class="lg">MOON LANDING</span><span class="sm">LAND</span></div><div class="z z4">LOST</div><div class="z l1">TOO LOW</div><div class="z l2">ORBIT</div><div class="z l3">NO BRAKES</div><div class="z l4">ENOUGH!</div><div id="gmark"></div></div>
       <div id="coach"></div>
       <div id="foods"></div>
       <div id="kinfo"></div>
@@ -451,7 +452,7 @@ function fmtV(v){return v<1000?Math.round(v)+' M/S':(v/1000).toFixed(2)+' KM/S';
 /* ---------- physics ---------- */
 const PH={twr:3,cda:.08};window.__PH=PH;
 const G0=9.81,RE=6371000,MU=3.986e14,DV_ORBIT=9400,DV_MOON=12500,DV_LAND=15100,DV_ESC=16500,MOON_D=384400000;
-let order={};
+let order={};/* the meal before a launch from the Moon or a planet, see "eat to leave" */let LUNCH=null;
 function eta(f,ch,clean){return Math.min(.9,.15*f.gas*(f.fans.includes(ch.id)?1.5:(!clean&&hates(f,ch))?.25:.8));}
 function totals(ch){let mf=0,kcal=0,E=0,Ec=0,cost=0,bad=0,good=0;for(const f of FOODS){const q=order[f.id]||0;if(!q)continue;const m=q*f.g/1000;mf+=m;kcal+=q*f.kcal;E+=q*f.kcal*4184*eta(f,ch);Ec+=q*f.kcal*4184*eta(f,ch,true);cost+=q*f.price;
     if(hates(f,ch))bad+=m;else if(f.fans.includes(ch.id))good+=m;}
@@ -490,7 +491,7 @@ const buildPieces=()=>['legL','armL','legR','armR','head','torso'].map(k=>({k:k,
 function show(id){['pick','kitchen','result'].forEach(s=>$(s).classList.toggle('hide',s!==id));}
 
 function warn(s){const h=$('coach');h.textContent=s;h.classList.remove('warn');void h.offsetWidth;h.classList.add('warn');SFX.nope();}
-function startFlight(){const ch=cur(),T=totals(ch);if(T.mf<=0){warn('YOUR PLATE IS EMPTY! TAP A FOOD TO FEED YOUR ROCKET FIRST.');return;}
+function startFlight(){const ch=cur(),T=totals(ch);if(T.mf<=0){warn('YOUR PLATE IS EMPTY! TAP A FOOD TO FEED YOUR ROCKET FIRST.');return;}if(LUNCH){lunchGo(T);return;}
   if(WD)setWorld(null);WK.trip=null;closeMap();closeCard();FL.sick=.3;FL.hit=false;FL.chunks=[];FL.bad=FOODS.filter(f=>hates(f,ch)&&(order[f.id]||0)>0).map(f=>f.id);
   const res=simulate(ch);FL.res=res;FL.ph='count';FL.t=0;FL.p=0;FL.F=0;FL.h=0;FL.v=0;FL.burn=false;FL.rot=0;FL.ang=0;FL.fuel=1;FL.next=0;FL.pop=null;FL.puffs=[];FL.toot=null;FL.brap=.9;
   FL.pieces=buildPieces();FL.nOff=res.apo>1e5?5:res.apo>1e4?4:res.apo>1000?3:res.apo>150?1:0;FL.popped=0;
@@ -1355,7 +1356,8 @@ function crowd(me){let i=0;/* the blast bends them back */const bend=FL.ph==='up
 function jet3(y,s,r){const k=s*(1+.12*Math.sin(G.t*47)+.08*Math.sin(G.t*71));at(0,y,-.05,()=>{sol('cyl',0,0,0,.2*r,-1.9*k,.2*r,'#a9d13a',.75,.12);sol('cyl',0,.0,0,.12*r,-1.3*k,.12*r,'#f4ffc0',1,.1);});}
 const bulk=(ch,kg)=>Math.min(2.4,Math.log10(1+kg/KG[ch.id])*1.15);
 const fuelNow=(r,ch)=>r&&(G.state==='play'||G.state==='result')?r.mf*(FL.ph==='count'||FL.ph==='dud'?1:FL.fuel):G.state==='kitchen'?totals(ch).mf:0;
-function headY(r,ch){const b=bulk(ch,fuelNow(r,ch)),R=(ch.belly?.27:.12)+b*.33;return Math.max(1.42,1.1+Math.max(0,R-.27)*.5+R*.93)+.235+(ch.tall||0)*.045;}
+const headTop=ch=>headY(null,ch,0);
+function headY(r,ch,b0){const b=b0!=null?b0:LUNCH||WK.trip?bulk(ch,r?r.mf:totals(ch).mf):bulk(ch,fuelNow(r,ch)),R=(ch.belly?.27:.12)+b*.33;return Math.max(1.42,1.1+Math.max(0,R-.27)*.5+R*.93)+.235+(ch.tall||0)*.045;}
 function flagF(x,y,z){bar([x,y,z],[x,y+2.1,z],.03,'#eef0f6');for(let i=0;i<5;i++)box(x+.16+i*.2,y+1.32+Math.sin(G.t*3-i)*.0,z+Math.sin(i*1.1+G.t*2)*.05,.21,.75,.03,'#7cc23a');sign3('F',x+.55,y+1.5,z+.09,.08,'#ffffff');}
 function bits(){for(const q of FL.puffs){const a=q.t/q.t0,r=q.r*Math.min(1,a*2.4);if(r>.01){if(q.ramp){const n=q.ramp.length,i=Math.min(n-1,(1-a)*n*1.25|0);sol(q.ride?'puf':'ball',q.x,q.y,q.z,r,r*.88,r,q.ramp[i],n>5&&i<4?.85-i*.15:.16);}else sol('ball',q.x,q.y,q.z,r,r,r,q.col,q.e||.12);}}
   for(const q of FL.chunks)at(q.x,q.y,q.z,()=>FOOD3[q.id](),q.rot*.7,0,q.rot,.42);}
@@ -1369,10 +1371,12 @@ const LOOK={};/* the camera glides from one picture to the next */
 function glide(k,v,dt){if(LOOK[k]==null||LOOK.cut)LOOK[k]=v;return LOOK[k]+=(v-LOOK[k])*Math.min(1,dt*5);}
 function heroBox(id){const e=$(id),w=wrap.getBoundingClientRect(),b=e.getBoundingClientRect();return[(b.left+b.width/2-w.left)/w.width,(b.top-w.top)/w.height,b.height/w.height,b.width/w.width];}
 let DT=.016,BUB=null;/* for the speech bubble: x, y, size, limits */
+/* the camera at the table, from the thighs up, so that the face can be seen eating: distance, where the feet stand, height of the eye */
+function kitCam(b,h,tn,asp){const q=heroBox('kport'),hy=h+(headBig(b)-1)*.27,cut=PORT?hy-1.02-b*.42:.62;/* on a phone closer still: head and chest, or as much belly as leaves the face large */const dist=Math.max((hy-cut)*1.02/(tn*Math.max(.05,q[2])),(PORT?1+b*.45:Math.max(1.35,b*1.05))/(tn*asp*Math.max(.05,q[3])));return[dist,q[0],q[1]+q[2]+cut/(dist*tn),PORT?Math.max(1.5,hy-.5):1.7];}
 function drawScene(){const F=FL.F,h=FL.h,ch=cur(),r=FL.res,play=G.state==='play'||G.state==='result',fly=play&&FL.ph!=='count'&&FL.ph!=='dud',y=F*KY,b=bulk(ch,fuelNow(r,ch)),menu=!play;
   /* the camera */
   let dist,ax,ay,ty=y,eye,hy=headY(r,ch)+.3;const fov=.76,tn=Math.tan(fov/2)*2,asp=gc.width/gc.height;
-  if(G.state==='kitchen'){/* from the thighs up, so that the face can be seen eating */const q=heroBox('kport');hy+=(headBig(b)-1)*.27;const cut=PORT?hy-1.02-b*.42:.62;/* on a phone closer still: head and chest, or as much belly as leaves the face large */dist=Math.max((hy-cut)*1.02/(tn*Math.max(.05,q[2])),(PORT?1+b*.45:Math.max(1.35,b*1.05))/(tn*asp*Math.max(.05,q[3])));ax=q[0];ay=q[1]+q[2]+cut/(dist*tn);eye=PORT?Math.max(1.5,hy-.5):1.7;}
+  if(G.state==='kitchen'){const K=kitCam(b,hy,tn,asp);dist=K[0];ax=K[1];ay=K[2];eye=K[3];}
   else if(G.state==='pick'){const q=heroBox('hero');dist=Math.max(hy*1.1/(tn*Math.max(.05,q[2])),Math.max(1.35,b*1.05)/(tn*asp*Math.max(.05,q[3])));ax=q[0];ay=q[1]+q[2]*.93;eye=1.7;}
   else{dist=PORT?13:11.5;ax=.5;ay=fly?.72:.8;eye=fly?1.9:1.6;if(FL.ph==='up'&&FL.burn){ay=.62;dist+=1.4;}{const w=atPad();dist+=w*(PORT?5:3.2);if(FL.ph==='up'){ay+=(.8-ay)*w;ty=y-Math.min(y,3.2)*w;}}if(FL.ph==='land'){dist=PORT?13:G.state==='result'?11.5:9.5;ay=.8;}}
   dist=glide('dist',dist,DT);ax=glide('ax',ax,DT);ay=glide('ay',ay,DT);eye=glide('eye',eye,DT);ax*=DOCK.x;ay*=DOCK.y;
@@ -1788,7 +1792,7 @@ function drawWalk(){const W=WK,ch=cur();if(W.res!==FL.res)walkInit();if(W.trip&&
   let ex=sn(W.cam)*dist,ez=cs(W.cam)*dist,ey=W.rc+lift;{const d=unit([ex,ey,ez]),g=MR+moonH(toMoon(d))+1.3,l=Math.hypot(ex,ey,ez);if(l<g){ey+=g-l;}
     /* over a rim that would stand in the way */let u=0;for(const f of [.25,.45,.65,.85]){const p=[ex*f,W.rc+.5+(ey-W.rc-.5)*f,ez*f],n=Math.hypot(...p),q=MR+moonH(toMoon(p.map(v=>v/n)))+.3-n;if(q>0)u=Math.max(u,q/f);}ey+=glide('mu',Math.min(9,u),DT);}
   const lk=glide('lk',W.sky?1:0,DT);if(lk>.004){const d=[sn(W.cam)*5,W.rc+1.5,cs(W.cam)*5],n=Math.hypot(...d),g=MR+moonH(toMoon(d.map(v=>v/n)))+.7;if(n<g)d[1]+=g-n;ex+=(d[0]-ex)*lk;ey+=(d[1]-ey)*lk;ez+=(d[2]-ez)*lk;}
-  const sh=G.shake>0?(rnd()-.5)*.15:0,p0=S?-.2:-Math.atan2(ey-W.rc-1.1,dist),pitch=p0+((W.sp||0)-p0)*lk;camera(ex+sh,ey,ez,W.cam,pitch,.8+(PORT?.42:.22)*lk,.5*DOCK.x,(PORT?.55:.58)*DOCK.y*(1-lk)+.5*lk);if(WD){WD.sky();fog([0,0,0],0);if(WD.stars)drawStars(glide('cl',W.sky?.42:0,DT));WD.far();flush();gl.clear(gl.DEPTH_BUFFER_BIT);}else sky(rgb('#04050c'),rgb('#080c20'),-1,0,0,0);if(!WD)drawStars(glide('cl',W.sky?.42:0,DT));if(WD&&WD.haze)fog(rgb(WD.haze[0]),WD.haze[1]);else fog([0,0,0],0);
+  const sh=G.shake>0?(rnd()-.5)*.15:0,p0=S?-.2:-Math.atan2(ey-W.rc-1.1,dist),pitch=p0+((W.sp||0)-p0)*lk;if(LUNCH){const b=bulk(ch,totals(ch).mf),K=kitCam(b,headY(null,ch)+.3,Math.tan(.38)*2,gc.width/gc.height),d=glide('dist',K[0],DT),y=glide('eye',K[3],DT);camera(0,W.r+y,d,0,0,.76,glide('ax',K[1],DT),glide('ay',K[2],DT)-y/Math.tan(.38)/d/2);}else camera(ex+sh,ey,ez,W.cam,pitch,.8+(PORT?.42:.22)*lk,.5*DOCK.x,(PORT?.55:.58)*DOCK.y*(1-lk)+.5*lk);if(WD){WD.sky();fog([0,0,0],0);if(WD.stars)drawStars(glide('cl',W.sky?.42:0,DT));WD.far();flush();gl.clear(gl.DEPTH_BUFFER_BIT);}else sky(rgb('#04050c'),rgb('#080c20'),-1,0,0,0);if(!WD)drawStars(glide('cl',W.sky?.42:0,DT));if(WD&&WD.haze)fog(rgb(WD.haze[0]),WD.haze[1]);else fog([0,0,0],0);
   const q=W.q,V=[q[0],q[3],q[6],q[1],q[4],q[7],q[2],q[5],q[8],0,0,0];showM(MB.land,V);
   if(S)stageEarth(S);else if(!WD){const e=toView(EARTHD).map(v=>v*260);earthAt(e[0],e[1],e[2],26,0,0,.05,Object.assign(trueEarth(e),{night:1}));if(W.hid&&dot3(upNow(),EARTHD)>-.42){const p=onScreen(...e);if(p&&p[0]>0&&p[0]<VW&&p[1]>0&&p[1]<VH*.6){W.hid=false;find('rise');}}}
   const up=upNow(),see=(d,r)=>arc(up,d)<(r||34)+high*2;
@@ -1809,13 +1813,14 @@ function drawWalk(){const W=WK,ch=cur();if(W.res!==FL.res)walkInit();if(W.trip&&
     for(const b of W.bits)ball(b.p[0],b.p[1],b.p[2],b.r*Math.min(1,b.t*2.5),b.col,{e:.1});});
   /* his shadow lies on the slope below him: the way to see where he will come down */
   {const h=(x,z)=>floorAt(toMoon(unit([x,W.g,z])),W.r)[0],gx=h(.4,0)-h(-.4,0),gz=h(0,.4)-h(0,-.4),a=W.r-W.g,s=.55*(1+Math.min(1,a*.06));clear(clamp(.4-a*.012,.2,.4),()=>at(0,W.g+.05,0,()=>sol('disc',0,0,0,s,.012,s,'#15182c'),0,Math.atan(clamp(gz/.8,-1,1)),-Math.atan(clamp(gx/.8,-1,1))));}
+  if(LUNCH){at(0,W.r-.17,0,()=>{eater(ch,bulk(ch,totals(ch).mf));bits();});if(WD&&WD.gas){const b=bulk(ch,totals(ch).mf);balloon(headY(null,ch)-headTop(ch)+(headBig(b)-1)*.3+b*.35);}flush();return;}
   if(S)under(stageAxes(),()=>SCENE[S.f.id](S.t,S));
   const Q=walking()?acting():null,R=W.run,st={},hd={},w=(ch.belly?.5:.33)+ch.bw*.008,F=W.air?1-ACT.k:0,ta=W.at;
   for(const s of [-1,1]){const a=W.ph+(s>0?0:3.1416);st[s]=[0,(.15+.15*cs(a))*R+F*(s>0?.24:.1),sn(a)*.36*R+F*(s>0?.22:-.2)];
     hd[s]=W.air?[s*(w+.2),1.38+.1*sn(ta*3+s),.12]:R>.08?[s*w,.86+.3*R+.08*R*sn(a+3.1416),.05+.3*R*sn(a+3.1416)]:null;}
-  const O={t:G.t,step:st,hand:W.air||R>.08?hd:null};if(S){if(S.t>S.f.dur-2.5)O.pose='cheer';else O.hand={1:[.2,1.78,.24]};}else if(!W.moved&&t>1.5&&!Q)O.pose='cheer';if(!W.moved&&t>.7&&t<=1.5)O.hand={1:[.62,1.25,.2]};
+  const O={t:G.t,step:st,hand:W.air||R>.08?hd:null};if(S){if(S.t>S.f.dur-2.5)O.pose='cheer';else O.hand={1:[.2,1.78,.24]};}else if(!W.moved&&t>1.5&&!Q)O.pose='cheer';if(!W.moved&&t>.7&&t<=1.5)O.hand={1:[.62,1.25,.2]};if(W.trip)O.b=tripBelly(W.trip);
   const sq=W.sq>0?1-.12*sn(W.sq/.25*3.1416):1;at(0,W.r+.02,0,()=>under([1,0,0,0,sq,0,0,0,1,0,0,0],()=>perform(ch,O,Q,ACT.k,0)),W.hd,.16*R+(W.air?.1*F:0)+.5*W.jet*Math.min(1,Math.hypot(W.jx,W.jz)),0);
-  if(WD&&WD.gas&&!(W.trip&&W.trip.ph==='up'))balloon();if(W.jet>.02)at(0,W.r+.86,0,()=>jet3(0,.8*W.jet,1.1),W.hd,.75*Math.min(1,Math.hypot(W.jx,W.jz)),0);flush();
+  if(WD&&WD.gas&&!(W.trip&&W.trip.ph==='up')){const m=W.trip&&W.trip.ph==='count'&&W.trip.meal;balloon(m?headY({mf:m.mf},ch)-headTop(ch):0);}if(W.jet>.02)at(0,W.r+.86,0,()=>jet3(0,.8*W.jet,1.1),W.hd,.75*Math.min(1,Math.hypot(W.jx,W.jz)),0);flush();
   const p=onScreen(0,W.r+1.95,0);if(p)BUB=[p[0]-(PORT?7:8),p[1]+4,PORT?6:5.6,4,VW*DOCK.x-4];}
 /* over the moonwalk: how many places are found, the way to the next one, names, news */
 function walkWords(){const W=WK;if(W.show&&showWords())return;if(W.sky){skyWords(true);return;}if(!W.trip&&!W.map&&W.moved&&W.fold&&W.newsT<=0&&!(W.ow>0))skyWords(false);const z=PORT?5:4.8,up=upNow(),left=PLACES.filter(p=>!SAVE.found.includes(p.id)),go=W.goal||left.filter(p=>p.d).sort((a,b)=>arc(up,a.d)-arc(up,b.d))[0],C={al:'center'};
@@ -2048,7 +2053,8 @@ const voyager=()=>{cyl(0,-.3,0,.6,.4,'#8a90a4');at(0,.5,0,()=>{sol('dome',0,0,0,
 /* rings: [radius in MR, colour, thin], over the equator; the thin ones are drawn in short pieces */
 function rings3(L){for(const [q,c,h] of L){const R=q*MR;if(!h){sol('hoop',0,0,0,R,R*.12,R,c,.35);continue;}for(let i=0;i<72;i++){const a=i/72*TAU;at(cs(a)*R,0,sn(a)*R,()=>box(0,0,0,h*R,.05,R*.09,c,1,.4),-a);}}}
 /* what carries him where there is no ground */
-function balloon(){const W=WK,y=W.r+3.45+.08*sn(G.t*1.7),q=1+.03*sn(G.t*2.3);ball(0,y,0,.85*q,'#9ec83e',{k:'orb',y:1.12});ball(-.28,y+.42,.47,.21,'#dcf08a',{k:'orb',y:1.2});cyl(0,y-1.1,0,.12,.17,'#7a9a2a',.5);for(const s of [-1,1])bar([0,y-1.02,0],[s*.3,W.r+1.25,0],.018,'#ffffff');}
+/* up: how much higher his head is than usual, after a large meal */
+function balloon(up){const W=WK,y=W.r+(up||0)+3.45+.08*sn(G.t*1.7),q=1+.03*sn(G.t*2.3);ball(0,y,0,.85*q,'#9ec83e',{k:'orb',y:1.12});ball(-.28,y+.42,.47,.21,'#dcf08a',{k:'orb',y:1.2});cyl(0,y-1.1,0,.12,.17,'#7a9a2a',.5);for(const s of [-1,1])bar([0,y-1.02,0],[s*.3,W.r+(up||0)+1.25,0],.018,'#ffffff');}
 /* ---------- the planets ----------
    Each is a ball of MR metres like the Moon, with the planet's real pull g (NASA planetary fact sheet, 2026). places as for the Moon, their lines are
    true; CR and HI: craters and hills as in CRAT and HILL; T: tones, dark to light; v: tone at a place (index into T); far: what hangs in the sky.
@@ -2319,16 +2325,18 @@ function setWorld(id){const w=id&&id!=='moon'?WORLDS[id]:null;if(w===WD)return;
   if(!WD)Object.assign(HOMEW,{MB:MB,P:PLACES,S:SOLID,T:TONE});else{/* one planet at a time is kept on the graphics card */if(MB&&gl){if(MB.land)for(const r of MB.land)if(!r.k.startsWith(WD.id))gl.deleteBuffer(r.b);TONE.forEach((c,i)=>{const g=GB[WD.id+i];if(g){gl.deleteBuffer(g.b);gl.deleteVertexArray(g.v);delete GB[WD.id+i];}});if(MB.land)for(const r of MB.land)if(r.k.startsWith(WD.id))gl.deleteBuffer(r.b);}}
   WD=w;MB=w?null:HOMEW.MB;PLACES=w?w.places:HOMEW.P;TONE=w?w.T:HOMEW.T;MG=w?w.g:1.62;if(w&&!w.S){SOLID=w.S=[];if(w.solids)w.solids();}else SOLID=w?w.S:HOMEW.S;
   Object.assign(WK,{goal:null,bits:[],prints:[],v:[0,0,0],hid:false,trav:0,last:null,lastT:0,news:null,newsT:0,ow:0});}
-function depart(to){const W=WK;closeMap();closeCard();if(W.trip||to===(WD?WD.id:'moon'))return;const n=WD?2:3;W.trip={to:to,from:WD?WD.id:'moon',ph:'count',t:0,n:n,c:n+1};W.moved=true;W.newsT=0;W.lastT=0;if(G.state==='result')fold(true);
+function depart(to,meal){const W=WK;closeMap();closeCard();if(W.trip||to===(WD?WD.id:'moon'))return;const n=WD?2:3;W.trip={to:to,from:WD?WD.id:'moon',ph:'count',t:0,n:n,c:n+1,meal:meal||null,z:meal?meal.z:3};W.moved=true;W.newsT=0;W.lastT=0;if(G.state==='result')fold(true);
   if(!WD){const a=W.cam;W.q=axes(SITE);W.cam=0;W.hd=.3;W.r=MR+moonH(SITE)+.28;W.v=[0,0,0];W.air=false;W.g=W.r;LOOK.cut=1;}W.run=0;W.jet=0;}
 const gasBits=(n,dn)=>{const W=WK;for(let i=0;i<n;i++)moonBit([(rnd()-.5)*.3,.6,(rnd()-.5)*.3],[(rnd()-.5)*3,W.v[1]-dn-rnd()*2,(rnd()-.5)*3],.14+rnd()*.12,.8,any(GAS),{gr:.9,g:0});};
 const rumble=dt=>{const W=WK;if((W.spit-=dt)<=0){W.spit=.12;beep(66+rnd()*40,.2,'sawtooth',.09,-30);noise(.26,420,.12,.03);}};
 function tripTick(dt){const W=WK,T=W.trip;T.t+=dt;W.gas=1;W.last=null;
   if(T.ph==='count'){const c=Math.ceil(T.n-T.t);if(c<T.c&&c>0){T.c=c;beep(440,.12,'square',.06);}if(T.t>=T.n){T.ph='up';T.t=0;T.r0=W.r;W.air=true;W.at=0;SFX.fart(true);G.shake=1;for(let k=0;k<60;k++){const a=rnd()*TAU,s=3+rnd()*6;moonBit([cs(a)*.5,.2,sn(a)*.5],[cs(a)*s,rnd()*1.2,sn(a)*s],.2+rnd()*.2,1.1+rnd()*.5,any(k%3?GAS:DUST),{gr:.9,g:0});}}}
-  else if(T.ph==='up'){W.v=[0,10*T.t,0];W.r=T.r0+5*T.t*T.t;W.jet=1;G.shake=Math.max(G.shake,.04);gasBits(3,6);rumble(dt);if(T.t>2.5){T.ph='space';T.t=0;W.v=[0,0,0];W.jet=0;setWorld(T.to);T.plan=planTrip(T.from,T.to);scene(T,'orb1');SFX.good();}}
+  else if(T.ph==='up'){W.v=[0,10*T.t,0];W.r=T.r0+5*T.t*T.t;W.jet=1;G.shake=Math.max(G.shake,.04);gasBits(3,6);rumble(dt);if(!T.z&&T.t>.5+.8*T.meal.part){/* not even an orbit: up and down again */T.ph='hop';T.t=0;T.v=10*(.5+.8*T.meal.part);T.r1=W.r;SFX.nope();}
+    else if(T.t>2.5){T.ph='space';T.t=0;W.v=[0,0,0];W.jet=0;if(T.z>2)setWorld(T.to);T.plan=planTrip(T.from,T.to);scene(T,'orb1');SFX.good();}}
+  else if(T.ph==='hop'){const g=9,y=T.r1+T.v*T.t-g/2*T.t*T.t;W.v=[0,T.v-g*T.t,0];W.jet=0;W.r=Math.max(T.r0,y);if(T.t>.5&&y<=T.r0){W.trip=null;W.v=[0,0,0];W.vs=0;if(!(WD&&WD.gas)){W.air=false;dust(20,1.5);G.shake=.4;SFX.hit();}W.sq=.25;W.ow=0;tell('BACK SO SOON?','THAT WAS '+Math.round(T.meal.part*100)+'% OF THE SPEED FOR ORBIT. EAT MORE AND TRY AGAIN.',6);}}
   else if(T.ph==='space')spaceTick(T,dt);
   else{const u=Math.min(1,T.t/3.2),r0=W.r;W.r=T.g+(T.r0-T.g)*Math.pow(1-u,1.9);W.v=[0,(W.r-r0)/Math.max(dt,.001),0];W.jet=u>.25&&u<.97?1:0;if(W.jet){gasBits(2,5);rumble(dt);}W.g=floorAt(upNow(),W.r)[0];
-    if(u>=1){W.trip=null;W.v=[0,0,0];W.vs=0;W.jet=0;W.jb=0;W.sj=false;if(!(WD&&WD.gas)){W.air=false;dust(20,1.5);}W.sq=.18;beep(120,.15,'sine',.12,-50);const id=WD?WD.id:'moon';if(WD){const first=!SAVE.been.includes(id);if(first){SAVE.been.push(id);save();sparkle(40);}SFX.clear();tell(WD.n+'!',WD.hello,6);}else tell('BACK ON THE MOON','THE PAD STILL SMELLS A LITTLE.',3);}}}
+    if(u>=1){W.trip=null;W.v=[0,0,0];W.vs=0;W.jet=0;W.jb=0;W.sj=false;if(!(WD&&WD.gas)){W.air=false;dust(20,1.5);}W.sq=.18;beep(120,.15,'sine',.12,-50);const id=WD?WD.id:'moon';if(T.z<3)tell('BACK DOWN AGAIN','EAT MORE BEFORE THE NEXT TRY. YOUR LAST MEAL IS STILL ON THE PLATE.',6);else if(WD){const first=!SAVE.been.includes(id);if(first){SAVE.been.push(id);save();sparkle(40);}SFX.clear();tell(WD.n+'!',WD.hello,6);}else tell('BACK ON THE MOON','THE PAD STILL SMELLS A LITTLE.',3);}}}
 /* floating in the clouds of a planet without ground: his own gas in a balloon carries him, the wind takes him along, gravity pulls him back down */
 const HOVER=1.5;
 function floatTick(dt,wx,wz,m,J){const W=WK,up=upNow(),g=MR+moonH(up),eq=g+HOVER+.18*sn(G.t*1.3),k=Math.min(1,dt*1.5),near1=Math.min(...PLACES.filter(p=>p.d).map(p=>arc(up,p.d)-p.f)),/* the air is calm at every place, so that nobody is blown past it */calm=smooth(-2,9,near1),w=toView(WD.wind(up)).map(v=>v*calm),mm=m?RUN*1.2/Math.sqrt(m):0;W.air=true;
@@ -2337,6 +2345,28 @@ function floatTick(dt,wx,wz,m,J){const W=WK,up=upNow(),g=MR+moonH(up),eq=g+HOVER
   W.v[1]+=(W.r>eq?-Math.min(MG*.045+.45,(W.r-eq)*3):(eq-W.r)*7)*dt;W.v[1]*=Math.exp(-dt*(W.r>eq+1?.8:2));
   jetTick(dt,wx,wz,m,J||W.sj);if(!J&&!W.sj)W.gas=Math.min(1,W.gas+dt/2.4);if(W.r>MR+CEIL&&W.v[1]>0)W.v[1]*=1-Math.min(1,dt*4);
   roll3(W.v[0]*dt,W.v[2]*dt,W.v[1]*dt);W.trav=0;W.top=W.r;}
+/* ---------- eat to leave ----------
+   Before every launch from the Moon or a planet he eats, on the kitchen screen: LUNCH is that meal. G.state is 'kitchen' then, while FL and WK stay as
+   they are; order and PAST of the kitchen at home are put aside and come back. LUNCH.Z are the speeds it takes for orbit, to get away, and to stop
+   at the other end, after the true figures of planTrip (LUNCH.real); squeeze keeps the giants within what a belly holds. A meal that is too small never strands
+   anybody: trip.z is how far it goes, 0 up and down (hop), 1 and 2 an orbit and back down, 3 all the way */
+const PLATE={};
+const paceL=()=>LUNCH?Math.max(1,LUNCH.Z[3]/11000):1,squeeze=v=>v<=12?v:12+(v-12)*.16;
+function toLunch(to){const W=WK,from=WD?WD.id:'moon',P=planTrip(from,to),up=P.A.v*1.1,R=[up,up+P.A.burn,up+P.A.burn+P.B.burn],key=SAVE.sel+from+to;closeMap();closeCard();
+  LUNCH={to:to,from:from,real:R,Z:[0,...R.map(v=>squeeze(v)*1000)],st:G.state,cam:W.cam,order:order,past:PAST.splice(0),key:key};order=Object.assign({},PLATE[key]);
+  if(!WD){W.q=axes(SITE);W.r=W.g=MR+moonH(SITE)+.28;}W.cam=0;W.hd=0;W.v=[0,0,0];W.air=false;W.run=0;W.jet=0;W.newsT=0;W.moved=true;LOOK.cut=1;toKitchen();}
+function lunchEnd(){const L=LUNCH;letGo();LUNCH=null;order=L.order;PAST.length=0;PAST.push(...L.past);$('kitchen').classList.remove('lunch');FL.puffs=[];G.state=L.st;WK.air=!!(WD&&WD.gas);WK.cam=L.cam;for(const k in KEYS)delete KEYS[k];show(L.st==='result'?'result':'');if(L.st==='result')fold(true);LOOK.cut=1;}
+function lunchGo(T){const c=cur(),L=LUNCH,kg=KG[c.id],dv=dvOf(T,kg),z=zoneOf(dv);PLATE[L.key]=Object.assign({},order);lunchEnd();depart(L.to,{z:z,part:Math.min(1,dv/L.Z[1]),mf:T.mf,kg:kg,ve:dv/Math.log(1+T.mf/kg),Z:L.Z});}
+/* what is left in the belly on the way, by the rocket equation */
+function tripBelly(T){const m=T.meal;if(!m||T.ph==='down'||T.ph==='hop')return 0;const Z=m.Z,s=T.sc,u=T.ph==='count'?0:T.ph==='up'?Z[1]*Math.min(1,T.t/2.5):s==='orb1'?Z[1]:s==='esc'?Z[1]+(Z[2]-Z[1])*Math.min(1,T.s):s==='fly'||s==='cap'&&!T.burn&&T.n<-.5?Z[2]:Z[3];return bulk(cur(),Math.max(0,(m.kg+m.mf)*Math.exp(-u/m.ve)-m.kg));}
+function lunchCoach(c,T){const L=LUNCH,mb=KG[c.id],to=wName(L.to),f=v=>v.toFixed(1),real='IT TAKES '+f(L.real[2])+' KM/S';
+  if(T.mf<=0)return 'EAT TO LEAVE! <b>'+to+'</b>: '+real+' FOR LIFTOFF AND BRAKES'+(L.real[2]>12?', <i>LESS FOR FARTERS</i>':'')+'. <b>HOLD</b> A FOOD TO GOBBLE.';
+  const dv=dvOf(T,mb),ve=dv/Math.log(1+T.mf/mb),z=zoneOf(dv),n=mb*(Math.exp(L.Z[3]/ve)-1),best=Math.max(...FOODS.map(q=>veOf(q,c)));
+  if(z===3)return '<i>ENOUGH TO REACH '+to+' AND STOP THERE.</i> LAUNCH!';
+  const s=z===2?'<em>YOU WOULD GET AWAY, BUT NOT STOP AT '+to+'.</em> ':z===1?'<b>ENOUGH FOR ORBIT</b>, BUT NOT TO LEAVE IT. ':'<b>'+Math.floor(dv/L.Z[1]*100)+'%</b> OF THE SPEED FOR ORBIT. ';
+  if(T.upset>.1)return s+'<em>THE RED FOODS ARE WRECKING THE THRUST. SPIT THEM OUT.</em>';
+  if(ve<best*.55)return s+'<em>THIS MIX IS TOO WEAK.</em> PICK FOODS WITH MORE GREEN DOTS.';
+  return s+'KEEP EATING: ABOUT <b>'+comma(Math.max(1,n-T.mf))+' KG</b> MORE OF THIS MIX.';}
 /* ---------- real travel ----------
    planTrip works out the cheapest way (Hohmann transfer): half an ellipse round the Sun that touches both orbits. It looks for the next day from
    today on which the other planet will be there when he arrives, with the true orbits (orbitOf); only their slight tilt to each other is left out.
@@ -2370,13 +2400,13 @@ function spaceTick(T,dt){const W=WK,P=T.plan;moonBuild(false);T.s+=dt;T.miss=Mat
   else T.a+=OW*dt;}
 function landing(T){const W=WK;T.ph='down';T.t=0;T.skip=0;const d=WD?WD.start:near(SITE,0,4.4);W.q=axes(d);W.cam=0;W.hd=.4;W.v=[0,0,0];W.air=true;W.at=0;W.jb=0;T.g=MR+moonH(d)+(WD&&WD.gas?HOVER:0);T.r0=T.g+36;W.r=W.rc=T.r0;W.bits=[];LOOK.cut=1;}
 /* the one button of the journey, and the way to leave it out for whoever has been on one */
-function tripGo(){const T=WK.trip;if(!T||T.ph!=='space'||T.skip)return;if(T.sc==='orb1'&&!T.arm){const d=wrapA(T.plan.go-T.a);if(d<GREEN[0]&&d>GREEN[1]){T.arm=true;SFX.good();if(d<0){T.off=d;T.n=0;scene(T,'esc');T.burn=1.3;SFX.fart(true);}}else{T.miss=2.2;SFX.nope();}}else if(T.sc==='orb2'&&MB.done){SFX.fart(false);landing(T);}}
-const canSkip=T=>T.ph==='space'&&!T.skip&&T.sc!=='orb2'&&(SAVE.been.length>0||T.to==='moon');
+function tripGo(){const T=WK.trip;if(!T||T.ph!=='space'||T.skip)return;if(T.z<3){SFX.fart(false);landing(T);return;}if(T.sc==='orb1'&&!T.arm){const d=wrapA(T.plan.go-T.a);if(d<GREEN[0]&&d>GREEN[1]){T.arm=true;SFX.good();if(d<0){T.off=d;T.n=0;scene(T,'esc');T.burn=1.3;SFX.fart(true);}}else{T.miss=2.2;SFX.nope();}}else if(T.sc==='orb2'&&MB.done){SFX.fart(false);landing(T);}}
+const canSkip=T=>T.ph==='space'&&T.z>2&&!T.skip&&T.sc!=='orb2'&&(SAVE.been.length>0||T.to==='moon');
 function tripSkip(){const T=WK.trip;if(T&&canSkip(T)){T.skip=1;SFX.blip();}}
-function tripUI(){const T=WK.trip,sp=T&&T.ph==='space'&&!T.skip,go=sp&&(T.sc==='orb1'&&!T.arm?'LEAVE ORBIT':T.sc==='orb2'?'LAND':''),d=sp&&T.sc==='orb1'?wrapA(T.plan.go-T.a):0,wt=go==='LEAVE ORBIT'&&!(d<GREEN[0]&&d>GREEN[1]),k=(go||'')+wt+!!(T&&canSkip(T));if(k===WK.tk)return;WK.tk=k;$('tgo').textContent=go||'';$('tgo').classList.toggle('hide',!go);$('tgo').classList.toggle('wait',wt);$('tskip').classList.toggle('hide',!(T&&canSkip(T)));}
+function tripUI(){const T=WK.trip,sp=T&&T.ph==='space'&&!T.skip,go=sp&&(T.z<3?'BACK DOWN':T.sc==='orb1'&&!T.arm?'LEAVE ORBIT':T.sc==='orb2'?'LAND':''),d=sp&&T.sc==='orb1'?wrapA(T.plan.go-T.a):0,wt=go==='LEAVE ORBIT'&&!(d<GREEN[0]&&d>GREEN[1]),k=(go||'')+wt+!!(T&&canSkip(T));if(k===WK.tk)return;WK.tk=k;$('tgo').textContent=go||'';$('tgo').classList.toggle('hide',!go);$('tgo').classList.toggle('wait',wt);$('tskip').classList.toggle('hide',!(T&&canSkip(T)));}
 /* the pictures. pl: from the plane of the orbits to the scene */
 function planetIn(id,x,y,z,r){at(x,y,z||0,()=>at(0,0,0,()=>{if(id==='earth'){ball(0,0,0,1,'#2f7fd8',{k:'globe'});for(const [a,b,q] of [[.5,.3,.42],[-.45,.45,.36],[-.3,-.4,.34],[.35,-.55,.25]]){const k=Math.sqrt(1-a*a-b*b);ball(a*.9,b*.9,k*.9,q,'#4fae5a',{z:.45});}ball(0,.94,.1,.3,'#ffffff',{y:.25});}else planet3(id);},G.t*.12),0,.75,id==='uranus'?1.2:.12,r);}
-function rider(x,y,dir,s,burn,z){at(x,y,z||.3,()=>at(0,-.95,0,()=>{fig(cur(),{pose:'fly',t:G.t});if(burn>0)jet3(.86,1.3*Math.min(1,burn*3),1.1);},.5),0,0,dir-TAU/4,s);}
+function rider(x,y,dir,s,burn,z){at(x,y,z||.3,()=>at(0,-.95,0,()=>{fig(cur(),{pose:'fly',t:G.t,b:tripBelly(WK.trip)});if(burn>0)jet3(.86,1.3*Math.min(1,burn*3),1.1);},.5),0,0,dir-TAU/4,s);}
 function tripCam(rx){const f=PORT?1.06:1,h=4.75*f/Math.min(1,VW/VH),D=h/Math.tan(.4);camera(0,0,D,0,0,.8,PORT?.5:.62,PORT?.52:.5);}
 function drawTrip(){const T=WK.trip,P=T.plan,S0=SUN.slice(),fly=T.sc==='fly',one=T.sc==='orb1'||T.sc==='esc',sa=one?P.sun1:P.sun2;if(!fly){const v=unit([cs(sa),sn(sa),.62]);SUN[0]=v[0];SUN[1]=v[1];SUN[2]=v[2];}else{SUN[0]=.2;SUN[1]=.45;SUN[2]=.87;}
   tripCam();sky(rgb('#05060f'),rgb('#0b1130'),-1,.9,.4+(one?0:fly?.3:.6),0);fog([0,0,0],0);if(fly)drawFly(T,P);else drawOrb(T,P,one,sa);flush();SUN[0]=S0[0];SUN[1]=S0[1];SUN[2]=S0[2];}
@@ -2385,7 +2415,7 @@ function drawOrb(T,P,one,sa){const id=one?T.from:T.to,E=one?P.A:P.B,C=(a0,a1,c,w
   planetIn(id,0,0,0,id==='saturn'?1.22:id==='moon'?1.7:1.95);if(id==='moon')planetIn('earth',cs(sa+1.9)*(PORT?4.4:6.4),sn(sa+1.9)*4.2,-3,.5);
   {const x=cs(sa)*(PORT?4.4:6.6),y=sn(sa)*4.3;ball(x,y,-2,.24,'#fff3c0',{k:'orb',e:1});clear(.25,()=>ball(x,y,-2,.44,'#ffd76a',{k:'orb',e:1}));}
   clear(.55,()=>C(0,TAU,'#8fa0e8',.022));
-  if(T.sc==='orb1'){C(P.go-GREEN[0],P.go-GREEN[1],'#c9e86a',.07);
+  if(T.sc==='orb1'&&T.z>2){C(P.go-GREEN[0],P.go-GREEN[1],'#c9e86a',.07);
     /* the way out */let n=0;for(let i=0;i<34;i++){const m=hypStep(E.e,n,.26),r=hyp(E.e,n),q=hyp(E.e,m);if(!(r>0&&q>0)||r>12)break;if(i%2)clear(.6,()=>cap([cs(P.go+n)*r,sn(P.go+n)*r,0],[cs(P.go+m)*q,sn(P.go+m)*q,0],.03,.03,'#c9e86a',1,.7));n=m;}}
   let x,y,dir;if(T.sc==='orb1'||T.sc==='orb2'){x=cs(T.a)*ORB;y=sn(T.a)*ORB;dir=T.a+TAU/4;}
   else{const base=T.sc==='esc'?P.go-(T.off||0):P.inn,r=hyp(E.e,T.n),m=T.n+.01,q=hyp(E.e,m);x=cs(base+T.n)*r;y=sn(base+T.n)*r;dir=Math.atan2(sn(base+m)*q-y,cs(base+m)*q-x);}
@@ -2403,9 +2433,10 @@ function drawFly(T,P){const u=T.s/flyTime(P),q=flyAt(P,u);if(!P.rings){P.rings={
 /* the words of a scene: at the left on a wide screen, at the top on a phone */
 function tripPanel(t,L){if(PORT){head(t,54,15,'#ffd23f',L);return;}const w=124,x=6,y=30,o=5.2,W1=[];for(const [s,c] of L){let q='';for(const v of s.split(' ')){if(q&&txw(q+' '+v,o)>w-12){W1.push([q,c]);q=v;}else q=q?q+' '+v:v;}W1.push([q,c]);}glass(x,y,w,20+W1.length*7.6,5);tx(t,x+6,y+13,10.5,'#ffd23f',{w:700,max:w-12});W1.forEach((l,i)=>tx(l[0],x+6,y+23.5+i*7.6,o,l[1]));}
 const wName=id=>id==='moon'?'THE MOON':WORLDS[id].n;
-function tripWords(){const T=WK.trip,P=T.plan,y=PORT?52:26,wh='#ffffff',dm='#aeb6dc',li='#c9e86a';if(T.ph==='count'){const n=Math.max(1,Math.ceil(T.n-T.t));head(String(n),y+20,40-(T.t%1)*8,'#ffd23f');}else if(T.ph==='up')head('LIFTOFF!',y,24,(G.t*8|0)&1?'#ffd23f':'#ffffff');
+function tripWords(){const T=WK.trip,P=T.plan,y=PORT?52:26,wh='#ffffff',dm='#aeb6dc',li='#c9e86a';if(T.ph==='count'){const n=Math.max(1,Math.ceil(T.n-T.t));head(String(n),y+20,40-(T.t%1)*8,'#ffd23f');}else if(T.ph==='hop')head('OUT OF GAS!',y,20,'#ff9a9a');else if(T.ph==='up')head('LIFTOFF!',y,24,(G.t*8|0)&1?'#ffd23f':'#ffffff');
   else if(T.ph==='space'){const f=v=>v.toFixed(1);let a=clamp(1-T.s/.4,0,1);
-    if(T.sc==='orb1'||T.sc==='esc'){if(T.sc==='orb1')tripPanel('ROUND '+wName(T.from),[['LOW ORBIT: '+f(P.A.v)+' KM/S, ONCE ROUND IN '+(P.A.min<100?Math.round(P.A.min)+' MIN':f(P.A.min/60)+' H'),wh],['GOOD DAY TO LEAVE: '+dateStr(P.t)+(P.wait>20?', IN '+spanStr(P.wait):''),dm],T.miss>0?['NOT HERE! WAIT FOR THE GREEN ARC',(G.t*6|0)&1?'#ff9a9a':wh]:T.arm?['HOLD ON...',li]:[TOUCHY?'TAP LEAVE ORBIT IN THE GREEN ARC':'PRESS SPACE IN THE GREEN ARC',li]]);
+    if(T.sc==='orb1'||T.sc==='esc'){if(T.z<3)tripPanel('ROUND '+wName(T.from),[['YOU ARE IN ORBIT, BUT YOUR BELLY IS NEARLY EMPTY',wh],[T.z<2?'NOT ENOUGH GAS TO LEAVE':'YOU COULD LEAVE, BUT NEVER STOP AT '+wName(T.to),dm],['GO BACK DOWN AND EAT MORE',li]]);
+      else if(T.sc==='orb1')tripPanel('ROUND '+wName(T.from),[['LOW ORBIT: '+f(P.A.v)+' KM/S, ONCE ROUND IN '+(P.A.min<100?Math.round(P.A.min)+' MIN':f(P.A.min/60)+' H'),wh],['GOOD DAY TO LEAVE: '+dateStr(P.t)+(P.wait>20?', IN '+spanStr(P.wait):''),dm],T.miss>0?['NOT HERE! WAIT FOR THE GREEN ARC',(G.t*6|0)&1?'#ff9a9a':wh]:T.arm?['HOLD ON...',li]:[TOUCHY?'TAP LEAVE ORBIT IN THE GREEN ARC':'PRESS SPACE IN THE GREEN ARC',li]]);
       else tripPanel('GOODBYE!',[[f(P.A.burn)+' KM/S MORE, AND NOTHING HOLDS YOU',wh],['ONE BIG FART, THEN NO MORE GAS NEEDED',li]]);a=T.sc==='orb1'?a:clamp((T.s-2.6)/.5,0,1);if(T.sc==='esc'&&hyp(P.A.e,T.n)>8)a=Math.max(a,clamp((hyp(P.A.e,T.n)-8)/6,0,1));}
     else if(T.sc==='fly'){const u=T.s/flyTime(P),q=flyAt(P,u),w=WORLDS[T.to],D=q.f*P.days;
       for(const o of flyPlanets(P,u)){if(o.blur||!o.me&&o.w<1.1)continue;const s=onScreen(o.x,o.y-FLYR[o.id]-.12,0);if(s)tx(o.id==='earth'?'EARTH':WORLDS[o.id].n,s[0],s[1]+5,o.me?4.6:3.8,o.me?wh:dm,{al:'center',w:700,ol:1.2});}
@@ -2418,7 +2449,7 @@ function tripWords(){const T=WK.trip,P=T.plan,y=PORT?52:26,wh='#ffffff',dm='#aeb
 const mapOrder=['mercury','venus','moon','mars','jupiter','saturn','uranus','neptune'];let mapI=0;
 const TILES={};{const box=$('mapgrid');for(const id of mapOrder){const w=WORLDS[id];if(!w&&id!=='moon')continue;const b=document.createElement('button');b.className='alt';b.tabIndex=-1;b.appendChild(snap(200,150,()=>at(0,0,0,()=>planet3(id),.4,.2,0,1),[0,.0,id==='saturn'?7.6:4.6,0,0,.6,.5,.5]));
   b.insertAdjacentHTML('beforeend','<span>'+(w?w.n:'THE MOON')+'</span><s></s><s></s>');b.addEventListener('click',()=>{audioInit();pickWorld(id);});box.appendChild(b);TILES[id]=b;}}
-function pickWorld(id){if(id===(WD?WD.id:'moon')){SFX.nope();return;}SFX.blip();depart(id);}
+function pickWorld(id){if(id===(WD?WD.id:'moon')){SFX.nope();return;}SFX.blip();toLunch(id);}
 function openMap(){WK.map=true;WK.moved=true;STICK.id=null;for(const k in KEYS)delete KEYS[k];$('map').classList.remove('hide');const here=WD?WD.id:'moon';mapI=Math.max(0,Object.keys(TILES).indexOf(here==='moon'?'mars':'moon'));
   for(const id in TILES){const w=WORLDS[id],L=w?w.places:HOMEW.P||PLACES,n=L.filter(p=>SAVE.found.includes(p.id)).length,q=TILES[id].querySelectorAll('s');q[0].textContent='PULL '+(w?w.g/9.8:.17).toFixed(2)+' X EARTH';q[1].textContent=id===here?'YOU ARE HERE':w&&!SAVE.been.includes(id)?'NEW':n+'/'+L.length+' FOUND';TILES[id].classList.toggle('here',id===here);}markMap();}
 function markMap(){Object.values(TILES).forEach((b,i)=>b.classList.toggle('sel',i===mapI));}
@@ -2557,7 +2588,7 @@ function labels(){if(!gl)return;if(FL.ph==='count'||FL.ph==='dud')return tags();
     const b=y+hh*.72;if(q.by){ctx.strokeStyle='#141a3c';ctx.lineWidth=1.5*k;ctx.lineCap=ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(x+5*k,b-2.6*k);ctx.lineTo(x+7*k,b-.5*k);ctx.lineTo(x+10.6*k,b-5*k);ctx.stroke();}
     tx(s,x+5*k+tick,b,z,q.by?'#141a3c':'#ffffff',{w:700});tx(a,x+w-5*k,b,z,q.by?'#2f5a14':'#ffd23f',{w:700,al:'right'});ctx.globalAlpha=1;});}
 function draw(){const k=cv.width/VW;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(k,0,0,k,0,0);const play=G.state==='play',ph=FL.ph;dock();{const w=walking();if(w!==WK.ui){WK.ui=w;$('moonui').classList.toggle('hide',!w);if(!w)STICK.id=null;}$('wtop').classList.toggle('hide',G.state!=='result'||!!(WK.show||WK.trip));$('wleave').classList.toggle('hide',!WK.show);{const k=!!WK.sky;if(k!==WK.uk){WK.uk=k;$('moonui').classList.toggle('sky',k);$('wsky').textContent=k?'BACK':'SKY';}}$('wsky').classList.toggle('hide',!!(WD&&(!WD.stars||WD.gas)));tripUI();$('wpad').classList.toggle('hide',!!(WK.show||WK.trip));if(CARD&&!w)closeCard();}
-  if(gl&&!gl.isContextLost()){gl.viewport(0,0,gc.width,gc.height);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const far=play||G.state==='result';/* the panel comes up over the place one got to */if(far&&ph==='orbit')drawOrbit();else if(far&&ph==='moon')drawMoonHit();else drawScene();}
+  if(gl&&!gl.isContextLost()){gl.viewport(0,0,gc.width,gc.height);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const far=play||G.state==='result';/* the panel comes up over the place one got to */if(far&&ph==='orbit')drawOrbit();else if(far&&ph==='moon')drawMoonHit();else if(LUNCH)drawWalk();else drawScene();}
   else if(!gl)tx('THIS BROWSER CANNOT SHOW THE 3D PICTURE (WEBGL 2 IS OFF)',VW/2,VH-6,5,'#ff9a9a',{al:'center',max:VW*.9});
   if(gl&&onMoonNow())walkWords();
   if(ACT.line&&ACT.k>.3&&BUB&&!(walking()&&(WK.trip||WK.sky))&&(G.state==='pick'||G.state==='result'&&ph==='escape'||walking()||play&&ph!=='orbit'&&ph!=='moon'))bubble(ACT.line,BUB[0],BUB[1],BUB[2],BUB[3],BUB[4],clamp(ACT.k*1.5-.45,0,1));
@@ -2617,7 +2648,7 @@ const shortQ=n=>n<1e4?comma(n):n<1e6?+(n/1e3).toPrecision(3)+'K':n<1e9?+(n/1e6).
 const veOf=(f,c)=>Math.sqrt(2*f.kcal*4184*eta(f,c)/(f.g/1000))*(hates(f,c)?.8:1),dvOf=(T,mb)=>T.mf>0?Math.sqrt(2*T.E/T.mf)*(1-.2*T.upset)*Math.log((mb+T.mf)/mb):0;
 /* how many of a food move the needle by dv: the same feel for one carrot as for a million */
 function worth(f,c,T,dv,most){const ve=Math.max(veOf(f,c),T.mf>0?Math.sqrt(2*T.E/T.mf)*(1-.2*T.upset):0);return Math.min(dv/ve,most)*(KG[c.id]+T.mf)/(f.g/1000);}
-const portion=(f,c,T)=>nice(worth(f,c,T,350,.3));
+const portion=(f,c,T)=>nice(worth(f,c,T,350*paceL(),.3*paceL()));
 const PAST=[];function remember(){PAST.push(Object.assign({},order));if(PAST.length>200)PAST.shift();}
 /* what goes on in the face and the belly while eating */
 const EAT={mouth:0,want:0,chew:0,jig:0,mood:'',moodT:0,bubT:0,sayT:0,zone:0,big:0,gas:1,wob:0,m:null,spawn:0,ui:0};
@@ -2627,7 +2658,7 @@ const SAY={frat:['BRO. YES.','NOT COOL, BRO.'],geek:['OPTIMAL FUEL!','SYNTAX ERR
   mullet:['HELL YEAH!','THAT AIN\'T FOOD.'],slick:['SMOOOOTH.','NOT ON THE SUIT!'],goth:['I FELT A FEELING.','DARKER THAN MY SOUL.'],mill:['WORTH THE RENT!','I CANNOT EVEN.'],genz:['IT\'S BUSSIN!','THAT\'S MID.'],evan:['HALLELUJAH!','GET BEHIND ME!'],sales:['SOLD!','I WANT A REFUND.'],
   rock:['ENCORE!','BOOOO!'],tech:['THIS SCALES!','HARD PIVOT.'],vegan:['PLANT POWER!','IT HAD A MOTHER!']};
 const EATM=[[5,'A FAT CAT'],[30,'A LABRADOR'],[100,'A BABY ELEPHANT'],[480,'A GRAND PIANO'],[720,'A COW'],[1500,'A HIPPO'],[6000,'AN ELEPHANT'],[12000,'A CITY BUS'],[30000,'A HUMPBACK WHALE'],[150000,'A BLUE WHALE'],[400000,'A JUMBO JET'],[2900000,'A MOON ROCKET'],[10100000,'THE EIFFEL TOWER'],[52000000,'THE TITANIC'],[5.75e9,'THE GREAT PYRAMID']];
-const ZONES=[0,DV_ORBIT,DV_MOON,DV_LAND,DV_ESC],zoneOf=dv=>{let z=0;while(z<4&&dv>=ZONES[z+1])z++;return z;};
+const ZONES=[0,DV_ORBIT,DV_MOON,DV_LAND,DV_ESC],zoneOf=dv=>{const L=LUNCH?LUNCH.Z:ZONES;let z=0;while(z<L.length-1&&dv>=L[z+1])z++;return z;};
 const any=a=>a[(rnd()*a.length)|0],CALM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function munch(){beep(170+rnd()*110,.05,'sawtooth',.045,-70);beep(420+rnd()*200,.03,'square',.018,-200,.03);}
 function burp(big){const d=big?.75:.3;beep(120+rnd()*20,d,'sawtooth',.1,-55);beep(88,d*.9,'square',.05,-40,.04);const y=headY(null,cur())+.1;for(let k=0;k<(big?16:6);k++)puff(.05,y,.6+rnd()*2.2,.3+rnd()*1.1,.04+rnd()*.03,.14,.5+rnd()*.5,null,{z:.2,vz:rnd()*.35});if(big)EAT.mouth=1.2;EAT.jig=Math.max(EAT.jig,big?1:.5);}
@@ -2671,7 +2702,7 @@ foodsEl.addEventListener('contextmenu',v=>v.preventDefault());foodsEl.addEventLi
 function gobble(dt){const h=HOLD,f=h.f,c=cur();h.t+=dt;
   if(!h.on){if(h.t<.28)return;if(h.dir<0&&!(order[f.id]>0)){SFX.nope();letGo();return;}h.on=true;h.t=0;remember();TILE[f.id].d.classList.add('gob');}
   if(h.rest>0){h.rest-=dt;return;}
-  const T=totals(c),z=zoneOf(dvOf(T,KG[c.id]));h.part+=worth(f,c,T,(250+1650*Math.min(1,h.t/1.1))*dt,1.6*dt);const n=Math.floor(h.part);if(n>0){h.part-=n;change(f,h.dir*n);}
+  const T=totals(c),z=zoneOf(dvOf(T,KG[c.id]));h.part+=worth(f,c,T,(250+1650*Math.min(1,h.t/1.1))*dt*paceL(),1.6*dt*paceL());const n=Math.floor(h.part);if(n>0){h.part-=n;change(f,h.dir*n);}
   const z2=zoneOf(dvOf(totals(c),KG[c.id]));if(z2!==z&&h.dir*(z2-z)>0)h.rest=.55;
   EAT.spawn-=dt;if(EAT.spawn<=0){EAT.spawn=.085;if(h.dir>0)toss(f,1);else{spit(f,1);beep(260+rnd()*120,.05,'square',.03,-90);}}
   EAT.ui-=dt;if(EAT.ui<=0){EAT.ui=.07;renderKitchen();}
@@ -2685,15 +2716,15 @@ function eatTick(dt){if(HOLD)gobble(dt);const e=EAT;
 const headBig=b=>1+b*(PORT?.5:.32);/* a face has to be seen over a belly that size */
 function eater(c,b){const e=EAT,hs=headBig(b),love=e.mood==='love',bad=e.mood==='hate',hop=love&&!e.chew?0:love?Math.abs(Math.sin(G.t*13))*.07:0,big=b+e.jig*.09*Math.sin(G.t*30)*(1+b),yaw=.12+Math.sin(G.t*.6)*.16,y=headY(null,c);
   at(e.jig*.02*Math.sin(G.t*37),.17+hop,0,()=>perform(c,{hs:hs,pose:love&&b<.9?'cheer':'stand',b:Math.max(0,big),t:G.t,sick:Math.max(bad?.75:0,totals(c).upset*.8),mouth:e.mouth>.05?e.mouth:0,chew:e.chew*(.6+.4*Math.sin(G.t*24)),yuck:bad,look:bad?Math.sin(G.t*20)*.32:0,nod:e.chew>.1?Math.sin(G.t*24)*.05:0},acting(),ACT.k),yaw);
-  {const q=onScreen(Math.cos(yaw)*.19*hs,.17+y,0);e.cheek=q&&q[0];}
-  e.m=onScreen(Math.sin(yaw)*.12*hs,.17+hop+y+(hs-1)*.12-.066*hs,Math.cos(yaw)*.12*hs);}
+  const Y=LUNCH?WK.r:.17;{const q=onScreen(Math.cos(yaw)*.19*hs,Y+y,0);e.cheek=q&&q[0];}
+  e.m=onScreen(Math.sin(yaw)*.12*hs,Y+hop+y+(hs-1)*.12-.066*hs,Math.cos(yaw)*.12*hs);}
 function undo(){if(!PAST.length){SFX.nope();return;}letGo();const was=order,now=PAST.pop();order=now;const f=FOODS.find(x=>(was[x.id]||0)>(now[x.id]||0)),g=FOODS.find(x=>(was[x.id]||0)<(now[x.id]||0));if(f){spit(f,3);burp(false);EAT.sayT=1;say(any(['BURP! TAKE IT BACK.','PTOOEY!','IT NEVER HAPPENED.']));}else if(g)toss(g,3);renderKitchen();}
 function emptyPlate(){const L=FOODS.filter(f=>order[f.id]>0);if(!L.length){SFX.nope();return;}letGo();remember();order={};L.slice(0,8).forEach(f=>spit(f,2));burp(true);EAT.sayT=1.5;say('BLEEEEURGH!','hate',1.5);renderKitchen();}
 /* a poke in the belly */
 $('kport').addEventListener('click',()=>{audioInit();if(totals(cur()).mf>0){toot();say(any(['HEY!','OOF!','CAREFUL!','PARDON ME.']));}else{EAT.jig=1;SFX.blip();say(any(['FEED ME!','I\'M STARVING!','HELLO? FOOD?']));}});
-function about(f){const c=cur(),s=f.name+':&nbsp; '+f.kcal+' KCAL &nbsp;'+(f.g>=1000?(f.g/1000)+' KG':f.g+' G')+' &nbsp;'+money(f.price)+(f.fans.includes(c.id)?' &nbsp;<i>FAVOURITE, +50% GAS</i>':hates(f,c)?' &nbsp;<em>UPSETS THE STOMACH</em>':'');if(EAT.about!==s){EAT.about=s;$('kinfo').innerHTML=s;}}
-function gpos(dv){const seg=[[0,0],[DV_ORBIT,40],[DV_MOON,56],[DV_LAND,72],[DV_ESC,88],[19000,100]];for(let i=1;i<seg.length;i++)if(dv<seg[i][0])return seg[i-1][1]+(seg[i][1]-seg[i-1][1])*(dv-seg[i-1][0])/(seg[i][0]-seg[i-1][0]);return 100;}
-function coach(c,T){const mb=KG[c.id];if(T.mf<=0)return '<b>TAP</b> A FOOD FOR A HELPING, <b>HOLD</b> IT TO GOBBLE. FILL THE BAR TO <b>ORBIT</b> OR <b>MOON LANDING</b>. GREEN DOTS = THRUST.';
+function about(f){const c=cur(),s=f.name+':&nbsp; '+f.kcal+' KCAL &nbsp;'+(f.g>=1000?(f.g/1000)+' KG':f.g+' G')+' &nbsp;'+(LUNCH?'FREE':money(f.price))+(f.fans.includes(c.id)?' &nbsp;<i>FAVOURITE, +50% GAS</i>':hates(f,c)?' &nbsp;<em>UPSETS THE STOMACH</em>':'');if(EAT.about!==s){EAT.about=s;$('kinfo').innerHTML=s;}}
+function gpos(dv){const Z=LUNCH&&LUNCH.Z,seg=Z?[[0,0],[Z[1],36],[Z[2],56],[Z[3],76],[Z[3]*1.3,100]]:[[0,0],[DV_ORBIT,40],[DV_MOON,56],[DV_LAND,72],[DV_ESC,88],[19000,100]];for(let i=1;i<seg.length;i++)if(dv<seg[i][0])return seg[i-1][1]+(seg[i][1]-seg[i-1][1])*(dv-seg[i-1][0])/(seg[i][0]-seg[i-1][0]);return 100;}
+function coach(c,T){if(LUNCH)return lunchCoach(c,T);const mb=KG[c.id];if(T.mf<=0)return '<b>TAP</b> A FOOD FOR A HELPING, <b>HOLD</b> IT TO GOBBLE. FILL THE BAR TO <b>ORBIT</b> OR <b>MOON LANDING</b>. GREEN DOTS = THRUST.';
   const dv=dvOf(T,mb),ve=dv/Math.log((mb+T.mf)/mb),n=mb*(Math.exp(DV_ORBIT/ve)-1);
   if(dv>=DV_ESC)return '<em>TOO MUCH! YOU WILL SHOOT PAST THE MOON AND NEVER COME BACK.</em> HOLD A RED MINUS TO SPIT SOME OUT.';
   if(dv>=DV_LAND)return '<i>PERFECT! ENOUGH GAS TO REACH THE MOON AND LAND SOFTLY.</i> STOP EATING AND LAUNCH!';
@@ -2707,12 +2738,12 @@ const setT=(e,s)=>{if(e.textContent!==s)e.textContent=s;};
 function renderKitchen(){const c=cur(),T=totals(c),kg=KG[c.id],dv=dvOf(T,kg),z=zoneOf(dv);
   $('gmark').style.left=gpos(dv)+'%';$('coach').classList.remove('warn');$('coach').innerHTML=coach(c,T);
   let big=0;while(big<EATM.length&&T.mf>=EATM[big][0])big++;
-  setT($('kname'),c.name+', '+kg+' KG');$('kate').innerHTML=T.mf>0?'ATE <b>'+(T.mf<10?T.mf.toFixed(1):comma(T.mf))+' KG</b> &nbsp;BILL <b>'+money(T.cost)+'</b>'+(PORT?' &nbsp; ':'<br>')+(T.upset>.02?'<em>'+(T.upset>.5?'VIOLENTLY ILL':T.upset>.2?'QUEASY':'STOMACH GRUMBLING')+'</em>':big?'<i>AS MUCH AS '+EATM[big-1][1]+'</i>':'<i>PECKISH</i>'):'STOMACH <em>EMPTY</em>';
+  setT($('kname'),c.name+', '+kg+' KG');$('kate').innerHTML=T.mf>0?'ATE <b>'+(T.mf<10?T.mf.toFixed(1):comma(T.mf))+' KG</b> &nbsp;'+(LUNCH?'<b>ON THE HOUSE</b>':'BILL <b>'+money(T.cost)+'</b>')+(PORT?' &nbsp; ':'<br>')+(T.upset>.02?'<em>'+(T.upset>.5?'VIOLENTLY ILL':T.upset>.2?'QUEASY':'STOMACH GRUMBLING')+'</em>':big?'<i>AS MUCH AS '+EATM[big-1][1]+'</i>':'<i>PECKISH</i>'):'STOMACH <em>EMPTY</em>';
   /* news: a new stretch of the gauge, or a meal as heavy as something famous */
-  if(z>EAT.zone){toast(['','READY FOR ORBIT!','MOON... CRASH?','READY TO LAND ON THE MOON!','TOO MUCH!'][z]);if(z===1||z===3){SFX.unlock();confetti();}else SFX.bad();}
+  if(z>EAT.zone){toast((LUNCH?['','ENOUGH FOR ORBIT','ENOUGH TO GET AWAY','ENOUGH FOR '+wName(LUNCH.to)+'!']:['','READY FOR ORBIT!','MOON... CRASH?','READY TO LAND ON THE MOON!','TOO MUCH!'])[z]);if(LUNCH&&z<3)SFX.good();else if(z===1||z===3){SFX.unlock();confetti();}else SFX.bad();}
   else if(big>EAT.big){toast('AS HEAVY AS '+EATM[big-1][1]+'!');beep(660,.07,'square',.04);beep(990,.1,'square',.04,0,.07);}
   EAT.zone=z;EAT.big=big;
-  const L=$('launch');L.classList.toggle('off',T.mf<=0);L.classList.toggle('go',z===1||z===3);setT(L,T.mf<=0?'FEED ME FIRST':z===1?'TO ORBIT!':z===3?'TO THE MOON!':'LAUNCH!');
+  const L=$('launch');L.classList.toggle('off',T.mf<=0);L.classList.toggle('go',z===3||z===1&&!LUNCH);setT(L,T.mf<=0?'FEED ME FIRST':LUNCH?z===3?'TO '+wName(LUNCH.to)+'!':'GO ANYWAY':z===1?'TO ORBIT!':z===3?'TO THE MOON!':'LAUNCH!');
   $('undo').classList.toggle('off',!PAST.length);$('clear').classList.toggle('off',T.mf<=0);
   for(const f of FOODS){const t=TILE[f.id],q=order[f.id]||0;t.d.classList.toggle('has',q>0);setT(t.q,shortQ(q));setT(t.hp,'+'+shortQ(portion(f,c,T)));}
   $('mute').textContent=muted?'SOUND OFF':'SOUND ON';}
@@ -2720,12 +2751,12 @@ function confetti(){const y=headY(null,cur());for(let k=0;k<46;k++)drop((rnd()-.
 /* favourites first, what upsets the stomach last; only on the way in, so that no tile moves under a finger */
 function setTable(){const c=cur(),rk=f=>f.fans.includes(c.id)?0:hates(f,c)?2:1;
   FOODS.map((f,i)=>[rk(f),i,f]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).forEach(([k,i,f])=>{const t=TILE[f.id],n=clamp(Math.round(veOf(f,c)/600),0,5);foodsEl.appendChild(t.d);t.d.className='fd'+['  fan','',' hate'][k];const o=t.e.querySelector('svg');if(o)o.remove();if(k!==1)t.e.insertAdjacentHTML('afterbegin',k?YUCK:HEART);[...t.pw.children].forEach((s,j)=>s.className=j<n?'on':'');});}
-function toKitchen(){const c=cur(),T=totals(c);letGo();Object.assign(EAT,{mouth:0,want:0,chew:0,jig:0,mood:'',moodT:0,bubT:0,sayT:0,zone:zoneOf(dvOf(T,KG[c.id])),big:99,m:null,about:''});G.state='kitchen';FL.ph='idle';FL.F=0;FL.h=0;FL.puffs=[];show('kitchen');setTable();$('ktoast').className='';$('kbub').className='';$('kinfo').innerHTML='<i>HEART = FAVOURITE</i> &nbsp; <em>GREEN FACE = UPSETS THE STOMACH</em>';renderKitchen();foodsEl.scrollTop=foodsEl.scrollLeft=0;say(T.mf>0?'STILL HUNGRY!':'FEED ME!');}
+function toKitchen(){const c=cur(),T=totals(c);letGo();Object.assign(EAT,{mouth:0,want:0,chew:0,jig:0,mood:'',moodT:0,bubT:0,sayT:0,zone:zoneOf(dvOf(T,KG[c.id])),big:99,m:null,about:''});G.state='kitchen';if(!LUNCH)FL.ph='idle';FL.F=0;FL.h=0;FL.puffs=[];$('kitchen').classList.toggle('lunch',!!LUNCH);$('kback').textContent=LUNCH?'STAY HERE':'CHANGE ROCKET';show('kitchen');setTable();$('ktoast').className='';$('kbub').className='';$('kinfo').innerHTML='<i>HEART = FAVOURITE</i> &nbsp; <em>GREEN FACE = UPSETS THE STOMACH</em>';renderKitchen();foodsEl.scrollTop=foodsEl.scrollLeft=0;say(T.mf>0?'STILL HUNGRY!':'FEED ME!');}
 $('tokitchen').addEventListener('click',()=>{audioInit();order={};PAST.length=0;toKitchen();});
 $('launch').addEventListener('click',()=>{audioInit();startFlight();});
 $('undo').addEventListener('click',()=>{audioInit();undo();});
 $('clear').addEventListener('click',()=>{audioInit();emptyPlate();});
-$('kback').addEventListener('click',toPick);$('rback').addEventListener('click',toPick);
+$('kback').addEventListener('click',()=>LUNCH?lunchEnd():toPick());$('rback').addEventListener('click',toPick);
 $('rmore').addEventListener('click',()=>more(!$('panel').classList.contains('all')));
 $('again').addEventListener('click',()=>{audioInit();toKitchen();});
 $('mute').addEventListener('click',()=>{muted=!muted;if(muted)hush();SAVE.muted=muted;save();$('mute').textContent=muted?'SOUND OFF':'SOUND ON';});
@@ -2742,7 +2773,7 @@ addEventListener('keydown',e=>{const k=e.code;if(walking()&&!e.ctrlKey&&!e.metaK
   if(G.state==='pick'){const i=CHARS.findIndex(c=>c.id===SAVE.sel),mv={ArrowLeft:-1,KeyA:-1,ArrowRight:1,KeyD:1,ArrowUp:-6,KeyW:-6,ArrowDown:6,KeyS:6}[k];
     if(mv){e.preventDefault();SAVE.sel=CHARS[clamp(i+mv,0,CHARS.length-1)].id;SFX.blip();save();renderPick();}
     else if(k==='Enter'||k==='Space'){e.preventDefault();order={};PAST.length=0;toKitchen();}}
-  else if(G.state==='kitchen'){if(k==='Enter'){e.preventDefault();startFlight();}else if(k==='Escape')toPick();else if(k==='Backspace'||k==='KeyZ'){e.preventDefault();undo();}}
+  else if(G.state==='kitchen'){if(k==='Enter'){e.preventDefault();startFlight();}else if(k==='Escape'){if(LUNCH)lunchEnd();else toPick();}else if(k==='Backspace'||k==='KeyZ'){e.preventDefault();undo();}}
   else if(G.state==='result'){if(k==='Enter'||k==='Space'){e.preventDefault();toKitchen();}else if(k==='Escape')toPick();}});
 addEventListener('keyup',e=>{delete KEYS[e.code];});addEventListener('blur',()=>{for(const k in KEYS)delete KEYS[k];STICK.id=null;jumpDown=fartDown=false;});
 /* the moonwalk by finger: anywhere on the picture is a stick, the buttons at the right are for the other thumb */
