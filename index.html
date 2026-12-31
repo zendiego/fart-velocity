@@ -303,6 +303,18 @@ h1 .w1:before,h1 .w1:after{content:'';position:absolute;z-index:-1;left:-6%;top:
 #mapgrid button,#mapgrid button:hover{--c:#33408a;--d:#1a2354;font-family:inherit;border:calc(var(--u)*.8) solid var(--ink);background:radial-gradient(circle at 50% 38%,#5267c4,#222c66 72%);color:#fff;transition:rotate .12s,scale .12s}
 #mapgrid button.sel{border-color:var(--lime);rotate:-1.6deg;scale:1.05;z-index:1;box-shadow:0 0 0 calc(var(--u)*.6) var(--ink),0 0 calc(var(--u)*4) rgba(201,232,106,.6)}
 .agr button,.agr button:hover{font-family:inherit;font-weight:500;color:#fff;border:calc(var(--u)*.4) solid var(--ink);background:linear-gradient(#4c5cab,#36428a);box-shadow:none}.agr button.sel{border-color:#fff}.agr button.un,.agr button.un:hover{color:#ffd23f;background:#262f63}
+/* there is more: a fade at the edge of whatever can be scrolled, with a plunger to go on (cues) */
+.cue{position:absolute;z-index:6;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;--p:27,35,84}.cue.on{opacity:1;visibility:visible}.cue.paper{--p:247,239,219}
+.cue:before,.cue:after{content:'';position:absolute;left:0;right:0;height:calc(var(--u)*11);opacity:0;transition:opacity .2s}
+.cue:before{top:0;height:calc(var(--u)*7);background:linear-gradient(rgb(var(--p)),rgba(var(--p),0))}.cue:after{bottom:0;background:linear-gradient(rgba(var(--p),0),rgb(var(--p)) 86%)}
+.cue.side:before,.cue.side:after{top:0;bottom:0;height:auto;width:calc(var(--u)*7)}.cue.side:before{right:auto;background:linear-gradient(90deg,rgb(var(--p)),rgba(var(--p),0))}.cue.side:after{left:auto;background:linear-gradient(90deg,rgba(var(--p),0),rgb(var(--p)))}
+.cue.up:before,.cue.dn:after{opacity:1}
+.cue button,.port .cue button{position:absolute;z-index:1;left:50%;bottom:calc(var(--u)*-2.6);margin-left:calc(var(--u)*-12);width:calc(var(--u)*24);height:calc(var(--u)*8);padding:0;font-size:calc(var(--u)*4);line-height:1;white-space:nowrap;border-radius:9em;display:none;align-items:center;justify-content:center;gap:calc(var(--u)*1.2);--c:#ffd23f;--d:#c98a12;pointer-events:auto;animation:nudge .8s ease-in-out infinite alternate}
+.cue.dn button{display:flex}.cue svg{width:1em;height:1em;flex:none}.cue button:after{content:'';position:absolute;inset:calc(var(--u)*-2)}
+.cue.side button,.port .cue.side button{left:auto;right:calc(var(--u)*-2);bottom:50%;margin:0 0 calc(var(--u)*-4.5);width:calc(var(--u)*9);height:calc(var(--u)*9);animation-name:nudgex}.cue.side button span{display:none}.cue.side svg{transform:rotate(-90deg)}
+@keyframes nudge{from{translate:0 calc(var(--u)*-.5)}to{translate:0 calc(var(--u)*1)}}@keyframes nudgex{from{translate:calc(var(--u)*-1) 0}to{translate:calc(var(--u)*.6) 0}}
+#fact,#panel,#alist,#mapbox{scrollbar-width:thin;scrollbar-color:rgba(120,130,175,.7) transparent}
+@media (prefers-reduced-motion:reduce){.cue button{animation:none!important}}
 /* what comes out when a button is pressed */
 .pf{position:absolute;z-index:9;pointer-events:none;width:calc(var(--u)*var(--s));height:calc(var(--u)*var(--s));margin:calc(var(--u)*var(--s)*-.5);border-radius:50%;background:radial-gradient(circle at 38% 32%,#f4ffc0,#b4da4a 60%,#86ab2c);animation:pf .55s ease-out both}
 @keyframes pf{from{transform:scale(.3);opacity:.95}to{transform:translate(calc(var(--u)*var(--x)),calc(var(--u)*var(--y))) scale(1.5);opacity:0}}
@@ -369,7 +381,7 @@ h1 .w1:before,h1 .w1:after{content:'';position:absolute;z-index:-1;left:-6%;top:
 .port #panel{padding-top:calc(var(--u)*8.4)}.port #panel h2{padding:calc(var(--u)*1) calc(var(--u)*2.6);font-size:calc(var(--u)*6.8);margin-bottom:calc(var(--u)*2)}.port #fact{padding-top:calc(var(--u)*6)}
 .port #panel .row button{font-size:calc(var(--u)*3.4);padding:calc(var(--u)*2.8) calc(var(--u)*2.4)}.port #kmeta{background:linear-gradient(#1d2657,#10163a) padding-box,linear-gradient(var(--enamel),var(--enam2)) border-box;border-width:calc(var(--u)*.9);border-radius:calc(var(--u)*2.4)}
 .port #kright{border-width:calc(var(--u)*1)}.port #gauge{margin:calc(var(--u)*2.4) calc(var(--u)*3.2) 0;height:calc(var(--u)*6);line-height:calc(var(--u)*6)}.port #coach{height:calc(var(--u)*10.6);padding-top:calc(var(--u)*1.9)}.port #kinfo{height:calc(var(--u)*4)}
-.port #mapbox,.port #abox{padding:calc(var(--u)*3);max-height:97%;overflow-y:auto}.port #mapgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.port #mapgrid button{overflow:hidden;padding:calc(var(--u)*.6) 0 calc(var(--u)*1.4)}.port #mapgrid canvas{width:calc(var(--u)*28);height:calc(var(--u)*21)}.port #mapgrid span{font-size:calc(var(--u)*4.5)}.port #mapgrid s{letter-spacing:0;font-size:calc(var(--u)*2.9)}
+.port #mapbox,.port #abox{padding:calc(var(--u)*3);max-height:97%;overflow-y:auto}.port #abox{display:flex;flex-direction:column;overflow:hidden}.port #atop,.port #atip{flex:none}.port #abody{min-height:0}.port #abody #alist{flex:0 1 auto;min-height:0}.port #mapgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.port #mapgrid button{overflow:hidden;padding:calc(var(--u)*.6) 0 calc(var(--u)*1.4)}.port #mapgrid canvas{width:calc(var(--u)*28);height:calc(var(--u)*21)}.port #mapgrid span{font-size:calc(var(--u)*4.5)}.port #mapgrid s{letter-spacing:0;font-size:calc(var(--u)*2.9)}
 .port #gmark{top:calc(var(--u)*-1.7);bottom:calc(var(--u)*-1.4)}
 /* short phones: the name on one line, so the button fits */
 @media (min-aspect-ratio:53/100){.port h1{font-size:calc(var(--u)*12.4);white-space:nowrap;margin-top:calc(var(--u)*10);-webkit-text-stroke-width:calc(var(--u)*1.4)}.port #hero{min-height:calc(var(--u)*24)}}
@@ -636,7 +648,7 @@ function vAt(h){const r=FL.res;if(r.kind!=='sub')return r.vmax*Math.min(1,Math.s
 const DOCK={x:1,y:1};
 function dock(){const e=$('panel'),walk=onMoonNow()||otOn(),on=G.state==='result'&&!(walk&&WK.fold);if(!on&&!walk){DOCK.x=DOCK.y=1;return;}const k=LOOK.cut?1:Math.min(1,DT*5);
   DOCK.x+=((PORT||!on?1:e.offsetLeft/wrap.clientWidth)-DOCK.x)*k;DOCK.y+=((PORT&&on?e.offsetTop/wrap.clientHeight:1)-DOCK.y)*k;}
-function more(on){$('panel').classList.toggle('all',on);$('rmore').textContent=on?'LESS':'DETAILS';}
+function more(on){$('panel').scrollTop=0;$('panel').classList.toggle('all',on);$('rmore').textContent=on?'LESS':'DETAILS';}
 /* what a flight earns: records, money and goals, once */
 function score(){if(FL.score)return FL.score;const r=FL.res,ch=cur();let pay,first=false;
   if(r.kind==='moon'&&r.land){first=!SAVE.moon.includes(ch.id);if(first)SAVE.moon.push(ch.id);pay=first?250000:50000;}
@@ -5429,6 +5441,20 @@ let puffT=0;
 $('wrap').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.closest('.fd')||b.classList.contains('off'))return;audioInit();clearInterval(puffT);const fart=b.id==='wfart'||b.id==='ldf';pfft(b,fart?3:6);beep(170,.05,'square',.035,-80);if(!fart)beep(95+Math.random()*60,.13,'sawtooth',.045,-45,.04);else if(!CALM)puffT=setInterval(()=>b.matches(':active')||b.classList.contains('on')?pfft(b,1):clearInterval(puffT),110);},true);
 for(const n of ['pointerup','pointercancel','blur'])addEventListener(n,()=>clearInterval(puffT));
 
+/* whatever holds more than it shows says so: SCR are the boxes that can scroll, cues() looks at them every frame. The keys are Page Up / Down, Home and End, and on a
+   card and the report also the arrows up and down, as long as there is somewhere to go; after that they are for walking again */
+const SCR=['fact','panel','alist','mapbox','foods'].map(id=>{const c=document.createElement('div'),b=document.createElement('button'),o={id:id,e:$(id),c:c,k:'',up:0,dn:0,x:false};c.className='cue';b.tabIndex=-1;b.setAttribute('aria-label','More');
+  b.innerHTML='<span>MORE</span><svg viewBox="0 0 10 10"><path d="M1 2.500 5 7.500 9 2.500" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg>';b.addEventListener('click',()=>{scrollOn(o,.75);b.blur();});c.appendChild(b);$('wrap').appendChild(c);return o;});
+function scrollOn(o,k,now){const e=o.e,d=k*(o.x?e.clientWidth:e.clientHeight);e.scrollBy({left:o.x?d:0,top:o.x?0:d,behavior:now||CALM?'auto':'smooth'});}
+function cues(){const w=wrap.getBoundingClientRect();for(const o of SCR){const e=o.e,b=e.getBoundingClientRect();let k='';o.up=o.dn=0;
+    if(b.width){o.x=o.id==='foods'&&PORT;const at=o.x?e.scrollLeft:e.scrollTop,all=o.x?e.scrollWidth-e.clientWidth:e.scrollHeight-e.clientHeight;if(all>14){o.up=at>3?1:0;o.dn=at<all-3?1:0;}
+      if(o.up||o.dn)k=[Math.round(b.left-w.left+e.clientLeft),Math.round(b.top-w.top+e.clientTop),e.clientWidth,e.clientHeight,o.up,o.dn,o.x].join();}
+    if(k===o.k)continue;o.k=k;const c=o.c;if(k){const s=c.style;[s.left,s.top,s.width,s.height]=k.split(',').map(v=>v+'px');}c.className='cue'+(o.x?' side':'')+(o.id==='fact'||o.id==='panel'?' paper':'')+(k?' on':'')+(o.up?' up':'')+(o.dn?' dn':'');}}
+let scrKey='';
+addEventListener('keydown',e=>{const k=e.code,q=/^(PageUp|PageDown|Home|End)$/.test(k),ar=k==='ArrowUp'||k==='ArrowDown';if(!q&&!ar||e.ctrlKey||e.metaKey||e.altKey)return;cues();const o=SCR.find(o=>(o.up||o.dn)&&(q||(o.id==='fact'?CARD:o.id==='panel'&&FL.ph!=='orbit'&&!walking()&&!otOn())));
+  const dn=/Down|End/.test(k),go=o&&(dn?o.dn:o.up);if(!go&&!(e.repeat&&scrKey===k))return;scrKey=k;e.preventDefault();e.stopImmediatePropagation();if(go)scrollOn(o,(dn?1:-1)*(k==='Home'||k==='End'?99:ar?.3:.8),e.repeat);},true);
+addEventListener('keyup',()=>{scrKey='';});
+
 /* full screen: the button stays hidden where the browser has none, such as iPhone Safari */
 {const D=document,R=D.documentElement,on=()=>D.fullscreenElement||D.webkitFullscreenElement;
   $('full').classList.toggle('hide',!(D.fullscreenEnabled||D.webkitFullscreenEnabled));
@@ -5463,7 +5489,7 @@ let fine=1,slow=0;
 function pace(ms){if(ms>400)return;slow+=(ms-slow)*.04;if(slow>27&&fine>.45){fine*=.8;slow=16;fit();}}
 addEventListener('resize',fit);renderPick();fit();if(document.fonts&&document.fonts.load){document.fonts.load('600 10px Fredoka');document.fonts.load("400 10px 'Titan One'");};
 let last=performance.now();
-function frame(now){const ms=now-last,dt=Math.min(.033,ms/1000);last=now;DT=dt;pace(ms);update(dt);music();draw();LOOK.cut=0;requestAnimationFrame(frame);}
+function frame(now){const ms=now-last,dt=Math.min(.033,ms/1000);last=now;DT=dt;pace(ms);update(dt);music();draw();cues();LOOK.cut=0;requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
 window.__G=G;window.__FL=FL;window.__sim=simulate;window.__order=o=>{order=o;};window.__SAVE=SAVE;window.__WK=WK;window.__LD=LD;window.__OT=OT;
 </script>
