@@ -134,8 +134,8 @@ button.alt:hover{background:rgba(140,156,235,.8)}
 #panel .row{margin-top:calc(var(--u)*5);flex-wrap:wrap;justify-content:center}
 #rmore{display:none}
 #corner{position:absolute;right:calc(var(--u)*3);bottom:calc(var(--u)*3);display:flex;gap:calc(var(--u)*1.6);z-index:3}
-#mute,#full{font-size:calc(var(--u)*3.5);padding:calc(var(--u)*1.3) calc(var(--u)*3.2);background:rgba(16,17,20,.72);color:#dfe4ff;box-shadow:none;border-radius:calc(var(--u)*2.2)}
-#mute:hover,#full:hover{background:rgba(60,72,140,.85)}
+#mute,#full,#radio{font-size:calc(var(--u)*3.5);padding:calc(var(--u)*1.3) calc(var(--u)*3.2);background:rgba(16,17,20,.72);color:#dfe4ff;box-shadow:none;border-radius:calc(var(--u)*2.2)}
+#mute:hover,#full:hover,#radio:hover{background:rgba(60,72,140,.85)}
 /* the moonwalk: a stick wherever the finger comes down, two buttons for the other thumb, the way back at the top */
 #moonui{touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 #wstick{position:absolute;width:calc(var(--u)*46);height:calc(var(--u)*46);margin:calc(var(--u)*-23) 0 0 calc(var(--u)*-23);border-radius:50%;background:rgba(16,17,20,.35);box-shadow:inset 0 0 0 calc(var(--u)*.7) rgba(255,255,255,.3);opacity:0;pointer-events:none}
@@ -377,7 +377,6 @@ h1 .w1{gap:.13em}h1 .w1 s{width:1.12em;line-height:1.2em;text-align:center;color
 .port #fact{--dx:0;--dy:40%;left:calc(var(--u)*3);right:calc(var(--u)*3);width:auto;top:auto;bottom:calc(var(--u)*3 + env(safe-area-inset-bottom,0px));max-height:56%;padding:calc(var(--u)*4)}#fact.air{top:calc(var(--u)*46);bottom:auto;max-height:36%}.port #fact.air{--dy:-30%;top:calc(var(--u)*36);bottom:auto;max-height:34%}.port #fact h3{font-size:calc(var(--u)*6.4)}.port #fsub{font-size:calc(var(--u)*3.5)}.port .fr{font-size:calc(var(--u)*4);margin-top:calc(var(--u)*2.4)}
 .port #explore{margin-top:calc(var(--u)*3);font-size:calc(var(--u)*5)}
 .port #full span{display:none}
-.port #mute,.port #full{font-size:calc(var(--u)*2.9);padding:calc(var(--u)*1.4) calc(var(--u)*2.4)}
 /* the hardware on a phone */
 .port .card{margin:0;border-radius:calc(var(--u)*1.2)}.port .card .nm{font-size:calc(var(--u)*2.5);padding:calc(var(--u)*.8) 0 calc(var(--u)*.5);letter-spacing:0}
 .port .chip{padding:calc(var(--u)*.5) calc(var(--u)*2.2)}.port .bank{gap:calc(var(--u)*1.8)}
@@ -386,10 +385,11 @@ h1 .w1{gap:.13em}h1 .w1 s{width:1.12em;line-height:1.2em;text-align:center;color
 .port #gauge{margin:calc(var(--u)*2.6) calc(var(--u)*3) 0;height:calc(var(--u)*7);line-height:calc(var(--u)*6.6);font-size:calc(var(--u)*3.3)}.port #coach{height:calc(var(--u)*10.6);padding-top:calc(var(--u)*1.9);font-size:calc(var(--u)*3.5)}.port #kinfo{height:calc(var(--u)*4)}
 .port #mapbox,.port #abox{padding:calc(var(--u)*4);max-height:97%;overflow-y:auto}.port #abox{display:flex;flex-direction:column;overflow:hidden}.port #atop,.port #atip{flex:none}.port #abody{min-height:0}.port #abody #alist{flex:0 1 auto;min-height:0}.port #mapgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.port #mapgrid button{overflow:hidden;padding:calc(var(--u)*.6) 0 calc(var(--u)*1.4)}.port #mapgrid canvas{width:calc(var(--u)*28);height:calc(var(--u)*21)}.port #mapgrid span{font-size:calc(var(--u)*4.5)}.port #mapgrid s{letter-spacing:0;font-size:calc(var(--u)*3.1)}
 .port h1{-webkit-text-stroke:0;font-size:calc(var(--u)*12.6);margin-top:calc(var(--u)*12.6)}.port .fd .fn{font-size:calc(var(--u)*2.8)}.port .fd .hp{font-size:calc(var(--u)*3.1);top:calc(var(--u)*1.2)}
-.port #corner{right:calc(var(--u)*1.4);gap:calc(var(--u)*1.5)}.port #mute,.port #full{font-size:calc(var(--u)*2.8);padding:calc(var(--u)*1.8) calc(var(--u)*1.6);gap:.3em}.port #wtop button{font-size:calc(var(--u)*3.1);padding:calc(var(--u)*2.2) calc(var(--u)*2.1)}.port #ldskip,.port #nskip,.port #tskip,.port #wleave{font-size:calc(var(--u)*3.6)}.port #wact{font-size:calc(var(--u)*3.4);width:calc(var(--u)*18)}
+#corner.few #full{display:none}
+.port #corner{right:calc(var(--u)*1.4);gap:calc(var(--u)*1.5)}.port #mute,.port #full,.port #radio{font-size:calc(var(--u)*2.8);padding:calc(var(--u)*1.8) calc(var(--u)*1.6);gap:.3em}.port #wtop button{font-size:calc(var(--u)*3.1);padding:calc(var(--u)*2.2) calc(var(--u)*2.1)}.port #ldskip,.port #nskip,.port #tskip,.port #wleave{font-size:calc(var(--u)*3.6)}.port #wact{font-size:calc(var(--u)*3.4);width:calc(var(--u)*18)}
 .port #wpad{gap:calc(var(--u)*3.2)}.port #wfart,.port #wjump{font-size:calc(var(--u)*6)}
 /* a phone on its side: the same places as on a large screen, but words and keys as large as fingers and eyes need them */
-.low #mute,.low #full{font-size:calc(var(--u)*5);padding:calc(var(--u)*2.2) calc(var(--u)*3.6)}.low #wtop button,.low #wleave,.low #tskip,.low #tswap,.low #ldskip,.low #nskip,.low #kback{font-size:calc(var(--u)*5.2);padding:calc(var(--u)*2.8) calc(var(--u)*4.6)}
+.low #mute,.low #full,.low #radio{font-size:calc(var(--u)*5);padding:calc(var(--u)*2.2) calc(var(--u)*3.6)}.low #wtop button,.low #wleave,.low #tskip,.low #tswap,.low #ldskip,.low #nskip,.low #kback{font-size:calc(var(--u)*5.2);padding:calc(var(--u)*2.8) calc(var(--u)*4.6)}
 .low #wjump,.low #wfart{width:calc(var(--u)*38);height:calc(var(--u)*38);font-size:calc(var(--u)*8.4)}.low #wact,.low #wuse,.low #wstory{width:calc(var(--u)*29);height:calc(var(--u)*29);font-size:calc(var(--u)*5.4)}.low #wpad #wuse.ask{font-size:calc(var(--u)*4.8)}.low #wpad,.low #ldpad{bottom:calc(var(--u)*17)}
 .low #moonui.orb #wjump,.low #moonui.orb #wdown{width:calc(var(--u)*29);height:calc(var(--u)*29);font-size:calc(var(--u)*5.6)}
 .low #kbar button{font-size:calc(var(--u)*5.6)}.low #kbar #launch{font-size:calc(var(--u)*8.4)}.low .fd .fn{font-size:calc(var(--u)*3.5)}.low .fd .hp{font-size:calc(var(--u)*3.8)}.low #coach{font-size:calc(var(--u)*4.8)}.low #kinfo{display:none}.low #gauge{font-size:calc(var(--u)*4)}
@@ -454,7 +454,7 @@ h1 .w1{gap:.13em}h1 .w1 s{width:1.12em;line-height:1.2em;text-align:center;color
     </div>
   </div>
   <div id="fact" class="hide"><h3 id="fname"></h3><div id="fsub"></div><div id="flist"></div><div class="row"><button id="fgo" tabindex="-1"></button><button id="fgo2" tabindex="-1"></button><button id="fclose" class="alt" tabindex="-1">CLOSE</button></div></div>
-  <div id="corner"><button id="full" class="sw no hide" tabindex="-1">FULL<span> SCREEN</span></button><button id="mute" class="sw" tabindex="-1">SOUND ON</button></div>
+  <div id="corner"><button id="full" class="sw no hide" tabindex="-1">FULL<span> SCREEN</span></button><button id="mute" class="sw" tabindex="-1">SOUND ON</button><button id="radio" class="sw" tabindex="-1">RADIO</button></div>
 </div>
 <script>
 'use strict';
@@ -518,7 +518,7 @@ const favCount=id=>IKEYS.filter(k=>ITEMS[k].includes(id)).length;
 
 /* ---------- audio ---------- */
 let AC=null,muted=false;
-function audioInit(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+function audioInit(){if(AC){if(AC.state!=='running'&&AC.resume)AC.resume().catch(()=>{});return;}try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
 function beep(f,d,type,vol,slide,delay){if(!AC||muted)return;const t=AC.currentTime+(delay||0),o=AC.createOscillator(),ga=AC.createGain();
   o.type=type||'square';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);
   ga.gain.setValueAtTime(vol||.05,t);ga.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(ga);ga.connect(AC.destination);o.start(t);o.stop(t+d+.02);}
@@ -550,7 +550,7 @@ function music(){if(!AC||muted||G.state!=='play'||paused||WK.show){MUS.next=0;re
   const sp=Math.max(.085,.115-G.stage*.003);
   while(MUS.next<AC.currentTime+.12){const s=MUS.step++,d=MUS.next-AC.currentTime;
     if(!(s&1))beep(BASS[(s>>1)&15],sp*1.6,'triangle',.06,0,d);
-    const l=LEAD[s&31];if(l)beep(l,sp*.9,'square',.018,0,d);
+    const l=LEAD[s&31];if(l&&!RD.cur)beep(l,sp*.9,'square',.018,0,d);
     MUS.next+=sp;}}
 
 /* ====================== FART VELOCITY ====================== */
@@ -6146,7 +6146,7 @@ function tags(){const U=[[0,0,...hudArea()],[VW/2-62,PORT?66:16,124,PORT?76:72]]
 function labels(){if(!gl)return;if(FL.ph==='count'&&FL.t<1.4)return;if(FL.ph==='count'||FL.ph==='dud')return tags();const gap=PORT?13:12,Z=PORT?6.6:6.8,L=MARKS.slice().sort((a,b)=>b.y-a.y);
   L.forEach((q,i)=>{if(PORT&&FL.stw&&q.y>82&&q.y<118)return;const s=q.m.n,a=fmtAlt(q.m.h),k=1+.22*q.now,z=Z*k,hh=11*k,w1=txw(s,z,700),w2=txw(a,z,700),tick=q.by?9*k:0,w=w1+w2+13*k+tick,x=VW-w-(PORT?3:6);
     /* above its line, or below it where the next one comes close */
-    const up=L[i+1],under=up&&q.y-up.y<gap&&!(i&&L[i-1].under&&L[i-1].y-q.y<gap*2);q.under=under;const y=under?q.y+1.6:q.y-hh-1.6;if(y<(PORT?18:3)||y+hh>VH-(PORT?4:18)||x<hudArea()[0]&&y<hudArea()[1])return;
+    const up=L[i+1],under=up&&q.y-up.y<gap&&!(i&&L[i-1].under&&L[i-1].y-q.y<gap*2);q.under=under;const y=under?q.y+1.6:q.y-hh-1.6;if(y<(PORT?18:3)||y+hh>VH-(PORT?4+RD.h:18)||x<hudArea()[0]&&y<hudArea()[1])return;
     ctx.globalAlpha=q.by&&!q.now?.93:1;glass(x,y,w,hh,4.5,.86);
     const b=y+hh*.72;if(q.by){ctx.strokeStyle='#7dff62';ctx.lineWidth=1.2*k;ctx.lineCap=ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(x+5*k,b-2.6*k);ctx.lineTo(x+7*k,b-.5*k);ctx.lineTo(x+10.6*k,b-5*k);ctx.stroke();}
     tx(s,x+5*k+tick,b,z,q.by?'#c9e86a':'#ffffff',{w:700});tx(a,x+w-5*k,b,z,q.by?'#a3f2b4':'#ffd23f',{w:700,al:'right'});ctx.globalAlpha=1;});}
@@ -6396,7 +6396,225 @@ let fine=1,slow=0;
 function pace(ms){if(ms>400)return;slow+=(ms-slow)*.04;if(slow>27&&fine>.45){fine*=.8;slow=16;fit();}}
 addEventListener('resize',fit);renderPick();fit();if(document.fonts&&document.fonts.load){for(const w of [400,500,600])document.fonts.load(w+' 10px Jost');document.fonts.ready.then(()=>{PLATES={};PLN=0;});};
 let last=performance.now();
-function frame(now){const ms=now-last,dt=Math.min(.033,ms/1000);last=now;DT=dt;pace(ms);update(dt);music();draw();cues();LOOK.cut=0;requestAnimationFrame(frame);}
+/* ---------- the radio ----------
+   Mission control talks while he flies: real lines of real missions, spoken again by made-up voices, and a few jokes by GASA (ids j_...). The lines
+   and who says them are in radio/lines.py; radio/pack.py puts captions (RDL) and voices (#rdx, one row of small MP3s) into this file.
+   Nothing in the game calls the radio: radWatch looks at the state every frame and says each thing once per flight, trip or landing (rdOnce).
+   radSay(ids, how long it may wait, rank): a talk of one or more lines; a higher rank breaks in on a lower one. Looks and sound only, it never changes a flight */
+const RDL=/*RDL*/{
+internal:{"s":"T minus 15 seconds. Guidance is internal.","w":"JACK KING, LAUNCH CONTROL","m":"APOLLO 11, 1969","d":3.13,"o":0,"n":6408},
+ignition:{"s":"Ignition sequence starts.","w":"JACK KING, LAUNCH CONTROL","m":"APOLLO 11, 1969","d":1.64,"o":6408,"n":3456},
+engines:{"s":"All engine running.","w":"JACK KING, LAUNCH CONTROL","m":"APOLLO 11, 1969","d":1.14,"o":9864,"n":2448},
+liftoff:{"s":"Lift-off! We have a lift-off.","w":"JACK KING, LAUNCH CONTROL","m":"APOLLO 11, 1969","d":1.8,"o":12312,"n":3744},
+clear:{"s":"Tower cleared.","w":"JACK KING, LAUNCH CONTROL","m":"APOLLO 11, 1969","d":0.87,"o":16056,"n":1944},
+god:{"s":"Godspeed, John Glenn.","w":"SCOTT CARPENTER, BLOCKHOUSE","m":"FRIENDSHIP 7, 1962","d":1.32,"o":18000,"n":2808},
+clock:{"s":"The clock is operating. We're underway.","w":"JOHN GLENN","m":"FRIENDSHIP 7, 1962","d":2.35,"o":20808,"n":4896},
+bumpy:{"s":"Little bumpy along about here.","w":"JOHN GLENN","m":"FRIENDSHIP 7, 1962","d":1.54,"o":25704,"n":3240},
+sviol:{"s":"Oh, that view is tremendous.","w":"JOHN GLENN","m":"FRIENDSHIP 7, 1962","d":1.41,"o":28944,"n":3024},
+seven:{"s":"Seven, you have a go, at least seven orbits.","w":"CAPE CAPCOM","m":"FRIENDSHIP 7, 1962","d":3.59,"o":31968,"n":7344},
+fire:{"s":"That was a real fireball, boy.","w":"JOHN GLENN","m":"FRIENDSHIP 7, 1962","d":2.05,"o":39312,"n":4248},
+howare:{"s":"Reading you loud and clear. How are you doing?","w":"CAPE CAPCOM","m":"FRIENDSHIP 7, 1962","d":2.37,"o":43560,"n":4896},
+pretty:{"s":"Oh, pretty good.","w":"JOHN GLENN","m":"FRIENDSHIP 7, 1962","d":1.21,"o":48456,"n":2592},
+lift34:{"s":"Lift-off. Lift-off at 34 minutes after the hour.","w":"MERCURY CONTROL","m":"FREEDOM 7, 1961","d":2.64,"o":51048,"n":5472},
+aok:{"s":"The trajectory is A-OK.","w":"MERCURY CONTROL","m":"FREEDOM 7, 1961","d":2.01,"o":56520,"n":4176},
+view:{"s":"On the periscope. What a beautiful view.","w":"ALAN SHEPARD","m":"FREEDOM 7, 1961","d":2.68,"o":60696,"n":5544},
+real1:{"s":"Oh, the clock is started. It's a real one!","w":"WALLY SCHIRRA","m":"GEMINI 6, 1965","d":2.52,"o":66240,"n":5256},
+shutdown:{"s":"We have a shutdown, Gemini 6.","w":"THE BLOCKHOUSE, CAPE KENNEDY","m":"GEMINI 6, 1965","d":2.0,"o":71496,"n":4176},
+catch:{"s":"We're in catch-up mode.","w":"TOM STAFFORD","m":"GEMINI 6, 1965","d":1.04,"o":75672,"n":2232},
+roll:{"s":"Roger. We got a roll program.","w":"NEIL ARMSTRONG","m":"APOLLO 11, 1969","d":1.96,"o":77904,"n":4104},
+rollc:{"s":"Roger. Roll.","w":"BRUCE McCANDLESS, HOUSTON","m":"APOLLO 11, 1969","d":1.06,"o":82008,"n":2304},
+min1:{"s":"Apollo 11, Houston. You're good at 1 minute.","w":"BRUCE McCANDLESS, HOUSTON","m":"APOLLO 11, 1969","d":3.19,"o":84312,"n":6552},
+staging:{"s":"Apollo 11, this is Houston. You are go for staging.","w":"BRUCE McCANDLESS, HOUSTON","m":"APOLLO 11, 1969","d":2.97,"o":90864,"n":6120},
+stagec:{"s":"Staging. And ignition.","w":"NEIL ARMSTRONG","m":"APOLLO 11, 1969","d":1.82,"o":96984,"n":3816},
+thrust:{"s":"11, Houston. Thrust is go, all engines. You're looking good.","w":"BRUCE McCANDLESS, HOUSTON","m":"APOLLO 11, 1969","d":4.22,"o":100800,"n":8640},
+towerg:{"s":"Tower's gone.","w":"NEIL ARMSTRONG","m":"APOLLO 11, 1969","d":0.91,"o":109440,"n":2016},
+window:{"s":"They finally gave me a window to look out.","w":"NEIL ARMSTRONG","m":"APOLLO 11, 1969","d":2.15,"o":111456,"n":4464},
+shut:{"s":"Shutdown.","w":"NEIL ARMSTRONG","m":"APOLLO 11, 1969","d":0.82,"o":115920,"n":1800},
+goorbit:{"s":"You are confirmed go for orbit.","w":"BRUCE McCANDLESS, HOUSTON","m":"APOLLO 11, 1969","d":1.75,"o":117720,"n":3672},
+tli:{"s":"Apollo 11, this is Houston. You are go for TLI.","w":"BRUCE McCANDLESS, HOUSTON","m":"APOLLO 11, 1969","d":4.09,"o":121392,"n":8352},
+ride:{"s":"Hey, Houston, Apollo 11. That Saturn gave us a magnificent ride.","w":"NEIL ARMSTRONG","m":"APOLLO 11, 1969","d":4.64,"o":129744,"n":9432},
+passon:{"s":"Roger, 11. We'll pass that on.","w":"BRUCE McCANDLESS, HOUSTON","m":"APOLLO 11, 1969","d":2.46,"o":139176,"n":5112},
+read:{"s":"Apollo 11, this is Houston. Do you read? Over.","w":"BRUCE McCANDLESS, HOUSTON","m":"APOLLO 11, 1969","d":2.82,"o":144288,"n":5832},
+wings0:{"s":"How does it look, Neil?","w":"CHARLIE DUKE, HOUSTON","m":"APOLLO 11, 1969","d":0.94,"o":150120,"n":2088},
+wings:{"s":"The Eagle has wings.","w":"NEIL ARMSTRONG","m":"APOLLO 11, 1969","d":1.46,"o":152208,"n":3096},
+pdi:{"s":"Eagle, Houston. If you read, you're go for powered descent.","w":"CHARLIE DUKE, HOUSTON","m":"APOLLO 11, 1969","d":3.34,"o":155304,"n":6840},
+goland:{"s":"Eagle, Houston. You're go for landing. Over.","w":"CHARLIE DUKE, HOUSTON","m":"APOLLO 11, 1969","d":2.38,"o":162144,"n":4968},
+alarm:{"s":"Program alarm.","w":"NEIL ARMSTRONG","m":"APOLLO 11, 1969","d":1.11,"o":167112,"n":2376},
+goalarm:{"s":"We're go on that alarm.","w":"CHARLIE DUKE, HOUSTON","m":"APOLLO 11, 1969","d":1.14,"o":169488,"n":2448},
+nicely:{"s":"Coming down nicely.","w":"BUZZ ALDRIN","m":"APOLLO 11, 1969","d":1.76,"o":171936,"n":3672},
+s60:{"s":"60 seconds.","w":"CHARLIE DUKE, HOUSTON","m":"APOLLO 11, 1969","d":1.18,"o":175608,"n":2520},
+s30:{"s":"30 seconds.","w":"CHARLIE DUKE, HOUSTON","m":"APOLLO 11, 1969","d":0.9,"o":178128,"n":1944},
+dust:{"s":"Kicking up some dust.","w":"BUZZ ALDRIN","m":"APOLLO 11, 1969","d":1.55,"o":180072,"n":3312},
+contact:{"s":"Contact light.","w":"BUZZ ALDRIN","m":"APOLLO 11, 1969","d":1.34,"o":183384,"n":2880},
+landed:{"s":"Houston, Tranquility Base here. The Eagle has landed.","w":"NEIL ARMSTRONG","m":"APOLLO 11, 1969","d":3.79,"o":186264,"n":7776},
+blue:{"s":"You got a bunch of guys about to turn blue. We're breathing again. Thanks a lot.","w":"CHARLIE DUKE, HOUSTON","m":"APOLLO 11, 1969","d":3.94,"o":194040,"n":8064},
+ascent:{"s":"Abort stage, engine arm ascent, proceed.","w":"BUZZ ALDRIN","m":"APOLLO 11, 1969","d":3.75,"o":202104,"n":7704},
+quiet:{"s":"A very quiet ride.","w":"BUZZ ALDRIN","m":"APOLLO 11, 1969","d":1.52,"o":209808,"n":3240},
+us1:{"s":"We're going right down U.S. 1.","w":"NEIL ARMSTRONG","m":"APOLLO 11, 1969","d":2.03,"o":213048,"n":4248},
+busy:{"s":"I was sure busy there for a couple of seconds.","w":"MICHAEL COLLINS","m":"APOLLO 11, 1969","d":2.89,"o":217296,"n":5976},
+splash:{"s":"Splashdown!","w":"RECOVERY SWIMMER 1","m":"APOLLO 11, 1969","d":1.03,"o":223272,"n":2232},
+sce:{"s":"Flight, try SCE to Aux.","w":"JOHN AARON, HOUSTON","m":"APOLLO 12, 1969","d":2.64,"o":225504,"n":5472},
+what:{"s":"What the hell is that?","w":"PETE CONRAD","m":"APOLLO 12, 1969","d":0.97,"o":230976,"n":2160},
+saya:{"s":"This is Houston. Say again, please.","w":"JACK LOUSMA, HOUSTON","m":"APOLLO 13, 1970","d":1.76,"o":233136,"n":3672},
+problem:{"s":"Houston, we've had a problem.","w":"JIM LOVELL","m":"APOLLO 13, 1970","d":1.92,"o":236808,"n":4032},
+mains:{"s":"We show you on the mains. It really looks great.","w":"JOE KERWIN, HOUSTON","m":"APOLLO 13, 1970","d":2.28,"o":240840,"n":4752},
+babe:{"s":"Got you on television, babe.","w":"JOE KERWIN, HOUSTON","m":"APOLLO 13, 1970","d":1.51,"o":245592,"n":3168},
+home:{"s":"And welcome home. Over.","w":"JOE KERWIN, HOUSTON","m":"APOLLO 13, 1970","d":1.61,"o":248760,"n":3384},
+custard:{"s":"The custard is in the oven at 350.","w":"JERRY CARR, HOUSTON","m":"APOLLO 8, 1968","d":2.13,"o":252144,"n":4464},
+nocomp:{"s":"No comprendo.","w":"FRANK BORMAN","m":"APOLLO 8, 1968","d":0.95,"o":256608,"n":2088},
+safe:{"s":"Safe journey, guys.","w":"JERRY CARR, HOUSTON","m":"APOLLO 8, 1968","d":1.24,"o":258696,"n":2664},
+other:{"s":"We'll see you on the other side.","w":"JIM LOVELL","m":"APOLLO 8, 1968","d":1.42,"o":261360,"n":3024},
+goall:{"s":"You're go all the way.","w":"JERRY CARR, HOUSTON","m":"APOLLO 8, 1968","d":1.01,"o":264384,"n":2160},
+santa:{"s":"Please be informed there is a Santa Claus.","w":"JIM LOVELL","m":"APOLLO 8, 1968","d":2.65,"o":266544,"n":5472},
+fire8:{"s":"We've got a real fireball. It's looking good.","w":"FRANK BORMAN","m":"APOLLO 8, 1968","d":2.99,"o":272016,"n":6192},
+outst:{"s":"Outstanding!","w":"JERRY CARR, HOUSTON","m":"APOLLO 8, 1968","d":0.79,"o":278208,"n":1728},
+godock:{"s":"You're looking good on the ground. Go ahead and dock.","w":"CAPCOM","m":"GEMINI 8, 1966","d":1.99,"o":279936,"n":4176},
+docked:{"s":"Flight, we are docked!","w":"NEIL ARMSTRONG","m":"GEMINI 8, 1966","d":1.51,"o":284112,"n":3168},
+smooth:{"s":"Yes. It's really a smoothie.","w":"NEIL ARMSTRONG","m":"GEMINI 8, 1966","d":1.62,"o":287280,"n":3384},
+farts:{"s":"I have the farts, again. I got them again, Charlie.","w":"JOHN YOUNG, ON THE MOON","m":"APOLLO 16, 1972","d":3.33,"o":290664,"n":6840},
+hot:{"s":"Okay, John. We have a hot mike.","w":"TONY ENGLAND, HOUSTON","m":"APOLLO 16, 1972","d":2.65,"o":297504,"n":5472},
+howlong:{"s":"How long have we had that?","w":"JOHN YOUNG, ON THE MOON","m":"APOLLO 16, 1972","d":1.36,"o":302976,"n":2880},
+impact:{"s":"Stand by for impact.","w":"GOLDSTONE STATION","m":"RANGER 7, 1964","d":1.97,"o":305856,"n":4104},
+feel:{"s":"We are beginning to feel the atmosphere as we go in here.","w":"ALLEN CHEN, JPL","m":"CURIOSITY, 2012","d":3.4,"o":309960,"n":6984},
+flight:{"s":"We are in powered flight.","w":"ALLEN CHEN, JPL","m":"CURIOSITY, 2012","d":1.66,"o":316944,"n":3528},
+flat:{"s":"We found a nice flat place.","w":"ALLEN CHEN, JPL","m":"CURIOSITY, 2012","d":2.16,"o":320472,"n":4464},
+tango:{"s":"Tango Delta nominal.","w":"JODY DAVIS, JPL","m":"CURIOSITY, 2012","d":1.54,"o":324936,"n":3240},
+mars1:{"s":"Touchdown confirmed. We're safe on Mars!","w":"ALLEN CHEN, JPL","m":"CURIOSITY, 2012","d":2.98,"o":328176,"n":6120},
+mars2:{"s":"Touchdown confirmed! Perseverance is safely on the surface of Mars!","w":"SWATI MOHAN, JPL","m":"PERSEVERANCE, 2021","d":4.57,"o":334296,"n":9288},
+mars3:{"s":"Touchdown confirmed! InSight is on the surface of Mars!","w":"CHRISTINE SZALAI, JPL","m":"INSIGHT, 2018","d":3.52,"o":343584,"n":7200},
+tone:{"s":"All stations, we have the tone for burn cutoff on delta-v.","w":"JUNO CONTROL","m":"JUNO AT JUPITER, 2016","d":3.85,"o":350784,"n":7920},
+wjup:{"s":"Welcome to Jupiter.","w":"JUNO CONTROL","m":"JUNO AT JUPITER, 2016","d":1.13,"o":358704,"n":2448},
+doppl:{"s":"Flight, telecom. The Doppler has flattened out.","w":"CASSINI TELECOM, JPL","m":"CASSINI AT SATURN, 2004","d":3.32,"o":361152,"n":6840},
+gotit:{"s":"We've got it!","w":"TODD BARBER, JPL","m":"CASSINI AT SATURN, 2004","d":0.65,"o":367992,"n":1512},
+godcas:{"s":"So Godspeed, Cassini-Huygens. May we see you in orbit.","w":"TODD BARBER, JPL","m":"CASSINI AT SATURN, 2004","d":2.95,"o":369504,"n":6048},
+team:{"s":"This has been an incredible mission, an incredible spacecraft and you're all an incredible team.","w":"EARL MAIZE, JPL","m":"CASSINI, 2017","d":5.46,"o":375552,"n":11088},
+search:{"s":"Searching for the frequency.","w":"ALICE BOWMAN, MISSION OPERATIONS","m":"NEW HORIZONS, 2015","d":1.43,"o":386640,"n":3024},
+carrier:{"s":"OK, we're in lock with carrier.","w":"ALICE BOWMAN, MISSION OPERATIONS","m":"NEW HORIZONS, 2015","d":2.3,"o":389664,"n":4752},
+telem:{"s":"We're in lock with telemetry with the spacecraft!","w":"ALICE BOWMAN, MISSION OPERATIONS","m":"NEW HORIZONS, 2015","d":2.5,"o":394416,"n":5184},
+there:{"s":"The Messenger spacecraft is in orbit around Mercury. We are there.","w":"ERIC FINNEGAN, MISSION OPERATIONS","m":"MESSENGER AT MERCURY, 2011","d":4.21,"o":399600,"n":8568},
+j_lid:{"s":"Everybody upwind of the pad. This is not a drill.","w":"PAD 39A, CAPE GASNAVERAL","m":"","d":3.1,"o":408168,"n":6408},
+j_dud:{"s":"That was a cough. Can somebody get the kid some beans.","w":"FLIGHT DIRECTOR, GASA","m":"","d":3.21,"o":414576,"n":6624},
+j_smell:{"s":"Flight, the smell desk is not go. I repeat, not go!","w":"THE SMELL DESK, GASA","m":"","d":4.16,"o":421200,"n":8496},
+j_crack:{"s":"There goes my paint job.","w":"PAD 39A, CAPE GASNAVERAL","m":"","d":1.78,"o":429696,"n":3744},
+j_lawn:{"s":"Recovery team, bring a broom.","w":"FLIGHT DIRECTOR, GASA","m":"","d":2.5,"o":433440,"n":5184},
+j_water:{"s":"That is not water, son. That is a parking lot.","w":"FLIGHT DIRECTOR, GASA","m":"","d":3.17,"o":438624,"n":6480},
+j_seconds:{"s":"He had seconds. I told you he had seconds.","w":"FLIGHT DIRECTOR, GASA","m":"","d":2.63,"o":445104,"n":5400},
+j_eye:{"s":"Somebody apologise to the Moon.","w":"FLIGHT DIRECTOR, GASA","m":"","d":1.99,"o":450504,"n":4176},
+j_fast:{"s":"Flight, that is an awful lot of down!","w":"THE SMELL DESK, GASA","m":"","d":2.44,"o":454680,"n":5040},
+j_again:{"s":"Take two. Send the bill to engineering.","w":"FLIGHT DIRECTOR, GASA","m":"","d":2.37,"o":459720,"n":4896},
+j_short:{"s":"Up and down. That was an elevator.","w":"FLIGHT DIRECTOR, GASA","m":"","d":2.04,"o":464616,"n":4248},
+j_venus:{"s":"Venus smells of rotten eggs. Finally, it isn't us.","w":"THE SMELL DESK, GASA","m":"","d":3.41,"o":468864,"n":6984},
+j_uranus:{"s":"Nobody on this loop says a word about the name of that planet.","w":"FLIGHT DIRECTOR, GASA","m":"","d":3.09,"o":475848,"n":6336},
+j_nep:{"s":"Four hours for a signal. He farted before breakfast and we just heard it.","w":"THE SMELL DESK, GASA","m":"","d":4.25,"o":482184,"n":8712},
+j_sun:{"s":"Mind your eyebrows, partner.","w":"PAD 39A, CAPE GASNAVERAL","m":"","d":1.64,"o":490896,"n":3456},
+j_edge:{"s":"He is so far out, even his mother stopped calling.","w":"FLIGHT DIRECTOR, GASA","m":"","d":2.85,"o":494352,"n":5904},
+j_moon:{"s":"Did you wipe your feet?","w":"PAD 39A, CAPE GASNAVERAL","m":"","d":1.23,"o":500256,"n":2664},
+j_hill:{"s":"He is on the ground. The ground is complaining.","w":"THE SMELL DESK, GASA","m":"","d":3.26,"o":502920,"n":6696}}/*RDL*/;
+const RD={on:SAVE.radio!==false,q:[],cur:null,last:null,t:0,k:0,h:0,gap:0,key:null,seen:new WeakMap(),turn:{},out:null,bytes:null,lv:0,trip:null,heard:false};window.__RD=RD;
+const rdOnce=(o,k)=>{let s=RD.seen.get(o);if(!s)RD.seen.set(o,s=new Set());return!s.has(k)&&!!s.add(k);};
+/* one after the other, so that every flight sounds different */
+const rdTurn=(n,L)=>L[(RD.turn[n]=RD.turn[n]==null?(rnd()*L.length)|0:RD.turn[n]+1)%L.length];
+function radSay(ids,wait,rank){if(!RD.on)return;ids=(Array.isArray(ids)?ids:[ids]).filter(i=>RDL[i]);if(ids.length)RD.q.push({ids:ids,end:RD.t+(wait==null?1.5:wait),rank:rank||1});}
+function radStop(all){const c=RD.cur;if(c&&c.node)try{c.node.stop();}catch(e){}if(c){c.over=true;RD.last=c;c.done=RD.t;}RD.cur=null;if(all){RD.q=[];RD.last=null;}}
+/* the voices come by themselves, later than the game and only if somebody may hear them: on the first food or launch, never at the start. A script and not a fetch, so that it also
+   works from a double click on the file. Until they are here (or if they never come) the radio shows its words */
+const RDVER=/*RDV*/'8895b344';
+function rdLoad(){if(RD.ask||!RD.on||muted||G.state==='pick')return;RD.ask=true;const e=document.createElement('script');e.async=true;e.src='web/radio.js?v='+RDVER;e.onerror=()=>{e.remove();RD.wait=RD.t+20;};document.head.appendChild(e);}
+function rdBytes(){if(RD.bytes)return RD.bytes;if(!window.RDX)return null;const b=atob(window.RDX),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);window.RDX=null;return RD.bytes=a;}
+/* the crackle of the line, and the two beeps that Houston's lines really had: 2525 Hz to open, 2475 Hz to close */
+function rdHiss(d){if(!AC||muted)return;const t=AC.currentTime,o=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();if(!NB)noise(.02,200,.001,.01);if(!NB)return;o.buffer=NB;o.loop=true;f.type='bandpass';f.frequency.value=1900;f.Q.value=.7;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.012,t+.14);g.gain.setValueAtTime(.012,t+d);g.gain.linearRampToValueAtTime(.045,t+d+.03);g.gain.exponentialRampToValueAtTime(.001,t+d+.16);o.connect(f);f.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.2);return o;}
+function radPlay(ids,rank){const id=ids[0],l=RDL[id],c={id:id,l:l,rest:ids.slice(1),rank:rank,t:0,dur:l.d+.12,over:false,buf:null,node:null,who:l.w+(l.m?', '+l.m:'')};RD.cur=c;c.old=rdDelay();
+  const q=l.m&&/APOLLO/.test(l.m);if(q)beep(2525,.25,'sine',.012);
+  if(!AC||muted||!l.n)return;const B=rdBytes();if(!B)return;const go=b=>{if(c.over||RD.cur!==c||c.t>.6)return;if(!RD.out){RD.out=AC.createGain();RD.out.connect(AC.destination);}RD.out.gain.value=muted?0:.5;c.buf=b;c.dur=b.duration;c.t=0;c.node=AC.createBufferSource();c.node.buffer=b;c.node.connect(RD.out);c.node.start();const h=rdHiss(b.duration);if(h){const s=c.node.stop.bind(c.node);c.node.stop=()=>{s();try{h.stop();}catch(e){}};}};
+  try{const p=AC.decodeAudioData(B.slice(l.o,l.o+l.n).buffer,go,()=>{});if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+/* how old the signal is when it gets to the Earth: the true distance on the day of the journey */
+function rdDelay(){const T=WK.trip,far=a=>a<90?a.toFixed(1)+' S':a<5400?Math.round(a/60)+' MIN':(a/3600).toFixed(1)+' H',P=T&&T.plan;let id=null,t=nowT();
+  if(T&&T.ph!=='count'&&T.ph!=='up'&&T.ph!=='hop'&&P){if(T.sc==='star'||T.sc==='laps')return far(499);if(T.sc==='far')return far(121*499);if(T.star)return'';const a=T.sc==='low'||T.sc==='dock'||T.sc==='fit'||T.sc==='orb1'||T.sc==='esc';if(T.sc==='fly')return'';id=T.z<3||a?T.from:T.to;t=a?P.t:P.t+(P.tof||0);RD.at={id:id,t:t};}
+  else if(WD){id=WD.id;if(RD.at&&RD.at.id===id)t=RD.at.t;}else if(T||LD.on||onMoonNow()||FL.ph==='moon'&&(!nearing()||FL.t>9))id='moon';
+  if(!id)return'';if(id==='moon')return far(1.3);const a=helio('earth',t),b=helio(id,t);return far(Math.hypot(a.x-b.x,a.y-b.y)*499);}
+function radTick(dt){if(paused)return;RD.t+=dt;rdLoad();if(RD.wait&&RD.t>RD.wait){RD.wait=0;RD.ask=false;}const T=WK.trip,go=(G.state==='play'||G.state==='result')&&!WK.show&&!LUNCH;
+  if(!RD.on||!go){if(RD.cur||RD.q.length||RD.last)radStop(true);RD.k=0;RD.h=0;RD.key=null;RD.trip=null;return;}
+  const key=LD.on?LD.o:T||FL.res;if(key!==RD.key){RD.q=[];if(RD.cur&&RD.cur.rank<4){RD.cur.rank=0;RD.cur.rest=[];}RD.key=key;}
+  radWatch(T);RD.trip=T;
+  let c=RD.cur;if(c){c.t+=dt;if(RD.out)RD.out.gain.value=muted?0:.5;if(c.t>=c.dur){if(/APOLLO/.test(c.l.m))beep(2475,.25,'sine',.012);const rest=c.rest,rank=c.rank;c.node=null;radStop();if(rest.length)RD.q.unshift({ids:rest,end:RD.t+2,rank:rank+.5});RD.gap=.18;}}
+  RD.gap-=dt;RD.q=RD.q.filter(q=>q.end>RD.t);if(RD.q.length){let b=RD.q[0];for(const q of RD.q)if(q.rank>b.rank)b=q;if(!RD.cur?RD.gap<=0:b.rank>=RD.cur.rank+1){radStop();RD.q.splice(RD.q.indexOf(b),1);radPlay(b.ids,b.rank);}}
+  /* how loud it is right now, for the speaker */
+  c=RD.cur;let v=0;if(c){if(c.buf){const d=c.buf.getChannelData(0),n=c.buf.sampleRate*.03|0,i=c.t*c.buf.sampleRate|0;let s=0;for(let k=0;k<n;k+=4)s+=ab(d[i+k]||0);v=Math.min(1,s/n*4*4.5);}else v=ab(sn(c.t*23)*sn(c.t*9.1+1))*.9;}RD.lv+=(v-RD.lv)*Math.min(1,dt*28);
+  const show=RD.cur||RD.last&&RD.t-RD.last.done<2.6;RD.k=clamp(RD.k+(show?dt*5:-dt*4),0,1);if(!show&&RD.k<=0)RD.last=null;}
+/* what there is to say, and when */
+function radWatch(T){const r=FL.res,L=LD,once=(k,o)=>rdOnce(o||RD.key,k),ph=FL.ph,t=FL.t;
+  if(L.on){const moon=!WD,o=L.o,h=L.y-ldH(L.x),v=-L.vy,fly=L.ph==='fly',mars=WD&&WD.id==='mars';
+    if(L.ph==='ready'&&L.t>.25&&once('r'+L.tries)){if(L.tries>1)radSay('j_again',3,2);else if(moon)radSay(T?'goall':'goland',4,2);else radSay(WD.gas?'gotit':'feel',4,2);}
+    if(fly&&L.tries===1&&moon&&L.t>2.2&&h>25&&once('al'))radSay(['alarm','goalarm'],1.5);
+    if(fly&&L.tries===1&&!moon&&L.t>.4&&once('pf'))radSay('flight',3);
+    if(fly&&v>9&&h<32&&h>9&&once('f'+L.tries))radSay('j_fast',.5,2);
+    if(fly&&v<6&&v>.3&&h<26&&once('n'+L.tries))radSay(moon?'nicely':'flat',1.2);
+    if(fly&&moon&&h<9&&L.j>.5&&!L.touch&&once('d'+L.tries))radSay('dust',.8);
+    if(fly&&moon&&L.gas<.32&&L.gas>.2&&once('60'+L.tries))radSay('s60',1,2);
+    if(fly&&moon&&L.gas<.15&&L.gas>0&&once('30'+L.tries))radSay('s30',1,2);
+    if(fly&&L.touch&&v<=LDV&&once('c'+L.tries)&&(moon||mars))radSay(moon?'contact':'tango',.8,3);
+    if(L.ph==='down'&&once('ok'))radSay(moon?T?'j_moon':['landed','blue']:mars?rdTurn('mars',['mars1','mars2','mars3']):WD.id==='venus'?'j_venus':'gotit',4,4);
+    if(L.ph==='crash'&&L.t>.7&&once('x'+L.tries))radSay(rdTurn('crash',[['howare','pretty'],'j_lawn','j_hill']),2,4);return;}
+  if(T){const s=T.sc,q=T.ph,P=T.plan,to=T.to;
+    if(q==='count'&&T.t>T.n-1.9&&once('go'))radSay('ascent',.6,2);
+    if(q==='up'&&T.t>.5&&once('up')&&T.z)radSay(T.from==='moon'?['quiet','us1']:'quiet',2);
+    if(q==='hop'&&once('hop'))radSay('j_short',2,3);
+    if(q==='space'&&!T.skip){
+      if(s==='low'&&T.s>.6&&once('low'))radSay('catch',3);
+      if(s==='dock'){if(T.dk==='aim'&&once('dk'))radSay('godock',2,2);if(T.dk==='bump'&&T.hit&&once('bump'))radSay('busy',2,3);if(T.dk==='cross'&&once('in'))radSay(['docked','smooth'],2,4);}
+      if(T.z<3){if(s==='orb1'&&T.s>1&&once('z'))radSay(['read'],2);return;}
+      if(s==='esc'&&once('esc'))radSay(new Date().getMonth()===11&&T.from==='moon'&&!T.star?['goall','santa']:'goall',2,2);
+      if(s==='fly'&&T.s>4&&once('fly'))radSay(rdTurn('fly',['sviol','read']),2);
+      if(s==='star'){if(T.s>.5&&once('st'))radSay('god',3,2);if(T.s>6&&once('st2'))radSay('j_sun',3);}
+      if(s==='far'){if(T.s>1.5&&once('far'))radSay('search',3);if(T.s>8&&once('far2'))radSay('j_edge',3);if(T.s>14&&once('far3'))radSay(['carrier','telem'],3);}
+      if(T.star)return;
+      if(s==='cap'&&once('cap')){if(to==='saturn')radSay('godcas',2,2);else if(to==='uranus'||to==='neptune')radSay('search',2,2);}
+      if(s==='orb2'&&once('in2'))radSay({jupiter:['tone','wjup'],saturn:['doppl','gotit'],mercury:'there',uranus:['carrier','telem','j_uranus'],neptune:['carrier','telem','j_nep'],mars:'gotit',venus:'gotit'}[to],4,2);
+      if(s==='drop'&&once('drop'))radSay('feel',2,3);}
+    return;}
+  /* just back: the trip is over */
+  if(RD.trip){const o=RD.trip;if(o.ph==='down'&&!WD&&o.z>2&&rdOnce(o,'end'))radSay(o.star?['home','team']:'home',5,3);else if(o.ph==='down'&&WD&&WD.gas&&o.z>2&&rdOnce(o,'end'))radSay('gotit',5,3);return;}
+  if(!r)return;
+  if(walking()){if(!RD.heard&&WK.jet>.5&&!WK.pg){RD.heard=true;radSay(['farts','hot','howlong'],2,2);}return;}
+  const set=RD.set;
+  if(ph==='count'){if(once('new'))RD.set=rdTurn('set',['king','glenn','powers','schir']);
+    if(t<-2.2&&once('int'))radSay(r.upset>.2?'j_smell':RD.turn.set%3===1?'j_lid':'internal',.4);
+    if(t>.75&&once('ign'))radSay(RD.set==='glenn'?'god':'ignition',.6,2);if(t>2.05&&r.kind!=='dud'&&once('eng'))radSay('engines',.4,2);return;}
+  if(ph==='dud'){if(once('dud'))radSay(['shutdown','j_dud'],2,4);return;}
+  if(ph==='up'){const g=k=>FL.st&&FL.st[k]!=null,big=r.apo>8e3;
+    if(once('up'))radSay({king:'liftoff',glenn:'clock',powers:'lift34',schir:'real1'}[set]||'liftoff',.8,4);
+    if(t>1.95&&FL.burn&&once('clear'))radSay('clear',1.2,2);
+    if(big&&t>3.1&&FL.burn&&once('roll'))radSay(r.upset>.2?['sce','what']:r.mf>400&&rnd()<.35?'j_crack':set==='glenn'?'bumpy':set==='powers'?'aok':['roll','rollc'],1.2,r.upset>.2?3:1);
+    if(big&&g('boost')&&once('bo'))radSay(rdTurn('bo',['min1','staging']),1);
+    if(g('one')&&r.kind!=='sub'&&once('one'))radSay(['stagec','thrust'],1.2,2);
+    if(g('nose')&&once('nose'))radSay(['towerg','window'],1.5);
+    if(!FL.burn&&FL.p<1&&r.kind!=='sub'&&once('cut'))radSay('shut',1.5,2);
+    if(!FL.burn&&r.kind==='sub'&&FL.h>8e4&&once('view'))radSay(rdTurn('view',['view','sviol']),1);
+    if(r.kind==='moon'&&FL.h>1e7&&once('tli'))radSay('tli',1.5,2);return;}
+  if(ph==='orbit'){if(OT.res===r&&OT.t>=0){if(OT.t>1.5&&once('ot'))radSay('sviol',2);}else if(t>.1&&once('orb'))radSay(rdTurn('orb',['goorbit','seven']),2,3);return;}
+  if(ph==='escape'){if(t>.2&&once('esc'))radSay(['read','j_seconds'],2,3);return;}
+  if(ph==='down'){if(soft()){if(r.apo>8e4&&t>.35&&once('fire'))radSay(rdTurn('fire',[['fire8','outst'],'fire']),1,2);if(FL.chute&&once('ch'))radSay(rdTurn('ch',['mains','babe']),1.5,3);}
+    else if(r.apo<900&&t>.1&&once('el'))radSay('j_short',1);return;}
+  if(ph==='land'){if(soft()){if(once('sp'))radSay(['splash','j_water'],2,4);}else if(t>.7&&once('cr'))radSay(rdTurn('crash',[['howare','pretty'],'j_lawn','j_hill']),2,4);return;}
+  if(ph==='moon'){if(nearing()){if(FL.F0==null)return;if(t>.3&&once('ride'))radSay(['ride','passon'],2,2);if(t>7.75&&once('dock'))radSay(['docked','smooth'],1.5,3);if(t>10.6&&once('oth'))radSay(rdTurn('oth',[['safe','other'],['custard','nocomp']]),1.2);if(t>13.6&&once('wing'))radSay(['wings0','wings'],1.5,3);if(t>16.8&&once('pdi'))radSay('pdi',1.5);}
+    else if(!r.land){if(!FL.hit&&t>.3&&once('imp'))radSay('impact',1,3);if(FL.hit&&once('hit'))radSay(rdTurn('hit',[['problem','saya'],'j_eye']),3,4);}}}
+/* a small riveted set: loudspeaker at the left, the words on a lit strip, who says it, and whether that is history or a joke */
+function radDraw(){{/* two switches fit beside what stands at the upper left of an upright phone */const f=PORT&&(G.state==='result'||G.state==='play');if(f!==RD.few)$('corner').classList.toggle('few',RD.few=f);}RD.h=0;const c=RD.cur||RD.last;if(!c||RD.k<=0||!gl)return;const g=ctx,l=c.l,walk=onMoonNow()||otOn(),res=G.state==='result'&&!((walk||WK.trip)&&WK.fold),tr=!!WK.trip&&!LD.on,z=PORT?6.6:5.6,lh=z*1.24,sh=PORT&&LD.on&&VH<380/* a short phone: beside the thumb on FART */,w=sh?126:PORT?VW-8:walk&&res&&!FLAT?142:FLAT?107:112,sw=23,tw=w-sw-14;
+  const W=[''];for(const q of l.s.toUpperCase().split(' ')){const p=W[W.length-1];if(p&&txw(p+' '+q,z)>tw)W.push(q);else W[W.length-1]=p?p+' '+q:q;}
+  const sm=PORT?5.1:4.2,old=sh?'':c.old,rows=old?3:2,h=Math.max(30,W.length*lh+rows*(sm+1.3)+8.5),e=RD.k*RD.k*(3-2*RD.k);let x=4,y=VH-h-5,dx=-(w+12)*(1-e),dy=0;
+  if(PORT){dx=0;if(LD.on)y=VH-(sh?60:76)-h;else if(res)y=VH*DOCK.y-h-4;else if(tr)y=WK.trip.sc==='dock'?VH*.185:VH*.8-h;else if(walk)y=Math.max(98,VH*.27);else{y=VH-h-4;dy=(h+8)*(1-e);RD.h=(h+3)*e;}if(!dy&&e<1)g.globalAlpha=e;}
+  else if(LD.on&&FLAT){x=66;dx=0;dy=(h+8)*(1-e);y=VH-h-4;}else if(LD.on||FLAT&&!walk&&!tr&&!res)y=hudArea()[1]+2;else if(walk&&!tr&&!res)y=VH*.27;else if(walk&&!tr){x=VW*DOCK.x/2-w/2;dx=0;dy=(h+12)*(1-e);}
+  const v=RD.cur?RD.lv:0,j=CALM?0:v*.5;x+=dx+(rnd()-.5)*j;y+=dy+(rnd()-.5)*j;RD.box=[x,y,w,h];
+  /* the aerial */if(!PORT||!RD.h){g.strokeStyle='#c3cbc0';g.lineWidth=.8;g.lineCap='round';g.beginPath();g.moveTo(x+w-9,y+1);g.lineTo(x+w-3+(CALM?0:Math.sin(G.t*31)*v*1.4),y-11);g.stroke();g.fillStyle=v>.15?'#ff6a5e':'#8d948c';g.beginPath();g.arc(x+w-3+(CALM?0:Math.sin(G.t*31)*v*1.4),y-11.500,1.3,0,TAU);g.fill();}
+  glass(x,y,w,h,5);const X=x+sw/2+3,Y=y+h/2-4,R=9;g.fillStyle='#050807';g.beginPath();g.arc(X,Y,R+1,0,TAU);g.fill();g.fillStyle='#232a28';g.beginPath();g.arc(X,Y,R,0,TAU);g.fill();
+  for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++){const d=Math.hypot(a,b);if(d>3.3)continue;const k=1+v*.13*(3.4-d)/3.4*(1+.4*Math.sin(G.t*60+d));g.fillStyle=blend('#0a0e0d','#ffd23f',v*(1-d/5));g.beginPath();g.arc(X+a*2.45*k,Y+b*2.45*k,.72+v*.35,0,TAU);g.fill();}
+  annun(X-8,y+h-10.500,16,6,'ON AIR','#ff6a5e',!!RD.cur);
+  const lx=x+sw+5,ly=y+4;lcd(lx-1,ly-.5,w-sw-8,h-7);let n=c.over&&c!==RD.cur?999:Math.ceil(l.s.length*Math.min(1,c.t/(c.dur*.9))+1);W.forEach((s,i)=>{tx(s.slice(0,Math.max(0,n)),lx+2,ly+z*1.08+i*lh,z,l.m?'#fff':'#ffb7d2');n-=s.length+1;});
+  let b=ly+W.length*lh+sm+1.2;tx(l.w,lx+2,b,sm,'#ffd23f',{max:tw});b+=sm+1.3;tx(l.m?l.m+' - RE-VOICED':'JUST A JOKE. NOBODY SAID THIS.',lx+2,b,sm*.92,'#c3cbc0',{max:tw});if(old)tx('THIS SIGNAL IS '+old+' OLD ON EARTH',lx+2,b+sm+1.3,sm*.92,'#8fe8ff',{max:tw});g.globalAlpha=1;}
+/* a phone puts the sound to sleep after a call or while it is locked, and lets it wake up only when the screen is touched */
+for(const n of ['pointerup','touchend','keydown'])addEventListener(n,()=>{if(AC&&AC.state!=='running')audioInit();},{passive:true});
+{const b=$('radio'),ui=()=>{b.classList.toggle('no',!RD.on);b.setAttribute('aria-pressed',RD.on);};ui();b.addEventListener('click',()=>{audioInit();RD.on=!RD.on;SAVE.radio=RD.on;save();if(!RD.on)radStop(true);ui();SFX.blip();b.blur();});}
+function frame(now){const ms=now-last,dt=Math.min(.033,ms/1000);last=now;DT=dt;pace(ms);update(dt);radTick(dt);music();draw();radDraw();cues();LOOK.cut=0;requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
 window.__G=G;window.__FL=FL;window.__sim=simulate;window.__order=o=>{order=o;};window.__SAVE=SAVE;window.__WK=WK;window.__LD=LD;window.__OT=OT;
 </script>
