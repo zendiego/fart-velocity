@@ -388,6 +388,10 @@ h1 .w1{gap:.13em}h1 .w1 s{width:1.12em;line-height:1.2em;text-align:center;color
 #corner.few #full{display:none}
 .port #corner{right:calc(var(--u)*1.4);gap:calc(var(--u)*1.5)}.port #mute,.port #full,.port #radio{font-size:calc(var(--u)*2.8);padding:calc(var(--u)*1.8) calc(var(--u)*1.6);gap:.3em}.port #wtop button{font-size:calc(var(--u)*3.1);padding:calc(var(--u)*2.2) calc(var(--u)*2.1)}.port #ldskip,.port #nskip,.port #tskip,.port #wleave{font-size:calc(var(--u)*3.6)}.port #wact{font-size:calc(var(--u)*3.4);width:calc(var(--u)*18)}
 .port #wpad{gap:calc(var(--u)*3.2)}.port #wfart,.port #wjump{font-size:calc(var(--u)*6)}
+/* the quizzes: answers one below the other, a green lamp for the right one, a red one for a slip */
+#fact.quiz #fsub{font-size:calc(var(--u)*4.6);font-weight:600;color:var(--txt);line-height:1.25}
+#flist .qa{display:block;width:100%;margin:calc(var(--u)*3) 0 0;text-align:left;font-size:calc(var(--u)*4.2);padding:calc(var(--u)*2.4) calc(var(--u)*3.4)}#flist .qa+.fr{margin-top:calc(var(--u)*4)}
+#flist .qa.yes{background:#1f8a4c;color:#fff}#flist .qa.no{background:#b3323f;color:#fff}#flist .qa.out{opacity:.45}.low #flist .qa,.low #fact.quiz #fsub{font-size:calc(var(--u)*5.2)}
 /* a phone on its side: the same places as on a large screen, but words and keys as large as fingers and eyes need them */
 .low #mute,.low #full,.low #radio{font-size:calc(var(--u)*5);padding:calc(var(--u)*2.2) calc(var(--u)*3.6)}.low #wtop button,.low #wleave,.low #tskip,.low #tswap,.low #ldskip,.low #nskip,.low #kback{font-size:calc(var(--u)*5.2);padding:calc(var(--u)*2.8) calc(var(--u)*4.6)}
 .low #wjump,.low #wfart{width:calc(var(--u)*38);height:calc(var(--u)*38);font-size:calc(var(--u)*8.4)}.low #wact,.low #wuse,.low #wstory{width:calc(var(--u)*29);height:calc(var(--u)*29);font-size:calc(var(--u)*5.4)}.low #wpad #wuse.ask{font-size:calc(var(--u)*4.8)}.low #wpad,.low #ldpad{bottom:calc(var(--u)*17)}
@@ -789,7 +793,7 @@ const LATE=[];
 function showB(R,x,y,z){gl.uniform3f(UL.O,x||0,y||0,z||0);for(const r of R)if(!r.see)drawKind(r.k,r.b,r.n);gl.uniform3f(UL.O,0,0,0);for(const r of R)if(r.see)LATE.push(r);}
 /* paint what has been put down since the last time; the see-through things last */
 function flush(){const go=D=>{for(const k in D){const q=D[k];if(!q.n)continue;gl.bindBuffer(gl.ARRAY_BUFFER,DB);gl.bufferData(gl.ARRAY_BUFFER,q.a.subarray(0,q.n*STR),gl.DYNAMIC_DRAW);drawKind(k,DB,q.n);q.n=0;}};
-  go(LS.s);gl.enable(gl.BLEND);gl.depthMask(false);if(RINGQ.length)ringPaint();gl.uniform1f(UL.B,1);for(const r of LATE)drawKind(r.k,r.b,r.n);LATE.length=0;go(LS.b);gl.uniform1f(UL.B,0);gl.depthMask(true);gl.disable(gl.BLEND);}
+  go(LS.s);if(GLOQ.length)globePaint();gl.enable(gl.BLEND);gl.depthMask(false);if(RINGQ.length)ringPaint();if(AURQ.length)auroraPaint();gl.uniform1f(UL.B,1);for(const r of LATE)drawKind(r.k,r.b,r.n);LATE.length=0;go(LS.b);gl.uniform1f(UL.B,0);gl.depthMask(true);gl.disable(gl.BLEND);}
 /* the rings of Saturn: a shader of their own, laid flat in the place of whatever is being drawn (as sol would be), R the radius of the planet. Widths and gaps are
    the true ones (Cassini Division, Encke Gap, the thin F ring outside), hundreds of fine bands come out as one gets nearer, ice glitters, faint spokes turn with the B ring,
    and the shadow of the planet lies across them. o.s is the way to the Sun in the axes of the planet, else that of the light; o.a how clear, o.h [colour, how much] haze.
@@ -813,6 +817,73 @@ function ringPaint(){if(!PSR){const sh=(t,q)=>{const o=gl.createShader(t);gl.sha
   gl.useProgram(PSR);gl.bindVertexArray(QV);gl.disable(gl.CULL_FACE);gl.uniformMatrix4fv(USR.V,false,CAM.m);gl.uniform1f(USR.T,G.t%600);
   for(const {m,R,o,al} of RINGQ){const c=i=>[m[i],m[i+1],m[i+2]],X=c(0),Y=c(3),Z=c(6),s=o.s||unit([X,Y,Z].map(v=>dot3(unit(v),SUN)));gl.uniform3f(USR.O,m[9],m[10],m[11]);gl.uniform3f(USR.X,...X);gl.uniform3f(USR.Z,...Z);gl.uniform1f(USR.R,R);gl.uniform3f(USR.S,...s);gl.uniform1f(USR.L,(o.a||1)*al);const h=o.h?rgb(o.h[0]):[0,0,0];gl.uniform4f(USR.H,h[0],h[1],h[2],o.h?o.h[1]:0);gl.drawArrays(gl.TRIANGLE_STRIP,0,RSEG*2+2);}
   RINGQ.length=0;gl.enable(gl.CULL_FACE);gl.useProgram(PG);}
+/* planets and moons from space: globe('jupiter') is a ball of radius 1 in the place of whatever is being drawn, painted by a shader of its own: storm bands that stream, craters, cracks, clouds.
+   GLOBES: k is the kind (0 bands, 1 thick clouds, 2 rock and craters, 3 cracked ice, 4 volcanoes), c five colours from dark to light, a the rim of air [colour, how much], b how wild, n bands or grain,
+   s a dark or red spot [height, place, size, colour], p caps at the poles [colour, from which height], x hexagon. They wait in GLOQ and are painted by flush after the solid things */
+const GLOBES={jupiter:{k:0,c:['#8a4a2e','#b8744a','#d8a67c','#f0dcc0','#fff6e6'],a:['#ffd9b0',.35],b:1,n:9,s:[-.38,-.15,.3,'#cf4526'],p:['#7f8795',.8]},
+  saturn:{k:0,c:['#b98a50','#d3a45e','#ecc27c','#f8dcaa','#ffeec8'],a:['#ffe9b8',.35],b:.3,n:11,p:['#a89a70',.9],x:1},
+  uranus:{k:0,c:['#7fd0d4','#8ad8da','#9fe4e4','#b0ecea','#d0f6f2'],a:['#e6ffff',.55],b:.14,n:4,p:['#d8f8f4',.62]},
+  neptune:{k:0,c:['#1c3a9c','#2c55c4','#3f6fe0','#5a8af0','#9cc0ff'],a:['#a8d0ff',.6],b:.7,n:6,s:[-.3,.3,.24,'#16297a'],w:1},
+  venus:{k:1,c:['#b9803a','#d9a650','#ecc676','#f8dea0','#fff2cc'],a:['#fff0c0',.55],b:1,n:3},
+  titan:{k:1,c:['#b06c1c','#cc8a2c','#e0a040','#ecb45a','#f4c878'],a:['#8fa8ff',.6],b:.4,n:2},
+  mercury:{k:2,c:['#5f5850','#857c72','#a89d90','#c8bcac','#f0e8da'],a:['#ffffff',0],b:1,n:3},
+  mars:{k:2,c:['#6a2c1a','#9a4526','#c05c34','#d8824e','#f0b888'],a:['#ffd0a8',.4],b:.4,n:2.2,p:['#ffffff',.88]},
+  moon:{k:2,c:['#8a8474','#b4ab94','#d8cfb4','#ece2c8','#fffaea'],a:['#ffffff',0],b:.9,n:2.4},
+  ganymede:{k:2,c:['#5a5048','#7a6c60','#a0917f','#c0b2a0','#f4f0ea'],a:['#ffffff',0],b:.8,n:2},
+  callisto:{k:2,c:['#3a3029','#54463c','#6e5e50','#a89a88','#fff8ec'],a:['#ffffff',0],b:1.5,n:5},
+  europa:{k:3,c:['#8a4a2a','#b8805a','#dccfb8','#efe6d8','#ffffff'],a:['#ffffff',.12],b:1,n:3},
+  triton:{k:3,c:['#8a7a8a','#b8a0a4','#e0c8c4','#f0dcd8','#ffffff'],a:['#c8d8ff',.25],b:.6,n:6},
+  io:{k:4,c:['#3a2418','#d9571e','#f0b030','#ffe06a','#fffbe0'],a:['#ffe9a0',.12],b:1,n:4}};
+const GLOQ=[],GLA=64,GLO=40;let PSG=null,USG={};
+function globe(id,o){GLOQ.push({m:M.slice(),g:GLOBES[id],al:AL,o:o||{}});}
+function globePaint(){if(!PSG){const sh=(t,q)=>{const o=gl.createShader(t);gl.shaderSource(o,'#version 300 es\nprecision highp float;\n'+q);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o;};PSG=gl.createProgram();
+    gl.attachShader(PSG,sh(gl.VERTEX_SHADER,`uniform mat4 V;uniform vec3 O,X,Y,Z;out vec3 p,w;void main(){int k=gl_VertexID%6,q=gl_VertexID/6;ivec2 c=k==0?ivec2(0,0):k==1||k==3?ivec2(1,0):k==2||k==5?ivec2(0,1):ivec2(1,1);
+      float a=float(q%${GLA}+c.x)/${GLA}.*6.2831853,b=float(q/${GLA}+c.y)/${GLO}.*3.14159265;p=vec3(sin(b)*sin(a),cos(b),sin(b)*cos(a));w=O+X*p.x+Y*p.y+Z*p.z;gl_Position=V*vec4(w,1.);}`));
+    gl.attachShader(PSG,sh(gl.FRAGMENT_SHADER,`in vec3 p,w;uniform vec3 O,E,S,C[5];uniform vec4 A,F,P,H;uniform vec4 D;uniform float T,L,U,W;out vec4 o;
+      float h3(vec3 q){q=fract(q*.3183099+.1);q*=17.;return fract(q.x*q.y*q.z*(q.x+q.y+q.z));}
+      float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+      float fb(vec3 x){return n3(x)*.55+n3(x*2.1+7.)*.29+n3(x*4.3+3.)*.16;}
+      vec3 ramp(float v){v=clamp(v,0.,1.)*4.;return v<1.?mix(C[0],C[1],v):v<2.?mix(C[1],C[2],v-1.):v<3.?mix(C[2],C[3],v-2.):mix(C[3],C[4],v-3.);}
+      /* craters: bowl dark, wall bright, rays round the fresh ones */
+      float crat(vec3 x,out float ray){vec3 i=floor(x),f=fract(x);float v=0.;ray=0.;for(int a=-1;a<=1;a++)for(int b=-1;b<=1;b++)for(int c=-1;c<=1;c++){vec3 g=vec3(a,b,c),j=i+g;float s=h3(j+5.);if(s<.45)continue;vec3 q=g+vec3(h3(j),h3(j+11.),h3(j+23.))-f;float d=length(q),R=.18+.3*h3(j+31.),e=d/R;v+=e<1.?-.5*(1.-e*e*.7):.55*smoothstep(1.35,1.02,e);if(s>.93)ray=max(ray,smoothstep(3.4,.8,e));}return v;}
+      void main(){vec3 n=normalize(p),N=normalize(w-O),c;float k=D.x,b=D.y,g=D.z;
+        if(k<.5){vec3 q=n;float t=T*.012;float jet=sin(n.y*g*3.1)*.5;float an=atan(n.x,n.z)+jet*t*3.;
+          vec3 r=vec3(sin(an)*length(n.xz),n.y,cos(an)*length(n.xz));float sp=0.,rim=0.;
+          if(F.z>0.){float da=atan(n.x,n.z)-F.y;da=mod(da+3.14159,6.28318)-3.14159;vec2 e=vec2(da*length(n.xz)/(F.z*1.45),(n.y-F.x)/(F.z*.62));float l=length(e);sp=smoothstep(1.,.82,l);rim=smoothstep(1.5,1.05,l)*(1.-sp);
+            float tw=2.4*exp(-l*l*.9);vec2 z=mat2(cos(tw),-sin(tw),sin(tw),cos(tw))*e;r+=vec3(z.x-e.x,z.y-e.y,0.)*F.z*.5;}
+          float wv=(fb(vec3(r.x*5.,r.y*13.,r.z*5.)+vec3(t*2.,0.,0.))-.5)*b;wv+=(n3(vec3(r.x*13.,r.y*34.,r.z*13.)-t*3.)-.5)*.32*b;
+          float y=r.y+wv*.11,v=.5+.34*sin(y*g*1.9+1.)+.26*sin(y*g*4.3+.4)+.12*sin(y*g*9.7);v+=wv*.5+(n3(vec3(r.x*7.,r.y*60.,r.z*7.))-.5)*.28*(.3+b);v=mix(.5,v,.35+.65*min(1.,b+.25));c=ramp(v);
+          if(U>.5){float s=smoothstep(.62,.86,fb(vec3(r.x*3.,r.y*26.,r.z*3.)+9.));c=mix(c,vec3(1.),s*.85);}
+          if(P.w>0.){float m=smoothstep(P.w-.12,P.w+.1,abs(n.y)+wv*.06);c=mix(c,P.rgb*(.8+.4*fb(r*16.)),m*.75);}
+          if(H.w>.5&&n.y>.8){float a=atan(n.x,n.z)+t*4.,m=length(n.xz)*cos(mod(a,1.0472)-.5236);c=mix(c,C[0]*.75,smoothstep(.026,.0,abs(m-.27))*.8);c=mix(c,C[1],smoothstep(.27,.25,m)*.45);}
+          c=mix(c,vec3(1.,.95,.86),rim*.55*b);c=mix(c,H.rgb*(.85+.45*fb(r*14.)),sp);
+        }else if(k<1.5){float a=atan(n.x,n.z)-T*.02,l=length(n.xz);float bend=abs(n.y)*2.2;vec3 r=vec3(sin(a+bend)*l,n.y,cos(a+bend)*l);float v=fb(vec3(r.x*g,r.y*g*2.2,r.z*g))*.6+fb(vec3(r.x*g*2.5,r.y*g*6.,r.z*g*2.5)+4.)*.5;c=ramp(.5+(v-.55)*1.7*b);
+        }else if(k<2.5){float v=fb(n*g)*.7+fb(n*g*4.)*.35,r1,r2,r3;float cr=crat(n*4.,r1)*.8+crat(n*9.+3.,r2)*.55+(W>.004?0.:crat(n*20.+7.,r3)*.3);c=ramp(.48+(v-.52)*1.5+cr*.3*b+.32*max(r1*n3(n*30.),r2*n3(n*50.))*b);
+          if(P.w>0.)c=mix(c,P.rgb,smoothstep(P.w-.02,P.w+.02,abs(n.y)+(fb(n*9.)-.5)*.1));
+        }else if(k<3.5){float v=fb(n*g);vec3 q=n+(vec3(n3(n*3.),n3(n*3.+5.),n3(n*3.+9.))-.5)*.5;float cr=0.;for(int i=0;i<4;i++){float f=float(i);vec3 d=normalize(vec3(sin(f*2.1+.4),cos(f*3.3),sin(f*4.7+1.)));float e=abs(sin(dot(q,d)*(5.+f*2.3)+f));cr=max(cr,smoothstep(.09,.0,e)*(.4+.6*n3(n*5.+f*7.)));}
+          c=ramp(.72+(v-.5)*.6);c=mix(c,mix(C[0],C[1],n3(n*8.)),cr*b*.9);
+        }else{float v=fb(n*g);c=ramp(.68+(v-.5)*1.1);c=mix(c,C[4],smoothstep(.58,.7,fb(n*3.+9.))*.8);float r1;vec3 i=floor(n*5.),f=fract(n*5.);for(int a=-1;a<=1;a++)for(int d=-1;d<=1;d++)for(int e=-1;e<=1;e++){vec3 j=vec3(a,d,e),z=i+j;if(h3(z+2.)<.55)continue;float l=length(j+vec3(h3(z),h3(z+11.),h3(z+23.))-f)/(.14+.2*h3(z+31.));c=mix(c,C[1],smoothstep(1.5,.9,l)*.75);c=mix(c,C[0],smoothstep(.85,.6,l));if(h3(z+41.)>.75)c+=vec3(1.,.35,.05)*smoothstep(.4,.1,l)*(.6+.4*sin(T*3.+h3(z)*9.));}}
+        float l=dot(N,S),ss=smoothstep(-.18,.9,l);float vw=max(0.,dot(N,normalize(E-w))),rm=pow(1.-vw,2.6);c*=mix(.2,1.08,ss)*(.78+.22*smoothstep(0.,.5,vw));c+=A.rgb*A.a*rm*(.15+.95*ss);o=vec4(min(c,1.)*L,L);}`));
+    gl.linkProgram(PSG);for(const n of ['V','O','X','Y','Z','E','S','C','A','F','P','H','D','T','L','U','W'])USG[n]=gl.getUniformLocation(PSG,n);}
+  gl.useProgram(PSG);gl.bindVertexArray(QV);gl.disable(gl.CULL_FACE);gl.uniformMatrix4fv(USG.V,false,CAM.m);gl.uniform1f(USG.T,G.t%5000);gl.uniform3f(USG.E,...CAM.e);gl.uniform3f(USG.S,...SUN);gl.enable(gl.BLEND);
+  for(const {m,g,al,o} of GLOQ){for(const [k,i] of [['O',9],['X',0],['Y',3],['Z',6]])gl.uniform3f(USG[k],m[i],m[i+1],m[i+2]);const c4=(q,w)=>q?[...rgb(q[0]),w==null?q[1]:w]:[0,0,0,0],s=g.s;gl.uniform3fv(USG.C,g.c.flatMap(rgb));gl.uniform4f(USG.A,...c4(g.a));gl.uniform4f(USG.F,s?s[0]:0,s?s[1]:0,s?s[2]:0,0);gl.uniform4f(USG.P,...c4(g.p));gl.uniform4f(USG.H,...(s?rgb(s[3]):[0,0,0]),g.x||0);
+    const R=Math.hypot(m[0],m[1],m[2]),d=Math.hypot(m[9]-CAM.e[0],m[10]-CAM.e[1],m[11]-CAM.e[2]);gl.uniform4f(USG.D,g.k,g.b,g.n,0);gl.uniform1f(USG.U,g.w||0);gl.uniform1f(USG.W,R/d>.3&&!SMALL()?0:1);gl.uniform1f(USG.L,al);gl.depthMask(al>=1);gl.drawArrays(gl.TRIANGLES,0,GLA*GLO*6);}
+  GLOQ.length=0;gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.CULL_FACE);gl.useProgram(PG);}
+/* curtains of polar light: a shader of their own, a wavy ribbon of light round the pole of whatever is being drawn, on a ball of radius R. o.la: how far from the pole in radians, o.h: how high,
+   o.a: how bright, o.c: three colours from below to above, o.p: phase, so that several make folds. Pure light, added to what is behind it. They wait in AURQ, painted by flush */
+const AURQ=[],ASEG=260;let PSA=null,USL={};
+function aurora(R,o){AURQ.push({m:M.slice(),R:R,o:o,al:AL});}
+function auroraPaint(){if(!PSA){const sh=(t,q)=>{const o=gl.createShader(t);gl.shaderSource(o,'#version 300 es\nprecision highp float;\n'+q);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o;};PSA=gl.createProgram();
+    gl.attachShader(PSA,sh(gl.VERTEX_SHADER,`uniform mat4 V;uniform vec3 O,X,Y,Z;uniform vec4 Q;uniform float T;out vec2 q;void main(){float a=float(gl_VertexID/2)/${ASEG}.*6.2831853,v=gl_VertexID%2==0?0.:1.,p=Q.w,
+      l=Q.y+.05*sin(a*3.+T*.15+p)+.03*sin(a*7.-T*.27+p*2.)+.014*sin(a*17.+T*.5+p)+v*.02*sin(a*5.+T*.2),r=Q.x+Q.z*(v*(.75+.25*sin(a*4.+T*.3+p))+.0);
+      q=vec2(a,v);vec3 d=vec3(sin(l)*sin(a),cos(l),sin(l)*cos(a))*r;gl_Position=V*vec4(O+X*d.x+Y*d.y+Z*d.z,1.);}`));
+    gl.attachShader(PSA,sh(gl.FRAGMENT_SHADER,`in vec2 q;uniform vec3 A,B,C;uniform float T,L;uniform vec4 Q;out vec4 o;float h1(float n){n=mod(n,97.);return fract(sin(n*127.1)*43758.5453);}float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}
+      void main(){float u=q.x/6.2831853,v=q.y,p=Q.w*7.;float ray=.35+.65*n1(u*97.*2.+T*.35+p)*n1(u*97.*5.-T*.6+p),fine=.65+.35*n1(u*97.*13.+T*.9),big=smoothstep(.12,.75,n1(u*97./8.+T*.12+p)*.6+.4*n1(u*97./3.-T*.2+p)+.12);
+        float up=smoothstep(0.,.07,v)*pow(1.-v,1.5+1.2*n1(u*97.+T*.4))*(1.+1.6*exp(-v*9.));vec3 c=mix(A,B,smoothstep(.12,.5,v));c=mix(c,C,smoothstep(.45,.85,v));o=vec4(c*up*ray*fine*(.2+1.5*big)*L,0.);}`));
+    gl.linkProgram(PSA);for(const n of ['V','O','X','Y','Z','Q','T','A','B','C','L'])USL[n]=gl.getUniformLocation(PSA,n);}
+  gl.useProgram(PSA);gl.bindVertexArray(QV);gl.disable(gl.CULL_FACE);gl.uniformMatrix4fv(USL.V,false,CAM.m);gl.uniform1f(USL.T,G.t%3000);
+  for(const {m,R,o,al} of AURQ){for(const [k,i] of [['O',9],['X',0],['Y',3],['Z',6]])gl.uniform3f(USL[k],m[i],m[i+1],m[i+2]);gl.uniform4f(USL.Q,R,o.la,o.h,o.p||0);['A','B','C'].forEach((k,i)=>gl.uniform3f(USL[k],...rgb(o.c[i])));gl.uniform1f(USL.L,(o.a||1)*al);gl.drawArrays(gl.TRIANGLE_STRIP,0,ASEG*2+2);}
+  AURQ.length=0;gl.enable(gl.CULL_FACE);gl.useProgram(PG);}
 /* the camera: eye, turned by yaw, tipped by pitch; whatever lies straight ahead of it is shown at (ax,ay) of the picture, 0..1 from the top left */
 function camera(ex,ey,ez,yaw,pitch,fov,ax,ay,near,far){const asp=gc.width/gc.height,f=1/Math.tan(fov/2),cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),n=near||.3,F=far||2600,
     r=[cy,0,-sy],b=[sy*cp,-sp,cy*cp],u=[b[1]*r[2]-b[2]*r[1],b[2]*r[0]-b[0]*r[2],b[0]*r[1]-b[1]*r[0]],T=v=>-(v[0]*ex+v[1]*ey+v[2]*ez),sx=ax*2-1,s2=1-ay*2,a=(F+n)/(n-F),c=2*F*n/(n-F),R=[...r,T(r)],U=[...u,T(u)],B=[...b,T(b)],m=new Float32Array(16);
@@ -1539,7 +1610,7 @@ function little(s,seat){fig(LITTLE,{pose:'stand',t:G.t,skip:seat?{legL:1,legR:1}
 function ufo(){sol('disc',0,-.1,0,1.7,.42,1.7,'#aeb6cc');sol('disc',0,-.02,0,1.35,.42,1.35,'#dfe5f0');sol('dome',0,-.18,0,.8,-.35,.8,'#7a84a0');for(let i=0;i<10;i++){const a=i*.6283+G.t*.8;ball(Math.cos(a)*1.5,.12,Math.sin(a)*1.5,.12,((i+(G.t*4|0))&1)?'#c9e86a':'#ff6b78',{e:1});}at(0,-.75,0,()=>little(0,1),0,0,0,.72);clear(.25,()=>sol('dome',0,.15,0,.72,.72,.72,'#bfffe0'));}
 /* o: chew, tuck (legs drawn up), nod, t */
 function cow(o){const q=o||{},t=q.t||0,tk=q.tuck||0,ch=q.chew?.025*sn(t*9):0;cap([-.5,0,0],[.45,.03,0],.36,.33,'#ffffff');for(const [x,y,z] of [[-.3,.2,.24],[.15,-.02,.31],[.3,.25,.1],[-.55,-.1,.2]])ball(x,y,z,.17,'#2b2d3a',{z:.6});for(const x of [-.55,.45])for(const z of [-.15,.15]){const e=x<0?-.45:.4;const X=x+e*(1+tk*.5),Y=-.75+.32*tk;cap([x,-.2,z],[X,Y,z],.09,.07,'#ffffff');ball(X+e*.05,Y-.05,z,.09,'#2b2d3a');}at(.62,.3,0,()=>at(-.62,-.3,0,()=>{cap([.75,.3,0],[1.05,.2,0],.2,.16,'#ffffff');ball(1.18,.16+ch,ch,.14,'#ff9db0');for(const z of [-1,1]){ball(.95,.38,z*.14,.045,'#2b2d3a');cap([.68,.45,z*.1],[.66,.66,z*.18],.04,.02,'#f0e3c0');cap([.62,.36,z*.18],[.56,.34+.05*sn(t*3+z),z*.36],.07,.04,'#2b2d3a');}}),0,0,-(q.nod||0));ball(0,-.33,0,.16,'#ff9db0');const w=o?.22*sn(t*2.7):0;bar([-.82,.1,0],[-1.15,.45,w],.03,'#ffffff');ball(-1.17,.48,w*1.05,.08,'#2b2d3a');}
-function saturn(){ball(0,0,0,1,'#ecc27c',{k:'globe'});for(const [y,h,c] of [[-.8,.12,'#cfa05c'],[-.6,.09,'#f6d9a4'],[-.45,.12,'#ffe3b0'],[-.24,.07,'#d8a75e'],[-.05,.03,'#a87c42'],[.04,.13,'#ffe6b4'],[.27,.06,'#dcae68'],[.4,.13,'#f8dcaa'],[.63,.07,'#d3a45e'],[.78,.1,'#c08f50']]){const r=Math.sqrt(1-y*y)+.012;sol('disc',0,y,0,r,h,r,c,0,(Math.sqrt(1-(y+h)*(y+h))+.012)/r);}rings(1);}
+function saturn(){globe('saturn');rings(1);}
 function mars(){ball(0,0,0,1,'#e0603c',{k:'globe'});for(const [x,y,z,r] of [[.4,.2,.85,.24],[-.35,-.2,.88,.3],[.1,-.6,.76,.2]])ball(x*.93,y*.93,z*.93,r,'#c04a2c',{z:.5});ball(0,.93,.1,.32,'#fff4ee',{y:.25});}
 /* rock with corners knocked off */
 function boulder(k){ball(0,0,0,.8,'#8f88a0',{x:1.25,y:.85});ball(.4,.25,.2,.5,'#a39cb4');ball(-.5,-.15,.25,.5,'#7d7690');ball(.1,.2,.62,.16,'#6a647c',{z:.4});ball(-.4,.3,.5,.12,'#6a647c',{z:.4});}
@@ -2343,7 +2414,7 @@ function drawWalk(){const W=WK,ch=cur();if(W.res!==FL.res)walkInit();if(W.trip&&
   let ex=sn(W.cam)*dist,ez=cs(W.cam)*dist,ey=W.rc+lift;{const d=unit([ex,ey,ez]),g=MR+moonH(toMoon(d))+1.3,l=Math.hypot(ex,ey,ez);if(l<g){ey+=g-l;}
     /* over a rim that would stand in the way */let u=0;for(const f of [.25,.45,.65,.85]){const p=[ex*f,W.rc+.5+(ey-W.rc-.5)*f,ez*f],n=Math.hypot(...p),q=MR+moonH(toMoon(p.map(v=>v/n)))+.3-n;if(q>0)u=Math.max(u,q/f);}ey+=glide('mu',Math.min(9,u),DT);}
   const lk=glide('lk',W.sky?1:0,DT);if(lk>.004){const d=[sn(W.cam)*5,W.rc+1.5,cs(W.cam)*5],n=Math.hypot(...d),g=MR+moonH(toMoon(d.map(v=>v/n)))+.7;if(n<g)d[1]+=g-n;ex+=(d[0]-ex)*lk;ey+=(d[1]-ey)*lk;ez+=(d[2]-ez)*lk;}
-  const sh=G.shake>0?(rnd()-.5)*.15:0,p0=(S?-.2:-Math.atan2(ey-W.rc-1.1,dist))+glide('pt',pnTilt(),DT*.6),pitch=p0+((W.sp||0)-p0)*lk;if(LUNCH){const b=bulk(ch,totals(ch).mf),K=kitCam(b,headY(null,ch)+.3,Math.tan(.38)*2,gc.width/gc.height),d=glide('dist',K[0],DT),y=glide('eye',K[3],DT);camera(0,W.r+y,d,0,0,.76,glide('ax',K[1],DT),glide('ay',K[2],DT)-y/Math.tan(.38)/d/2);}else camera(...shotCam(S,[ex+sh,ey,ez,W.cam,pitch,.8+(PORT?.42:.22)*lk,(.5-(PORT?.29:.13)*si)*DOCK.x,(PORT?.55:.58)*DOCK.y*(1-lk)+.5*lk]));const own=WD&&skyNow(S);if(WD){if(own)sky(rgb(own[2]),rgb(own[3]),CAM.hy,own[2]<'#1'?.6:0,0,0);else WD.sky();fog([0,0,0],0);if(WD.stars)drawStars(glide('cl',W.sky?.42:0,DT));if(!own){WD.far();if(WD.gas&&!LUNCH)shipOver();}flush();gl.clear(gl.DEPTH_BUFFER_BIT);}else sky(rgb('#04050c'),rgb('#080c20'),-1,0,0,0);if(!WD)drawStars(glide('cl',W.sky?.42:0,DT));if(WD&&WD.haze&&!own)fog(rgb(WD.haze[0]),WD.haze[1]);else fog([0,0,0],0);
+  const sh=G.shake>0?(rnd()-.5)*.15:0,p0=(S?-.2:-Math.atan2(ey-W.rc-1.1,dist))+glide('pt',pnTilt(),DT*.6),pitch=p0+((W.sp||0)-p0)*lk;if(LUNCH){const b=bulk(ch,totals(ch).mf),K=kitCam(b,headY(null,ch)+.3,Math.tan(.38)*2,gc.width/gc.height),d=glide('dist',K[0],DT),y=glide('eye',K[3],DT);camera(0,W.r+y,d,0,0,.76,glide('ax',K[1],DT),glide('ay',K[2],DT)-y/Math.tan(.38)/d/2);}else camera(...shotCam(S,[ex+sh,ey,ez,W.cam,pitch,.8+(PORT?.42:.22)*lk,(.5-(PORT?.29:.13)*si)*DOCK.x,(PORT?.55:.58)*DOCK.y*(1-lk)+.5*lk]));const own=WD&&skyNow(S);if(WD){if(own)sky(rgb(own[2]),rgb(own[3]),CAM.hy,own[2]<'#1'?.6:0,0,0);else{WD.sky();const m=moodNow();if(m)sky(rgb(blend(m.o[0],m.t,m.k)),rgb(blend(m.o[1],m.h,m.k)),CAM.hy,m.s*m.k,0,0);}fog([0,0,0],0);if(WD.stars)drawStars(glide('cl',W.sky?.42:0,DT));if(!own){WD.far();if(WD.gas&&!LUNCH)shipOver();}flush();gl.clear(gl.DEPTH_BUFFER_BIT);}else sky(rgb('#04050c'),rgb('#080c20'),-1,0,0,0);if(!WD)drawStars(glide('cl',W.sky?.42:0,DT));if(WD&&WD.haze&&!own){const m=moodNow();if(m)fog(rgb(blend(WD.haze[0],m.f,m.k)),WD.haze[1]*(1+(m.d||0)*m.k));else fog(rgb(WD.haze[0]),WD.haze[1]);}else fog([0,0,0],0);
   const q=W.q,V=[q[0],q[3],q[6],q[1],q[4],q[7],q[2],q[5],q[8],0,0,0];showM(MB.land,V);
   if(S)stageEarth(S);else if(!WD){const e=toView(EARTHD).map(v=>v*260);earthAt(e[0],e[1],e[2],26,0,0,.05,Object.assign(trueEarth(e),{night:1}));if(W.hid&&dot3(upNow(),EARTHD)>-.42){const p=onScreen(...e);if(p&&p[0]>0&&p[0]<VW&&p[1]>0&&p[1]<VH*.6){W.hid=false;chance(PL.rise,14);}}}
   const up=upNow(),see=(d,r)=>arc(up,d)<(r||34)+high*2;
@@ -2408,10 +2479,10 @@ let CARD=null;
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 function card(o){CARD=o;WK.newsT=0;$('fname').textContent=o.n;$('fsub').textContent=o.sub||'';$('flist').innerHTML=(o.facts||[]).map(([k,s])=>'<div class="fr"><s class="'+(k==='REAL'?'':k==='MOVIE'||k==='SHOW'?'m':k==='FUN'?'f':'o')+'">'+esc(k)+'</s><span>'+esc(s)+'</span></div>').join('');
   $('fgo').textContent=o.btn?o.btn[0]:'';$('fgo').classList.toggle('hide',!o.btn);$('fgo2').textContent=o.btn2?o.btn2[0]+(TOUCHY?'':' (V)'):'';$('fgo2').classList.toggle('hide',!o.btn2);$('fact').classList.remove('hide','air','quiz');$('fact').scrollTop=0;SFX.blip();}
-/* ----- the Mars quiz -----
-   Started from the card of the radio play. Five questions, only about places already found, so nothing is given away. p is the place, the first answer is the right one,
-   the last words come afterwards. All of it stands on the cards. The best result is in SAVE.quiz; it is about nothing else */
-const QUIZ=[
+/* ----- the quizzes -----
+   One on every planet, started from the card of its host (QHOST: p the place, who asks, what is said at the end). Five questions, only about what is already found there, so nothing is given away.
+   In QUIZ[world]: the id of the place or film, the question, the answers with the right one first, and the last words. All of it stands on the cards. The best results are in SAVE.quiz; it is about nothing else */
+const QUIZ={mars:[
 /* the cinema of Mars, by the ids of the films */
 ['kship','1918: WHAT PRESENT HORRIFIES THE MARTIANS?',['CANNED MEAT','A BUNCH OF FLOWERS','A PAIR OF SOCKS'],'They eat no meat. Neither do I. Mostly.'],
 ['kaelita','1924: WHAT WERE THE MYSTERIOUS WORDS ANTA ODELI UTA?',['AN AD FOR TYRES','A CRY FOR HELP','A RECIPE FOR SOUP'],'Never trust a voice in the air. Except mine.'],
@@ -2447,13 +2518,35 @@ const QUIZ=[
 ['mars-berry','WHAT COLOUR ARE THE BLUEBERRIES REALLY?',['GREY','BLUE','PURPLE'],'They only look blue beside all this red.'],
 ['mars-spot','WHAT MAY HAVE MADE THE SPOTS ON THE LEOPARD ROCK?',['MICROBES, PERHAPS','A LEOPARD','A PAINTER'],'Nobody is sure yet. I am not telling.'],
 ['mars-can','WHAT DOES THE ITALIAN WORD CANALI ALSO MEAN?',['CHANNELS','NOODLES','CANARIES'],'One word, and everybody thought that we could dig.'],
-['mars-rad','WHERE DID THE MARTIANS OF THE RADIO PLAY LAND?',['IN NEW JERSEY','IN LONDON','IN HOLLYWOOD'],'On a farm in Grover\'s Mill. Nice place.']];
-const QZ={joy:0},qzPool=()=>QUIZ.filter(q=>SAVE.found.includes(q[0])),mix=L=>{L=L.slice();for(let i=L.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[L[i],L[j]]=[L[j],L[i]];}return L;};
-function quizStart(){const P=qzPool(),at=CARD&&CARD.at||{d:PL['mars-rad'].d,r:9};if(P.length<5){card({n:'THE MARS QUIZ',sub:'THE MARTIAN ONLY ASKS ABOUT WHAT YOU HAVE FOUND. FIND '+(5-P.length)+' MORE AND COME BACK.',at:at});return;}QZ.L=mix(P).slice(0,5);QZ.i=0;QZ.n=0;QZ.at=at;quizAsk();}
+['mars-rad','WHERE DID THE MARTIANS OF THE RADIO PLAY LAND?',['IN NEW JERSEY','IN LONDON','IN HOLLYWOOD'],'On a farm in Grover\'s Mill. Nice place.']],
+jupiter:[
+['jup-spot','HOW WIDE IS THE GREAT RED SPOT?',['WIDER THAN THE EARTH','AS WIDE AS TEXAS','AS WIDE AS A FOOTBALL FIELD'],'It used to be three times as wide. Diets work.'],
+['jup-gal','HOW LONG DID THE GALILEO PROBE REPORT ON ITS WAY DOWN?',['58 MINUTES','5 SECONDS','58 DAYS'],'Then the pressure got it. It gets everybody.'],
+['jup-pole','WHAT DID JUNO FIND ROUND THE NORTH POLE?',['EIGHT CYCLONES IN A RING','A HOLE','PENGUINS'],'My cousins. They dance.'],
+['jup-sl9','WHAT HIT JUPITER IN 1994?',['THE PIECES OF A COMET','A LOST SATELLITE','A GOLF BALL'],'About 21 of them. It stung for months.'],
+['jup-day','HOW LONG IS A DAY HERE?',['UNDER 10 HOURS','24 HOURS','A WEEK'],'That is why everybody here is always tired.'],
+['jup-juno','WHO TRAVELS ON JUNO?',['THREE TOY FIGURES','A MOUSE','TWO PILOTS'],'They never ask when we get there.'],
+['jup-mush','WHAT ARE MUSHBALLS MADE OF?',['WATER AND AMMONIA','CHEESE','ROCK'],'I throw them at friends.'],
+['jup-bolt','WHAT KEEPS WATER LIQUID IN THE HIGHEST STORM CLOUDS?',['AMMONIA','SALT','FRIENDLY WORDS'],'Trade secret. Well, not any more.'],
+['jup-aur','HOW LONG DO THE POLAR LIGHTS OF JUPITER LAST?',['THEY NEVER END','ONE HOUR','UNTIL BREAKFAST'],'You should see the electricity bill.'],
+['jup-gan','WHAT IS GANYMEDE BIGGER THAN?',['THE PLANET MERCURY','THE EARTH','JUPITER'],'Do not mention it to Mercury.'],
+['jup-cal','WHY WOULD CALLISTO BE A GOOD PLACE FOR A BASE?',['THERE IS LESS RADIATION','IT IS NICE AND WARM','THE FOOD IS GOOD'],'And the view of me is lovely.'],
+['jup-voy','WHAT DID LINDA MORABITO FIND IN A PHOTO?',['A VOLCANO AT WORK','A NEW PLANET','HER KEYS'],'270 km high. She only wanted to check the course.'],
+['jup-pio','WHAT DID THE RADIATION DO TO PIONEER 10?',['IT OBEYED COMMANDS NOBODY GAVE','IT TURNED GREEN','NOTHING AT ALL'],'That was not me. That was the magnet.'],
+['jup-clip','WHICH OF THE TWO SHOULD GET HERE FIRST?',['EUROPA CLIPPER, IN 2030','JUICE, IN 2025','BOTH TOGETHER'],'It left later and takes the shorter way.'],
+['jup-ring','WHAT ARE THE RINGS OF JUPITER MADE OF?',['DUST','GOLD','ICE CREAM'],'I keep telling them to clean up.'],
+['jup-jar','HOW MANY EARTHS WOULD FIT INTO JUPITER?',['ABOUT 1,300','ABOUT 13','ABOUT A MILLION'],'Room for everybody, but bring a chair.'],
+['jup-note','WHO WERE THE MOONS FIRST NAMED AFTER?',['THE RICH MEDICI FAMILY','THE CATS OF GALILEO','FOUR POPES'],'Rent has to be paid.']]};
+const QHOST={mars:{p:'mars-rad',n:'THE MARS QUIZ',who:'THE MARTIAN',e:['THE MARTIAN THINKS YOU LANDED ON THE WRONG PLANET.','ONE! THE MARTIAN IS BEING POLITE ABOUT IT.','NOT BAD FOR SOMEBODY FROM EARTH.','GOOD! YOU MAY STAY FOR DINNER.','VERY GOOD! ONLY MARTIANS KNOW MORE.','ALL FIVE! YOU ARE NOW AN HONORARY MARTIAN.']},
+jupiter:{p:'jup-bolt',n:'THE STORMY QUIZ',who:'THE LITTLE STORM',e:['THE LITTLE STORM IS THUNDERING WITH LAUGHTER.','ONE! A FAINT RUMBLE OF APPLAUSE.','A FEW BRIGHT FLASHES. THERE IS HOPE.','GOOD! THE AIR IS CRACKLING.','VERY GOOD! ALMOST A HIT IN EVERY SENSE.','ALL FIVE! YOU ARE AS QUICK AS LIGHTNING.']}};
+/* older saves kept one number, that of Mars */
+const quizBest=w=>{const q=SAVE.quiz;return typeof q==='number'?w==='mars'?q:0:q&&q[w]||0;},quizAt=id=>Object.keys(QHOST).find(w=>QHOST[w].p===id);
+const QZ={joy:0},qzPool=()=>(QUIZ[QZ.w]||[]).filter(q=>SAVE.found.includes(q[0])||SAVE.films.includes(q[0])),mix=L=>{L=L.slice();for(let i=L.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[L[i],L[j]]=[L[j],L[i]];}return L;};
+function quizStart(){QZ.w=WD?WD.id:'mars';const H=QHOST[QZ.w];if(!H)return;const P=qzPool(),at=CARD&&CARD.at||{d:PL[H.p].d,r:9};if(P.length<5){card({n:H.n,sub:H.who+' ONLY ASKS ABOUT WHAT YOU HAVE FOUND. FIND '+(5-P.length)+' MORE AND COME BACK.',at:at});return;}QZ.L=mix(P).slice(0,5);QZ.i=0;QZ.n=0;QZ.at=at;quizAsk();}
 function quizAsk(){const q=QZ.L[QZ.i],A=mix(q[2]);card({n:'QUESTION '+(QZ.i+1)+' OF 5',sub:q[1],at:QZ.at});$('fact').classList.add('quiz');CARD.ans=A;A.forEach((a,i)=>{const b=document.createElement('button');b.className='qa';b.tabIndex=-1;b.textContent=(TOUCHY?'':(i+1)+'  ')+a;b.onclick=()=>quizPick(i);$('flist').appendChild(b);});}
 function quizPick(i){const q=QZ.L[QZ.i],C=CARD;if(!C||!C.ans||!C.ans[i])return;const A=C.ans,ok=A[i]===q[2][0],B=$('flist').querySelectorAll('.qa');C.ans=null;B.forEach((b,j)=>{b.disabled=true;b.classList.add(A[j]===q[2][0]?'yes':j===i?'no':'out');});if(ok){QZ.n++;QZ.joy=G.t+3;SFX.unlock();}else beep(180,.3,'sawtooth',.06,-60);
   const d=document.createElement('div');d.className='fr';d.innerHTML='<s class="'+(ok?'':'m')+'">'+(ok?'YES!':'NO')+'</s><span>'+esc(q[3])+'</span>';$('flist').appendChild(d);const last=++QZ.i>=5;C.btn=[last?'HOW DID I DO?':'NEXT',last?quizEnd:quizAsk];$('fgo').textContent=C.btn[0];$('fgo').classList.remove('hide');d.scrollIntoView({block:'nearest'});}
-function quizEnd(){const n=QZ.n,b=SAVE.quiz||0;if(n>b){SAVE.quiz=n;save();}if(n>3)QZ.joy=G.t+6;card({n:n+' OF 5 RIGHT',sub:['THE MARTIAN THINKS YOU LANDED ON THE WRONG PLANET.','ONE! THE MARTIAN IS BEING POLITE ABOUT IT.','NOT BAD FOR SOMEBODY FROM EARTH.','GOOD! YOU MAY STAY FOR DINNER.','VERY GOOD! ONLY MARTIANS KNOW MORE.','ALL FIVE! YOU ARE NOW AN HONORARY MARTIAN.'][n]+(n>b&&b?' A NEW BEST!':n<b?' YOUR BEST: '+b+' OF 5.':''),at:QZ.at,btn:['PLAY AGAIN',quizStart]});}
+function quizEnd(){const n=QZ.n,b=quizBest(QZ.w);if(n>b){if(typeof SAVE.quiz!=='object'||!SAVE.quiz)SAVE.quiz={mars:quizBest('mars')};SAVE.quiz[QZ.w]=n;save();}if(n>3)QZ.joy=G.t+6;card({n:n+' OF 5 RIGHT',sub:QHOST[QZ.w].e[n]+(n>b&&b?' A NEW BEST!':n<b?' YOUR BEST: '+b+' OF 5.':''),at:QZ.at,btn:['PLAY AGAIN',quizStart]});}
 function closeCard(){CARD=null;$('fact').classList.add('hide');if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}
 function cardGo(n){const b=CARD&&(n?CARD.btn2:CARD.btn);closeCard();if(b)b[1]();}
 /* the places on the planets */
@@ -2530,7 +2623,7 @@ Object.assign(FACTS,{
 const pgBest=id=>{const k=Object.keys(GP).find(k=>GP[k].at===id),S=k&&SAVE.pg[k];return S?GP[k].fmt(S.best):'';};
 /* a game of the place, and the true story of what happened there (V for the second button) */
 const reBtns=p=>{const L=[!WK.ride&&GAMES[p.id]?GAMES[p.id]():null,reBtn(p)].filter(Boolean);return{btn:L[0],btn2:L[1]};};
-const placeCard=p=>p.sci?sciCard(p):card({n:p.n,sub:(b=>b?'YOUR BEST: '+b:p.l||'')(pgBest(p.id)||p.id==='mars-rad'&&SAVE.quiz&&SAVE.quiz+' OF 5 IN THE QUIZ'),facts:FACTS[p.id],at:p.d&&{d:p.d,r:p.f+2},...reBtns(p)});
+const placeCard=p=>p.sci?sciCard(p):card({n:p.n,sub:(b=>b?'YOUR BEST: '+b:p.l||'')(pgBest(p.id)||(w=>w&&quizBest(w)&&quizBest(w)+' OF 5 IN THE QUIZ')(quizAt(p.id))),facts:FACTS[p.id],at:p.d&&{d:p.d,r:p.f+2},...reBtns(p)});
 const filmCard=f=>card({n:f.n,sub:f.y+(f.tv?', '+f.tv:'')+', BY '+f.by,facts:f.facts,at:{d:f.d,r:6.5},btn:[SAVE.films.includes(f.id)?'PLAY IT AGAIN':'PLAY THE SCENE',()=>startShow(f)]});
 const USES=[
   ()=>{const f=filmsHere().find(f=>arc(upNow(),f.d)<4.2&&WK.r-MR<8);return f&&{l:f.tv?'SHOW':'MOVIE',go:()=>filmCard(f)};},
@@ -2728,14 +2821,7 @@ const VALA=axes(dirOf(-14,38)),SCARA=axes(dirOf(-20,78)),HOLS=[[0,0,1.7],[3,1.5,
 /* glowing cracks in the ground of Venus */
 const CRACKS=d=>{const v=ab(sn(d[0]*7+2*sn(d[1]*5))+sn(d[2]*8+1.5*sn(d[0]*6)));return v<.05&&sn(d[1]*9+d[0]*5)>.35?8:null;};
 /* the planets as balls of radius 1, for the map and for the way there */
-function planet3(id){const band=(y,h,c)=>{const r=Math.sqrt(1-y*y)+.016,q=Math.sqrt(Math.max(.01,1-(y+h)*(y+h)))+.016;sol('disc',0,y,0,r,h,r,c,0,q/r);},spots=(L,c,z)=>{for(const [x,y,r] of L){const k=Math.sqrt(1-x*x-y*y);ball(x*.93,y*.93,k*.93,r,c,{z:z||.5});}};
-  if(id==='moon'){ball(0,0,0,1,'#f2ead2',{k:'globe'});spots([[-.34,.2,.2],[.34,.2,.2],[0,-.45,.16],[.62,-.3,.14],[-.6,-.35,.16]],'#d8cfb4');return;}
-  if(id==='mars')return mars();if(id==='saturn')return saturn();
-  if(id==='mercury'){ball(0,0,0,1,'#a89d90',{k:'globe'});spots([[-.4,.3,.3],[.35,-.25,.22],[.1,.62,.16],[-.2,-.5,.18],[.65,.3,.14]],'#857c72');spots([[.1,.05,.1],[-.65,-.15,.1]],'#e6ddcc',.6);return;}
-  if(id==='venus'){ball(0,0,0,1,'#e8bd6c',{k:'globe'});for(const [y,c] of [[.45,'#f6d894'],[.1,'#f2ce84'],[-.3,'#d9a650'],[-.62,'#f0c878']])band(y,.12,c);return;}
-  if(id==='jupiter'){ball(0,0,0,1,'#f0dcc0',{k:'globe'});for(const [y,h,c] of [[.55,.12,'#c89a72'],[.18,.2,'#b8744a'],[-.12,.1,'#f8ead4'],[-.42,.22,'#c4845a'],[-.72,.1,'#a88468']])band(y,h,c);ball(.38,-.26,.84,.24,'#d8502e',{y:.6,z:.4});ball(.38,-.26,.88,.14,'#f08a5a',{y:.55,z:.6});return;}
-  if(id==='uranus'){ball(0,0,0,1,'#9fe4e4',{k:'globe'});band(.3,.16,'#b4eeea');band(-.35,.2,'#8ad6d8');at(0,0,0,()=>sol('hoop',0,0,0,1.6,.12,1.6,'#e6fbfb',.3),0,0,1.45);return;}
-  if(id==='neptune'){ball(0,0,0,1,'#3f6fe0',{k:'globe'});for(const [y,c] of [[.4,'#5a8af0'],[-.1,'#345fcc'],[-.55,'#5a8af0']])band(y,.12,c);ball(-.3,-.16,.9,.22,'#24409a',{y:.55,z:.4});for(const [x,y] of [[-.1,.3],[.35,.05],[.1,-.4]])cap([x-.16,y,Math.sqrt(1-x*x-y*y)],[x+.16,y+.02,Math.sqrt(1-x*x-y*y)],.03,.02,'#ffffff');}}
+function planet3(id){if(id==='saturn')return saturn();globe(id);if(id==='uranus')at(0,0,0,()=>{for(const [r,a,w] of [[1.64,.35,.007],[1.78,.35,.007],[2,.9,.018]])clear(a,()=>{for(let i=0;i<60;i++){const u=i*TAU/60,v=u+TAU/60;cap([cs(u)*r,0,sn(u)*r],[cs(v)*r,0,sn(v)*r],w,w,'#e6fbfb',1,.6);}});},0,0,1.45);}
 const BARD={name:'',skin:'#f0c8a0',shirt:'#2b2d3a',sleeve:2,pants:'#5a2a4a',shoes:'#1b1b22',bw:7,hair:'long',hairCol:'#4a2f1c',mustache:1,collar:1},JUPS=[0,1,2,3,4].map(i=>[near(dirOf(-44,-70),-9+i*3.2,-3+(i%2)*4),1.1+.3*(i%3)]);
 const voyager=()=>{cyl(0,-.3,0,.6,.4,'#8a90a4');at(0,.5,0,()=>{sol('dome',0,0,0,1.5,-.5,1.5,'#ffffff');bar([0,-.4,0],[0,.6,0],.03,'#8a90a4');});bar([.4,-.1,0],[3.2,.2,.3],.035,'#c3cad8');bar([-.4,-.1,0],[-1.9,-.3,0],.06,'#c3cad8');box(-2,-.5,0,.3,.5,.3,'#e9b93a');sol('disc',.62,-.1,.1,.22,.04,.22,'#ffd23f',.4);};
 /* rings: [radius in MR, colour, thin], over the equator; the thin ones are drawn in short pieces */
@@ -2927,9 +3013,68 @@ const latOf=d=>Math.asin(clamp(d[1],-1,1)),bandOf=(d,k,w)=>latOf(d)*k+w*sn(Math.
 const zonal=(d,k,s)=>eastAt(d,s*cs(latOf(d)*k*3.1416)*Math.min(1,(1-ab(d[1]))*9)),swirl=(d,c,R,s)=>{const a=arc(d,c);return a>R*1.6?null:cross3(c,d).map(v=>v/Math.max(.02,Math.hypot(...cross3(c,d)))*s*smooth(R*1.6,R*.8,a)*Math.min(1,a/2));},plus=(a,b)=>b?a.map((v,i)=>v*.3+b[i]):a;
 function lumps(w,n,seed){const r=rng(seed);for(let i=0;i<n;i++){const d=unit([r()*2-1,r()*2-1,r()*2-1]),q=1.1+r()*1.9;if(kioskAt(w.id,d,q)||w.places.some(p=>p.d&&arc(d,p.d)<q+2.4)||arc(d,w.start)<4||RANGE[w.id]&&[0,4,8,12,16,20].some(s=>arc(d,lane(rangeOf(w.id),s,0).d)<q+4.5))continue;const c=w.T[w.tone(d,0)];onMoon(d,()=>{ball(0,-.25,0,q,blend(c,'#ffffff',.16),{y:.42});ball(q*.7,-.3,.3,q*.6,blend(c,'#ffffff',.28),{y:.45});},r()*6);}}
 /* a thing that floats: bobbing at height u over the clouds */
+/* the weather at a place: MOOD[world] is a list of [id of the place, metres all of it, metres where it ends, top of the sky, foot of the sky, colour of the haze, stars 0..1, how much thicker the haze].
+   Coming near the sky turns by itself, so night falls towards the polar lights. SKY0 is the sky of the world without it */
+const MOOD={jupiter:[['jup-aur',30,62,'#050818','#3a2440','#4a3048',.8,.2],['jup-bolt',13,40,'#1c1424','#8a5a48','#7a5044',0,.9]]},SKY0={jupiter:['#b8876a','#f6dcb8']};
+function moodNow(){const L=WD&&MOOD[WD.id];if(!L)return null;const u=upNow();let b=null;for(const q of L){const k=1-sm(arc(u,PL[q[0]].d),q[1],q[2]);if(k>.01&&(!b||k>b.k))b={k:k,o:SKY0[WD.id],t:q[3],h:q[4],f:q[5],s:q[6],d:q[7]};}return b;}
 const bob=(d,u,fn,ry,s,see)=>{if(see(d,46)&&!onStage(d))onMoon(d,fn,ry,s,u+.22*sn(G.t*1.1+u*9+d[0]*20));};
 const dish3=()=>{sol('dome',0,0,0,1.15,-.42,1.15,'#ffffff');bar([0,-.38,0],[0,.5,0],.03,'#8a90a4');ball(0,.5,0,.09,'#c3cad8');};
 /* a dozen more for Saturn (the user wants much more there): places, what they say, and what hangs there */
+/* ----- more of Jupiter ----- (the user: every planet gets what Mars got, and it has to blow the mind). The sight here are the thunderheads and the polar lights */
+MOREP.jupiter.push(
+  {id:'jup-bolt',n:'THE THUNDERHEADS',l:'CLOUDS TALLER THAN ANY MOUNTAIN, WITH LIGHTNING INSIDE. KEEP YOUR FINGERS OUT OF THE SOCKET.',la:10,lo:41,f:9,c:12,t:4.4},
+  {id:'jup-aur',n:'THE LIGHTS THAT NEVER GO OUT',l:'POLAR LIGHTS LIKE AT HOME, ONLY BIGGER THAN THE WHOLE EARTH, AND NOBODY EVER SWITCHES THEM OFF.',la:57,lo:38,f:7,c:9,t:4.2},
+  {id:'jup-gan',n:'GANYMEDE',l:'THE BIGGEST MOON OF ALL. BIGGER THAN THE PLANET MERCURY, WHICH DOES NOT LIKE TO TALK ABOUT IT.',la:-3,lo:76,f:4,c:6,t:15.6,up:11},
+  {id:'jup-cal',n:'CALLISTO',l:'NOTHING IN THE SOLAR SYSTEM HAS BEEN HIT MORE OFTEN. IT HAS NEVER ONCE COMPLAINED.',la:9,lo:-139,f:4,c:6,t:15.6,up:11},
+  {id:'jup-voy',n:'VOYAGER 1',l:'IT FLEW PAST IN MARCH 1979. FOUR DAYS LATER SOMEBODY SAW SOMETHING ODD IN ONE OF ITS PHOTOS.',la:-19,lo:-50,f:5.5,c:8,t:5},
+  {id:'jup-pio',n:'PIONEER 10',l:'THE VERY FIRST VISITOR, IN DECEMBER 1973. JUPITER WELCOMED IT WITH A SHOWER OF RADIATION.',la:-35,lo:174,f:5.5,c:8,t:5},
+  {id:'jup-clip',n:'TWO ON THEIR WAY',l:'JUICE FROM EUROPE AND EUROPA CLIPPER FROM AMERICA. JUICE LEFT FIRST. CLIPPER WILL BE FIRST.',la:56,lo:106,f:6.5,c:9,t:5.4},
+  {id:'jup-ring',n:'THE RING NOBODY SEES',l:'JUPITER HAS RINGS TOO. THEY ARE MADE OF DUST, AND NOBODY KNEW BEFORE 1979.',la:53,lo:-23,f:6,c:8,t:4},
+  {id:'jup-jar',n:'THE JAR',l:'HOW MANY EARTHS FIT INTO JUPITER? GUESS THE NUMBER AND WIN NOTHING AT ALL.',la:-5,lo:12,f:6,c:8,t:4.6},
+  {id:'jup-note',n:'FOUR LITTLE STARS',l:'IN JANUARY 1610 GALILEO DREW FOUR STARS THAT WOULD NOT STAND STILL. IT CHANGED EVERYTHING.',la:-42,lo:20,f:6,c:8,t:4.2});
+Object.assign(FACTS,{
+  'jup-bolt':[['REAL','A flash here can be a thousand times stronger than one on the Earth. Voyager 1 saw the first ones on the night side in 1979.'],['REAL','Juno also found small flashes far above the clouds of water, where it is colder than 88 below zero. Water alone would be frozen solid there. Ammonia keeps it liquid.'],['FUN','Ammonia is what gives some cleaning sprays their smell. So it is the cleanest thunderstorm there is.']],
+  'jup-aur':[['REAL','On Earth such lights may last a few hours. On Jupiter they never end.'],['REAL','A good part of what makes them glow comes from the volcanoes of the moon Io. Jupiter\'s magnetic field catches it and hurls it down at the poles.'],['REAL','Most of the light is ultraviolet, so it takes a special eye to see it. We have lent you one.']],
+  'jup-gan':[['REAL','It is 5,270 km across, Mercury only 4,880 km. But Mercury is more than twice as heavy, because Ganymede is half ice.'],['REAL','It is the only moon known to have a magnetic field of its own, and with it polar lights of its own.'],['REAL','Below the ice there is probably a salty ocean with more water than all those of the Earth together.']],
+  'jup-cal':[['REAL','Its face is probably over four billion years old. There is no room left for a new crater without spoiling an old one.'],['REAL','One hit left rings like a stone thrown into a pond. The place is called Valhalla, and the rings reach 1,800 km out.'],['FUN','In 2003 NASA studied a base for people here. It is far enough from Jupiter to be fairly safe from radiation. Bring a blanket: it is about 140 below zero.']],
+  'jup-voy':[['REAL','It passed about 349,000 km from the centre of Jupiter on 5 March 1979.'],['REAL','On 9 March Linda Morabito wanted to check its course on a photo of Io. She found a cloud 270 km high over the edge: the first volcano at work ever seen away from the Earth.'],['FUN','It has about 68 kilobytes of memory. One photo on your phone would fill it many times over.']],
+  'jup-pio':[['REAL','It was the first to cross the asteroid belt, and passed 132,000 km above the clouds on 3 December 1973.'],['REAL','The radiation was ten times stronger than expected. It made the probe obey commands that nobody had given, and some pictures of Io were lost.'],['REAL','Its last whisper came in January 2003, from 12 billion kilometres away. It is still flying.']],
+  'jup-clip':[['REAL','Europa Clipper left in October 2024, Juice in April 2023. Clipper should arrive in April 2030, Juice in July 2031, as it takes the longer way round.'],['REAL','Clipper is to pass close to the moon Europa 49 times. Juice is to become the first craft in orbit round a moon other than ours: Ganymede, in December 2034.'],['FUN','An antenna of Juice was stuck after launch. For weeks they shook the whole craft and warmed it in the Sun, until it came free.'],['FUN','Clipper carries a poem and the names of 2.6 million people.']],
+  'jup-ring':[['REAL','Voyager 1 found the rings in March 1979. They were the third rings to be found, after those of Saturn and Uranus.'],['REAL','They are dust, knocked off small moons by tiny meteorites. The main ring is about 6,500 km wide.'],['REAL','They are best seen with the Sun behind them, like dust in front of a window.']],
+  'jup-jar':[['REAL','About 1,321 Earths would fit, if one squeezed them so that no gaps were left.'],['REAL','Jupiter is two and a half times as heavy as all the other planets together.'],['REAL','Deep inside hydrogen is pressed so hard that it turns into a liquid metal. That is where the strong magnetic field comes from.'],['FUN','At least 115 moons are known. Handing out birthday cards must be a full job.']],
+  'jup-note':[['REAL','On 7 January 1610 he saw them for the first time. Within about a week he understood: they go round Jupiter. So not everything goes round the Earth.'],['FUN','He named them after the Medici family, who paid well. It did not catch on.'],['FUN','A certain Simon Marius saw them one day later. His names are the ones we use: Io, Europa, Ganymede and Callisto, all loved by Jupiter in the old stories.']]});
+{const add=o=>{for(const k in o)FACTS[k].push(...o[k].map(x=>['FUN',x]));};add({
+  'jup-spot':['In the late 1800s the storm was about 41,000 km wide, by 2015 only 16,500. The Earth still fits in, but it has to breathe in.'],
+  'jup-day':['Anybody standing at the equator is carried round at about 45,000 km/h. Hold on to your hat.'],
+  'jup-juno':['In the old stories Jupiter hid behind a veil of clouds when he was up to no good, and his wife Juno saw right through it. NASA sent her to check on him.']});}
+/* lightning: every 2.6 s there may be a flash. a: how bright now, k: which one it is */
+const boltAt=(T,sd)=>{const L=2.6,k=Math.floor(T/L+(sd||0)),u=(T/L+(sd||0)-k)*L,v=Math.sin(k*91.7+(sd||0)*13.1)*4371.5,q=v-Math.floor(v);return{k:k,q:q,u:u,a:q<.3||u>.55?0:u<.08?1:u<.15?.2:u<.28?.9:(.55-u)*3};};
+/* a jagged flash from a to b */
+const fork=(a,b,k,w,n)=>{let p=a;n=n||7;for(let i=1;i<=n;i++){const u=i/n,j=i<n?.9*w*6:0,q=[a[0]+(b[0]-a[0])*u+j*sn(k*7.3+i*4.1),a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u+j*cs(k*3.7+i*5.3)];cap(p,q,w,w*.8,'#ffffff',1,1);if(i===3||i===5)cap(q,[q[0]+w*14*sn(k+i),q[1]-w*12,q[2]+w*9*cs(k*2+i)],w*.6,w*.15,'#cfe4ff',1,1);p=q;}};
+/* one storm cloud with a flat top; f: how much it is lit from inside */
+function anvil(h,sd,f){const lo=blend('#8a6a5a','#fff6e0',f),mi=blend('#c09a80','#fffaf0',f),hi=blend('#f4e2cc','#ffffff',f);for(let i=0;i<17;i++){const u=i/16,a=i*2.4+sd,w=(.27-.12*u)*h*(u<.1?1.3:1);ball(cs(a)*w*.55,u*h*.8,sn(a)*w*.55,w*(.8+.2*sn(i*3.1+sd)),u<.3?lo:u<.7?mi:hi,{y:.8,e:f*(1-ab(u-.45)*1.2)*.9});}for(let i=0;i<8;i++){const a=i*.785+sd;ball(cs(a)*h*.27,h*.88+.03*h*sn(i*2+sd),sn(a)*h*.27,h*.17,hi,{y:.36,e:f*.4});}ball(0,h*.92,0,h*.26,hi,{y:.4});}
+const BOLT={k:-1};
+/* the host of the quiz here: a small storm with a bowler hat */
+const stormy=(t,j)=>{const b=.05*sn(t*2.2);at(0,b,0,()=>{for(const [x,y,z,q] of [[0,.9,0,.62],[-.55,.75,0,.42],[.55,.75,0,.42],[-.25,1.2,-.1,.42],[.3,1.2,-.1,.4]])ball(x,y,z,q,'#e8d8cc',{y:.85});for(const s of [-1,1]){ball(s*.2,1.0,.52,.13,'#ffffff');ball(s*.2+.04*sn(t),1.0,.63,.06,'#1b1b22');cap([s*.34,1.2,.52],[s*.1,1.15+.05*j,.58],.035,.03,'#6a4a3a');}ball(0,.72,.55,.13,'#5a2030',{y:.3+.6*ab(sn(t*6))*(.4+j),z:.4});at(0,1.55,-.05,()=>{cyl(0,0,0,.44,.06,'#1b1b22');sol('dome',0,.05,0,.3,.32,.3,'#1b1b22');sol('hoop',0,.09,0,.31,.5,.31,'#c8303c');},0,.05,.1*sn(t*1.7));if(t%3<.25||j>.6&&t%.5<.2)fork([.1,.4,.1],[-.1,-.9,.2],t|0,.035,5);});};
+function jupMore(see){const T=G.t,P=PL;
+  /* the thunderheads, seen from far away */{const d=P['jup-bolt'].d;if(see(d,62)&&!onStage(d)){const L=[[-5,-7,17,0],[7,-10,21,.37],[1,-17,25,.71],[-13,-15,15,.55]];L.forEach(([x,z,h,sd],i)=>{const b=boltAt(T,sd);onMoon(near(d,x,z),()=>{anvil(h,i*1.7,b.a);if(b.a>.15)fork([h*.05,h*.3,h*.15],[h*.1*sn(b.k*3),-2.5,h*.3],b.k,.11,8);},i,1,-1.5);if(b.q>.3&&b.u<.3&&BOLT[i]!==b.k){BOLT[i]=b.k;const n=clamp(1.2-arc(upNow(),d)/45,0,1);if(n>.05&&!rolling()){noise(1.8,120+80*n,.34*n,.02);beep(48,1.1,'sine',.12*n,-14,.1);}}});}}
+  bob(P['jup-bolt'].d,.9,()=>{stormy(T,T<QZ.joy?1:.15);at(1.5,.3,.2,()=>plank('QUIZ',.9,'#ffd23f','#2b2d3a',.05),-.2);},.2,1.25,see);
+  if(!rolling()&&arc(upNow(),P['jup-pole'].d)<78)for(let i=0;i<3;i++)aurora(MR+.5,{la:.44+.055*i,h:19-3*i,a:1.15-.2*i,p:i*2.1,c:['#4dff9a','#3f8cff','#c04dff']});
+  bob(P['jup-aur'].d,1,()=>{for(const x of [-.5,.5])at(x,0,0,()=>{for(let i=0;i<4;i++)box(0,.45,-.55+i*.32,.75,.06,.24,i&1?'#e8505c':'#ffffff');for(let i=0;i<3;i++)box(0,.55+i*.24,-.75-i*.1,.75,.2,.05,i&1?'#e8505c':'#ffffff');for(const s of [-1,1]){bar([s*.36,-.1,-.6],[s*.36,.5,.4],.03,'#b98a55');bar([s*.36,-.1,.4],[s*.36,1.15,-.95],.03,'#b98a55');}});at(1.35,0,-.2,()=>{cyl(0,0,0,.05,.6,'#b98a55');cyl(0,.6,0,.3,.05,'#c98f22');cyl(0,.65,0,.09,.2,'#a8ecff',1.2,.7);bar([.03,.7,0],[.12,1.02,0],.012,'#ff5f9f');});},.4,1.15,see);
+  bob(P['jup-gan'].d,11,()=>{at(0,0,0,()=>{at(0,0,0,()=>globe('ganymede'),0,0,0,1.6);for(const s of [-1,1])for(let i=0;i<12;i++){const a=i*.524+T*.2;clear(.5+.2*sn(T*2+i),()=>ball(cs(a)*.75,s*1.5,sn(a)*.75,.16,'#7dffb0',{y:1.5,e:1}));}},T*.2,.15);/* Mercury is smaller and knows it */at(2.5,-.5,.4,()=>{at(0,0,0,()=>globe('mercury'),0,0,0,.878);for(const s of [-1,1]){ball(s*.28,.15,.75,.14,'#ffffff');ball(s*.28-.05,.18,.86,.07,'#1b1b22');}cap([-.18,-.28,.82],[.18,-.28,.82],.05,.05,'#3a2a24');});},.1,1,see);
+  bob(P['jup-cal'].d,11,()=>{at(0,0,0,()=>{at(0,0,0,()=>globe('callisto'),0,0,0,1.55);at(0,.35,0,()=>{for(let i=1;i<5;i++){const q=i*.17;at(0,0,Math.sqrt(1.58*1.58-q*q),()=>sol('hoop',0,0,0,q,.35,q,'#efe6d8'),0,1.571);}},.5,-.2);},T*.18,.1);/* the base they dreamt of */at(0,1.52,0,()=>{sol('dome',0,0,0,.4,.4,.4,'#ffffff');cyl(.5,0,.1,.14,.22,'#e9b93a');bar([-.35,0,.2],[-.35,.75,.2],.02,'#8a90a4');box(-.17,.55,.2,.34,.2,.02,'#4fb8c8');lamp(0,.44,0,'#ff5f5f',1.4,.05);});},.2,1,see);
+  bob(P['jup-voy'].d,2.4,()=>{at(0,0,0,()=>{voyager();lamp(3.2,.35,.3,'#ff5f5f',1,.08);},T*.25,.15);/* the photo with the thing over the edge */at(-2.7,-1.2,.6,()=>{box(0,-.2,0,1.9,1.7,.07,'#f7f3e6');box(0,-.08,.045,1.7,1.45,.02,'#14141c');ball(-.1,.5,.06,.55,'#e9c95a',{z:.12});clear(.8,()=>sol('dome',.42,.85,.09,.3,.3+.05*sn(T*3),.05,'#bfe0ff',.8));for(let i=0;i<12;i++){const a=i*.524;bar([.42+.42*cs(a),.98+.38*sn(a),.1],[.42+.42*cs(a+.52),.98+.38*sn(a+.52),.1],.018,'#ff5f5f');}},.35);},.2,1,see);
+  bob(P['jup-pio'].d,2.2,()=>{pion3();for(let i=0;i<16;i++){const f=(T*1.3+i/16)%1,a=i*2.4;clear(.8*(1-f),()=>cap([cs(a)*(4-3*f),1.5*sn(i*3),sn(a)*(4-3*f)],[cs(a)*(4.5-3*f),1.5*sn(i*3)+.05,sn(a)*(4.5-3*f)],.03,.01,'#ff5f9f',1,1));}},.3,1,see);
+  bob(P['jup-clip'].d,2.6,()=>{at(-1.9,.35*sn(T*.7),0,()=>juice3(),.35+.15*sn(T*.3),.1);at(2.1,-.35*sn(T*.7),.3,()=>clip3(),-.3+.15*sn(T*.25),.1);},.1,.95,see);
+  bob(P['jup-ring'].d,1.6,()=>{at(0,.9,0,()=>{at(0,0,0,()=>{at(0,0,0,()=>globe('jupiter'),0,0,0,.95);},T*.4);for(let i=0;i<46;i++){const a=i*.1366+T*.35,q=1.75+.14*sn(i*5);clear(.4+.4*sn(T*2+i*1.7),()=>ball(cs(a)*q,.03*sn(i*3),sn(a)*q,.04+.02*(i%3),'#ffd9b0',{e:.7}));}clear(.13,()=>sol('disc',0,0,0,1.95,.02,1.95,'#e8a878',.4));},0,.25,.12);/* a feather duster, just in case */at(1.9,.1,.8,()=>{bar([0,0,0],[0,1.1,0],.035,'#8a5a2b');for(let i=0;i<9;i++)cap([0,1.1,0],[.3*cs(i*.7),1.6+.1*(i%2),.3*sn(i*.7)],.05,.12,i&1?'#ff9ecb':'#ffd0e4');},0,0,-.25+.2*sn(T*4));},.3,1.1,see);
+  bob(P['jup-jar'].d,1,()=>{cyl(0,-.12,0,1.55,.14,'#b98a55');for(let i=0;i<46;i++){const k=i/46,y=.22+(i/9|0)*.42,a=i*2.4+(i/9|0),q=i%9<6?1.0:.4;ball(cs(a)*q,y,sn(a)*q,.25,'#2f6fd8',{k:'orb'});ball(cs(a)*q+.1,y+.08,sn(a)*q+.13,.15,i%3?'#4fae5c':'#ffffff');}clear(.16,()=>{cyl(0,0,0,1.4,2.7,'#dff4ff');});sol('hoop',0,2.7,0,1.4,.6,1.4,'#ffffff');at(0,2.72,0,()=>{cyl(0,0,0,1.45,.22,'#e8505c');ball(0,.32,0,.2,'#e8505c');});at(0,0,1.55,()=>{box(0,.35,0,1.5,.55,.05,'#fff6e2');sign3('HOW MANY?',0,.53,.04,.032,'#c8303c');});},.15,1.1,see);
+  bob(P['jup-note'].d,1.1,()=>{at(-.7,0,0,()=>{for(const s of [-1,1])at(s*.62,0,0,()=>{box(0,0,0,1.2,.06,1.6,'#fff6e2');},0,0,s*.16);for(let i=0;i<5;i++){at(0,.2,-.6+i*.3,()=>{ball(0,0,0,.075,'#c98f22',{z:.4,y:.5});for(let k=0;k<4;k++){const x=(.2+k*.19)*1.05*sn(T*(1.6-k*.36)*.5+i*(1.3-k*.25));ball(x*1.2,.02+ab(x)*.16,0,.045,'#18204a',{y:.5});}});}},.2,.55);spy2(1.3,.2,.2);},.2,1.15,see);}
+const spy2=(x,y,z)=>at(x,y,z,()=>{for(const a of [0,2.1,4.2])bar([0,1,0],[cs(a)*.5,-.4,sn(a)*.5],.035,'#8a5a2b');at(0,1.1,0,()=>{cyl(0,-.6,0,.1,.8,'#c98f22');cyl(0,.2,0,.14,.6,'#e9b93a');},.5,-.9);});
+/* Pioneer 10 and 11 were twins */
+function pion3(){const T=G.t;at(0,0,0,()=>{at(0,.35,0,()=>{sol('dome',0,.42,0,1.35,-.42,1.35,'#f4f7fc');for(const a of [0,2.1,4.2])bar([cs(a)*.9,.3,sn(a)*.9],[0,1.3,0],.025,'#8a90a4');ball(0,1.3,0,.12,'#c3cad8');});cyl(0,-.35,0,.62,.6,'#d8a93a');for(let i=0;i<3;i++){const a=i*2.094+.4,L=i?2:2.9;bar([cs(a)*.5,-.1,sn(a)*.5],[cs(a)*L,-.1,sn(a)*L],.035,'#8a90a4');if(i)cyl(cs(a)*L,-.4,sn(a)*L,.17,.6,'#5a5f70');else ball(cs(a)*L,-.1,sn(a)*L,.1,'#c3cad8');}lamp(0,-.42,0,'#8fe8ff',.7,.08);},T*.5,.4);}
+const panels=(n,w,h,c)=>{for(const s of [-1,1])for(let i=0;i<n;i++)box(s*(.75+(i+.5)*w),0,0,w*.94,.04,h,(i&1)?c:dk(c,.8));};
+function clip3(){box(0,-.5,0,.8,1.2,.7,'#e9b93a');at(0,.1,0,()=>panels(3,.85,1.05,'#3a5fb0'),0,.5);at(0,.1,-.4,()=>sol('dome',0,0,-.3,.75,-.24,.75,'#ffffff'),0,-1.571);bar([0,.6,0],[0,1.5,.2],.03,'#c3cad8');lamp(0,.75,.36,'#7dff8a',1.1,.06);}
+function juice3(){box(0,-.45,0,.75,.95,.75,'#5a5f70');at(0,.1,0,()=>{panels(2,.85,.7,'#24407a');for(const s of [-1,1])for(const z of [-.74,.74])box(s*1.2,0,z,.8,.04,.7,'#2f5098');},0,.5);at(0,.1,-.4,()=>sol('dome',0,0,-.3,.7,-.22,.7,'#ffffff'),0,-1.571);bar([-1.6,-.5,.3],[1.6,-.5,.3],.025,'#c3cad8');lamp(0,.6,.3,'#ffb060',.9,.06);}
 MOREP.saturn.push(
   {id:'sat-ice',n:'INSIDE THE RINGS',l:'THIS IS WHAT A RING IS: BILLIONS OF LUMPS OF ICE, EACH ONE ITS OWN LITTLE MOON.',la:-30,lo:-171,f:7,c:9,t:14.6,up:10},
   {id:'sat-gap',n:'MIND THE GAP',l:'THE DARK LINE IN THE RINGS IS 4,800 KM WIDE. MERCURY WOULD ALMOST FIT THROUGH IT.',la:-60,lo:117,f:6,c:8,t:4.6},
@@ -2985,10 +3130,10 @@ jupiter:world({id:'jupiter',n:'JUPITER',g:23.1,seed:3,gas:true,stars:false,dk:'#
   v:(d,h)=>{const s=PL['jup-spot'].d,x=arc(d,s);if(x<13){const q=sn(x*1.15-Math.atan2(dot3(d,axes(s)),dot3(d,axes(s).slice(6)))*2);return x<10?(q>.1?6:7):5;}const p=PL['jup-pole'].d;if(d[1]>.86){for(let i=0;i<9;i++){const c=i<8?near(p,cs(i*.785)*9,sn(i*.785)*9):p,a=arc(d,c);if(a<3.2)return a<1?0:a<2.2?4:8;}return 8;}
     if(JUPS.some(q=>arc(d,q[0])<q[1]))return 9;return pickB([5,2,4,1,3,5,0,4],bandOf(d,4.6,.22));},
   wind(d){return plus(zonal(d,4.6,1.8),swirl(d,PL['jup-spot'].d,10,2.8));},haze:['#eec9a0',1/150],
-  sky(){sky(rgb('#b8876a'),rgb('#f6dcb8'),CAM.hy,0,0,0);},far(){sunAt(30,30,4);sky3(20,-60,11,()=>{ball(0,0,0,1,'#dccfb8',{k:'orb'});});sky3(34,-150,7,()=>ball(0,0,0,1,'#a89a8a',{k:'orb'}));sky3(10,170,9,()=>ball(0,0,0,1,'#e8e2d4',{k:'orb'}));},
+  sky(){sky(rgb('#b8876a'),rgb('#f6dcb8'),CAM.hy,0,0,0);},far(){sunAt(30,30,4);sky3(22,-60,13,()=>globe('io'));sky3(34,-150,8,()=>globe('callisto'));sky3(14,170,10,()=>globe('europa'));},
   furnish(){lumps(WORLDS.jupiter,190,6);},
   live(see){bob(PL['jup-gal'].d,1.4,()=>gal3(),.3,1.1,see);
-    bob(PL['jup-io'].d,12,()=>{ball(0,0,0,1.5,'#ffe06a',{k:'orb'});for(const [x,y,z] of [[.5,.6,1.1],[-.9,.1,1],[.2,-.8,1.1],[1.2,.2,-.8],[-.6,.9,-.9]])ball(x,y,z,.36,'#d9571e',{e:.3});for(let i=0;i<14;i++){const f=(G.t*.6+i/14)%1,a=i*2.4;ball(.3+cs(a)*f*.8,1.5+f*2.6-f*f*1.9,sn(a)*f*.8,.12*(1.2-f),i&1?'#ff8a3b':'#ffd23f',{e:.8});}},G.t*.2,1,see);
+    bob(PL['jup-io'].d,12,()=>{at(0,0,0,()=>globe('io'),0,0,0,1.5);for(let i=0;i<14;i++){const f=(G.t*.6+i/14)%1,a=i*2.4;ball(.3+cs(a)*f*.8,1.5+f*2.6-f*f*1.9,sn(a)*f*.8,.12*(1.2-f),i&1?'#ff8a3b':'#ffd23f',{e:.8});}},G.t*.2,1,see);
     bob(PL['jup-day'].d,1.3,()=>{sol('disc',0,0,0,1.5,.16,1.5,'#ffffff');at(-.45,.16,0,()=>{cyl(0,0,0,.6,.05,'#8fc8f0');ball(0,.05,0,.2,'#ffc83c',{y:.6});cyl(0,.03,0,.36,.04,'#ffffff');});at(.65,.16,.1,()=>FOOD3.pizza(),0,0,0,.8);at(0,.2,-1,()=>{box(0,0,0,1.7,.8,.1,'#24406a');sign3('9.9 H',0,.16,.06,.09,'#ffd23f',.6);});},.15*sn(G.t*.5),1,see);
     const s=PL['jup-sl9'].d;if(see(s,46))for(let i=0;i<5;i++){const f=(G.t*.16+i*.2)%1;onMoon(near(s,-9+i*3.2+(1-f)*8,-3+(i%2)*4),()=>{if(f<.8){ball(0,0,0,.34,'#c3b8a8');cap([0,.2,0],[1.6,1.8,0],.3,.03,'#ffd9a0',1,.6);}else ball(0,0,0,(f-.8)*7,'#ffb060',{y:.6,e:.6});},0,1,Math.max(0,(.8-f)*16));}}}),
 saturn:world({id:'saturn',n:'SATURN',g:9,seed:6,gas:true,stars:false,rough:.24,dk:'#6b4420',st:[-46,4],T:['#b58c4e','#cba465','#ddbb7c','#ebd096','#f5e2b4','#fdf2d6','#8f7a4c','#6e6248'],
@@ -3001,7 +3146,7 @@ saturn:world({id:'saturn',n:'SATURN',g:9,seed:6,gas:true,stars:false,rough:.24,d
     {id:'sat-moon',n:'MOON PARKING',l:'SATURN HAS MORE THAN 270 KNOWN MOONS. TRY REMEMBERING WHERE YOU LEFT YOURS.',la:-52,lo:-130,f:6.5,c:9,t:3.8}],
   v:(d,h)=>{if(d[1]>.8){const A=axes([0,1,0]),a=Math.atan2(d[0],d[2]),r=MR*Math.acos(Math.min(1,d[1])),s=1.047,q=((a%s)+s)%s-s/2,H=r*cs(q);if(H<3)return 7;if(H<12.5)return H>10.6?0:H>5&&H<6?1:6;if(H<14)return 5;}return pickB([4,3,5,2,4,3,1,3],bandOf(d,4.2,.05));},
   wind(d){const q=arc(d,[0,1,0]);return q<18?eastAt(d,2.6*smooth(18,13,q)*Math.min(1,q/4)):zonal(d,4.2,2);},haze:['#ecd6a0',1/170],
-  sky(){sky(rgb('#10163c'),rgb('#e2b27c'),CAM.hy,.5,0,0);},far(){sunAt(-22,118,3);sky3(18,150,7,()=>ball(0,0,0,1,'#e0a040',{k:'orb'}));sky3(40,-120,3,()=>ball(0,0,0,1,'#f4f7fc',{k:'orb'}));},rings:SATR,
+  sky(){sky(rgb('#10163c'),rgb('#e2b27c'),CAM.hy,.5,0,0);},far(){sunAt(-22,118,3);sky3(18,150,7,()=>globe('titan'));sky3(40,-120,3,()=>ball(0,0,0,1,'#f4f7fc',{k:'orb'}));},rings:SATR,
   furnish(){lumps(WORLDS.saturn,170,8);},
   live(see){bob(PL['sat-cas'].d,2,()=>{cass3();if(G.t%8<1.6)for(const s of [-1,1])at(s*.5,-.9,0,()=>jet3(0,.6,.6),0,0,s*1.3);},.5,1,(a,b)=>see(a,b));
     bob(PL['sat-ring'].d,1.1,()=>{for(const s of [-.7,.7])bar([s,0,0],[s,.5,0],.05,'#8a90a4');box(0,.45,0,1.8,.1,.5,'#b98a55');box(0,.55,-.24,1.8,.6,.08,'#b98a55');at(1.9,0,.3,()=>{for(const a of [0,2.1,4.2])bar([0,1,0],[cs(a)*.45,-.1,sn(a)*.45],.03,'#8a90a4');at(0,1.1,0,()=>cyl(0,-.5,0,.13,1.1,'#4fb8c8',1.4),.6,-.9);});sol('disc',0,-.2,0,2.8,.14,1.6,'#e6e9f2');},.4,1,see);
@@ -3034,13 +3179,13 @@ neptune:world({id:'neptune',n:'NEPTUNE',g:11,seed:2,gas:true,dk:'#0c1c5e',stars:
     {id:'nep-tri',n:'TRITON',l:'THIS MOON GOES ROUND THE WRONG WAY AND HAS GEYSERS 8 KM HIGH. IT IS 235 BELOW ZERO THERE.',la:-14,lo:158,f:4,c:6,t:16,up:12},
     {id:'nep-dia',n:'DIAMOND RAIN',l:'DEEP DOWN IT PROBABLY RAINS DIAMONDS. SCIENTISTS HAVE MADE TINY ONES THAT WAY IN THE LAB.',la:-58,lo:80,f:6,c:9,t:4}],
   v:(d,h)=>{const a=arc(d,PL['nep-spot'].d);if(a<7.5&&a>6.4&&sn(Math.atan2(d[0],d[2]*1.3+d[1])*60)>0)return 7;const c=sn(d[0]*9+d[1]*31)*sn(d[2]*7+d[1]*22);if(c>.86)return 5;return pickB([2,3,1,2,4,3,0,2],bandOf(d,3.6,.16));},
-  wind(d){return zonal(d,1.4,-2.8);},haze:['#6c9cf4',1/130],sky(){sky(rgb('#16307c'),rgb('#7fb0f8'),CAM.hy,.25,0,0);},far(){sunAt(26,30,1.4);sky3(20,150,7,()=>ball(0,0,0,1,'#f0d8d8',{k:'orb'}));},rings:[[1.9,'#8aa8e8',.01],[2.3,'#a8c0f4',.012]],
+  wind(d){return zonal(d,1.4,-2.8);},haze:['#6c9cf4',1/130],sky(){sky(rgb('#16307c'),rgb('#7fb0f8'),CAM.hy,.25,0,0);},far(){sunAt(26,30,1.4);sky3(20,150,10,()=>globe('triton'));},rings:[[1.9,'#8aa8e8',.01],[2.3,'#a8c0f4',.012]],
   furnish(){lumps(WORLDS.neptune,170,5);},
   live(see){const w=PL['nep-wind'].d;bob(w,1.2,()=>{bar([0,-.3,0],[0,3,0],.06,'#e6e9f2');at(0,2.8,0,()=>{for(let i=0;i<5;i++)cap([.1+i*.5,.12*sn(G.t*14+i),0],[.6+i*.5,.12*sn(G.t*14+i+1),0],.34-i*.045,.3-i*.045,i&1?'#ffffff':'#ff6b3b');},3.14);},0,1.1,see);if(see(w,46)){const A=axes(w);for(let i=0;i<22;i++){const f=(G.t*(1.2+i%4*.3)+i*.37)%1,z=sn(i*2.7)*7,y=.8+(i%5)*.9;onMoon(near(w,9-f*18,z),()=>cap([0,y,0],[-1.6,y,0],.03,.01,'#ffffff',1,.8));}}
     const s=PL['nep-spot'].d;bob(s,1,()=>{for(const x of [-.6,.6])bar([x,-.3,0],[x,.6,0],.05,'#b98a55');box(0,.5,0,1.9,2,.1,'#fff6e2');sign3('MISSING',0,2.1,.06,.055,'#c8303c');ball(0,1.55,.06,.42,'#24409a',{z:.1,y:.6});sign3('BIG AS',0,.95,.06,.045,'#18204a');sign3('EARTH',0,.65,.06,.045,'#18204a');},.2,1.15,see);
     bob(PL['nep-pen'].d,1.2,()=>{at(0,0,0,()=>{cyl(0,.4,0,.2,2.3,'#ffd23f');cyl(0,2.7,0,.21,.2,'#c3cad8');cyl(0,2.9,0,.2,.25,'#ff9db0');sol('cyl',0,.4,0,.2,-.4,.2,'#f0d8b0',0,.15);},0,0,-.4);box(-.9,-.1,.5,1.5,.05,1.9,'#ffffff');for(let i=0;i<6;i++)box(-.9+.1*(i%2),-.04,-.2+i*.26,1.1-.2*(i%2),.02,.06,'#5a6a9a');at(1.8,.4,.6,()=>{bar([-.5,-.3,0],[.7,.5,0],.13,'#c98f22',.19);for(const a of [0,2.1,4.2])bar([0,0,0],[cs(a)*.5,-.9,sn(a)*.5],.03,'#8a5a2b');});},.2,1.1,see);
     bob(PL['nep-cake'].d,.9,()=>{sol('disc',0,-.1,0,1.7,.1,1.7,'#ffffff');cyl(0,0,0,1.3,.8,'#5284ea');cyl(0,.75,0,1.33,.16,'#ffffff');cyl(0,.9,0,.85,.6,'#a8c8ff');cyl(0,1.45,0,.88,.12,'#ffffff');for(let i=0;i<10;i++)ball(cs(i*.628)*1.3,.75,sn(i*.628)*1.3,.14,'#ff6b78');cyl(0,1.55,0,.09,.7,'#ffd23f');ball(0,2.4+.03*sn(G.t*19),0,.13,'#ffa63b',{y:1.7,e:1});},.2,1.15,see);
-    bob(PL['nep-tri'].d,12,()=>{ball(0,0,0,1.5,'#f0d8d8',{k:'orb'});for(const [x,y,z] of [[.5,-.6,1.2],[-.8,-.3,1.1],[0,.8,1.2]])ball(x,y,z,.3,'#c8a8a8',{z:.4});for(const s of [-1,1])for(let i=0;i<7;i++){const f=(G.t*.7+i/7+s*.2)%1;ball(s*.6+s*f*.3,1.3+f*2,.2+f*.3,.08+f*.12,'#eafcff',{e:.4});}},-G.t*.3,1,see);
+    bob(PL['nep-tri'].d,12,()=>{at(0,0,0,()=>globe('triton'),0,0,0,1.5);for(const s of [-1,1])for(let i=0;i<7;i++){const f=(G.t*.7+i/7+s*.2)%1;ball(s*.6+s*f*.3,1.3+f*2,.2+f*.3,.08+f*.12,'#eafcff',{e:.4});}},-G.t*.3,1,see);
     const q=PL['nep-dia'].d;if(see(q,46))for(let i=0;i<18;i++){const f=(G.t*.35+i*.618)%1,a=i*2.4,z=1+(i%5)*1.05;onMoon(near(q,cs(a)*z,sn(a)*z),()=>at(0,8.5-f*9,0,()=>{sol('cyl',0,0,0,.34,-.44,.34,'#a8ecff',.4,.04);sol('cyl',0,0,0,.34,.15,.34,'#ffffff',.5,.6);},G.t*2+i,.2),0,1.1);}}})});
 /* what stands at the places of MOREP */
 const seahorse=()=>{ball(0,1.5,.25,.3,'#ff9d5c',{z:1.2});cap([0,1.45,.45],[0,1.35,.95],.12,.08,'#ff9d5c');cap([0,1.4,.1],[0,.75,-.15],.24,.3,'#ffb878');cap([0,.75,-.15],[0,.1,.05],.28,.14,'#ff9d5c');cap([0,.1,.05],[0,-.1,.4],.13,.07,'#ffb878');for(const x of [-1,1])ball(x*.22,1.6,.4,.08,'#1b1b22');for(let i=0;i<4;i++)ball(0,1.75-i*.28,-.05-i*.07,.12,'#e0683a');},
@@ -3062,7 +3207,7 @@ venus:{solids(){solid(PL['ven-cap'].d,1.1,1.7);},
   furnish(){},
   live(see){bob(PL['ven-vega'].d,11,()=>vega3(1),G.t*.3,1.05,see);
     const m=PL['ven-maat'].d;if(see(m,50))onMoon(m,()=>{sol('disc',0,.75,0,2.1,.12,2.1,'#ff7a2a',.9);for(let i=0;i<5;i++)ball(cs(i*2.4+G.t*.2)*1.2,.85,sn(i*2.4+G.t*.2)*1.2,.3+.12*sn(G.t*3+i*2),'#ffd23f',{y:.4,e:.9});for(let i=0;i<9;i++){const f=(G.t*.45+i/9)%1,a=i*2.4;ball(cs(a)*f*2,.9+f*5-f*f*4.4,sn(a)*f*2,.2*(1.1-f),'#ffb03b',{e:.9});}for(let i=0;i<7;i++){const f=(G.t*.16+i/7)%1;ball(.5*sn(i*3)+f*1.6,2+f*6,.5*cs(i*4),.4+f*1.1,'#7a5a3a',{e:.1});}});}},
-jupiter:{furnish(){},live(see){bob(PL['jup-eur'].d,12,()=>{ball(0,0,0,1.5,'#f4efe2',{k:'orb'});for(let i=0;i<9;i++){const a=i*.7,b=i*2.2,p=t=>{const u=[cs(a)*cs(t)-sn(a)*sn(b)*sn(t),cs(b)*sn(t),sn(a)*cs(t)+cs(a)*sn(b)*sn(t)];return u.map(v=>v*1.49);};for(let k=0;k<5;k++)cap(p(i+k*.3),p(i+k*.3+.3),.035,.035,'#b5653a');}},G.t*.2,1,see);
+jupiter:{furnish(){},live(see){jupMore(see);bob(PL['jup-eur'].d,12,()=>{at(0,0,0,()=>globe('europa'),0,0,0,1.5);},G.t*.2,1,see);
     bob(PL['jup-juno'].d,2.2,()=>{juno3(0);for(let i=0;i<3;i++)at(-.35+i*.35,.72,.35,()=>{box(0,0,0,.16,.2,.12,'#d8dce8');box(0,.2,0,.2,.2,.13,'#c3cad8');cyl(0,.42,0,.08,.13,'#e6e9f2');ball(0,.6,0,.05,'#c3cad8');},.2*sn(G.t+i));},.3,1.1,see);
     const m=PL['jup-mush'].d;if(see(m,46)){for(let i=0;i<13;i++){const f=(G.t*.4+i*.618)%1,a=i*2.4,z=1+(i%4)*1.3;onMoon(near(m,cs(a)*z,sn(a)*z),()=>at(0,8-f*8.6,0,()=>{ball(0,0,0,.42,'#eafcff',{k:'orb'});ball(.12,.14,.22,.26,'#c9e8b8');ball(-.16,-.1,.26,.14,'#a8d8e8');},G.t*2+i,.3));}bob(m,1.2,()=>{at(0,0,0,()=>brolly('#4fb8c8','#ffffff'),0,0,.15,2);},G.t*.2,1.2,see);}}},
 saturn:{furnish(){},live(see){satMore(see);bob(PL['sat-enc'].d,11,()=>{ball(0,0,0,1.4,'#ffffff',{k:'orb'});for(let i=0;i<4;i++)cap([-.5+i*.32,-1.25,.2],[-.4+i*.32,-1.2,.65],.04,.04,'#6cc8f0');for(let i=0;i<24;i++){const f=(G.t*.8+i/24)%1,a=(i%6)*1.05;clear(.9*(1-f*.8),()=>ball(-.3+(i%4)*.2+cs(a)*f*.9,-1.3-f*3.2,.2+sn(a)*f*.9,.09+f*.2,'#d8f4ff',{e:.5}));}},G.t*.2,1,see);
@@ -3950,7 +4095,7 @@ function raceWords(){const W=WK,R=W.race,lime='#c9e86a',w=PORT?84:92,f=v=>v.toFi
   if(R.ph==='ready')head(String(Math.max(1,3-Math.floor(R.t))),PORT?74:27,PORT?26:28,'#ffd23f',TOUCHY?[['DRAG TO DRIVE. FOLLOW THE YELLOW GATES','#fff'],['MISSED GATE +5 S, CHEESE +2 S, CONE +1 S',lime],['HOLD FART FOR SPEED','#b9bcc2']]:[['ARROWS TO DRIVE. FOLLOW THE YELLOW GATES','#fff'],['MISSED GATE +5 S, CHEESE +2 S, CONE +1 S',lime],['HOLD G TO FART FOR SPEED, SPACE TO HOP','#b9bcc2']]);
   else if(R.t<.9)head('GO!',PORT?74:27,PORT?26:28,lime);else if(R.mt>0)head(R.msg,PORT?74:27,PORT?13:14,R.mc);}
 
-const GAMES={'mars-rad':()=>['PLAY THE QUIZ',quizStart],pad:()=>['WHERE TO?',()=>{PAD.ask=false;openMap();}],a14:()=>['PLAY GOLF',golfStart],a17:()=>['DRIVE THE COURSE',raceStart]};
+const GAMES={pad:()=>['WHERE TO?',()=>{PAD.ask=false;openMap();}],a14:()=>['PLAY GOLF',golfStart],a17:()=>['DRIVE THE COURSE',raceStart]};
 /* ---------- mini games on the planets ----------
    One on every planet, all optional, started from the card of their place (GP[id].at); nothing of them shows before that is found, and none touches money
    or flight records. WK.pg is the game being played: ph ready (3, 2, 1), go, done; t the seconds since, score. GP[id]: start(P), tick(P,dt), draw(P,see) in the
@@ -4103,6 +4248,7 @@ function pgWords(){const P=WK.pg,K=P.K,y=PORT?74:27,s=PORT?26:28,f=K.fmt;
   K.words(P);const k=TOUCHY?K.jump==='JUMP'?'JUMP':K.jump:'SPACE';
   if(P.ph==='ready'){const c=4-Math.floor(P.t*.9);head(c>3?'READY?':String(Math.max(1,c)),y,s,'#ffd23f',K.how.map(l=>[l[0].replace('%',k).replace('$',TOUCHY?'FART':'G'),l[1]]));}
   else if(P.t<.8&&!K.turn)head('GO!',y,s,'#c9e86a');else if(P.mt>0)head(P.msg,y,PORT?13:14,P.mc);}
+for(const w in QHOST)GAMES[QHOST[w].p]=()=>['PLAY THE QUIZ',quizStart];
 for(const id in GP)GAMES[GP[id].at]=()=>[GP[id].btn,()=>pgStart(id)];
 /* true when Escape belonged to a game */
 function gameOff(){if(WK.pg)pgEnd();else if(WK.golf)golfEnd();else if(WK.race)raceEnd();else return false;return true;}
@@ -4976,6 +5122,40 @@ A(ACTS,{a11:[[0,'look'],[3.4,'gasp','NOT ON THE ROCKS!'],[7,'cheer'],[15.6,'wave
  'mars-jez':[[0,'look'],[7.4,'gasp'],[9,'cheer','IT FLIES!'],[15.9,'gasp'],[17,'look']],'mars-opp':[[0,'duck'],[5,'cheer'],[9,'wave'],[12.6,'shiver'],[15.4,'look']],'mars-gale':[[0,'gasp','WHO THOUGHT OF THAT?'],[5.2,'cheer'],[7,'look'],[12.8,'cheer']],'mars-vik':[[0,'look'],[5.1,'cheer'],[9,'point'],[14.6,'look']],'mars-ins':[[0,'look'],[8.2,'ears'],[10.9,'duck','WHAT WAS THAT?'],[14,'look']],
  'merc-mes':[[0,'look'],[6.6,'gasp'],[8.4,'duck'],[11.6,'look']],'merc-bepi':[[0,'point'],[4,'look'],[10.8,'wave','HAVE A GOOD TRIP!']],'ven-13':[[0,'look'],[5,'duck'],[7,'gasp'],[13,'cheer']],'ven-cap':[[0,'look'],[4.8,'point'],[9.5,'gasp'],[11,'look','OF ALL THE PLACES.']],'ven-vega':[[0,'look'],[6,'cheer'],[11,'wave']]});
 A(SKYS,{'sat-tit':[[-1,99,'#8a4a14','#f0b050']],'ura-voy':[[-1,99,'#040818','#0c2438']],'ura-ring':[[-1,99,'#040818','#0c1838']],'jup-juno':[[-1,99,'#05060f','#241a18']],'sat-cas':[[-1,7.4,'#05060f','#3a2f1c']],'jup-gal':[[-1,3,'#0a0a1c','#5a3c28']]});}
+/* the later ones of Jupiter */
+Object.assign(TRUE1,{
+'jup-voy':['VOYAGER 1','5 TO 12 MARCH 1979',18.5,[[0,'IT RACES PAST AND TAKES PICTURES AS FAST AS IT CAN'],[4.4,'THE MOON IO LOOKS LIKE A PIZZA. WHERE ARE ITS CRATERS?'],[8,'FOUR DAYS LATER LINDA MORABITO TURNS UP THE BRIGHTNESS OF A PHOTO, TO CHECK THE COURSE'],[11.4,'WHAT IS THAT CLOUD BEHIND THE EDGE? IO HAS HARDLY ANY AIR'],[14.4,'A VOLCANO! THE FIRST ONE EVER SEEN AT WORK AWAY FROM THE EARTH']]],
+'jup-pio':['PIONEER 10','1972 TO 2003',18.5,[[0,'JULY 1972: FIRST INTO THE ASTEROID BELT. WILL IT BE SMASHED?'],[4,'NO. IT COMES OUT WITHOUT A SCRATCH WORTH MENTIONING'],[6.6,'3 DECEMBER 1973: JUPITER. THE RADIATION IS TEN TIMES WORSE THAN EXPECTED'],[10.2,'IT CARRIES A PLAQUE THAT SAYS WHO WE ARE AND WHERE WE LIVE'],[14,'JANUARY 2003: A LAST FAINT WHISPER, FROM 12 BILLION KILOMETRES AWAY']]],
+'jup-clip':['TWO ON THEIR WAY','2023 TO 2034',19,[[0,'APRIL 2023: JUICE SETS OUT. BUT ITS LONG ANTENNA IS STUCK'],[3.6,'THEY SHAKE IT AND TURN IT TO THE SUN FOR WEEKS. THERE IT GOES!'],[7,'OCTOBER 2024: EUROPA CLIPPER FOLLOWS, AND SWINGS PAST MARS FOR MORE SPEED'],[10.8,'THIS IS THE PLAN: FROM 2030 IT PASSES EUROPA 49 TIMES'],[15,'AND IN 2034 JUICE GOES ROUND GANYMEDE, THE FIRST TO ORBIT ANOTHER PLANET\'S MOON']]]});
+const bigJup=(x,y,z,r)=>AT(x,y,z,()=>globe('jupiter'),G.t*.04,.1,.05,r);
+const ioBall=(r,T,big)=>{at(0,0,0,()=>globe('io'),0,0,0,r);if(big>0)for(let i=0;i<22;i++){const f=(T*.35+i/22)%1,a=-1.1+2.2*((i*7%22)/22);clear(.75*big*(1-f*.7),()=>ball(-r*.7+sn(a)*f*r*.75,r*.72+cs(a)*f*r*.95-f*f*r*.35,0,r*(.07+.1*f),i&1?'#cfe4ff':'#ffffff',{y:.8,e:.5}));}};
+Object.assign(SCENE,{
+'r-jup-voy'(t){if(t<8){bigJup(6,-3,-40,15);const x=-15+15*sm(t,0,4.6)+(t>6?(t-6)**2*2:0);AT(x,5.6+.2*sn(t),-10,()=>{voyager();lamp(3.2,.35,.3,'#ff5f5f',1,.08);},.5+.1*t,0,.1,1.05);const k=sm(t,2.6,5.4);AT(PORT?-2.4:-5,6.6+(1-k)*6,-15,()=>at(0,0,0,()=>ioBall(1.9*k+.02,t,0),t*.2));
+    [3.2,4.6,5.4,6.2].forEach(c=>cue(c,()=>{flare(.12,'#ffffff',.35);beep(1400,.04,'square',.03);}));}
+  else{/* the screen */const br=sm(t,8.8,11),cl=sm(t,11,12.4),z=1+.35*sm(t,12.4,14.4);AT(0,3.4,-7,()=>{box(0,-1.9,-.25,5.2,4.2,.4,'#c9c2ae');box(0,-1.65,-.03,4.6,3.6,.1,blend('#07080c','#24283a',br));const r=1.35*z;ball(.5,-.3,.03,r,blend('#5a4a1c','#ffe58a',br),{z:.05,k:'globe'});ball(.5+r*.36,-.3-r*.14,.06,r*.93,blend('#07080c','#3a3428',br),{z:.05,k:'globe'});if(cl>0)for(let i=0;i<12;i++){const a=-1.35+2.7*i/11,h=.55+.12*sn(t*2+i*2);clear(.6*cl,()=>ball(.5-r*.9+cs(a+2.6)*r*.42*h*2*.5,-.3+r*.42+sn(a+1.9)*r*.35,.09,r*.17,'#cfe4ff',{z:.2,e:.8}));}for(let i=0;i<4;i++)ball(-1.9+(i*13%7)*.12,-.9+i*.7,.04,.035,'#ffffff',{e:1});if(cl>.9&&t%.7<.45)for(let i=0;i<14;i++){const a=i*.449;bar([.5-r*.92+cs(a)*r*.62,-.3+r*.5+sn(a)*r*.55,.12],[.5-r*.92+cs(a+.45)*r*.62,-.3+r*.5+sn(a+.45)*r*.55,.12],.028,'#ff5f5f');}for(let i=0;i<5;i++)cyl(1.1+i*.28,-1.88,.0,.07,.12,i===2?'#ff5f5f':'#5a5f70');box(0,-2.6,.6,5.6,.18,2.2,'#8a5a2b');at(-1.7,-2.4,1,()=>cyl(0,0,0,.2,.42,'#ffffff'));for(let i=0;i<5;i++){const f=(t*.5+i/5)%1;clear(.3*(1-f),()=>ball(-1.7+.1*sn(i+t),-1.9+f*.8,1,.08+.1*f,'#ffffff'));}
+    at(1.6,-2.42,1.1,()=>{for(let k=0;k<3;k++)box(.05*k,.05*k,0,1.1,.04,.8,'#f7f3e6');},.3);},0,0,0,PORT?.82:1);cue(9,()=>beep(300,2,'sine',.04,400));cue(11.6,()=>beep(880,.4,'sine',.06,300));cue(14.5,()=>{[523,659,784,1047].forEach((f,i)=>beep(f,.5,'triangle',.06,0,i*.1));flare(.4,'#fff6d8',.5);noise(2.2,140,.3,.05);G.shake=.5;});
+    if(t>14.4)AT(PORT?0:-5.4,PORT?8.6:5.6,-12,()=>at(0,0,0,()=>ioBall(1.7*sm(t,14.4,15.2),t,1),.1*sn(t)));}
+  mark('a',[0,5,-10]);mark('io',[PORT?-2.4*QX():-5*QX(),6.4,-15]);mark('s',[0,3.4,-7]);},
+'r-jup-pio'(t){const nearJ=t>=6.6&&t<10.2,end=t>=14;
+  if(t<6.6)for(let i=0;i<30;i++){const f=((t*.16+i*.381)%1),x=(18-36*f),y=1.5+(i*2.7)%9,z=-7-(i*3.1)%16;if(ab(y-5.4)<1.5&&ab(z+10)<3)continue;AT(x,y,z,()=>at(0,0,0,()=>{box(0,0,0,.6+.3*(i%3),.5+.2*(i%2),.7,i%2?'#8a7a6a':'#6c6058',.7);ball(.2,.4,0,.4,'#8a7a6a');},t+i,t*.7+i));}
+  if(nearJ)bigJup(4,-2,-36,17*sm(t,6.6,8));
+  const x=t<10.2?-10*(1-sm(t,0,3)):end?0:0,far=end?sm(t,14,18):0,shk=nearJ?.08*sn(t*41):0;AT(x+shk+far*3,5.4+far*2.6,-10-far*46,()=>{pion3();},.3,0,0,t>=10.2&&t<14?.01:1);
+  if(nearJ){S0dim(.12);for(let i=0;i<34;i++){const f=(t*1.5+i*.37)%1;AT(-9+18*f,2.4+(i*1.7)%6.4,-7-(i*2.3)%5,()=>clear(.8,()=>cap([0,0,0],[.7,.04,0],.035,.01,i%3?'#ff5f9f':'#ffd23f',1,1)));}cue(7,()=>{noise(3,3000,.12,.1);G.shake=.3;});[7.3,7.7,8.3,8.6,9.2].forEach(c=>cue(c,()=>beep(200+900*rnd(),.1,'square',.045)));}
+  if(t>=10.2&&t<14)AT(0,4.6,-6.4,()=>{box(0,-1.35,0,4.3,2.7,.08,'#d8a93a');const L='#6a4a14',b=(a,c,w)=>bar([a[0],a[1],.06],[c[0],c[1],.06],w||.025,L);/* own drawing: two people, the Sun and its planets, a star of lines */for(let i=0;i<14;i++){const a=i*.4488,q=.5+.35*ab(sn(i*2.3));b([-1.2,.35],[-1.2+cs(a)*q,.35+sn(a)*q*.8],.012);}for(const [x,h] of [[.75,1.25],[1.35,1.12]]){ball(x,-.55+h,.06,.13,L,{z:.3});b([x,-.6+h],[x,-.1],.05);b([x,-.1],[x-.13,-.75],.035);b([x,-.1],[x+.13,-.75],.035);b([x,.32],[x+.27,.02],.03);b([x,.32],x<1?[x-.32,.62]:[x-.25,.02],.03);}ball(-1.85,-1.05,.05,.14,L,{z:.3});for(let i=0;i<9;i++)ball(-1.5+i*.36,-1.05,.05,[.035,.05,.05,.04,.1,.09,.07,.07,.03][i],L,{z:.3});const f=pr(t,11.4,13.4);b([-.78,-1.05+.0],[-.78+.36*f,-.92],.014);},.1*sn(t),.0,0,PORT?.86:1);
+  if(end){for(let i=0;i<3;i++){const f=(t*.45+i/3)%1;clear(.55*(1-f)*(1-far*.6),()=>AT(far*3*(1-f),5.4+far*2.6-f*2,-10-far*46+f*(34*far+2),()=>sol('hoop',0,0,0,.3+f,.3,.3+f,'#8fe8ff',1),0,1.4));}cue(14.4,()=>beep(880,.5,'sine',.05));cue(15.6,()=>beep(880,.5,'sine',.03));cue(16.8,()=>beep(880,.6,'sine',.014));}
+  mark('a',[0,5.4+far*2.4,-10-far*20]);mark('p',[0,4.6,-6.4]);cue(1.2,()=>noise(1.6,300,.1,.5));},
+'r-jup-clip'(t){if(t<7){const o=sm(t,4.6,5),w=t>1.4&&t<4.7?.12*sn(t*26):0;AT(PORT?0:-1,5.4,-9,()=>{juice3();const a=1.5*(1-o)+.02*sn(t*30)*(o>0&&t<5.6?1:0);bar([.35,-.2,.4],[.35+3.2*cs(a),-.2+3.2*sn(a),.4],.035,'#ffb060');},.4+.25*t*sm(t,1.4,2),w,w);if(t>1.6&&t<4.8)AT(PORT?5:8,12,-16,()=>{ball(0,0,0,1.6,'#fffbe0',{e:1});clear(.2,()=>ball(0,0,0,2.6,'#ffe9a8',{e:1}));});cue(1.5,()=>{noise(2.6,500,.1,.3);G.shake=.2;});cue(4.65,()=>{beep(180,.5,'square',.08,700);flare(.2,'#ffffff',.3);});cue(5.2,()=>[523,659,784].forEach((f,i)=>beep(f,.3,'triangle',.06,0,i*.1)));}
+  else if(t<10.8){const k=pr(t,7,10.8),a=-1.7+3.4*k*k*(3-2*k);bigMars(0,1,-24,5.4);AT(9.5*sn(a),5.2+1.6*k,-24+11*cs(a),()=>at(0,0,0,()=>clip3(),a+1.2,.1),0,0,0,1.15);}
+  else if(t<15){const k=t-10.8;bigJup(PORT?6:13,9,-60,9);AT(0,3.4,-17,()=>at(0,0,0,()=>{at(0,0,0,()=>globe('europa'),0,0,0,4.4);},t*.12));for(let i=0;i<3;i++){const f=((k*.55+i/3)%1);AT(-9+18*f,7.4-Math.sin(f*Math.PI)*1.1,-12.4,()=>{if(i===0)clip3();else clear(.25,()=>clip3());},.5,0,0,i?.7:.8);}cue(11.2,()=>beep(700,.4,'sine',.05,400));cue(13,()=>beep(700,.4,'sine',.05,400));}
+  else{const a=t*.95;bigJup(PORT?-6:-13,10,-60,11);AT(0,4.6,-16,()=>{at(0,0,0,()=>{at(0,0,0,()=>globe('ganymede'),0,0,0,3.6);},t*.1);clear(.35,()=>sol('hoop',0,0,0,5.4,.12,5.4,'#8fe8ff',.7));at(5.4*sn(a),0,5.4*cs(a),()=>juice3(),a+1.57,0,0,.62);},0,.35);cue(15.4,()=>[392,523,659,784].forEach((f,i)=>beep(f,.7,'triangle',.05,0,i*.16)));}
+  mark('a',[0,5.2,-10]);mark('b',[0,4.8,-17]);}});
+{const F=[0,4.4,9],A=(o,p)=>{for(const k in p)o['r-'+k]=p[k];};
+A(SHOTS,{'jup-voy':[[0,F,'a',.8],[3.6,[1.2,4.6,1],'io',.85],[8,[.4,3.8,1.4],'s',.85,1],[11.4,[.2,3.6,-.6],'s',.85],[14.5,F,[0,5.4,-10],.85]],
+'jup-pio':[[0,F,'a',.8],[4,[1.6,5.2,0],'a',.8],[6.6,F,'a',.85,1],[10.2,[.4,4.4,0],'p',.85,1],[14,[.6,5,.6],'a',.7,1]],
+'jup-clip':[[0,[1.4,4.6,2],'a',.85],[7,F,[0,4,-22],.8,1],[10.8,[.6,6.4,3],'b',.85,1],[15,F,'b',.85,1]]});
+A(SCORE,{'jup-voy':['awe',.26,14.4],'jup-pio':['lonely',.28,14],'jup-clip':['march',.22,15]});
+A(ACTS,{'jup-voy':[[0,'wave'],[4.6,'look','PIZZA?!'],[8.2,'look'],[11.6,'point','THERE!'],[14.6,'cheer']],'jup-pio':[[0,'duck'],[4.2,'cheer'],[7,'gasp','IT TICKLES!'],[10.4,'look'],[14.6,'wave','SAFE TRIP.']],'jup-clip':[[0,'look'],[2,'point','SHAKE IT!'],[5,'cheer'],[8,'wave'],[11.2,'look'],[15.4,'cheer','SEE YOU THERE!']]});
+A(SKYS,{'jup-voy':[[-1,99,'#04050e','#1c1420']],'jup-pio':[[-1,99,'#04050e','#1a1622']],'jup-clip':[[-1,99,'#04050e','#141a30']]});}
 /* the eight of Mars that came later */
 Object.assign(TRUE1,{
 'mars-path':['PATHFINDER','4 JULY 1997',18,[[0,'THE LAST METRES IT SIMPLY DROPS, PACKED IN AIRBAGS. THE FIRST BOUNCE: 15 METRES'],[4.4,'IT BOUNCES AT LEAST 15 TIMES MORE'],[6.8,'THE BAGS GO FLAT AND THE PETALS OPEN'],[9.4,'OUT COMES SOJOURNER, THE FIRST ROVER ON MARS. 10.5 KG'],[12.4,'IT CALLS ON THE ROCKS BARNACLE BILL AND YOGI'],[15.2,'IT WAS MEANT TO LAST A WEEK. IT LASTED 83 MARTIAN DAYS']]],
@@ -4989,7 +5169,7 @@ Object.assign(TRUE1,{
 /* a sheet of paper beside the scene; draw works in +-1 by +-.7 */
 const sheetP=(fn,x,y,z,k,py)=>AT(PORT?0:x,PORT?py||3.7:y,z,()=>{box(0,-.8,0,2.2,1.6,.05,'#f7f3e6');fn();},0,0,0,k||1.6);
 /* Mars from nearby, below a scene that plays above it */
-const bigMars=(x,y,z,R)=>AT(x,y,z,()=>{ball(0,0,0,R,'#c05c34',{k:'orb'});ball(0,R*.82,0,R*.55,'#f4f7fc',{k:'orb',y:.42});for(let i=0;i<9;i++){const a=i*2.4,b=.75*sn(i*1.9),q=R*(.91-.05*(i%3));ball(cs(b)*sn(a)*q,sn(b)*q,cs(b)*cs(a)*q,R*(.1+.05*(i%3)),i&1?'#a84c2a':'#d07042',{k:'orb'});}},G.t*.05);
+const bigMars=(x,y,z,R)=>AT(x,y,z,()=>{at(0,0,0,()=>globe('mars'),0,0,0,R);},G.t*.05);
 Object.assign(SCENE,{
 'r-mars-path'(t){if(t<7.6){const H=[[0,1.3,13],[1.3,2.1,4.4],[3.4,1.2,1.9],[4.6,.8,.9],[5.4,.5,.35]];let y=0;for(const [a,d,g] of H)if(t>=a&&t<a+d){const q=(t-a)/d;y=a?4*g*q*(1-q):g*(1-q*q);}const k=1-Math.pow(1-pr(t,0,6),1.5),X=-8*(1-k),Z=-3*(1-k),r=1-sm(t,6.6,7.6);GR(X,Z,()=>path3({bags:Math.max(.01,r),open:0}),.4+t*(t<6?.5:0),1.1,y);mark('a',PT(X,Z,y+1.2));H.slice(1).forEach(([c])=>cue(c,()=>{beep(90,.3,'sine',.16,-40);noise(.2,300,.12,.02);spray(PT(X,Z),9,['#d08a60','#b86a44'],1.6,.14,1.2);}));}
   else{GR(0,0,()=>path3({open:sm(t,7.6,9.2)}),.4,1.1);const w=way(t,[[9.6,.9,.6],[11.2,1.5,2.3],[13,2.7,3.0],[14.6,.4,3.6],[17,-1.7,3.0]]);if(t>9.2)GR(w.x,w.z,()=>sojo(w.r*4),w.ry,.6,.3*(1-pr(t,9.6,10.8)));mark('a',t<9.2?PT(0,0,1.2):PT(w.x,w.z,.4));}
