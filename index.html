@@ -848,6 +848,7 @@ function ringPaint(){if(!PSR){const sh=(t,q)=>{const o=gl.createShader(t);gl.sha
    s a dark or red spot [height, place, size, colour], p caps at the poles [colour, from which height], x hexagon. o.cut shows only what lies left of that angle. They wait in GLOQ and are painted by flush after the solid things */
 const GLOBES={jupiter:{k:0,c:['#8a4a2e','#b8744a','#d8a67c','#f0dcc0','#fff6e6'],a:['#ffd9b0',.35],b:1,n:9,s:[-.38,-.15,.3,'#cf4526'],p:['#7f8795',.8]},
   saturn:{k:0,c:['#b98a50','#d3a45e','#ecc27c','#f8dcaa','#ffeec8'],a:['#ffe9b8',.35],b:.3,n:11,p:['#a89a70',.9],x:1},
+  enceladus:{k:3,c:['#a8dcf4','#d8f0fb','#eef9ff','#ffffff','#7fc8ee'],a:['#e8faff',.4],b:.5,n:3},mimas:{k:2,c:['#7c808c','#989ca8','#b4b8c4','#ccd0da','#e8ebf2'],a:['#ffffff',.05],b:.9,n:4.2},
   uranus:{k:0,c:['#7fd0d4','#8ad8da','#9fe4e4','#b0ecea','#d0f6f2'],a:['#e6ffff',.55],b:.14,n:4,p:['#d8f8f4',.62]},
   neptune:{k:0,c:['#1c3a9c','#2c55c4','#3f6fe0','#5a8af0','#9cc0ff'],a:['#a8d0ff',.6],b:.7,n:6,s:[-.3,.3,.24,'#16297a'],w:1},
   venus:{k:1,c:['#b9803a','#d9a650','#ecc676','#f8dea0','#fff2cc'],a:['#fff0c0',.55],b:1,n:3},
@@ -2692,6 +2693,28 @@ venus:[
 ['ven-aka','HOW LONG DID AKATSUKI WAIT FOR ITS SECOND TRY?',['FIVE YEARS','FIVE MINUTES','FIFTY YEARS'],'Never give up. Look at me.'],
 ['ven-phos','WHAT WAS REPORTED IN THE CLOUDS IN 2020?',['A GAS THAT COULD COME FROM LIFE','A SHOPPING LIST','MUSIC'],'I say nothing. I know nothing.'],
 ['ven-cook','WHEN DOES VENUS CROSS THE SUN AGAIN?',['IN 2117','NEXT TUESDAY','IN 2030'],'I have a good seat already.']],
+saturn:[
+['sat-hex','WHAT SHAPE IS THE STORM AT THE NORTH POLE?',['SIX-SIDED','ROUND','LIKE A DUCK'],'Pity. I would have liked a duck.'],
+['sat-ring','HOW THICK ARE THE RINGS MOSTLY?',['ABOUT 10 METRES','10,000 KM','AS THICK AS THE MOON'],'Thinner than paper, for their size.'],
+['sat-cas','HOW DID CASSINI END?',['IT DIVED INTO SATURN','IT RAN OUT OF FILM','IT RETIRED TO TITAN'],'Lovely dive. No splash.'],
+['sat-tub','WHAT WOULD SATURN DO IN A BATHTUB?',['FLOAT','SINK','SING'],'And hog all the hot water.'],
+['sat-tit','WHAT FILLS THE LAKES OF TITAN?',['METHANE','LEMONADE','BATH WATER'],'I do not bathe there. The smell!'],
+['sat-moon','HOW MANY MOONS HAS SATURN?',['MORE THAN 270','EXACTLY SEVEN','NONE'],'I stopped sending cards.'],
+['sat-enc','WHAT SHOOTS OUT OF ENCELADUS?',['WATER','CONFETTI','LAVA'],'The best shower in the solar system.'],
+['sat-mim','WHAT DOES MIMAS LOOK LIKE?',['A FAMOUS SPACE STATION','A BANANA','AN EGG BOX'],'That is no moon. Oh, it is.'],
+['sat-ear','WHAT DID GALILEO THINK HE SAW?',['EARS','A HAT','A SMILE'],'Quack. I mean: pardon?'],
+['sat-ice','WHAT ARE THE RINGS MADE OF?',['WATER ICE','GOLD','OLD SHIPS'],'Bath water, only colder.'],
+['sat-gap','HOW WIDE IS THE DARK GAP IN THE RINGS?',['4,800 KM','4 METRES','A HAIR'],'Do mind it.'],
+['sat-spoke','WHAT TURNS WITH THE RINGS LIKE A GHOST?',['DARK SPOKES','A SHEET','AN OLD CAPTAIN'],'Boo.'],
+['sat-sheep','WHAT DO THE TWO SHEPHERD MOONS LOOK AFTER?',['A THIN RING','COWS','A GOLF COURSE'],'One of them does all the work. Typical.'],
+['sat-pan','WHAT DOES THE MOON PAN LOOK LIKE?',['A RAVIOLI','A SOCK','A TEAPOT'],'With butter and sage, please.'],
+['sat-iap','WHAT IS STRANGE ABOUT IAPETUS?',['HALF BLACK, HALF WHITE','IT IS HOLLOW','IT IS PINK'],'It cannot decide. I know the feeling.'],
+['sat-hyp','WHAT IS HYPERION LIKE?',['A BATH SPONGE','A MARBLE','A PLUM PUDDING'],'I have one just like it.'],
+['sat-storm','HOW OFTEN DOES SATURN LOSE ITS TEMPER?',['ABOUT ONCE IN 30 YEARS','EVERY MONDAY','NEVER'],'You should have seen the tub.'],
+['sat-pho','WHAT DOES PHOEBE DO?',['GO ROUND THE WRONG WAY','GLOW GREEN','STAND STILL'],'She never could read a map.'],
+['sat-day','HOW LONG IS A DAY HERE?',['10 AND A HALF HOURS','24 HOURS','A WEEK'],'Bedtime comes so soon.'],
+['sat-pio','WHO WAS HERE FIRST?',['PIONEER 11','VOYAGER 2','A DUCK'],'I was. But nobody took my picture.'],
+['sat-fly','WHAT WILL DRAGONFLY DO?',['HOP ABOUT ON TITAN','EAT FLIES','CLEAN THE RINGS'],'Eight rotors! I have two wings and no licence.']],
 mercury:[
 ['merc-cal','WHAT IS THE CALORIS BASIN?',['THE SCAR OF A HUGE HIT','A SWIMMING POOL','A SINK'],'I have to run round it every day.'],
 ['merc-mes','HOW DID MESSENGER END?',['IT HIT THE GROUND','IT FLEW HOME','IT IS STILL TALKING'],'I tried to deliver it back.'],
@@ -2783,6 +2806,7 @@ jupiter:[
 ['jup-note','WHO WERE THE MOONS FIRST NAMED AFTER?',['THE RICH MEDICI FAMILY','THE CATS OF GALILEO','FOUR POPES'],'Rent has to be paid.']]};
 const QHOST={mars:{p:'mars-rad',n:'THE MARS QUIZ',who:'THE MARTIAN',e:['THE MARTIAN THINKS YOU LANDED ON THE WRONG PLANET.','ONE! THE MARTIAN IS BEING POLITE ABOUT IT.','NOT BAD FOR SOMEBODY FROM EARTH.','GOOD! YOU MAY STAY FOR DINNER.','VERY GOOD! ONLY MARTIANS KNOW MORE.','ALL FIVE! YOU ARE NOW AN HONORARY MARTIAN.']},
 venus:{p:'ven-swamp',n:'THE PREHISTORIC QUIZ',who:'THE DINOSAUR',e:['THE DINOSAUR IS SORRY FOR YOU. SHE KNOWS HOW IT IS TO BE WRONG.','ONE! SHE HAS SEEN WORSE. SHE WAS WORSE.','NOT BAD FOR A MAMMAL.','GOOD! SHE IS WAGGING HER TAIL. MIND THE FERNS.','VERY GOOD! ALMOST AS CLEVER AS A STEGOSAURUS.','ALL FIVE! YOU WILL NEVER DIE OUT.']},
+saturn:{p:'sat-tub',n:'THE BATHTUB QUIZ',who:'THE RUBBER DUCK',e:['THE DUCK PULLS THE PLUG.','ONE. THE DUCK SQUEAKS, OUT OF PITY.','TWO. YOU MAY HOLD THE SOAP.','GOOD! SHE LENDS YOU HER SHOWER CAP.','VERY GOOD! SQUEAK, SQUEAK, SQUEAK, SQUEAK!','ALL FIVE! THE TUB IS YOURS. UNTIL SUPPER.']},
 mercury:{p:'merc-post',n:'THE EXPRESS QUIZ',who:'THE POSTMAN',e:['THE POSTMAN MARKS YOU: RETURN TO SENDER.','ONE. YOU WILL GO BY SECOND CLASS.','TWO. PLEASE WAIT BEHIND THE LINE.','GOOD! HE STAMPS YOUR FOREHEAD.','VERY GOOD! YOU GO BY AIR MAIL.','ALL FIVE! HE LENDS YOU HIS SHOES. ONLY FOR A MOMENT.']},
 uranus:{p:'ura-geo',n:'THE KING\'S QUIZ',who:'KING GEORGE',e:['THE KING ASKS THE GUARDS TO SHOW YOU OUT.','ONE. THE KING RAISES AN EYEBROW.','TWO. YOU MAY POLISH THE CROWN.','GOOD. THE KING NODS. THAT IS A LOT, FOR A KING.','VERY GOOD! ARISE, SIR FARTS-A-LOT.','ALL FIVE! THE KING WANTS TO NAME A PLANET AFTER YOU.']},
 neptune:{p:'nep-heat',n:'THE CAPTAIN\'S QUIZ',who:'THE OCTOPUS',e:['THE OCTOPUS HIDES HIS FACE. IT TAKES HIM ALL EIGHT ARMS.','ONE! HE GIVES YOU ONE ARM UP.','TWO ARMS UP. SIX TO GO.','GOOD! HE OFFERS YOU A SIP OF COCOA.','VERY GOOD! YOU MAY STIR.','ALL FIVE! HE GIVES YOU A HAND. AND ANOTHER. AND ANOTHER.']},
@@ -3286,7 +3310,7 @@ function lumps(w,n,seed){const r=rng(seed);for(let i=0;i<n;i++){const d=unit([r(
 /* a thing that floats: bobbing at height u over the clouds */
 /* the weather at a place: MOOD[world] is a list of [id of the place, metres all of it, metres where it ends, top of the sky, foot of the sky, colour of the haze, stars 0..1, how much thicker the haze].
    Coming near the sky turns by itself, so night falls towards the polar lights. SKY0 is the sky of the world without it */
-const MOOD={uranus:[['ura-tail',11,27,'#03030f','#20205c','#242860',1,.1],['ura-webb',12,28,'#000006','#0c2a38','#12303c',1,.1]],venus:[['ven-glow',20,46,'#120508','#4a140c','#3a1009',.0,-.35],['ven-balt',16,38,'#4a1c0c','#c85a1c','#a04818',0,-.35]],neptune:[['nep-eye',26,64,'#01030c','#1a3c94','#24489c',.9,-.4],['nep-webb',24,50,'#000004','#0a0f2c','#0c1436',1,.1]],jupiter:[['jup-aur',30,62,'#050818','#3a2440','#4a3048',.8,.2],['jup-bolt',13,40,'#1c1424','#8a5a48','#7a5044',0,.9]]},SKY0={uranus:['#4fa8b8','#d4f8f4'],venus:['#c98a34','#f2c368'],neptune:['#16307c','#7fb0f8'],jupiter:['#b8876a','#f6dcb8']};
+const MOOD={saturn:[['sat-hex',26,58,'#02020c','#2a1c48','#30204c',1,.1]],uranus:[['ura-tail',11,27,'#03030f','#20205c','#242860',1,.1],['ura-webb',12,28,'#000006','#0c2a38','#12303c',1,.1]],venus:[['ven-glow',20,46,'#120508','#4a140c','#3a1009',.0,-.35],['ven-balt',16,38,'#4a1c0c','#c85a1c','#a04818',0,-.35]],neptune:[['nep-eye',26,64,'#01030c','#1a3c94','#24489c',.9,-.4],['nep-webb',24,50,'#000004','#0a0f2c','#0c1436',1,.1]],jupiter:[['jup-aur',30,62,'#050818','#3a2440','#4a3048',.8,.2],['jup-bolt',13,40,'#1c1424','#8a5a48','#7a5044',0,.9]]},SKY0={saturn:['#10163c','#e2b27c'],uranus:['#4fa8b8','#d4f8f4'],venus:['#c98a34','#f2c368'],neptune:['#16307c','#7fb0f8'],jupiter:['#b8876a','#f6dcb8']};
 function moodNow(){const L=WD&&MOOD[WD.id];if(!L)return null;const u=upNow();let b=null;for(const q of L){const k=1-sm(arc(u,PL[q[0]].d),q[1],q[2]);if(k>.01&&(!b||k>b.k))b={k:k,o:SKY0[WD.id],t:q[3],h:q[4],f:q[5],s:q[6],d:q[7]};}return b;}
 const bob=(d,u,fn,ry,s,see)=>{if(see(d,46)&&!onStage(d))onMoon(d,fn,ry,s,u+.22*sn(G.t*1.1+u*9+d[0]*20));};
 const dish3=()=>{sol('dome',0,0,0,1.15,-.42,1.15,'#ffffff');bar([0,-.38,0],[0,.5,0],.03,'#8a90a4');ball(0,.5,0,.09,'#c3cad8');};
@@ -3543,6 +3567,33 @@ Object.assign(FACTS,{
   'sat-fly':[['REAL','Dragonfly is to leave the Earth in July 2028 and arrive in 2034. It will look for the chemistry that comes before life.'],['REAL','The air on Titan is thick and the pull is weak, so flying is easier there than on the Earth.']]});
 /* a lump of ring ice, k picks its shape */
 const iceLump=(r,k)=>{ball(0,0,0,r,['#eef8ff','#d6ebf6','#ffffff','#c4dcea'][k%4],{y:.72+.08*(k%4),z:.86});ball(r*.5,r*.3,r*.3,r*.55,'#f8fcff',{y:.8});if(k%3===0)box(-r*.6,-r*.5,0,r*.9,r*.8,r,'#dcf0fa',.8);};
+/* ----- more trivia for Saturn, its quiz host and its polar lights ----- */
+{const add=o=>{for(const k in o)FACTS[k].push(...o[k].map(x=>x[0]==='!'?['REAL',x.slice(1)]:['FUN',x]));};add({
+  'sat-hex':['!Polar lights glow over both poles. Hydrogen makes them pink and violet, not green as at home.','In 2012 the hexagon was blue. Four years later it had turned golden. It had been getting some sun.'],
+  'sat-ring':['If Saturn stood where our Moon is, its rings would be nearly 80 times as wide in the sky as the full Moon.','All the ice in the rings weighs less than half as much as the little moon Mimas.'],
+  'sat-cas':['It took 453,048 pictures. Nobody has complained about the holiday slides.'],
+  'sat-tub':['!It spins so fast that it bulges: it is a tenth wider than it is high.','A rubber duck lives in the tub. She holds the quiz.'],
+  'sat-tit':['The names of its mountains come from The Lord of the Rings. One is called Mount Doom.'],
+  'sat-moon':['By 2026 the count had passed 290. If you gave each one a birthday, there would be cake nearly every day.'],
+  'sat-enc':['Its map is full of names from the Arabian Nights. There are craters called Ali Baba and Aladdin.'],
+  'sat-mim':['The film with the space station came out in 1977. The crater was photographed in 1980. So it is a coincidence.'],
+  'sat-ear':['When the ears had vanished, Galileo asked: has Saturn swallowed his children?','He told Kepler about them in a jumble of 37 letters. Kepler got it wrong and read that Mars has two moons. By chance that is true!'],
+  'sat-ice':['They race round Saturn at some 60,000 km/h. But all together, so one could step from lump to lump.'],
+  'sat-gap':['There is nobody to say it over the loudspeaker. So we put up a sign.'],
+  'sat-spoke':['Stephen O\'Meara, a young amateur, drew them in the 1970s, years before Voyager came. People told him that he was seeing things.'],
+  'sat-sheep':['In the myth Prometheus brought people fire, and Pandora opened the box. Not the best references for a shepherd.'],
+  'sat-pan':['Pan is the Greek god of shepherds. The filling is not known.'],
+  'sat-iap':['In the novel 2001 the great black stone stands on Iapetus. In the film they went to Jupiter, because Saturn\'s rings were too hard to build.'],
+  'sat-hyp':['When Cassini flew past, it got a small electric shock from it. From 2,000 km away.'],
+  'sat-storm':['Will Hay played bumbling schoolmasters in his films. He built his telescopes himself.'],
+  'sat-pho':['It was the first moon ever found on a photo, in 1899.'],
+  'sat-day':['Saturday is Saturn\'s day. It really ought to last ten and a half hours.'],
+  'sat-pio':['It was sent ahead to see if one could fly through there. If it had been smashed, the Voyagers would have gone another way.'],
+  'sat-fly':['It is as big as a small car and will fly only once every Titan day. That is every 16 days.']});}
+/* the host: a rubber duck, afloat in the bathtub */
+const duckie=(t,j)=>{const y=.07*sn(t*2)+(j?.2*ab(sn(t*8)):0);at(0,y,0,()=>{ball(0,.32,0,.52,'#ffd23f',{y:.72,z:1.15});cap([0,.35,-.4],[0,.62,-.72],.2,.05,'#ffd23f');ball(0,.92,.28,.36,'#ffd23f');ball(0,.86,.64,.17,'#ff8a3b',{y:.45});ball(0,.79,.61,.13,'#e8702a',{y:.35});for(const s of [-1,1]){ball(s*.16,1.02,.54,.075,'#ffffff');ball(s*.165,1.02,.6,.045,'#1b1b22');at(s*.5,.4,-.05,()=>ball(0,0,0,.3,'#f4c02a',{x:.3,y:.6}),0,0,s*(j?.7+.5*sn(t*16):.12));}/* a shower cap */sol('dome',0,1.12,.24,.36,.24,.36,'#8fe8ff');for(let i=0;i<10;i++){const a=i*.628;ball(cs(a)*.36,1.13,.24+sn(a)*.36,.07,'#ffffff');}},.35*sn(t*.6),.05*sn(t*1.7));};
+function satHost(see){const T=G.t,P=PL;bob(P['sat-tub'].d,.8,()=>{at(1.15,1.12,.35,()=>duckie(T,T<QZ.joy),.2,0,0,.95);for(let i=0;i<6;i++){const f=(T*.3+i/6)%1;clear(.6*(1-f),()=>ball(-1+i*.4+.2*sn(T+i),1.4+f*2.6,.4*cs(i*2),.1+.1*(i%3)/2,'#d8f4ff',{e:.3}));}at(2.7,-.4,.8,()=>plank('QUIZ',.9,'#ffd23f','#2456c9',.05),-.3,0,0,1.2);},.3,1.05,see);
+  if(!rolling()&&arc(upNow(),P['sat-hex'].d)<78)for(let i=0;i<3;i++)aurora(MR+.5,{la:.40+.05*i,h:20-3*i,a:1.1-.2*i,p:i*2.3+1,c:['#ff7ab0','#c05aff','#5a6cff']});}
 function satMore(see){const T=G.t,P=PL;
   bob(P['sat-ice'].d,10,()=>{for(let i=0;i<46;i++){const u=((i*.618+T*.012*(1+.3*sn(i)))%1),x=(u-.5)*30,k=smooth(0,.1,u)*smooth(1,.9,u),r=(.18+.75*Math.pow((i*7%11)/11,3))*k;at(x,2.2*sn(i*2.1)*.5+.1*sn(T+i),4.6*sn(i*4.7),()=>iceLump(r,i),T*.3*(i%2?1:-1)+i,T*.2+i);}
     /* one as big as a house, so somebody lives there */at(0,.3,-.4,()=>{ball(0,0,0,1.7,'#e8f4fb',{y:.8});box(0,-.3,1.35,.5,.95,.2,'#b9572c');ball(.16,.15,1.46,.05,'#ffd23f');for(const q of [-1,1]){box(q*.75,.1,1.2,.42,.42,.16,'#ffe9a0',1,.7);}cyl(.7,1.1,0,.16,.6,'#b0563a');for(let i=0;i<4;i++){const f=(T*.4+i/4)%1;ball(.7+f*.5,1.8+f*1.3,0,.1+f*.16,GAS[i%GAS.length]);}},.1*sn(T*.4));},.3,1,see);
@@ -3591,7 +3642,7 @@ saturn:world({id:'saturn',n:'SATURN',g:9,seed:6,gas:true,stars:false,rough:.24,d
   live(see){bob(PL['sat-cas'].d,2,()=>{cass3();if(G.t%8<1.6)for(const s of [-1,1])at(s*.5,-.9,0,()=>jet3(0,.6,.6),0,0,s*1.3);},.5,1,(a,b)=>see(a,b));
     bob(PL['sat-ring'].d,1.1,()=>{for(const s of [-.7,.7])bar([s,0,0],[s,.5,0],.05,'#8a90a4');box(0,.45,0,1.8,.1,.5,'#b98a55');box(0,.55,-.24,1.8,.6,.08,'#b98a55');at(1.9,0,.3,()=>{for(const a of [0,2.1,4.2])bar([0,1,0],[cs(a)*.45,-.1,sn(a)*.45],.03,'#8a90a4');at(0,1.1,0,()=>cyl(0,-.5,0,.13,1.1,'#4fb8c8',1.4),.6,-.9);});sol('disc',0,-.2,0,2.8,.14,1.6,'#e6e9f2');},.4,1,see);
     bob(PL['sat-tub'].d,.8,()=>{ball(0,.5,0,1.5,'#ffffff',{x:1.35,y:.7});sol('disc',0,.75,0,1.85,.5,1.3,'#ffffff');sol('disc',0,1.1,0,1.68,.17,1.13,'#8fd0f4');at(.1,1.5+.06*sn(G.t*2),0,()=>saturn(),G.t*.3,.3,.2,.52);for(let i=0;i<9;i++)ball(-1+i*.24,1.3,.7*cs(i*2),.17+.05*(i%3),'#ffffff');for(const s of [-1,1])for(const z of [-.6,.6])ball(s*1.1,-.35,z,.22,'#e9b93a');},.3,1.05,see);
-    bob(PL['sat-tit'].d,11,()=>{ball(0,0,0,1.6,'#e0a040',{k:'orb'});clear(.3,()=>ball(0,0,0,1.8,'#ffc060',{k:'orb'}));for(const [x,y,z] of [[.4,1.2,.9],[-.6,1,1.1]])ball(x,y,z,.3,'#3a4a5a',{z:.6,y:.6});at(1.4,1.4,.4,()=>{at(0,0,0,huyg3,G.t*.5,0,0,.55);dome(0,.9,0,.6,.4,'#ffffff');for(const s of [-1,1])bar([s*.2,.1,0],[s*.5,.9,0],.012,'#ffffff');},0,0,-.3);},G.t*.15,1,see);
+    bob(PL['sat-tit'].d,11,()=>{at(0,0,0,()=>globe('titan'),0,0,0,1.7);clear(.16,()=>ball(0,0,0,1.86,'#ffb850',{k:'orb'}));at(1.4,1.4,.4,()=>{at(0,0,0,huyg3,G.t*.5,0,0,.55);dome(0,.9,0,.6,.4,'#ffffff');for(const s of [-1,1])bar([s*.2,.1,0],[s*.5,.9,0],.012,'#ffffff');},0,0,-.3);},G.t*.15,1,see);
     const m=PL['sat-moon'].d;if(see(m,46)){for(let i=0;i<9;i++)bob(near(m,-4+(i%3)*3.4,-3.4+(i/3|0)*3.2),.9,()=>{ball(0,.3,0,.6+.12*(i%3),['#d8dce8','#c9b48c','#a89a8a','#f4f7fc'][i%4],{y:.9+.1*(i%2)});ball(.3,.5,.4,.18,'#8a8478',{z:.5});},i,1,see);bob(near(m,3.6,4.4),.6,()=>plank('MOONS|ONLY',.95,'#2f6fd8','#ffffff',.035),0,2.2,see);}}}),
 uranus:world({id:'uranus',n:'URANUS',g:8.7,seed:8,gas:true,stars:false,dk:'#17606e',rough:.2,st:[-34,0],T:['#6fc4c8','#82d2d4','#96dede','#aae8e6','#c0f0ec','#d8f8f4','#b8d86a'],
   hello:'YES, WE KNOW. TAKE A DEEP BREATH. ON SECOND THOUGHT, DO NOT.',trip:'VOYAGER 2 NEEDED 8 AND A HALF YEARS',
@@ -3650,8 +3701,8 @@ venus:{solids(){solid(PL['ven-cap'].d,1.1,1.7);solid(PL['ven-v9'].d,1.1,1.7);sol
 jupiter:{furnish(){},live(see){jupMore(see);bob(PL['jup-eur'].d,12,()=>{at(0,0,0,()=>globe('europa'),0,0,0,1.5);},G.t*.2,1,see);
     bob(PL['jup-juno'].d,2.2,()=>{juno3(0);for(let i=0;i<3;i++)at(-.35+i*.35,.72,.35,()=>{box(0,0,0,.16,.2,.12,'#d8dce8');box(0,.2,0,.2,.2,.13,'#c3cad8');cyl(0,.42,0,.08,.13,'#e6e9f2');ball(0,.6,0,.05,'#c3cad8');},.2*sn(G.t+i));},.3,1.1,see);
     const m=PL['jup-mush'].d;if(see(m,46)){for(let i=0;i<13;i++){const f=(G.t*.4+i*.618)%1,a=i*2.4,z=1+(i%4)*1.3;onMoon(near(m,cs(a)*z,sn(a)*z),()=>at(0,8-f*8.6,0,()=>{ball(0,0,0,.42,'#eafcff',{k:'orb'});ball(.12,.14,.22,.26,'#c9e8b8');ball(-.16,-.1,.26,.14,'#a8d8e8');},G.t*2+i,.3));}bob(m,1.2,()=>{at(0,0,0,()=>brolly('#4fb8c8','#ffffff'),0,0,.15,2);},G.t*.2,1.2,see);}}},
-saturn:{furnish(){},live(see){satMore(see);bob(PL['sat-enc'].d,11,()=>{ball(0,0,0,1.4,'#ffffff',{k:'orb'});for(let i=0;i<4;i++)cap([-.5+i*.32,-1.25,.2],[-.4+i*.32,-1.2,.65],.04,.04,'#6cc8f0');for(let i=0;i<24;i++){const f=(G.t*.8+i/24)%1,a=(i%6)*1.05;clear(.9*(1-f*.8),()=>ball(-.3+(i%4)*.2+cs(a)*f*.9,-1.3-f*3.2,.2+sn(a)*f*.9,.09+f*.2,'#d8f4ff',{e:.5}));}},G.t*.2,1,see);
-    bob(PL['sat-mim'].d,11,()=>{ball(0,0,0,1.5,'#c9ccd8',{k:'orb'});aim(0,0,0,unit([.45,.35,1]),()=>{sol('hoop',0,1.36,0,.62,1.2,.62,'#e6e9f2');sol('disc',0,1.36,0,.56,.06,.56,'#8a90a4');ball(0,1.42,0,.15,'#e6e9f2');});for(const [x,y,z] of [[-.9,.7,1],[-.8,-.7,1.05],[.5,-1.1,.9],[-1.2,0,-.9]])ball(x*.98,y*.98,z*.98,.2,'#a2a6b6',{z:.5});},.4*sn(G.t*.3),1,see);
+saturn:{furnish(){},live(see){satMore(see);satHost(see);bob(PL['sat-enc'].d,11,()=>{at(0,0,0,()=>globe('enceladus'),0,0,0,1.5);for(let i=0;i<4;i++)cap([-.5+i*.32,-1.25,.2],[-.4+i*.32,-1.2,.65],.04,.04,'#6cc8f0');for(let i=0;i<24;i++){const f=(G.t*.8+i/24)%1,a=(i%6)*1.05;clear(.9*(1-f*.8),()=>ball(-.3+(i%4)*.2+cs(a)*f*.9,-1.3-f*3.2,.2+sn(a)*f*.9,.09+f*.2,'#d8f4ff',{e:.5}));}},G.t*.2,1,see);
+    bob(PL['sat-mim'].d,11,()=>{at(0,0,0,()=>globe('mimas'),0,0,0,1.5);aim(0,0,0,unit([.45,.35,1]),()=>{sol('hoop',0,1.36,0,.62,1.2,.62,'#e6e9f2');sol('disc',0,1.36,0,.56,.06,.56,'#8a90a4');ball(0,1.42,0,.15,'#e6e9f2');});for(const [x,y,z] of [[-.9,.7,1],[-.8,-.7,1.05],[.5,-1.1,.9],[-1.2,0,-.9]])ball(x*.98,y*.98,z*.98,.2,'#a2a6b6',{z:.5});},.4*sn(G.t*.3),1,see);
     bob(PL['sat-ear'].d,1.1,()=>{easel(2.3,1.7,()=>{ball(0,0,.06,.5,'#ebd096',{z:.15});for(const x of [-1,1]){ball(x*.62,.12,.05,.24,'#e0a878',{z:.2,y:1.35});ball(x*.62,.12,.09,.13,'#c98a5a',{z:.2,y:1.35});}for(const x of [-1,1])ball(x*.17,.1,.14,.06,'#1b1b22');cap([-.14,-.18,.13],[.14,-.18,.13],.035,.035,'#8a4a2a');});at(2,.2,.5,spyglass);},.2,1.15,see);}},
 uranus:{furnish(){},live(see){uraMore(see);bob(PL['ura-mir'].d,.5,()=>{box(0,-.6,-.6,3.4,5.6,1.7,'#d8dce8');box(-.9,-.6,.3,1.2,4.2,.5,'#c3c8d6');box(.9,-.6,.25,1,3,.5,'#b2b8c8');box(.2,-.6,.4,.8,5,.3,'#e6e9f2');at(.2,5,-.2,()=>fig(LITTLE,{t:G.t,pose:'cheer'}),0,0,0,.8);const f=(G.t*.06)%1;at(1.9,4.7-f*5,.7,()=>{ball(0,0,0,.26,'#ff6b88',{k:'orb'});for(const x of [-1,1])ball(x*.09,.06,.22,.05,'#1b1b22');dome(0,.55,0,.5,.35,'#ffd23f');for(const x of [-1,1])bar([x*.2,.1,0],[x*.45,.55,0],.012,'#ffffff');},G.t*.5);},.3,1,see);
     bob(PL['ura-ring'].d,2,()=>kao3(),.4+.15*sn(G.t*.5),1.15,see);if(!onStage(PL['ura-ring'].d))bob(near(PL['ura-ring'].d,2.4,-2),4.4,()=>{const k=G.t%6,o=[.5,1,1.5,2.1,2.5,4,4.6].some(v=>ab(k-v)<.13)||k>2.9&&k<3.7?.15:1;for(let i=0;i<3;i++)at(0,0,0,()=>{cap([-.7*o,0,0],[0,0,0],.02,.12*o+.02,'#fff6c8',1,1);cap([.7*o,0,0],[0,0,0],.02,.12*o+.02,'#fff6c8',1,1);},0,0,i*1.047);},0,1,see);
@@ -5657,6 +5708,31 @@ A(SHOTS,{'ven-m2':[[0,F,'a',.8],[4,[1.6,5.4,-1.4],'a',.75],[8,F,'a',.9],[12,[1.8
 A(SCORE,{'ven-m2':['awe',.25,8],'ven-mag':['march',.22,7.6],'ven-v7':['lonely',.27,10],'ven-v9':['dread',.23,10.4],'ven-aka':['awe',.26,11.6]});
 A(ACTS,{'ven-m2':[[0,'wave'],[4.4,'gasp','OH NO.'],[8.4,'cheer','WE ARE THERE!'],[12.4,'point'],[15.4,'look','NO JUNGLE.']],'ven-mag':[[0,'cheer'],[4.4,'look'],[8,'point','I SEE A PANCAKE!'],[12.4,'look'],[15.8,'wave']],'ven-v7':[[0,'gasp'],[3.6,'duck','OUCH!'],[7.6,'look'],[10.4,'ears','SHH!'],[14.2,'cheer']],'ven-v9':[[0,'look'],[5,'point'],[7.8,'gasp','NOT AGAIN!'],[10.6,'look'],[14.8,'cheer','WHAT A VIEW! HALF OF ONE.']],'ven-aka':[[0,'look'],[1.8,'gasp','STOP!'],[4.4,'shiver'],[8.6,'point','PUSH!'],[11.8,'cheer'],[15,'look']]});
 A(SKYS,{'ven-m2':[[-1,99,'#04050e','#141a34']],'ven-mag':[[-1,99,'#04050e','#1c1626']],'ven-aka':[[-1,99,'#04050e','#201622']]});}
+/* the later ones of Saturn */
+Object.assign(TRUE1,{
+'sat-ear':['THE EARS','1610 TO 1659',19.5,[[0,'PADUA, 1610: GALILEO SEES SATURN. IT IS NOT ALONE, IT HAS EARS!'],[4.2,'1612: THE EARS ARE GONE. "HAS SATURN SWALLOWED HIS CHILDREN?"'],[8.2,'A YEAR LATER THEY ARE BACK. HE NEVER FINDS OUT WHY'],[11.4,'THE HAGUE, 1655: CHRISTIAAN HUYGENS GRINDS A MUCH BETTER LENS'],[15.2,'A THIN, FLAT RING THAT TOUCHES THE PLANET NOWHERE!']]],
+'sat-pio':['PIONEER 11','1974 TO 1995',19,[[0,'DECEMBER 1974: JUPITER THROWS IT RIGHT ACROSS THE SOLAR SYSTEM'],[4.2,'NOBODY KNOWS IF ONE CAN GET THROUGH THE RINGS. IT HAS TO TRY'],[7.8,'1 SEPTEMBER 1979: THROUGH! THE FIRST LOOK AT SATURN FROM CLOSE BY'],[11.4,'A SHADOW: A MOON NOBODY KNEW, ONLY 4,000 KM AWAY'],[15,'IN 1995 IT FALLS SILENT. IT FLIES ON, WITH OUR ADDRESS ON BOARD']]]});
+const GALI={name:'',skin:'#f0c8a0',shirt:'#2b2d3a',sleeve:2,pants:'#2b2d3a',shoes:'#1b1b22',bw:9,hair:'short',hairCol:'#8a7a6a',collar:1},HUY={name:'',skin:'#f0c8a0',shirt:'#6a2a3a',sleeve:2,pants:'#3a2a2a',shoes:'#1b1b22',bw:8,hair:'long',hairCol:'#5a3a1c',collar:1};
+Object.assign(SCENE,{
+'r-sat-ear'(t){const hu=t>11.4;AT(0,1,-9,()=>{cyl(0,-.3,0,5.4,.3,hu?'#7a5a3a':'#8a6a4a');if(!hu){/* a balcony in Padua */for(let i=0;i<9;i++)cyl(-4+i,0,-2.5,.09,.9,'#e6d8b8');box(0,.9,-2.5,8.6,.14,.4,'#e6d8b8');for(const [x,h,c] of [[-7,2.4,'#b9774a'],[-4.6,1.7,'#c98a5a'],[6.4,2.2,'#b9774a'],[4.4,1.5,'#d8a878']]){box(x,-1,-7,2.2,h+1,2,c);sol('disc',x,h,-7,1.5,.7,1.4,'#8a3a22',0,.1);}cyl(-1.6,-1,-8,.6,4.2,'#d8b88a');sol('dome',-1.6,3.2,-8,.7,.8,.7,'#7a8a9a');}
+      else{box(0,0,-2.8,8,4.4,.3,'#c9b48c');box(-1.7,1.4,-2.6,1.3,1.9,.1,'#24305a');for(const x of [-2.4,-1.7,-1.0])box(x,1.4,-2.52,.06,1.9,.06,'#5a3a22');}
+      at(-.6,0,.2,()=>{for(const a of [.3,2.4,4.5])bar([0,1.45,0],[cs(a)*.65,0,sn(a)*.65],.05,'#8a5a2b');at(0,1.5,0,()=>{cyl(0,-.75,0,.09,1.2,'#a8303c');cyl(0,.4,0,.13,hu?2:1,'#c98f22');},2.7,-.85);});
+      if(!hu)at(-1.35,0,.7,()=>fig(GALI,{t:t,hand:{1:t>4.6&&t<8.2?[.3,1.9,.1]:[.3,1.5,.4]}}),2.4+(t>4.6&&t<8.2?.8*sn(t*2)*.5:0));if(!hu)at(-1.35,0,.7,()=>cap([0,1.5,.16],[0,1.25,.2],.12,.05,'#8a7a6a'),2.4);
+      if(hu)at(t<15.2?.9:-1.35,0,t<15.2?.2:.7,()=>fig(HUY,{t:t,pose:t>16.6?'cheer':null,hand:t>16.6?null:t<15.2?{1:[.14+.1*cs(t*7),1.08,.5],'-1':[-.14+.1*cs(t*7),1.08,.5]}:{1:[.3,1.5,.4]}}),t<15.2?0:2.4);if(hu&&t<15.2)at(.9,0,.75,()=>{box(0,0,0,1.4,.9,.7,'#8a5a2b');sol('disc',.1*cs(t*7),.95,0,.3,.06,.3,'#c8f4ff',.4);});});
+    /* what he sees in it */AT(PORT?0:3,PORT?6.2:4.3,-6.4,()=>{const q=sm(t,.4,1.2);at(0,(1-q)*5,0,()=>{at(0,0,0,()=>{sol('disc',0,-.1,0,1.4,.1,1.4,'#e9b93a');sol('disc',0,.01,0,1.28,.03,1.28,'#060a1c');},0,1.571);for(let i=0;i<9;i++){const a=i*2.4,k=.45+.7*((i*7%13)/13);ball(cs(a)*k,sn(a)*k,.09,.022,'#ffffff',{e:1});}
+      const gone=sm(t,4.4,6)*(1-sm(t,8.4,10)),sharp=sm(t,15,16.4);if(sharp<1)clear(1-sharp,()=>{ball(0,0,.12,.36,'#ecd096',{z:.4,k:'orb',e:.25});for(const s of [-1,1])if(gone<1)ball(s*.5,.05*s,.12,.17*(1-gone),'#e0b878',{z:.4,k:'orb',e:.25});});if(sharp>0)at(0,0,.3,()=>saturn(),t*.1,.85,.25,.42*sharp+.01);});},PORT?0:-.18,0,0,PORT?.86:.85);
+    cue(5,()=>beep(420,.7,'sine',.05,-260));cue(8.8,()=>beep(240,.7,'sine',.05,220));cue(16.2,()=>{[523,659,784,1047,1319].forEach((f,i)=>beep(f,.4,'triangle',.055,0,i*.09));flare(.25,'#fff0c0',.3);});for(let i=0;i<6;i++)cue(11.8+i*.5,()=>noise(.2,3200,.025,.05));mark('a',[0,3.3,-9]);},
+'r-sat-pio'(t){const P=(x,y,z,k)=>AT(x,y,z,()=>pion3(),t*.7,.45,.2,k||.8);
+  if(t<4.2){const k=sm(t,0,4.2),a=2.6-3*k;AT(PORT?-1:-3,5,-24,()=>globe('jupiter'),t*.1,.1,0,PORT?3.4:4.4);P((PORT?-1:-3)+cs(a)*(PORT?4.6:7),5.4+2.4*k,-24+sn(a)*8,.9);for(let i=1;i<26;i++){const b=a+i*.06;AT((PORT?-1:-3)+cs(b)*(PORT?4.6:7),5.4+2.4*k-i*.05,-24+sn(b)*8,()=>ball(0,0,0,.07,'#ffd23f',{e:1}));}}
+  else if(t<11.4){const k=sm(t,4.2,11.4);AT(PORT?1:5,3.4,-34+6*k,()=>saturn(),t*.03,.32,.18,(PORT?4.2:6)+1.6*k);const u=sm(t,5,8.6),x=(PORT?-4:-8)+(PORT?6:11)*u,y=9-6.6*u;P(x,y,-15,.85);if(t>5.6&&t<8.6)for(let i=0;i<22;i++){const f=(t*1.4+i*.17)%1;AT(x+(sn(i*7.1))*4*(1-f*.3),y+3*(.5-f)*2,-14+3*sn(i*3.3),()=>ball(0,0,0,.05+.09*(i%4)/3,'#e8f4fb'));}}
+  else if(t<15){const u=sm(t,11.4,14.6);AT(PORT?3:9,-2,-40,()=>saturn(),t*.03,.32,.18,8);P(-1+u,5.4,-13,.95);AT(9-18*u,6.7,-9.5+3*sn(u*3.14)*-1,()=>{at(0,0,0,()=>globe('mimas'),0,0,0,1);},t*.8,0,0,1.25);}
+  else{const a=t-15;AT(PORT?-3:-9,4,-46-a*5,()=>saturn(),t*.03,.32,.18,5);P(.6+a*.4,6,-11-a*1.6,.85);const q=sm(t,15.4,16.2);AT(PORT?0:-3.6,PORT?8.6:5.4,-9,()=>{/* the plaque, in our own drawing: two people waving, the Sun and its planets */box(0,-.7,0,2.3,1.4,.05,'#e9b93a',1,.15);for(let i=0;i<14;i++){const b=i*.449,l=.24+.2*((i*5)%3);bar([-.55,.12,.04],[-.55+cs(b)*l,.12+sn(b)*l,.04],.01,'#6a4a10');}for(const [x,h,w] of [[.3,.62,1],[.68,.54,-1]]){bar([x,-.28,.04],[x,-.28+h*.6,.04],.05,'#6a4a10');ball(x,-.28+h*.6+.13,.04,.075,'#6a4a10',{z:.3});bar([x-.06,-.5,.04],[x,-.28,.04],.03,'#6a4a10');bar([x+.06,-.5,.04],[x,-.28,.04],.03,'#6a4a10');bar([x,-.28+h*.5,.04],[x+w*-.16,-.28+h*.62+(w>0?.12*ab(sn(t*4)):-.2),.04],.022,'#6a4a10');}ball(-.95,-.52,.04,.07,'#6a4a10',{z:.3});for(let i=0;i<8;i++)ball(-.74+i*.12,-.55,.04,.02+.012*(i>3&&i<6?2:0),'#6a4a10',{z:.3});},.15*sn(t),0,0,q*(PORT?.9:1.05)+.001);if(t%1.1<.12&&t<17.4)AT(.6+a*.4,7.4,-11-a*1.6,()=>sol('hoop',0,0,0,.6,.3,.6,'#8fe8ff',1));}
+  cue(8.4,()=>{[523,659,784].forEach((f,i)=>beep(f,.4,'triangle',.06,0,i*.1));});cue(5.8,()=>noise(2.4,3600,.05,.4));cue(12.6,()=>{noise(1,300,.12,.3);beep(120,.8,'sine',.06,-50);});[15.6,16.4,17.2].forEach((c,i)=>cue(c,()=>beep(880,.1,'sine',.04/(i+1))));mark('a',[0,5.4,-14]);}});
+{const A=(o,p)=>{for(const k in p)o['r-'+k]=p[k];},F=[0,4.8,4];
+A(SHOTS,{'sat-ear':[[0,PORT?[0,4,1]:[1.2,3.6,-1],PORT?[0,4,-9]:[.8,3.2,-9],.85]],'sat-pio':[[0,F,'a',.85],[4.2,F,'a',.85],[11.4,F,'a',.85],[15,F,[0,5.8,-12],.85]]});
+A(SCORE,{'sat-ear':['waltz',.23,15.4],'sat-pio':['awe',.26,8]});
+A(ACTS,{'sat-ear':[[0,'look'],[4.8,'gasp','WHERE DID THEY GO?'],[16.4,'cheer']],'sat-pio':[[0,'point'],[5.4,'duck'],[8.2,'cheer'],[12.4,'gasp','PHEW!'],[16,'wave']]});
+A(SKYS,{'sat-ear':[[-1,99,'#060a20','#2a2444']],'sat-pio':[[-1,99,'#03040c','#141428']]});}
 /* the later ones of Mercury */
 Object.assign(TRUE1,{
 'merc-m10':['MARINER 10','1974 TO TODAY',19,[[0,'5 FEBRUARY 1974: IT SWINGS ROUND VENUS TO REACH MERCURY. A FIRST'],[4.4,'FLAKES OF PAINT FLY ALONG AND FOOL ITS EYE FOR THE STARS'],[7.8,'29 MARCH 1974: THE FIRST LOOK AT MERCURY. IT COULD BE THE MOON!'],[11.6,'IT COMES BACK TWICE. BUT EVERY TIME THE SAME SIDE LIES IN THE SUN'],[15,'MARCH 1975: THE GAS IS GONE. IT IS STILL GOING ROUND THE SUN TODAY']]],
