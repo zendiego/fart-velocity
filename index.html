@@ -1180,8 +1180,8 @@ function crowdAct(c,i){const L=ANTICS[c.id].idle.filter(e=>fits(e,'solo')),T=G.t
 /* a figure at its antics: o as for fig, yaw the way it faces */
 function perform(c,o,a,k,yaw){if(!a||k<=0){fig(c,o);return;}const f=v=>(v||0)*k;at(f(a.dx),MID+f(a.hop),0,()=>at(0,-MID,0,()=>fig(c,Object.assign({},o,{act:a,k:k,b:Math.max(0,(o.b||0)+f(a.jig))}))),f(a.yaw)+(a.spin||0),f(a.lean),f(a.roll));}
 /* a speech bubble on the display, its tail at (x, y) pointing right or left; it stays between x0 and x1 */
-function bubble(s,x,y,sz,x0,x1,k){if(FLAT&&G.t-CLT<.05&&y<hudArea()[1]+12)x0=Math.max(x0,hudArea()[0]);const W=s.split(' '),L=[''],mx=Math.min(sz*11,x1-x0-sz*2);for(const w of W){const q=L[L.length-1];if(q&&txw(q+' '+w,sz,700)>mx)L.push(w);else L[L.length-1]=q?q+' '+w:w;}
-  const w=Math.max(...L.map(l=>txw(l,sz,700)))+sz*1.5,h=L.length*sz*1.12+sz*.9,left=x-w-sz*.8>=x0,X=left?x-w-sz*.8:clamp(x-w/2,x0,x1-w),Y=left?y-h*.75:y-h-sz,g=ctx;
+function bubble(s,x,y,sz,x0,x1,k){const low=FLAT&&G.t-CLT<.25&&x>hudArea()[0]&&y<hudArea()[1]+20?hudArea()[1]:-1e9;/* on a phone on its side: below the instruments */const W=s.split(' '),L=[''],mx=Math.min(sz*11,x1-x0-sz*2);for(const w of W){const q=L[L.length-1];if(q&&txw(q+' '+w,sz,700)>mx)L.push(w);else L[L.length-1]=q?q+' '+w:w;}
+  const w=Math.max(...L.map(l=>txw(l,sz,700)))+sz*1.5,h=L.length*sz*1.12+sz*.9,left=x-w-sz*.8>=x0,X=left?x-w-sz*.8:clamp(x-w/2,x0,x1-w),Y=left?Math.max(low,y-h*.75):y-h-sz,g=ctx;
   g.save();g.globalAlpha=k;g.fillStyle='#efece2';g.strokeStyle='#060708';g.lineWidth=sz*.18;g.lineJoin='round';g.beginPath();if(g.roundRect)g.roundRect(X,Y,w,h,sz*.9);else g.rect(X,Y,w,h);g.stroke();
   const p=left?[[X+w-sz*.3,Y+h*.45],[x,y],[X+w-sz*1.1,Y+h-sz*.1]]:[[clamp(x-sz*.6,X+sz,X+w-sz*2),Y+h-sz*.1],[x,y],[clamp(x+sz*.7,X+sz*2,X+w-sz),Y+h-sz*.1]];g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke();g.fill();
   g.beginPath();if(g.roundRect)g.roundRect(X,Y,w,h,sz*.9);else g.rect(X,Y,w,h);g.fill();L.forEach((l,i)=>tx(l,X+w/2,Y+sz*1.3+i*sz*1.12,sz,'#17181b',{al:'center',w:700}));g.restore();}
@@ -6135,7 +6135,7 @@ function fun(s,x,y,sz,col,max){s=String(s);if(s.length<3)return tx(s,x,y,sz*.95,
 let CLT=-9;/* when the instruments were last drawn: no headline over them */
 function head(s,y,sz,col,L){let m=VW*.94,X=VW/2;const A=hudArea();if(!PORT&&G.t-CLT<.05&&G.t>=CLT&&y-sz<A[1]){if(FLAT&&LD.on){X=(VW+A[0])/2;m=VW-A[0]-6;}else m=VW-A[0]*2;}fun(s,X,y,sz,col,m);if(!L)return;const Z=PORT?6:5.6,q=L.map(l=>txw(l[0],Z)),k=Math.min(1,(m-12)/Math.max(...q)),w=Math.ceil(Math.max(...q)*k+12),t=y+sz*.5+1;glass(X-w/2,t,w,L.length*8+4.5,4);L.forEach((l,i)=>tx(l[0],X,t+7.9+i*8,Z*k,l[1],{al:'center'}));}
 function tootWord(){const q=FL.toot;if(!q||FL.ph!=='up')return;const p=onScreen(q.s2*(PORT?1.35:2.1),FL.F*KY-.9,0);if(!p)return;const k=q.t/.75,z=(PORT?11:12)*(.6+.55*Math.min(1,k*5)),g=ctx,w=txw(q.s,z,700)/2+3;
-  g.save();g.globalAlpha=1-smooth(.65,1,k);g.translate(clamp(p[0]+q.s2*k*9,w,VW-w),p[1]+k*7);g.rotate(q.a);tx(q.s,0,0,z,'#d9f06a',{al:'center',w:700,ol:z*.22,dy:z*.07});g.restore();}
+  g.save();g.globalAlpha=1-smooth(.65,1,k);g.translate(clamp(p[0]+q.s2*k*9,w,VW-w),p[1]+k*7+(FLAT?22:0));g.rotate(q.a);tx(q.s,0,0,z,'#d9f06a',{al:'center',w:700,ol:z*.22,dy:z*.07});g.restore();}
 /* where the label of a landmark points, metres */
 const SPOT={93:[-7,-38],443:[5.5,-52],828:[15.5,-80],8849:[-34,-172]};
 /* on the ground: names at the landmarks themselves */
