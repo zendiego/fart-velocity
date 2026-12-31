@@ -992,13 +992,13 @@ const antic=(e,t,up)=>{const a={arm:{},held:{},foot:{},knee:{},ps:up?1.3:1.1};e[
 const fits=(e,w)=>!(e[3]&&e[3].includes(w));
 /* the turn of the one in front: what is on, how long already, and k from 0 to 1 while it comes and goes */
 const ACT={key:'',e:null,t:0,k:0,gap:.4,bag:[],last:null,line:''};
-function actTick(dt){if(onMoonNow()){if(walking())moonAct(dt);return;}const c=cur(),st=G.state,up=st==='play'&&FL.ph==='up'||(st==='play'||st==='result')&&FL.ph==='escape',mode=up?'up':st==='kitchen'?'kitchen':st==='pick'?'pick':st==='play'&&FL.ph==='count'?'count':'',key=c.id+mode,A=ACT;
+function actTick(dt){if(onMoonNow()){if(walking())moonAct(dt);return;}const c=cur(),st=G.state,up=st==='play'&&(FL.ph==='up'||nearing()&&ACT.e)||(st==='play'||st==='result')&&FL.ph==='escape',mode=up?'up':st==='kitchen'?'kitchen':st==='pick'?'pick':st==='play'&&FL.ph==='count'?'count':'',key=c.id+mode,A=ACT;
   if(key!==A.key){A.key=key;A.e=null;A.k=0;A.bag=[];A.line='';A.gap=mode==='pick'?.35:mode==='kitchen'?1.8:mode==='up'?.9:0;}
   if(!mode)return;const busy=mode==='kitchen'&&(HOLD||EAT.want>.02||EAT.chew>.02||EAT.mood||EAT.jig>.25||flying>0)||mode==='count'&&FL.t>2;
   if(!A.e){if(busy){A.gap=2;return;}if((A.gap-=dt)>0)return;
     if(!A.bag.length){A.bag=ANTICS[c.id][up?'fly':'idle'].filter(e=>mode!=='kitchen'||fits(e,'legs')).sort(()=>rnd()-.5);if(A.bag.length>1&&A.bag[A.bag.length-1]===A.last)A.bag.unshift(A.bag.pop());}
     A.e=A.last=A.bag.pop();A.t=0;A.k=0;A.line=mode==='count'?LASTWORD[c.id]:A.e[1];if(mode==='kitchen'&&EAT.bubT<=0&&EAT.sayT<=0)say(A.line,'',Math.min(2.4,A.e[0]-.6));}
-  A.t+=dt;const out=busy||A.t>A.e[0]-.22;A.k=clamp(A.k+(out?-dt*(busy?9:5):dt*5),0,1);
+  A.t+=dt;const out=busy||nearing()||A.t>A.e[0]-.22;A.k=clamp(A.k+(out?-dt*(busy?9:5):dt*5),0,1);
   if(out&&A.k<=0){A.e=null;A.line='';A.gap=mode==='pick'?.9:mode==='kitchen'?2.4:.2;}}
 const acting=()=>ACT.e?antic(ACT.e,Math.min(ACT.t,ACT.e[0]),ACT.key.endsWith('up')):null;
 /* the rest take their turns by the clock, everybody at a time of their own */
@@ -1049,7 +1049,7 @@ function update(dt){G.t+=dt;if(G.shake>0)G.shake-=dt;if(G.flash>0)G.flash-=dt;
           for(let k=0;k<22;k++)drop(.3,my,2.5+rnd()*8,up+5-rnd()*6,.5+rnd()*.5,['#b5c948','#e0a030','#c9853a','#8bc34a'][(rnd()*4)|0],.06+rnd()*.06);
           FL.pop={s:['BLEURGH!','OH NO. OH NO.','STOMACH CRAMP!','CODE BROWN!','THERE GOES LUNCH','WHY DID I EAT THAT'][(rnd()*6)|0],t:.9};beep(160,.25,'sawtooth',.08,-90);beep(110,.2,'square',.05,-40,.12);G.shake=Math.max(G.shake,.2);}}}
     while(FL.next<MILES.length&&MILES[FL.next].h<=FL.h){FL.pop={s:'PASSED '+MILES[FL.next].n+'!',t:1.3};beep(880,.08,'square',.05);beep(1320,.12,'square',.05,0,.08);FL.next++;}
-    if(FL.p>=1){FL.t=0;FL.h=isFinite(r.apo)?r.apo:FL.h;if(r.kind==='sub'){FL.ph='down';FL.Td=1.3+FL.Fmax/350;}else{FL.ph=r.kind;FL.puffs=[];FL.chunks=[];SFX.clear();}}
+    if(FL.p>=1){FL.t=0;FL.h=isFinite(r.apo)?r.apo:FL.h;if(r.kind==='sub'){FL.ph='down';FL.Td=1.3+FL.Fmax/350;}else{FL.F0=null;if(r.kind==='moon'&&!r.land)ghost();FL.ph=r.kind;if(!nearing()){FL.puffs=[];FL.chunks=[];}SFX.clear();}}
     return;}
   if(FL.ph==='down'){const q=Math.min(1,FL.t/FL.Td);FL.F=FL.Fmax*(1-q*q);FL.h=fInv(FL.F);FL.v=vAt(FL.h);FL.rot+=dt*11;
     // bits pop off on the way down; from space you also come in on fire
@@ -1067,13 +1067,14 @@ function update(dt){G.t+=dt;if(G.shake>0)G.shake-=dt;if(G.flash>0)G.flash-=dt;
         else{p.down=true;p.rot=Math.round(p.rot/3.1416)*3.1416+1.5708;if(p.k==='head'){p.rot=-.35;p.y=.14;}}}}
     if(FL.t>FL.Tl)finish();return;}
   if(FL.ph==='orbit'){FL.ang+=dt*1.75;const p=orbitAt(FL.ang);for(let k=0;k<2;k++)FL.puffs.push({x:p[0],y:p[1],z:p[2],vx:(rnd()-.5)*.3,vy:(rnd()-.5)*.3,vz:(rnd()-.5)*.3,r:.07+rnd()*.05,gr:.1,t:1.1,t0:1.1,col:GAS[(rnd()*5)|0],g:0});if(FL.t>6)finish();return;}
-  if(FL.ph==='moon'){const A=arrive(FL.t,r.land),u=FL.t-HITT[r.land?1:0],toot=(n,x,y,z,s)=>{for(let k=0;k<n;k++)FL.puffs.push({x:x,y:y,z:z,vx:(rnd()-.2)*3*s,vy:(rnd()*1.4)*s,vz:rnd()*2.5*s,r:.12*s,gr:.7*s,t:1,t0:1,col:GAS[(rnd()*GAS.length)|0],g:0});};
-    if(!FL.hit){const w=r.land?-1:1;for(let k=0;k<2;k++)FL.puffs.push({x:A.pos[0]+A.o[0]*w*(r.land?.7:1.6),y:A.pos[1]+A.o[1]*w*(r.land?.7:1.6),z:A.pos[2]+A.o[2]*w*(r.land?.7:1.6),vx:A.o[0]*w*4+(rnd()-.5)*1.6,vy:A.o[1]*w*4+(rnd()-.5)*1.6,vz:A.o[2]*w*4+(rnd()-.5),r:.12+rnd()*.1,gr:.6,t:.6,t0:.6,col:GAS[(rnd()*5)|0],g:0});
-      if(u>=0){FL.hit=true;FL.puffs=[];G.shake=r.land?.35:.8;beep(r.land?300:90,.3,'sine',.14,r.land?-220:-50);if(r.land)SFX.clear();else{G.flash=.2;SFX.hit();beep(70,.6,'sawtooth',.12,-30);}}}
-    else{const b=u-dt;if(r.land&&b<2.8&&u>=2.8)beep(220,.6,'sine',.08,300);if(r.land&&b<3.4&&u>=3.4){noise(.5,2600,.3,.02);beep(420,.25,'sawtooth',.1,-330);G.shake=.4;toot(22,A.M[0]+.2,A.M[1]-.35*A.R,A.M[2]+A.R*1.05,1.1);}for(const T of r.land?[1.6]:[1.4,2.6,3.6])if(b<T&&u>=T){SFX.fart(false);const s=PORT?.7:1;if(r.land)toot(9,A.pos[0],A.pos[1]+.2,A.pos[2]+.5,s);else toot(6,A.pos[0]+A.o[0]*2.2*s,A.pos[1]+A.o[1]*2.2*s,A.pos[2]+A.o[2]*2.2*s,s*.7);}
-      if(r.land&&FL.t>=SHOW-.6&&FL.t-dt<SHOW-.6)FL.puffs=[];}
-    if(r.land&&FL.t>=SHOW&&!FL.hand){/* the landing by hand comes between the eye and the ground; the flight counts from here on */FL.hand={};score();FL.t=SHOW;ldMoon(q=>{FL.hand=q||{};FL.t=SHOW;});return;}
-    if(r.land){moonBuild(FL.t>SHOW-.4);if(FL.t>=SHOW)walkTick(dt);}if(FL.t>(r.land?SHOW+4:7))finish();return;}
+  if(FL.ph==='moon'&&r.land){/* the approach runs into the landing by hand; the flight counts from here on */
+    if(FL.t<SHOW)nearTick(dt);else if(!FL.hand){FL.hand={};score();FL.t=SHOW-.001;ldMoon(q=>{FL.hand=q||{};FL.t=SHOW;});return;}
+    moonBuild(FL.t>SHOW-.4);if(FL.t>=SHOW)walkTick(dt);if(FL.t>SHOW+4)finish();return;}
+  if(FL.ph==='moon'){const A=arrive(FL.t),u=FL.t-HITT,toot=(n,x,y,z,s)=>{for(let k=0;k<n;k++)FL.puffs.push({x:x,y:y,z:z,vx:(rnd()-.2)*3*s,vy:(rnd()*1.4)*s,vz:rnd()*2.5*s,r:.12*s,gr:.7*s,t:1,t0:1,col:GAS[(rnd()*GAS.length)|0],g:0});};
+    if(!FL.hit){for(let k=0;k<2;k++)FL.puffs.push({x:A.pos[0]+A.o[0]*1.6,y:A.pos[1]+A.o[1]*1.6,z:A.pos[2]+A.o[2]*1.6,vx:A.o[0]*4+(rnd()-.5)*1.6,vy:A.o[1]*4+(rnd()-.5)*1.6,vz:A.o[2]*4+(rnd()-.5),r:.12+rnd()*.1,gr:.6,t:.6,t0:.6,col:GAS[(rnd()*5)|0],g:0});
+      if(u>=0){FL.hit=true;FL.puffs=[];G.shake=.8;beep(90,.3,'sine',.14,-50);G.flash=.2;SFX.hit();beep(70,.6,'sawtooth',.12,-30);}}
+    else{const b=u-dt;for(const T of [1.4,2.6,3.6])if(b<T&&u>=T){SFX.fart(false);const s=PORT?.7:1;toot(6,A.pos[0]+A.o[0]*2.2*s,A.pos[1]+A.o[1]*2.2*s,A.pos[2]+A.o[2]*2.2*s,s*.7);}}
+    if(FL.t>7)finish();return;}
   if(FL.ph==='escape'){FL.F+=dt*(G.state==='play'?60:25);FL.h=Math.min(1e15,fInv(FL.F));if(FL.t>4)finish();return;}
 }
 
@@ -1314,7 +1315,7 @@ function earthAt(x,y,z,r,ry,rx,air,o){const p=onScreen(x,y,z);if(!p)return;const
    cross: brows, up: brows raised, green: how ill he feels */
 const EYE=[.34,.17,.88];
 function aim(x,y,z,o,fn,s){at(x,y,z,fn,Math.atan2(o[0],o[2]),Math.acos(clamp(o[1],-1,1)),0,s);}
-function moonFace(o){o=o||{};const c=o.green>.01?blend('#fbf3dc','#a4c83c',o.green):'#fbf3dc',c2=dk(c,.9),c3=dk(c,.76),op=o.open||[.8,.8],L=o.look||[0,0],sm=o.smile||0,mo=o.mouth||0,Z=(x,y)=>Math.sqrt(Math.max(.02,1-x*x-y*y));
+function moonFace(o){o=o||{};const c=o.grey>.01?blend('#fbf3dc','#dcdce2',o.grey):o.green>.01?blend('#fbf3dc','#a4c83c',o.green):'#fbf3dc',c2=dk(c,.9),c3=dk(c,.76),op=o.open||[.8,.8],L=o.look||[0,0],sm=o.smile||0,mo=o.mouth||0,Z=(x,y)=>Math.sqrt(Math.max(.02,1-x*x-y*y));
   ball(0,0,0,1,c2,{k:'globe'});
   /* he looks out of a hole in a thick crust */
   ball(0,-.02,.17,.86,c,{k:'globe',z:.98});for(let i=0;i<28;i++){const a=i/28*6.283,r=.105+.05*((i*7)%5)/4;ball(Math.cos(a)*(.85+.03*(i%3)),Math.sin(a)*(.85+.03*(i%2)),.44,r,i%3?c2:c,{z:1.1});}
@@ -1374,7 +1375,7 @@ function faraway(ey){const y1=101,y2=112;if(ey>76&&ey<140)at(PORT?-6.5:-21,y1,-5
 function shooting(cx,cy,w,h,z){for(let k=0;k<2;k++){const T=G.t/(2.3+k*1.4)+k*.4,n=Math.floor(T),f=(T-n)*4;if(f>1)continue;const r=rng(n*7+k+3),x=cx+(r()-.5)*w,y=cy+(r()-.2)*h,d=r()<.5?-1:1,l=2.6*Math.sin(f*3.14)+.05,X=x+d*f*9,Y=y-f*4;cap([X,Y,z],[X-d*l,Y+l*.45,z],.07,.01,'#eafcff',1,1);}}
 /* the lines of the heights: far enough behind the rocket to be read before it gets there */
 const LINEZ=-24,MARKS=[];
-function lines(ey){MARKS.length=0;if(FL.ph!=='up'&&FL.ph!=='down')return;MILES.forEach((m,i)=>{const Y=topOf(m.h),p=onScreen(0,Y,LINEZ);if(!p||p[1]<(PORT?20:14)||p[1]>VH*.97)return;const by=i<FL.next,now=by&&i===FL.next-1&&FL.pop?Math.min(1,FL.pop.t*2):0,q={m:m,y:p[1],by:by,now:now};MARKS.push(q);
+function lines(ey){MARKS.length=0;if(FL.ph!=='up'&&FL.ph!=='down'&&!nearing())return;MILES.forEach((m,i)=>{const Y=topOf(m.h),p=onScreen(0,Y,LINEZ);if(!p||p[1]<(PORT?20:14)||p[1]>VH*.97)return;const by=i<FL.next,now=by&&i===FL.next-1&&FL.pop?Math.min(1,FL.pop.t*2):0,q={m:m,y:p[1],by:by,now:now};MARKS.push(q);
     const c=by?'#c9e86a':'#ffffff',t=.13+.12*now,w=PORT?10:26;for(let x=-w;x<w;x+=1.5){box(x,Y-t/2,LINEZ,.95,t,.05,c,1,1);box(x,Y-t/2-.07,LINEZ-.1,1.09,t+.14,.05,'#141a3c',1,1);}});}
 const LATER=[],JUMPER={name:'',skin:'#eef2fa',shirt:'#eef2fa',sleeve:2,pants:'#eef2fa',shoes:'#ffd23f',bw:9,hair:'none',hairCol:'#c9d2e2',glasses:'shades',chain:2};
 const CLOUDS=[0,1,2,3].map(k=>bake(()=>{const r=rng(20+k),n=5+k%3;for(let i=0;i<n;i++){const u=(i+.5)/n*2-1;ball(u*1.5,(1-u*u)*.32+r()*.1,(r()-.5)*.5,.42+(1-u*u)*.42,'#ffffff',{y:.78,k:'orb'});}ball(0,-.14,0,1.45,'#e4eefb',{y:.24,z:.5});}));
@@ -1409,13 +1410,14 @@ function drawScene(){const F=FL.F,h=FL.h,ch=cur(),r=FL.res,play=G.state==='play'
   if(G.state==='kitchen'){const K=kitCam(b,hy,tn,asp);dist=K[0];ax=K[1];ay=K[2];eye=K[3];}
   else if(G.state==='pick'){const q=heroBox('hero');dist=Math.max(hy*1.1/(tn*Math.max(.05,q[2])),Math.max(1.35,b*1.05)/(tn*asp*Math.max(.05,q[3])));ax=q[0];ay=q[1]+q[2]*.93;eye=1.7;}
   else{dist=PORT?13:11.5;ax=.5;ay=fly?.72:.8;eye=fly?1.9:1.6;if(FL.ph==='up'&&FL.burn){ay=.62;dist+=1.4;}{const w=atPad();dist+=w*(PORT?5:4);if(FL.ph==='up'){ay+=(.8-ay)*w;ty=y-Math.min(y,4.2)*w;}}if(FL.ph==='land'){dist=PORT?13:G.state==='result'?11.5:9.5;ay=.8;}}
+  const nr=nearing()&&FL.F0!=null,nk=nr?smooth(1.7,4.9,FL.t):0;if(nr){const N=NEAR(),k=nk;dist*=Math.pow(N.d/dist,k);ax+=(N.x-ax)*k;ay+=(N.y-ay)*k;eye+=(.13*N.d-eye)*k;ty-=1.3*k;}
   dist=glide('dist',dist,DT);ax=glide('ax',ax,DT);ay=glide('ay',ay,DT);eye=glide('eye',eye,DT);ax*=DOCK.x;ay*=DOCK.y;
-  const sw=play?Math.sin(G.t*.35)*.05:0,ex=Math.sin(sw)*dist+(G.shake>0?(rnd()-.5)*.3:0),ez=Math.cos(sw)*dist,ey=ty+eye+(G.shake>0?(rnd()-.5)*.3:0),f=1/Math.tan(fov/2);
+  const sw=play?Math.sin(G.t*.35)*.05*(1-nk):0,ex=Math.sin(sw)*dist+(G.shake>0?(rnd()-.5)*.3:0),ez=Math.cos(sw)*dist,ey=ty+eye+(G.shake>0?(rnd()-.5)*.3:0),f=1/Math.tan(fov/2);
   /* the feet stand at (ax, ay): the eye is a little higher, so what is straight ahead of it lies a little higher too */
   const hz=ay-eye*f/dist/2,[top,hor]=skyAt(h),sp=smooth(4.2,5.1,Math.log10(h+1));
   camera(ex,ey,ez,sw,0,fov,ax,hz);sky(top,hor,CAM.hy,sp,y,[PORT?.55:.62,.66,1-sp]);
   /* the planet, once one can see that it is one */
-  if(h>25000){const t=clamp((Math.log10(h)-4.4)/4.2,0,1),rr=1500-(1500-24)*Math.pow(t,.6),up=smooth(4.4,4.75,Math.log10(h)),py=VH+8-up*(VH*.14)-(VH*.36)*t+rr,px=VW*(.5+.24*t);
+  if(h>25000){const t=clamp((Math.log10(h)-4.4)/4.2,0,1),rr=1500-(1500-24)*Math.pow(t,.6),up=smooth(4.4,4.75,Math.log10(h)),px=VW*(.5+.24*t);let py=VH+8-up*(VH*.14)-(VH*.36)*t+rr;if(nr)py+=VH*.9*smooth(.6,3.6,FL.t);
     /* first the way north from the launch site, later the whole of it */
     earthDisc(px*DOCK.x,py*DOCK.y,rr,.999,-.16+t*.75,-.5+.85*smooth(.1,.75,t),.012+.03*t);gl.clear(gl.DEPTH_BUFFER_BIT);}
   const haze=1/(430-320*smooth(8,54,y));fog(hor,haze);
@@ -1426,19 +1428,21 @@ function drawScene(){const F=FL.F,h=FL.h,ch=cur(),r=FL.res,play=G.state==='play'
   if(h>1e5&&play){traffic(ey);flush();fog(hor,0);faraway(ey);shooting(0,ey+5,PORT?16:44,14,-40);flush();fog(hor,haze);}
   if(play)lines(ey);
   for(const l of LATER)showB(l[0],l[1],l[2],l[3]);LATER.length=0;
-  {const my=topOf(384400000);if(Math.abs(my-ey)<55&&play&&r.kind!=='sub'){flush();fog(hor,0);
+  {const my=topOf(384400000);if((nr||Math.abs(my-ey)<55)&&play&&r.kind!=='sub'){flush();fog(hor,0);
     /* he sees somebody coming, and then he sees where they are heading */
-    const q=smooth(7.4,8.55,Math.log10(h+1)),gone=FL.ph==='escape'?smooth(.3,1.4,FL.t):0,near=smooth(8.3,8.58,Math.log10(h+1))*(1-gone),mx=PORT?5:13,bl=(G.t%3.7)<.13?0:1;
-    at(mx,my+4,-34,()=>moonFace({open:[bl*(.5+.55*q-.2*gone),bl*(.5+.55*q-.2*gone)],look:[PORT?-.35:-.9,clamp((ey-my-5)*.05,-.9,.5)],smile:.75-1.1*near,mouth:near*.75,up:q*(1-gone)}),PORT?-.12:-.3,PORT?.06:.1,.03*Math.sin(G.t*.8),PORT?8.6:10);flush();fog(hor,haze);}}
+    const q=smooth(7.4,8.55,Math.log10(h+1)),gone=FL.ph==='escape'?smooth(.3,1.4,FL.t):0,near=smooth(8.3,8.58,Math.log10(h+1))*(1-gone)*(nr?1-smooth(0,.9,FL.t):1),mx=PORT?5:13,bl=(G.t%3.7)<.13?0:1;
+    const face={open:[bl*(.5+.55*q-.2*gone),bl*(.5+.55*q-.2*gone)],look:[PORT?-.35:-.9,clamp((ey-my-5)*.05,-.9,.5)],smile:.75-1.1*near,mouth:near*.75,up:q*(1-gone)};
+    if(nr)nearMoon(y,face,mx,PORT?8.6:10);else at(mx,my+4,-34,()=>moonFace(face),PORT?-.12:-.3,PORT?.06:.1,.03*Math.sin(G.t*.8),PORT?8.6:10);flush();fog(hor,haze);}}
   /* the one it is all about */
-  if(play&&(FL.ph==='count'||FL.ph==='up'||FL.ph==='down'))billows();bits();const wob=FL.burn&&fly?.06*Math.sin(G.t*50)+(r?r.upset:0)*.5*Math.sin(G.t*9):0,cs=FL.ph==='count'&&FL.t>2?.03*Math.sin(G.t*34):0;
+  if(play&&(FL.ph==='count'||FL.ph==='up'||FL.ph==='down'))billows();bits();if(nr&&FL.t>.7){const c=nearCraft(FL.t),on=FL.t>=DOCKED;at(c[0],y+c[1]+.067*nk*Math.sin(G.t*2),0,()=>craft3({me:on?ch:null,j:nearJet(FL.t),yaw:.6+(.9*FL.side-.6)*smooth(DOCKED,3.2,FL.t)}),0,0,(on?.1*Math.sin((FL.t-DOCKED)*2.2)*(1-smooth(4,5.2,FL.t)):-.25*FL.side*(1-smooth(.9,1.8,FL.t))));}
+  const wob=FL.burn&&fly?.06*Math.sin(G.t*50)+(r?r.upset:0)*.5*Math.sin(G.t*9):0,cs=FL.ph==='count'&&FL.t>2?.03*Math.sin(G.t*34):0;
   if(y<14)shade(wob,0,(.55+b*.5)*(1+y*.12),.3*(1-y/14),.19);
   if((FL.ph==='down'||FL.ph==='land')&&play){const br=FL.ph==='land'?1.5708:FL.rot,ly=FL.ph==='land'?-.62:0,skip={};for(const p of FL.pieces)if(p.off){skip[p.k]=1;if(p.y>-9&&p.y<16)at(p.x,y+p.y+(FL.ph==='land'?.17:0),.4,()=>{const v=PIV[p.k];at(-v[0],-v[1],0,()=>fig(ch,{only:p.k,t:G.t,dead:FL.ph==='land',pose:'stand'}));},.3,0,p.rot);}
     if(FL.ph==='land'&&!FL.nOff)at(0,.18,0,()=>fig(ch,{pose:'sit',t:G.t,dead:1}),.5);
     else at(0,y+MID+ly,0,()=>at(0,-MID,0,()=>fig(ch,{skip:skip,pose:FL.ph==='land'?'stand':'fall',t:G.t,dead:FL.ph==='land'}),.35),0,0,br);
     if(FL.ph==='land')for(let k=0;k<4;k++){const a=G.t*5+k*1.571,hx=FL.nOff?0:.1;ball(hx+Math.cos(a)*.62,(FL.nOff?1.0:1.45)+Math.sin(a*2)*.05,Math.sin(a)*.4,.075,'#ffd23f',{e:.6});}}
   else{const pose=fly?'fly':'stand',yaw=G.state==='pick'?.15+Math.sin(G.t*.7)*(1-.8*ACT.k):.6-.25*ACT.k,Q=acting();
-    if(G.state==='kitchen')eater(ch,b);else
+    if(G.state==='kitchen')eater(ch,b);else if(!(nr&&FL.t>=DOCKED))
     at(wob+cs,y+(fly?0:.17),0,()=>{at(0,MID,0,()=>at(0,-MID,0,()=>perform(ch,{pose:pose,b:b,t:G.t,sick:fly&&r?r.upset*1.2:0},Q,ACT.k),yaw),0,0,fly?-wob*.25:0);});
     if(fly&&FL.burn)at(wob,y+.62,0,()=>jet3(0,.55+b*.2,1+b*.5));}
   flush();
@@ -1468,33 +1472,53 @@ function drawOrbit(){const ch=cur(),d=ORBD();camera(0,ORBY,d,0,0,.76,.5*DOCK.x,.
   if(!PORT){at(-9,4.6,-14,saturn,.3,.35,.35,1.1);at(-11,-3.5,-12,mars,.2,.1,.2,.7);}else{at(-3,9,-14,saturn,.3,.35,.35,.8);at(3.4,-7.6,-12,mars,.2,.1,.2,.6);}shooting(0,3,PORT?10:30,PORT?16:10,-22);
   const p=orbitAt(FL.ang),A=orbXY(orbitAt(FL.ang-.05)),B=orbXY(orbitAt(FL.ang+.05)),rz=Math.atan2(B[1]-A[1],B[0]-A[0])-1.5708;at(p[0],p[1]+.4,p[2],()=>at(0,-.9,0,()=>{at(0,.62,0,()=>jet3(0,.35,.8));fig(ch,{pose:'fly',t:G.t});},.5),0,0,rz,PORT?.85:.95);flush();}
 /* the Moon: the landing, or the other thing */
-/* as in the film of 1902: he comes closer and closer, and then he gets it in the eye. T: when that is, SHOW: when the picture changes to the ground */
-const HITT=[2.4,3],SHOW=6.9,MOONX=()=>PORT?[0,-.9,0]:[0,-.75,0];
-function arrive(t,land){const p=Math.min(1,t/HITT[land?1:0]),R=(PORT?3.1:4.1)*(.3+.7*Math.pow(p,1.5)),M=MOONX(),E=[M[0]+EYE[0]*R,M[1]+EYE[1]*R,M[2]+(EYE[2]+.12)*R],S=PORT?[2.2,7.2,7]:[8.2,5.4,5],k=land?1-Math.pow(1-p,1.8):p*p*(.6+.4*p),o=land?[.34,.8,.5]:[.62,.66,.42];
-  return{p:p,R:R,M:M,o:o,pos:[0,1,2].map(i=>S[i]+(E[i]-S[i])*k)};}
+/* the hit in the eye, as in the film of 1902: only for a rocket that crashes into the Moon. HITT: when that is */
+const HITT=2.4,MOONX=()=>PORT?[0,-.9,0]:[0,-.75,0];
+function arrive(t){const p=Math.min(1,t/HITT),R=(PORT?3.1:4.1)*(.3+.7*Math.pow(p,1.5)),M=MOONX(),E=[M[0]+EYE[0]*R,M[1]+EYE[1]*R,M[2]+(EYE[2]+.12)*R],S=PORT?[2.2,7.2,7]:[8.2,5.4,5],k=p*p*(.6+.4*p);
+  return{p:p,R:R,M:M,o:[.62,.66,.42],pos:[0,1,2].map(i=>S[i]+(E[i]-S[i])*k)};}
 /* cream flies when somebody lands in it */
-function splash(u,big){if(u<0||u>1.7)return;const r=rng(5);for(let i=0;i<(big?26:14);i++){const a=r()*6.283,v=(big?1.5:.8)*(.4+r()),q=.05+r()*.06;ball(EYE[0]+Math.cos(a)*v*u,EYE[1]+Math.sin(a)*v*u+.5*u-1.3*u*u,EYE[2]+.25+(.3+r())*u,q*(1-u/1.9),i%3?'#fffaf0':'#f0e4c4');}}
-function moonEye(ch,t,land){const u=t-HITT[land?1:0],A=arrive(t,land),d=PORT?17:14,G2=G.t,hit=u>=0,sh=G.shake>0?(rnd()-.5)*.35:0;camera(sh,.4,d,0,0,.76,.5*DOCK.x,(PORT?.5:.54)*DOCK.y);sky(rgb('#060818'),rgb('#141c4a'),-1,1,0,0);fog([0,0,0],0);
+function splash(u){if(u<0||u>1.7)return;const r=rng(5);for(let i=0;i<26;i++){const a=r()*6.283,v=1.5*(.4+r()),q=.05+r()*.06;ball(EYE[0]+Math.cos(a)*v*u,EYE[1]+Math.sin(a)*v*u+.5*u-1.3*u*u,EYE[2]+.25+(.3+r())*u,q*(1-u/1.9),i%3?'#fffaf0':'#f0e4c4');}}
+function moonEye(ch,t){const u=t-HITT,A=arrive(t),d=PORT?17:14,G2=G.t,hit=u>=0,sh=G.shake>0?(rnd()-.5)*.35:0;camera(sh,.4,d,0,0,.76,.5*DOCK.x,(PORT?.5:.54)*DOCK.y);sky(rgb('#060818'),rgb('#141c4a'),-1,1,0,0);fog([0,0,0],0);
   earthAt(PORT?-2.6:-10.5,PORT?-7.2:-4.4,-12,PORT?1.5:2,-.9+G2*.05,.3,.05);shooting(0,5,PORT?12:34,8,-24);
-  const wob=hit?Math.sin(u*21)*.09*Math.exp(-u*2.2):0,back=hit?-.16*Math.exp(-u*3):0,ow=hit?Math.max(0,1-u/(land?1.3:2.4)):0,sick=hit?.38*smooth(land?1.7:1.5,land?2.3:2.2,u)*(land?1-smooth(2.9,3.6,u):1):0,ok=land?smooth(1.5,2.2,u):0,b=(G2%2.9)<.12?0:1;
-  const face=hit?{gone:1,open:[land?(u<1.2?.12:.9*b):u<1.1?.05:.62*b,0],squint:land?0:.12,look:[.95,.25],smile:land?-.7+1.6*ok:-1,mouth:land?Math.max(ow,smooth(2.7,3.3,u)*(u<3.4?1:.5)):Math.max(ow,.3+.22*Math.sin(G2*7)),cross:land?.7*(1-ok):1,up:land?ok:0,green:sick}
+  const wob=hit?Math.sin(u*21)*.09*Math.exp(-u*2.2):0,back=hit?-.16*Math.exp(-u*3):0,ow=hit?Math.max(0,1-u/2.4):0,sick=hit?.38*smooth(1.5,2.2,u):0;
+  const face=hit?{gone:1,open:[u<1.1?.05:.62*((G2%2.9)<.12?0:1),0],squint:.12,look:[.95,.25],smile:-1,mouth:Math.max(ow,.3+.22*Math.sin(G2*7)),cross:1,green:sick}
     :{open:[.75+.4*A.p,.75+.4*A.p],look:[.9-.45*A.p,.8-.5*A.p],smile:.8-1.7*smooth(.35,.75,A.p),mouth:smooth(.6,.9,A.p),up:A.p,cross:0};
   at(A.M[0],A.M[1],A.M[2]+back*A.R,()=>{moonFace(face);
-    if(hit){splash(u,!land);/* what stays round the hole */for(let i=0;i<13;i++){const a=i/13*6.283+.2;ball(EYE[0]+Math.cos(a)*.19,EYE[1]+Math.sin(a)*.19,EYE[2]+.08,.05+.018*(i%3),i%2?'#fffaf0':'#efe3c2');}
-      const s=(land?1.6:1.85)*(PORT?.85:1)/A.R,big=land?1+.12*Math.exp(-u*3)*Math.sin(u*16):1;
-      if(land)aim(EYE[0],EYE[1],EYE[2]+.1,[.2,.92,.34],()=>at(0,-.86+9*Math.pow(Math.max(0,u-3.4)*2,1.6),0,()=>fig(ch,{pose:u<.7||u>3.4?'fall':'cheer',t:G2,skip:u>3.4?null:{legL:1,legR:1}}),.25),s*big);
-      else aim(EYE[0],EYE[1],EYE[2]+.1,[-A.o[0],-A.o[1],-A.o[2]],()=>at(0,-1.12,0,()=>fig(ch,{pose:'kick',t:G2,skip:{head:1}}),.4),s);
+    if(hit){splash(u);/* what stays round the hole */for(let i=0;i<13;i++){const a=i/13*6.283+.2;ball(EYE[0]+Math.cos(a)*.19,EYE[1]+Math.sin(a)*.19,EYE[2]+.08,.05+.018*(i%3),i%2?'#fffaf0':'#efe3c2');}
+      aim(EYE[0],EYE[1],EYE[2]+.1,[-A.o[0],-A.o[1],-A.o[2]],()=>at(0,-1.12,0,()=>fig(ch,{pose:'kick',t:G2,skip:{head:1}}),.4),1.85*(PORT?.85:1)/A.R);
       /* tears */
-      if(land?u<2.4:1)for(let i=0;i<4;i++){const f=(G2*.55+i*.25)%1;for(const x of land?[EYE[0]+.06]:[EYE[0]+.06,-EYE[0]-.05]){const y=EYE[1]-.2-f*.55;ball(x+f*.07,y,Math.sqrt(Math.max(.05,1-x*x-y*y))+.1-.06*f,.035,'#7cc8ff',{y:1.5,k:'orb',e:.25});}}}},0,0,wob,A.R);
-  if(!hit){aim(...A.pos,land?A.o:A.o.map(v=>-v),()=>at(0,land?-.6:-1.3,0,()=>{fig(ch,{pose:land?'fly':'fall',t:G2});if(land)at(0,.62,0,()=>jet3(0,.9,1));},land?-.4:.3),PORT?1.35:1.6);}
+      for(let i=0;i<4;i++){const f=(G2*.55+i*.25)%1;for(const x of [EYE[0]+.06,-EYE[0]-.05]){const y=EYE[1]-.2-f*.55;ball(x+f*.07,y,Math.sqrt(Math.max(.05,1-x*x-y*y))+.1-.06*f,.035,'#7cc8ff',{y:1.5,k:'orb',e:.25});}}}},0,0,wob,A.R);
+  if(!hit)aim(...A.pos,A.o.map(v=>-v),()=>at(0,-1.3,0,()=>fig(ch,{pose:'fall',t:G2}),.3),PORT?1.35:1.6);
   /* the jury has come by saucer */
   const over=clamp((2-DOCK.x-DOCK.y)*3.6,0,1);/* and moves to where the panel leaves room */
-  if(!land&&u>.9)at(PORT?1.2-3*over:-6.6+1.5*over,(PORT?-6.3+(4.7+6.4*DOCK.y)*over:2.5+1.3*over)+(1-Math.min(1,(u-.9)*1.6))*(PORT?-6:9),PORT?1:-1,()=>{ufo();for(const [x,m] of [[-.75,'2'],[.75,'10']])at(x,.2,.3,()=>little(u>1.8?m:null),.1,0,0,.8);},.0,.1,.05*Math.sin(G2*1.4),PORT?.72:.95);
+  if(u>.9)at(PORT?1.2-3*over:-6.6+1.5*over,(PORT?-6.3+(4.7+6.4*DOCK.y)*over:2.5+1.3*over)+(1-Math.min(1,(u-.9)*1.6))*(PORT?-6:9),PORT?1:-1,()=>{ufo();for(const [x,m] of [[-.75,'2'],[.75,'10']])at(x,.2,.3,()=>little(u>1.8?m:null),.1,0,0,.8);},.0,.1,.05*Math.sin(G2*1.4),PORT?.72:.95);
   bits();flush();}
-/* first the hit in the eye; after a landing the picture changes to the ground, and he may go where he likes */
-function drawMoonHit(){const land=FL.res.land;if(!land||FL.t<SHOW)return moonEye(cur(),FL.t,land);drawWalk();}
+/* ---------- the approach ----------
+   A flight that will land runs straight on from the climb (drawScene stays in charge): what he passed sinks away, a lander comes up from below and he
+   stands in it, the Moon turns its face away, moves under him and grows. NEAR is where he then stands on the screen, where the landing by hand has him too;
+   ghost() keeps the last picture and fades it out over the next one. SHOW: when the landing begins, and afterwards the moonwalk */
+const SHOW=5.6,DOCKED=1.9,nearing=()=>FL.ph==='moon'&&!!FL.res&&FL.res.land&&FL.t<SHOW;
+const NEAR=()=>PORT?{x:.5-.123*FL.side,y:.4407,d:57.5}:{x:.5-.097*FL.side,y:.591,d:53.7};
+/* how hard he brakes: three long ones */
+const nearJet=t=>t<DOCKED?smooth(.7,.9,t)*(1-smooth(1.6,1.85,t)):Math.max(...[[2.35,3.05],[3.4,4.2],[4.5,5.1]].map(([a,b])=>smooth(a,a+.12,t)*(1-smooth(b-.12,b,t))));
+/* where the lander is, seen from the feet of the one in front */
+const nearCraft=t=>{const u=1-smooth(.7,DOCKED,t);return[-3*u*FL.side,-1.3-10*u];};
+function nearTick(dt){const t=FL.t;if(FL.F0==null){FL.F0=FL.F;FL.side=rnd()<.5?-1:1;FL.spit=0;}FL.F=FL.F0+34/KY*Math.pow(smooth(0,3.4,t),1.4);
+  const j=nearJet(t),c=nearCraft(t);if(j>.3){if((FL.spit-=dt)<=0){FL.spit=.13;beep(74+rnd()*46,.19,'sawtooth',.075,-34);noise(.24,480,.09,.03);}
+    const s=1+.7*smooth(2,4.8,t);for(let i=0;i<2;i++)puff(c[0]+(rnd()-.5)*.4,c[1]+.1,(rnd()-.5)*2.4,-5-rnd()*3,(.16+rnd()*.12)*s,.9*s,.9,any(GAS),{ride:1});}
+  if(t>=DOCKED&&t-dt<DOCKED){SFX.good();beep(190,.14,'square',.08,-70);G.shake=.16;}}
+/* the Moon on the way: from where he stood during the climb to right under the lander. The far side has craters instead of a face */
+const BACK=(()=>{const r=rng(77),L=[];while(L.length<46){let v=[r()*2-1,r()*2-1,r()*2-1.25];const l=Math.hypot(...v)||1;v=v.map(q=>q/l);if(v[2]<.12)L.push([v,.035+.13*r()*r()]);}return L;})();
+function nearMoon(y,face,x0,s0){const t=FL.t,m=smooth(.35,5.3,t),R=PORT?80:170,s=s0*Math.pow(R/s0,m),g=(s-s0)/(R-s0),y0=topOf(384400000)+4-FL.F0*KY,mix=(a,b,k)=>a+(b-a)*k;
+  at(mix(x0,0,smooth(.3,3.4,t)),y+mix(y0,-R-(PORT?31:36),g)-5*Math.sin(3.1416*smooth(0,3,t))*(1-g),mix(-34,-30,m),()=>{moonFace(Object.assign(face,{grey:smooth(.3,1,m)}));
+    for(const [v,q] of BACK)aim(v[0]*.992,v[1]*.992,v[2]*.992,v,()=>{sol('ring',0,.004,0,q,q*.45,q,'#e4dfd2');sol('disc',0,.004,0,q*.8,q*.12,q*.8,'#c2bdb2');});
+  },mix(PORT?-.12:-.3,3.3,smooth(.5,3.4,t)),mix(PORT?.06:.1,.5,m),.03*Math.sin(G.t*.8)*(1-m),s);}
+let GHOST=null;
+function ghost(){if(!gl||gl.isContextLost())return;draw();const c=GHOST||(GHOST=document.createElement('canvas'));c.width=gc.width;c.height=gc.height;c.getContext('2d').drawImage(gc,0,0);}
+function ghostOver(t){if(!GHOST||t>=.9)return;ctx.globalAlpha=1-smooth(.05,.9,t);ctx.drawImage(GHOST,0,0,VW,VH);ctx.globalAlpha=1;}
+function drawMoonHit(){if(!FL.res.land)moonEye(cur(),FL.t);else if(nearing())drawScene();else drawWalk();}
 /* a black ring closes and opens, as it did in the old films */
-function iris(t){if(t==null){t=FL.t-SHOW;if(!FL.res.land)return;}if(Math.abs(t)>.55)return;const M=Math.hypot(VW,VH)*.6,r=M*Math.pow(Math.abs(t)/.55,1.4),x=t<0?VW*(PORT?.66:.6):VW*(PORT?.5:.58),y=t<0?VH*.47:VH*.64;ctx.fillStyle='#05060f';ctx.beginPath();ctx.rect(0,0,VW,VH);ctx.arc(x,y,Math.max(.01,r),0,6.2832,true);ctx.fill();}
+function iris(t){if(t==null){t=FL.t-SHOW;if(t<0||!FL.res.land)return;}if(Math.abs(t)>.55)return;const M=Math.hypot(VW,VH)*.6,r=M*Math.pow(Math.abs(t)/.55,1.4),x=t<0?VW*(PORT?.66:.6):VW*(PORT?.5:.58),y=t<0?VH*.47:VH*.64;ctx.fillStyle='#05060f';ctx.beginPath();ctx.rect(0,0,VW,VH);ctx.arc(x,y,Math.max(.01,r),0,6.2832,true);ctx.fill();}
 
 /* ---------- the moonwalk ----------
    After a landing the one in front runs about on a small Moon: a ball of MR metres, pulled at with the true 1.62 m/s2 at the ground and
@@ -1509,7 +1533,7 @@ const axes=d=>{const a=ab(d[1])>.995?[0,0,-1]:[0,1,0],k=dot3(a,d),z=unit(a.map((
 const near=(d,x,z)=>{const A=axes(d);return unit(d.map((v,i)=>v*MR+A[i]*x+A[6+i]*z));};
 /* f: how close one has to come, c: kept free of chance craters, t: how high the name hangs, all in metres; m: found by doing, not by going there */
 let PLACES=[
-  {id:'eye',n:'THE BLACK EYE',l:'STILL A LITTLE SORE. SORRY ABOUT THAT.',la:9.5,lo:19,f:7,c:11,t:2.6},
+  {id:'eye',n:'THE BLACK EYE',l:'STILL SORE FROM THE FILM OF 1902. PLEASE LAND ELSEWHERE.',la:9.5,lo:19,f:7,c:11,t:2.6},
   {id:'good',n:'THE GOOD EYE',l:'HE IS WATCHING YOU. DO NOT EVEN THINK ABOUT IT.',la:14,lo:-20,f:7,c:8,t:3.4},
   {id:'a11',n:'SEA OF TRANQUILITY',l:'APOLLO 11, 1969. THE FLAG FELL OVER WHEN THEY LEFT.',la:-9,lo:46,f:6.5,c:8,t:3.4},
   {id:'a14',n:'FRA MAURO GOLF CLUB',l:'TWO BALLS LEFT BY APOLLO 14, 1971. STILL NO CADDIE.',la:-17,lo:-10,f:5,c:7,t:2.4},
@@ -2510,8 +2534,8 @@ function ldBuild(){const T=LD.o.T,L=T.map(()=>[]),r=rng(LD.seed),X=[],Z=[];for(l
     for(const p of LD.pads){box(p.x,p.y-.4,0,p.w,.42,6.4,'#3a3f66');for(let i=0,n=Math.round(p.w/1.2);i<n;i++)box(p.x-p.w/2+(i+.5)*p.w/n,p.y-.38,3.1,p.w/n*.98,.43,.5,i&1?'#ffd23f':'#2b2d3a');sol('hoop',p.x,p.y+.03,0,Math.min(2.6,p.w*.3),.3,Math.min(2.4,p.w*.3),'#ffffff');for(const s of [-1,1])bar([p.x+s*p.w/2,p.y,-3],[p.x+s*p.w/2,p.y+1.5,-3],.06,'#c3cad8');}});}
 /* what the last one left on the graphics card */
 function ldDrop(){if(LD.land)for(const r of LD.land)gl.deleteBuffer(r.b);LD.land=null;for(let i=0;i<12;i++){const g=GB['hand'+i];if(g){gl.deleteBuffer(g.b);gl.deleteVertexArray(g.v);delete GB['hand'+i];}}}
-function landStart(o){if(!gl){o.done(null);return;}const seed=rnd()*1e9|0,r=rng(seed);Object.assign(LD,{on:true,o:o,seed:seed,S:[0,1,2,3].map(()=>r()*TAU),pads:[],tries:0,out:0,res:null,T:0,keys:{}});
-  const d=LD.dir=r()<.5?-1:1;[[-22+r()*14,15,1],[22+r()*12,9.5,2],[68+r()*22,6.6,5]].forEach(([x,w,m])=>{x*=d;LD.pads.push({x:x,w:w,m:m,y:ldBase(x)});});ldBuild();ldTry();}
+function landStart(o){if(!gl){o.done(null);return;}ghost();const seed=rnd()*1e9|0,r=rng(seed);Object.assign(LD,{on:true,o:o,seed:seed,S:[0,1,2,3].map(()=>r()*TAU),pads:[],tries:0,out:0,res:null,T:0,keys:{}});
+  const d=LD.dir=o.side||(r()<.5?-1:1);[[-22+r()*14,15,1],[22+r()*12,9.5,2],[68+r()*22,6.6,5]].forEach(([x,w,m])=>{x*=d;LD.pads.push({x:x,w:w,m:m,y:ldBase(x)});});ldBuild();ldTry();}
 function ldTry(){const L=LD,x=-84*L.dir;L.tries++;Object.assign(L,{ph:'ready',t:0,x:x,y:88,vx:9.5*L.dir,vy:-1.5,a:0,j:0,gas:1,spit:0,bits:[],pcs:[],msg:null,cy:null,warn:0});L.y=Math.max(...[0,8,16].map(q=>ldH(x+q*L.dir)))+82;LOOK.cut=1;ldUI();}
 /* the way out: a black ring closes, then the story goes on */
 function ldLeave(res){if(LD.out)return;LD.out=.55;LD.res=res;ldUI();}
@@ -2557,8 +2581,8 @@ function craft3(o){o=o||{};for(let i=0;i<4;i++)at(0,0,0,()=>{bar([.85,1.35,0],[L
   for(const s of [-1,1]){ball(s*.72,1.72,.72,.15,'#fff3b0',{e:.8});cap([s*.95,1.2,-.35],[s*.95,1.75,-.35],.2,.2,'#8fbf4a',1);}at(0,1.62,.99,()=>sign3('F',0,0,0,.075,'#7cc23a'));bar([-.7,2.2,-.7],[-.7,3.5,-.7],.025,'#d8dce8');ball(-.7,3.52,-.7,.08,'#ff5f5f',{e:(G.t*2|0)&1?.9:.1});
   if(o.me)at(0,1.3,0,()=>fig(o.me,{t:G.t,pose:o.pose,skip:{legL:1,legR:1},hand:o.pose?null:{1:[.36,1.02,.4],'-1':[-.36,1.02,.4]}}),o.yaw||0);if(o.j>.02)at(0,.42,0,()=>jet3(0,1.25*o.j,2));}
 const LDP={leg(){bar([-.7,.1,0],[.7,0,0],.075,'#e9b93a');at(.75,0,0,()=>cyl(0,-.06,0,.34,.12,'#d8dce8'),0,0,1.5);},tub(){cyl(0,-.4,0,.92,.8,'#dfe5f0',1.14);sol('hoop',0,.4,0,1.05,1.25,1.05,'#e8505c');},base(){cyl(0,-.36,0,1.12,.72,'#e9b93a');cyl(0,-.12,0,1.14,.2,'#c98f22');},bell(){cyl(0,-.25,0,.52,.5,'#5a5f70',.5);}};
-function ldDraw(){const L=LD,o=L.o,ch=cur(),me=L.ph==='crash'?L.pcs.find(p=>p.k==='me'):L,hx=ldH(L.x),a=L.ph==='fly'||L.ph==='ready'?Math.max(0,L.y-hx):0,ready=L.ph==='ready',sp=ready?(PORT?62:46):clamp(a*1.25+(PORT?25:19),PORT?34:22,PORT?125:104),D=glide('ldd',sp/.73,DT),
-    cx=glide('ldx',(L.ph==='crash'?(me.x+L.x)/2:L.x)+clamp(L.vx*(PORT?.5:1.4),-14,14),DT*1.6),cy=glide('ldy',ready?L.y+(PORT?2:4):a>0?hx+a*.52+1:hx+2.6,DT*1.6),sh=G.shake>0?(rnd()-.5)*.5*G.shake:0;
+function ldDraw(){const L=LD,o=L.o,ch=cur(),me=L.ph==='crash'?L.pcs.find(p=>p.k==='me'):L,hx=ldH(L.x),a=L.ph==='fly'||L.ph==='ready'?Math.max(0,L.y-hx):0,ready=L.ph==='ready',sp=ready?(PORT?82:76):clamp(a*1.25+(PORT?25:19),PORT?34:22,PORT?125:104),D=glide('ldd',sp/.73,DT),
+    cx=glide('ldx',(L.ph==='crash'?(me.x+L.x)/2:L.x)+clamp(L.vx*(PORT?.5:1.4),-14,14),DT*1.6),cy=glide('ldy',ready?L.y+(PORT?-1:3):a>0?hx+a*.52+1:hx+2.6,DT*1.6),sh=G.shake>0?(rnd()-.5)*.5*G.shake:0;
   camera(cx+sh,cy+D*.13,D,0,-.12,.7,.5,PORT?.44:.54,1,3000);if(o.sky)o.sky();else sky(rgb('#04050c'),rgb('#0b1026'),-1,1,.3,0);fog([0,0,0],0);
   if(!o.sky)earthAt(cx-(PORT?90:330),cy+(PORT?250:170),-900,PORT?52:66,-.9+G.t*.02,.3,.05);if(o.haze)fog(rgb(o.haze[0]),o.haze[1]*.16);
   showB(L.land,0,0,0);
@@ -2569,7 +2593,7 @@ function ldDraw(){const L=LD,o=L.o,ch=cur(),me=L.ph==='crash'?L.pcs.find(p=>p.k=
   /* the neighbours give marks */
   if(L.ph==='down')for(const s of [-1,1]){const u=L.t-.5-(s>0?.3:0);if(u<0)continue;const x=L.x+s*(PORT?3.7:4.6),n=clamp(Math.round(4+L.parts[0]*.04+(L.pad?1:-1)+(L.parts[3]>1?1:0)+(s>0?0:.4)),1,10);at(x,ldH(x)+Math.max(0,.45-u)*14,2.4,()=>little(u>.7?String(n):null),0,0,0,1.15);}
   for(const b of L.bits){const q=b.t/b.t0;clear(b.gr?.25+.6*q:1,()=>ball(b.x,b.y,b.z,b.r*Math.min(1,q*2.5),b.col,{e:.12}));}flush();}
-function ldWords(){const L=LD,z=PORT?6:5.6,C={al:'center',w:700,ol:1.4},lime='#c9e86a',red='#ff9a9a',f=L.ph==='fly'||L.ph==='ready';
+function ldWords(){if(LD.tries===1)ghostOver(LD.T);const L=LD,z=PORT?6:5.6,C={al:'center',w:700,ol:1.4},lime='#c9e86a',red='#ff9a9a',f=L.ph==='fly'||L.ph==='ready';
   if(L.ph!=='down'&&L.ph!=='crash')for(const p of L.pads){const q=onScreen(p.x,p.y-2.2,3);if(!q)continue;const c=p.m===5?'#ff9ecb':p.m===2?'#ffd23f':'#9be8a0',s='X'+p.m;if(q[0]>8&&q[0]<VW-8){if(q[1]<VH-4)tx(s,q[0],q[1]+4,z*1.35,c,C);}
     else{const r=q[0]>VW/2,x=r?VW-5:5,y=(PORT?VH*.36:VH*.45)+L.pads.indexOf(p)*11;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x+(r?2:-2),y);ctx.lineTo(x+(r?-3:3),y-3.4);ctx.lineTo(x+(r?-3:3),y+3.4);ctx.fill();tx(s,x+(r?-5:5),y+2.4,z,c,{al:r?'right':'left',w:700,ol:1.2});}}
   if(f){const w=PORT?88:94,row=(n,v,y,c)=>{tx(n,9,y,4.8,'#aeb6dc');tx(v,4+w-5,y,7,c,{al:'right',w:700});},h=Math.max(0,L.y-ldH(L.x)),v=-L.vy;glass(4,4,w,50,5);row('HEIGHT',Math.round(h)+' M',14,'#ffffff');row(v<-.05?'RISING':'FALLING',ab(v).toFixed(1)+' M/S',24,v<=LDV?lime:red);row('SIDEWAYS',(L.vx<-.05?'< ':'')+ab(L.vx).toFixed(1)+' M/S'+(L.vx>.05?' >':''),34,ab(L.vx)<=LDH?lime:red);
@@ -2580,12 +2604,12 @@ function ldWords(){const L=LD,z=PORT?6:5.6,C={al:'center',w:700,ol:1.4},lime='#c
   if(L.ph==='down'){const [s,m,g,k]=L.parts;head(L.vend<.8?'LIKE A FEATHER!':L.vend<1.8?'TOUCHDOWN!':'BUMPY, BUT DOWN!',y,PORT?17:20,'#ffd23f',[[L.vend.toFixed(1)+' M/S. THE LEGS TAKE '+LDV+'.','#fff'],['SOFT '+s+'  CENTRED '+m+'  GAS '+g+(k>1?'  X'+k:''),lime],[L.pts+' POINTS'+(L.rec?', YOUR BEST YET!':', BEST '+SAVE.lander.best),'#ffd23f']]);}
   if(L.ph==='crash')head(L.msg[0],y,PORT?20:24,'#ff9a9a',[[L.msg[1],'#fff'],[cur().name+' IS FINE. THE LANDER IS NOT.',lime]]);
   if(G.flash>0){ctx.fillStyle='rgba(225,255,150,'+Math.min(.6,G.flash*2.5)+')';ctx.fillRect(0,0,VW,VH);}
-  if(L.out)iris(-L.out);else if(L.T<.55&&L.tries===1)iris(Math.max(.01,L.T));}
+  if(L.out)iris(-L.out);}
 {const U=$('ldui'),hold=(id,k)=>{const b=$(id),off=()=>{delete LD.keys[k];b.classList.remove('on');};b.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();TOUCHY=e.pointerType!=='mouse';LD.keys[k]=true;b.classList.add('on');try{b.setPointerCapture(e.pointerId);}catch(_){}});for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,off);addEventListener('blur',off);};
   hold('ldl','ArrowLeft');hold('ldr','ArrowRight');hold('ldf','Space');$('ldgo').addEventListener('click',()=>{audioInit();ldGo();$('ldgo').blur();});$('ldskip').addEventListener('click',()=>{audioInit();ldSkip();$('ldskip').blur();});U.addEventListener('contextmenu',e=>e.preventDefault());U.addEventListener('pointerdown',e=>{if(!e.target.closest('button')&&LD.ph==='down')ldGo();});}
-/* at the end of a flight: the Man in the Moon has sneezed him out again */
+/* at the end of a flight, right after the approach */
 const ldLeft=()=>14+7*clamp((FL.res.dv-DV_LAND)/(DV_ESC-DV_LAND),0,1);
-const ldMoon=done=>landStart({g:1.62,n:'THE MOON',T:HOMEW.T||TONE,gas:ldLeft(),head:['ACHOO!','HE SNEEZED YOU OUT. LUCKILY THERE WAS A LANDER.'],tick:()=>moonBuild(false),done:done});
+const ldMoon=done=>landStart({g:1.62,n:'THE MOON',T:HOMEW.T||TONE,gas:ldLeft(),side:FL.side,head:['TAKE HER DOWN!','THE MOON HAS TURNED AWAY. HE CANNOT WATCH.'],tick:()=>moonBuild(false),done:done});
 
 /* ---------- vehicles on the Moon ----------
    A lander stands where he came down, the buggy at Taurus-Littrow. USES offers to get in and out; WK.ride is the one he is in, with d where it stands, hd how it
@@ -2952,20 +2976,25 @@ function labels(){if(!gl)return;if(FL.ph==='count'||FL.ph==='dud')return tags();
     ctx.globalAlpha=q.by&&!q.now?.93:1;if(q.by){ctx.fillStyle='#c9e86a';ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,hh,4.5*k):ctx.rect(x,y,w,hh);ctx.fill();}else glass(x,y,w,hh,4.5,.86);
     const b=y+hh*.72;if(q.by){ctx.strokeStyle='#141a3c';ctx.lineWidth=1.5*k;ctx.lineCap=ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(x+5*k,b-2.6*k);ctx.lineTo(x+7*k,b-.5*k);ctx.lineTo(x+10.6*k,b-5*k);ctx.stroke();}
     tx(s,x+5*k+tick,b,z,q.by?'#141a3c':'#ffffff',{w:700});tx(a,x+w-5*k,b,z,q.by?'#2f5a14':'#ffd23f',{w:700,al:'right'});ctx.globalAlpha=1;});}
+function hud(){const ph=FL.ph,gold='#ffd23f',lime='#c9e86a';
+  glass(4,4,PORT?80:86,46,5);tx('ALTITUDE',9,12,4.6,'#aeb6dc');tx(fmtAlt(FL.h),9,24.5,12.5,'#fff',{w:700,max:PORT?71:77});tx('SPEED',9,33,4.6,'#aeb6dc');tx(fmtV(FL.v),PORT?79:85,33,6.6,gold,{al:'right'});
+  const fu=ph==='count'||ph==='dud'?1:FL.fuel,bw=PORT?70:76;ctx.fillStyle='rgba(255,255,255,.16)';ctx.fillRect(9,43,bw,2.6);ctx.fillStyle=fu<.2?'#ff7a7a':lime;ctx.fillRect(9,43,bw*fu,2.6);tx('FOOD LEFT',9,40.6,4.6,'#aeb6dc');tx(Math.round(fu*100)+'%',PORT?79:85,40.6,4.6,lime,{al:'right'});}
 function draw(){const k=cv.width/VW;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(k,0,0,k,0,0);const play=G.state==='play',ph=FL.ph;dock();{const w=walking();if(w!==WK.ui){WK.ui=w;$('moonui').classList.toggle('hide',!w);if(!w)STICK.id=null;}$('wtop').classList.toggle('hide',G.state!=='result'||!!(WK.show||WK.trip));$('wleave').classList.toggle('hide',!WK.show);{const k=!!WK.sky;if(k!==WK.uk){WK.uk=k;$('moonui').classList.toggle('sky',k);$('wsky').textContent=k?'BACK':'SKY';}const q=!!WK.sit;if(q!==WK.us){WK.us=q;$('moonui').classList.toggle('sit',q);$('wjump').textContent=q?'SNAP!':'JUMP';}}$('wsky').classList.toggle('hide',!!(WD&&(!WD.stars||WD.gas)));tripUI();$('wpad').classList.toggle('hide',!!(WK.show||WK.trip));if(CARD&&!w)closeCard();}
   if(gl&&!gl.isContextLost()){gl.viewport(0,0,gc.width,gc.height);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const far=play||G.state==='result';/* the panel comes up over the place one got to */if(LD.on)ldDraw();else if(far&&ph==='orbit')drawOrbit();else if(far&&ph==='moon')drawMoonHit();else if(LUNCH)drawWalk();else drawScene();}
   else if(!gl)tx('THIS BROWSER CANNOT SHOW THE 3D PICTURE (WEBGL 2 IS OFF)',VW/2,VH-6,5,'#ff9a9a',{al:'center',max:VW*.9});
   if(LD.on){ldWords();return;}
   if(gl&&onMoonNow())walkWords();
-  if(ACT.line&&ACT.k>.3&&BUB&&!(walking()&&(WK.trip||WK.sky||WK.pn&&WK.pn.talk))&&(G.state==='pick'||G.state==='result'&&ph==='escape'||walking()||play&&ph!=='orbit'&&ph!=='moon'))bubble(ACT.line,BUB[0],BUB[1],BUB[2],BUB[3],BUB[4],clamp(ACT.k*1.5-.45,0,1));
+  if(ACT.line&&ACT.k>.3&&BUB&&!(walking()&&(WK.trip||WK.sky||WK.pn&&WK.pn.talk))&&(G.state==='pick'||G.state==='result'&&ph==='escape'||walking()||play&&ph!=='orbit'&&(ph!=='moon'||nearing())))bubble(ACT.line,BUB[0],BUB[1],BUB[2],BUB[3],BUB[4],clamp(ACT.k*1.5-.45,0,1));
   if(!play)return;const r=FL.res,ch=cur(),gold='#ffd23f',lime='#c9e86a',red='#ff9a9a',bl=n=>((G.t*n|0)&1)?gold:'#ffffff',C={al:'center'};
   if(ph==='orbit'){head('ORBIT ACHIEVED!',PORT?46:24,PORT?21:20,bl(6),[[ch.name+' IS CIRCLING THE EARTH AT '+fmtAlt(r.apo),lime],[fmtV(r.vmax)+' - ONE LAP EVERY '+Math.round(2*Math.PI*Math.sqrt(Math.pow(RE+r.apo,3)/MU)/60)+' MINUTES','#fff']]);return;}
-  if(ph==='moon'){const y=PORT?60:28;iris();if(r.land){if(FL.t>=SHOW){if(!WK.moved)head('TOUCHDOWN!',y,22,bl(6),[[ch.name+' IS STANDING ON THE MOON',lime],['ONE SMALL TOOT FOR MAN','#fff']]);}else if(FL.t>HITT[1]+3.35)head('ACHOO!',y,PORT?22:26,'#ffffff');else if(FL.hit)head('RIGHT IN THE EYE!',y,PORT?18:20,bl(6),[[ch.name+' HAS LANDED ON THE MOON',lime],['SOFT ENOUGH. HE WILL GET OVER IT.','#fff']]);else head('BRAKING BURN...',y,16,bl(8));}
-    else if(!FL.hit)head('INCOMING!',y,22,bl(8));else head('SPLAT! IN THE EYE!',y,PORT?18:20,bl(6),[[ch.name+' REACHED THE MOON BUT COULD NOT BRAKE',red],['384,400 KM FROM THE NEAREST BATHROOM','#fff']]);return;}
+  if(ph==='moon'){const y=PORT?60:28;iris();
+    if(nearing()){const t=FL.t,a=1-smooth(.2,1,t);if(a>0){ctx.globalAlpha=a;if(MARKS.length&&t<.9)labels();ctx.globalAlpha=a;hud();ctx.globalAlpha=1;}
+      if(t>.5&&t<2.6)head('YOUR RIDE IS HERE!',PORT?78:34,PORT?16:18,gold,[['ONE LANDER, HARDLY USED. IT RUNS ON BEANS.','#fff']]);else if(t>2.8)head('BRAKING WIND...',PORT?78:34,PORT?16:18,bl(6));}
+    else if(r.land){if(!WK.moved)head('TOUCHDOWN!',y,22,bl(6),[[ch.name+' IS STANDING ON THE MOON',lime],['ONE SMALL TOOT FOR MAN','#fff']]);}
+    else{ghostOver(FL.t*1.4);if(!FL.hit)head('INCOMING!',y,22,bl(8));else head('SPLAT! IN THE EYE!',y,PORT?18:20,bl(6),[[ch.name+' REACHED THE MOON BUT COULD NOT BRAKE',red],['384,400 KM FROM THE NEAREST BATHROOM','#fff']]);}return;}
   tootWord();if(ph!=='land')labels();
   /* top left: how high, how fast, what is left in the tank */
-  glass(4,4,PORT?80:86,46,5);tx('ALTITUDE',9,12,4.6,'#aeb6dc');tx(fmtAlt(FL.h),9,24.5,12.5,'#fff',{w:700,max:PORT?71:77});tx('SPEED',9,33,4.6,'#aeb6dc');tx(fmtV(FL.v),PORT?79:85,33,6.6,gold,{al:'right'});
-  const fu=ph==='count'||ph==='dud'?1:FL.fuel,bw=PORT?70:76;ctx.fillStyle='rgba(255,255,255,.16)';ctx.fillRect(9,43,bw,2.6);ctx.fillStyle=fu<.2?'#ff7a7a':lime;ctx.fillRect(9,43,bw*fu,2.6);tx('FOOD LEFT',9,40.6,4.6,'#aeb6dc');tx(Math.round(fu*100)+'%',PORT?79:85,40.6,4.6,lime,{al:'right'});
+  hud();
   const y=PORT?100:42;
   if(ph==='count'){const n=3-Math.floor(FL.t),e=FL.t%1;head(String(Math.max(1,n)),y+20,46-e*10,gold);const L=[FL.t<1?[comma(r.kcal)+' KCAL ON BOARD','#fff']:FL.t<2?['ARMS BACK, WATER ON','#a8dcf8']:r.kind==='dud'?['IGNITION?',red]:['IGNITION!','#ffa63b']];if(r.upset>.2)L.push(['STOMACH IS GURGLING...',red]);const w=Math.max(...L.map(l=>txw(l[0],5.4)))+14;glass(VW/2-w/2,y+27,w,L.length*8+4,4);L.forEach((l,i)=>tx(l[0],VW/2,y+34.6+i*8,5.4,l[1],C));}
   if(ph==='dud')head('PFFFT.',y,24,'#fff');
