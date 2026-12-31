@@ -1719,15 +1719,17 @@ function apex(r,v){const E=.5*(v[0]*v[0]+v[1]*v[1]+v[2]*v[2])-MG*MR*MR/r,L=r*Mat
 /* the jet: as long as he holds it and there is gas, it carries him up, or level and forward where he steers. It never lifts anybody out of
    reach: what would lead higher than CEIL metres is held back. The tank fills again on the ground */
 const CEIL=26,BURN=4.6;let fartDown=false;
+/* something still to be found that hangs in the air close by, and he is below it: then the jet lifts him to it, steering or not */
+const above=()=>{if(!WD)return null;const u=upNow();for(const p of PLACES)if(p.up&&!SAVE.found.includes(p.id)&&arc(u,p.d)<11&&WK.r+1<MR+moonH(p.d)+p.up+.6)return p;return null;};
 function jetTick(dt,wx,wz,m,on){const W=WK;if(!on||W.show||W.gas<=0){if(on&&W.gas<=0&&!W.dry&&!W.show){W.dry=true;SFX.nope();SFX.nope();}W.jet=Math.max(0,W.jet-dt*7);return;}
   if(W.jet<=0){SFX.fart(false);W.sq=.25;W.spit=0;}W.jet=Math.min(1,W.jet+dt*9);W.gas=Math.max(0,W.gas-dt/BURN);W.at=Math.max(W.at,.3);
-  const sp=W.v[0]*wx+W.v[2]*wz,vc=Math.sqrt(MG*MR*MR/W.r),f=m>.2&&sp<Math.min(13,vc*1.01)?4.4*m:0,/* steering forward he keeps his height, up to the speed of an orbit, and then above the hills; with no one steering it is all lift */g=WD&&WD.gas?0:MG*MR*MR/(W.r*W.r)-(W.v[0]*W.v[0]+W.v[2]*W.v[2])/W.r,up=m>.2?Math.max(-1.6,g+clamp(((sp>RUN+1?clamp((MR+9-W.r)*.7,0,3):W.r-W.g>4?0:1.4)-W.v[1])*2.5,-2,2.7)):Math.max(0,g)+2.7,to=(k,q=1)=>[W.v[0]+wx*f*dt*k*q,W.v[1]+up*dt*k,W.v[2]+wz*f*dt*k*q];const top=Math.max(MR+CEIL,apex(W.r,to(0)));let k=1;while(k>.04&&apex(W.r,to(k))>top)k*=.6;if(k>.04)W.v=to(k);else if(up<0)W.v=to(1,0);
+  const hi=above(),sp=W.v[0]*wx+W.v[2]*wz,vc=Math.sqrt(MG*MR*MR/W.r),f=m>.2&&sp<(hi?3:Math.min(13,vc*1.01))?4.4*m:0,/* steering forward he keeps his height, up to the speed of an orbit, and then above the hills; with no one steering it is all lift */g=WD&&WD.gas?0:MG*MR*MR/(W.r*W.r)-(W.v[0]*W.v[0]+W.v[2]*W.v[2])/W.r,up=m>.2&&!hi?Math.max(-1.6,g+clamp(((sp>RUN+1?clamp((MR+9-W.r)*.7,0,3):W.r-W.g>4?0:1.4)-W.v[1])*2.5,-2,2.7)):Math.max(0,g)+2.7,to=(k,q=1)=>[W.v[0]+wx*f*dt*k*q,W.v[1]+up*dt*k,W.v[2]+wz*f*dt*k*q];const top=Math.max(MR+CEIL,apex(W.r,to(0)));let k=1;while(k>.04&&apex(W.r,to(k))>top)k*=.6;if(k>.04)W.v=to(k);else if(up<0)W.v=to(1,0);
   /* where it blows: away from where he goes */W.jx+=((m>.2?wx:0)-W.jx)*Math.min(1,dt*9);W.jz+=((m>.2?wz:0)-W.jz)*Math.min(1,dt*9);
   if((W.spit-=dt)<=0){W.spit=.13;beep(78+rnd()*46,.19,'sawtooth',.075,-34);noise(.24,480,.09,.03);}
   for(let i=0;i<2;i++)moonBit([(rnd()-.5)*.25-W.jx*.4,.7,(rnd()-.5)*.25-W.jz*.4],[W.v[0]-W.jx*4.5+(rnd()-.5)*1.5,W.v[1]-3-rnd()*1.6,W.v[2]-W.jz*4.5+(rnd()-.5)*1.5],.1+rnd()*.08,.75,any(GAS),{gr:.55,g:0});}
 function walkTick(dt){const W=WK;if(W.res!==FL.res)walkInit();showTick(dt);W.newsT-=dt;W.lastT-=dt;W.ow=Math.max(0,W.ow-dt);W.sq=Math.max(0,W.sq-dt);W.at+=dt;
   for(const b of W.bits){b.t-=dt;const l=Math.hypot(...b.p),g=b.g?MG*MR*MR/(l*l):0;for(let i=0;i<3;i++){b.v[i]-=b.p[i]/l*g*dt;b.p[i]+=b.v[i]*dt;}b.r+=b.gr*dt;if(b.g&&l<MR+3.5&&dot3(b.v,b.p)<0&&l<MR+moonH(b.p.map(v=>v/l)))b.t=0;}W.bits=W.bits.filter(b=>b.t>0);
-  if(W.goal&&!W.map&&(arc(upNow(),W.goal.d)<3||hasPart(W.goal.p.id)))W.goal=null;useTick();if(W.trip){tripTick(dt);return;}if(!WD)padTick(dt);
+  if(W.goal&&!W.map&&(arc(upNow(),W.goal.d)<3&&(!W.goal.p.up||SAVE.found.includes(W.goal.p.id))||hasPart(W.goal.p.id)))W.goal=null;useTick();if(W.trip){tripTick(dt);return;}if(!WD)padTick(dt);
   /* what the player wants: keys, or the finger */
   let ix=0,iy=0;if(walking()&&!W.map&&!W.show){const K=(...k)=>k.some(c=>KEYS[c])?1:0;ix=K('ArrowRight','KeyD')-K('ArrowLeft','KeyA');iy=K('ArrowUp','KeyW')-K('ArrowDown','KeyS');if(STICK.id!==null){ix+=STICK.x;iy+=STICK.y;}}
   if(W.sky){lookTick(dt,ix,iy);ix=iy=0;}
@@ -1816,12 +1818,12 @@ function drawWalk(){const W=WK,ch=cur();if(W.res!==FL.res)walkInit();if(W.trip&&
 function walkWords(){const W=WK;if(W.show&&showWords())return;if(W.sky){skyWords(true);return;}if(!W.trip&&!W.map&&W.moved&&W.fold&&W.newsT<=0&&!(W.ow>0))skyWords(false);const z=PORT?5:4.8,up=upNow(),left=PLACES.filter(p=>!SAVE.found.includes(p.id)),go=W.goal||left.filter(p=>p.d).sort((a,b)=>arc(up,a.d)-arc(up,b.d))[0],C={al:'center'};
   const rc=Math.hypot(...CAM.e),e=unit(CAM.e);
   if(!W.trip&&(W.fold||G.state==='play'))for(const p of WD?PLACES:ALLP){if(!p.d||W.news===p&&W.newsT>.6)continue;const h=MR+moonH(p.d)+p.t,v=toView(p.d),a=Math.acos(clamp(dot3(v,e),-1,1)),far=arc(up,p.d);if(far>40||a>Math.acos(Math.min(1,MR/rc))+Math.acos(MR/Math.max(h,MR)))continue;const q=onScreen(v[0]*h,v[1]*h,v[2]*h);if(!q||q[0]<6||q[0]>VW-6||q[1]<(PORT?34:22)||q[1]>VH*.85||(W.newsT>0||W.ow>0||!W.moved)&&q[1]<(PORT?112:80))continue;
-    const F=p.by,has=F||SAVE.found.includes(p.id),s=F?(SAVE.films.includes(p.id)?p.n:'MOVIE '+p.y):has?p.n:'?',k=clamp(1.25-far/60,.7,1.1)*(has?1:1.7),w=txw(s,z*k,700)+7*k,x=clamp(q[0]-w/2,2,VW-w-2);glass(x,q[1]-9*k,w,8.6*k,3.6*k,.7);tx(s,x+w/2,q[1]-2.9*k,z*k,F?'#ff9ecb':has?'#ffffff':'#ffd23f',{al:'center',w:700});}
+    const F=p.by,has=F||SAVE.found.includes(p.id),s=F?(SAVE.films.includes(p.id)?p.n:'MOVIE'):has?p.n:'?',k=clamp(1.25-far/60,.7,1.1)*(has?1:1.7),w=txw(s,z*k,700)+7*k,x=clamp(q[0]-w/2,2,VW-w-2);glass(x,q[1]-9*k,w,8.6*k,3.6*k,.7);tx(s,x+w/2,q[1]-2.9*k,z*k,F?'#ff9ecb':has?'#ffffff':'#ffd23f',{al:'center',w:700});}
   gasBar();
   if(W.trip){tripWords();return;}if(!WD){partTags();if(W.fold||G.state==='play'||!PORT)padWords(go||left.length?46:33);}
   /* the chip at the top left */
   const x=4,y=4,w=PORT?84:92;glass(x,y,w,(go||left.length?31:18)+(WD?0:9),5);if(!WD){tx('MOVIES SEEN',x+5,y+(left.length?35:22),4.6,'#ff9ecb');tx(SAVE.films.length+'/'+FILMS.length,x+w-5,y+(left.length?35.5:22.5),6,'#ff9ecb',{al:'right',w:700});}tx((WD?WD.n:'MOON')+' PLACES',x+5,y+12,5,'#aeb6dc',{max:w-34});tx(foundN()+'/'+PLACES.length,x+w-5,y+13,9,'#ffd23f',{al:'right',w:700});
-  if(go){const v=toView(go.d),a=Math.atan2(v[0],-v[2])+W.cam;ctx.save();ctx.translate(x+10,y+23);ctx.rotate(a);ctx.fillStyle='#c9e86a';ctx.beginPath();ctx.moveTo(0,-5);ctx.lineTo(4,4);ctx.lineTo(0,1.8);ctx.lineTo(-4,4);ctx.fill();ctx.restore();tx(W.goal&&W.goal.n!=='?'?W.goal.n:'SOMETHING',x+18,y+25,5,'#ffffff',{max:w-42});tx(Math.round(arc(up,go.d))+' M',x+w-5,y+25,6,'#c9e86a',{al:'right',w:700});}
+  if(go){const v=toView(go.d),a=Math.atan2(v[0],-v[2])+W.cam;ctx.save();ctx.translate(x+10,y+23);ctx.rotate(a);ctx.fillStyle='#c9e86a';ctx.beginPath();ctx.moveTo(0,-5);ctx.lineTo(4,4);ctx.lineTo(0,1.8);ctx.lineTo(-4,4);ctx.fill();ctx.restore();const hu=(W.goal?W.goal.p.up:go.up)||0;tx(hu&&arc(up,go.d)<16?'FART! '+hu+' M UP':W.goal&&W.goal.n!=='?'?W.goal.n:'SOMETHING',x+18,y+25,5,'#ffffff',{max:w-42});tx(Math.round(arc(up,go.d))+' M',x+w-5,y+25,6,'#c9e86a',{al:'right',w:700});}
   else if(left.length)left[0].m.split('|').forEach((l,i)=>tx(l,x+5,y+21+i*6.2,4.6,'#c9e86a',{max:w-10}));
   if(!W.fold&&G.state==='result')return;miniMap();atlasDraw();
   const by=PORT?66:44,m=VW*.94;
@@ -2147,7 +2149,7 @@ jupiter:world({id:'jupiter',n:'JUPITER',g:23.1,seed:3,gas:true,stars:false,rough
     {id:'jup-day',n:'THE SHORT DAY',l:'A DAY LASTS 9.9 HOURS, THE SHORTEST OF ALL PLANETS. LUNCH IS STRAIGHT AFTER BREAKFAST.',la:-6,lo:-170,f:6,c:8,t:3.6}],
   v:(d,h)=>{const s=PL['jup-spot'].d,x=arc(d,s);if(x<13){const q=sn(x*1.15-Math.atan2(dot3(d,axes(s)),dot3(d,axes(s).slice(6)))*2);return x<10?(q>.1?6:7):5;}const p=PL['jup-pole'].d;if(d[1]>.86){for(let i=0;i<9;i++){const c=i<8?near(p,cs(i*.785)*9,sn(i*.785)*9):p,a=arc(d,c);if(a<3.2)return a<1?0:a<2.2?4:8;}return 8;}
     if(JUPS.some(q=>arc(d,q[0])<q[1]))return 9;return pickB([5,2,4,1,3,5,0,4],bandOf(d,4.6,.22));},
-  wind(d){return plus(zonal(d,4.6,2.6),swirl(d,PL['jup-spot'].d,10,5.2));},haze:['#eec9a0',1/150],
+  wind(d){return plus(zonal(d,4.6,1.8),swirl(d,PL['jup-spot'].d,10,2.8));},haze:['#eec9a0',1/150],
   sky(){sky(rgb('#b8876a'),rgb('#f6dcb8'),CAM.hy,0,0,0);},far(){sunAt(30,30,4);sky3(20,-60,11,()=>{ball(0,0,0,1,'#dccfb8',{k:'orb'});});sky3(34,-150,7,()=>ball(0,0,0,1,'#a89a8a',{k:'orb'}));sky3(10,170,9,()=>ball(0,0,0,1,'#e8e2d4',{k:'orb'}));},
   furnish(){lumps(WORLDS.jupiter,190,6);},
   live(see){bob(PL['jup-gal'].d,1.4,()=>{ball(0,0,0,.7,'#c98f22',{y:.8});sol('disc',0,-.1,0,.8,.2,.8,'#8a90a4');cyl(0,.4,0,.35,.3,'#c3cad8');for(let i=0;i<6;i++){const a=i*1.047;bar([cs(a)*.3,.6,sn(a)*.3],[cs(a)*1.5,3.3,sn(a)*1.5],.015,'#ffffff');}dome(0,3.2,0,1.75,1.1,'#ff6b78');sol('dome',0,3.21,0,.9,1.12,.9,'#ffffff');},.3,1.1,see);
@@ -2163,7 +2165,7 @@ saturn:world({id:'saturn',n:'SATURN',g:9,seed:6,gas:true,stars:false,rough:.24,s
     {id:'sat-tit',n:'TITAN',l:'THIS MOON HAS LAKES OF METHANE, ONE OF THE GASES IN A FART. HUYGENS LANDED THERE IN 2005.',la:10,lo:150,f:4,c:6,t:15,up:11},
     {id:'sat-moon',n:'MOON PARKING',l:'SATURN HAS MORE THAN 270 KNOWN MOONS. TRY REMEMBERING WHERE YOU LEFT YOURS.',la:-52,lo:-130,f:6.5,c:9,t:3.8}],
   v:(d,h)=>{if(d[1]>.8){const A=axes([0,1,0]),a=Math.atan2(d[0],d[2]),r=MR*Math.acos(Math.min(1,d[1])),s=1.047,q=((a%s)+s)%s-s/2,H=r*cs(q);if(H<3)return 7;if(H<12.5)return H>10.6?0:H>5&&H<6?1:6;if(H<14)return 5;}return pickB([4,3,5,2,4,3,1,3],bandOf(d,4.2,.05));},
-  wind(d){const q=arc(d,[0,1,0]);return q<18?eastAt(d,4.4*smooth(18,13,q)*Math.min(1,q/4)):zonal(d,4.2,3);},haze:['#ecd6a0',1/170],
+  wind(d){const q=arc(d,[0,1,0]);return q<18?eastAt(d,2.6*smooth(18,13,q)*Math.min(1,q/4)):zonal(d,4.2,2);},haze:['#ecd6a0',1/170],
   sky(){sky(rgb('#a88a58'),rgb('#fbeac0'),CAM.hy,0,0,0);},far(){sunAt(24,-20,3);sky3(18,150,7,()=>ball(0,0,0,1,'#e0a040',{k:'orb'}));sky3(40,-120,3,()=>ball(0,0,0,1,'#f4f7fc',{k:'orb'}));},rings:[[1.75,'#a8946c'],[1.95,'#d8c08c'],[2.15,'#efdcae'],[2.36,'#d8c08c'],[2.68,'#c8b488'],[2.88,'#b8a478']],
   furnish(){lumps(WORLDS.saturn,170,8);},
   live(see){bob(PL['sat-cas'].d,2,()=>{cyl(0,-1.1,0,.6,1.9,'#c98f22',.8);at(0,1.2,0,dish3);bar([.5,0,0],[3,.3,0],.04,'#c3cad8');box(-.8,-.8,0,.4,.6,.4,'#8a90a4');for(let i=0;i<8;i++){const f=(G.t*1.6+i/8)%1;ball((sn(i*5)*.5),-1.3-f*.5,cs(i*4)*.5,.2*(1-f)+.05,i&1?'#ff8a3b':'#ffd23f',{e:.8});}},.5,1,(a,b)=>see(a,b));
@@ -2197,7 +2199,7 @@ neptune:world({id:'neptune',n:'NEPTUNE',g:11,seed:2,gas:true,stars:false,rough:.
     {id:'nep-tri',n:'TRITON',l:'THIS MOON GOES ROUND THE WRONG WAY AND HAS GEYSERS 8 KM HIGH. IT IS 235 BELOW ZERO THERE.',la:-14,lo:158,f:4,c:6,t:16,up:12},
     {id:'nep-dia',n:'DIAMOND RAIN',l:'DEEP DOWN IT PROBABLY RAINS DIAMONDS. SCIENTISTS HAVE MADE TINY ONES THAT WAY IN THE LAB.',la:-58,lo:80,f:6,c:9,t:4}],
   v:(d,h)=>{const a=arc(d,PL['nep-spot'].d);if(a<7.5&&a>6.4&&sn(Math.atan2(d[0],d[2]*1.3+d[1])*60)>0)return 7;const c=sn(d[0]*9+d[1]*31)*sn(d[2]*7+d[1]*22);if(c>.86)return 5;return pickB([2,3,1,2,4,3,0,2],bandOf(d,3.6,.16));},
-  wind(d){return zonal(d,1.4,-5);},haze:['#6c9cf4',1/130],sky(){sky(rgb('#16307c'),rgb('#7fb0f8'),CAM.hy,.25,0,0);},far(){sunAt(26,30,1.4);sky3(20,150,7,()=>ball(0,0,0,1,'#f0d8d8',{k:'orb'}));},rings:[[1.9,'#8aa8e8',.01],[2.3,'#a8c0f4',.012]],
+  wind(d){return zonal(d,1.4,-2.8);},haze:['#6c9cf4',1/130],sky(){sky(rgb('#16307c'),rgb('#7fb0f8'),CAM.hy,.25,0,0);},far(){sunAt(26,30,1.4);sky3(20,150,7,()=>ball(0,0,0,1,'#f0d8d8',{k:'orb'}));},rings:[[1.9,'#8aa8e8',.01],[2.3,'#a8c0f4',.012]],
   furnish(){lumps(WORLDS.neptune,170,5);},
   live(see){const w=PL['nep-wind'].d;bob(w,1.2,()=>{bar([0,-.3,0],[0,3,0],.06,'#e6e9f2');at(0,2.8,0,()=>{for(let i=0;i<5;i++)cap([.1+i*.5,.12*sn(G.t*14+i),0],[.6+i*.5,.12*sn(G.t*14+i+1),0],.34-i*.045,.3-i*.045,i&1?'#ffffff':'#ff6b3b');},3.14);},0,1.1,see);if(see(w,46)){const A=axes(w);for(let i=0;i<22;i++){const f=(G.t*(1.2+i%4*.3)+i*.37)%1,z=sn(i*2.7)*7,y=.8+(i%5)*.9;onMoon(near(w,9-f*18,z),()=>cap([0,y,0],[-1.6,y,0],.03,.01,'#ffffff',1,.8));}}
     const s=PL['nep-spot'].d;bob(s,1,()=>{for(const x of [-.6,.6])bar([x,-.3,0],[x,.6,0],.05,'#b98a55');box(0,.5,0,1.9,2,.1,'#fff6e2');sign3('MISSING',0,2.1,.06,.055,'#c8303c');ball(0,1.55,.06,.42,'#24409a',{z:.1,y:.6});sign3('BIG AS',0,.95,.06,.045,'#18204a');sign3('EARTH',0,.65,.06,.045,'#18204a');},.2,1.15,see);
@@ -2251,14 +2253,19 @@ function openAtlas(){if(WK.map||WK.trip||WK.show||WK.sky)return;closeCard();WK.m
     for(const p of PARTS){const has=hasPart(p.id);row(g,{n:has?p.n:p.up?'PART, '+p.up+' M UP':'PART',un:!has,sh:'di',c:inPad(p.id)?MARK.ok:has?MARK.part:'#8a94c8',hol:!has,p:has?null:p,d:p.d,r:inPad(p.id)?'IN PLACE':has?'WITH YOU':m(p.d)});}}
   const seen=PLACES.filter(p=>SAVE.found.includes(p.id)&&p.id!=='pad').sort(near1),un=PLACES.filter(p=>!SAVE.found.includes(p.id)&&p.id!=='pad').sort(near1),g=part('PLACES SEEN',foundN()+'/'+PLACES.length);
   for(const p of un)row(g,{n:p.d?'?':p.m.split('|').join(' '),un:1,c:MARK.un,p:p.d?p:null,d:p.d,r:p.d?m(p.d):''});for(const p of seen)row(g,{n:p.n,c:MARK.ok,p:p.d?p:null,d:p.d,r:p.d?m(p.d):''});
-  if(!WD){const g=part('MOVIES SEEN',SAVE.films.length+'/'+FILMS.length);for(const f of FILMS.slice().sort(near1)){const ok=SAVE.films.includes(f.id);row(g,{n:ok?f.n:'MOVIE '+f.y,c:ok?MARK.ok:MARK.film,sh:'sq',p:f,d:f.d,r:m(f.d)});}}
+  if(!WD){const g=part('MOVIES SEEN',SAVE.films.length+'/'+FILMS.length);for(const f of FILMS.slice().sort(near1)){const ok=SAVE.films.includes(f.id);row(g,{n:ok?f.n:'MOVIE',c:ok?MARK.ok:MARK.film,sh:'sq',p:f,d:f.d,r:m(f.d)});}}
   else part('LAUNCH PAD ON THE MOON','READY');
   const W7=Object.keys(WORLDS);if(padDone()){const g=part('PLANETS VISITED',W7.filter(id=>SAVE.been.includes(id)).length+'/'+W7.length);for(const id of W7){const ok=SAVE.been.includes(id),P=WORLDS[id].places;row(g,{n:WORLDS[id].n,c:ok?MARK.ok:'#8a94c8',hol:!ok,r:P.filter(p=>SAVE.found.includes(p.id)).length+'/'+P.length});}}
   const k=WK.goal?AROW.findIndex(a=>a.p===WK.goal.p):-1;if(k>=0){ASEL=k;AROW[k].b.classList.add('sel');}$('atlas').classList.remove('hide');L.scrollTop=0;}
 function pickRow(k,keep){const a=AROW[k];if(!a)return;const same=ASEL===k&&!keep;if(AROW[ASEL])AROW[ASEL].b.classList.remove('sel');ASEL=same?-1:k;WK.goal=same?null:{p:a.p,d:a.d,n:a.n};if(!same){a.b.classList.add('sel');a.b.scrollIntoView({block:'nearest'});}SFX.blip();}
 function atlasKey(k){const v={ArrowDown:2,KeyS:2,ArrowUp:-2,KeyW:-2,ArrowRight:1,KeyD:1,ArrowLeft:-1,KeyA:-1}[k];if(v)pickRow(ASEL<0?0:clamp(ASEL+v,0,AROW.length-1),true);else if(/^(KeyM|KeyF|Escape|Enter|Space)$/.test(k))closeMap();}
 /* the large one is drawn again on every frame it is open */
-function atlasDraw(){if(WK.map!=='atlas')return;const c=$('acv'),g=c.getContext('2d');if(!BIGPIC)BIGPIC=landPic(300);g.clearRect(0,0,600,600);AMARK=chartAt(g,BIGPIC,300,300,284,11,true);}
+function atlasDraw(){if(WK.map!=='atlas')return;const c=$('acv'),g=c.getContext('2d');if(!BIGPIC)BIGPIC=landPic(300);g.clearRect(0,0,600,600);AMARK=chartAt(g,BIGPIC,300,300,284,11,true);mapNames(g);}
+/* names on the large map, for what has been found: beside the mark where there is room, the picked one first */
+function mapNames(g){const Z=PORT?20:15,box=AMARK.filter(m=>!(m.k==='part'&&m.ok)).map(m=>[m.x-12,m.y-12,24,24]),hit=b=>b[0]<2||b[0]+b[2]>598||b[1]<2||b[1]+b[3]>598||box.some(q=>b[0]<q[0]+q[2]&&q[0]<b[0]+b[2]&&b[1]<q[1]+q[3]&&q[1]<b[1]+b[3]);
+  g.font='600 '+Z+'px Fredoka, sans-serif';g.textAlign='left';g.lineJoin='round';const me=WK.goal&&WK.goal.p;box.push([282,282,36,36]);
+  for(const m of AMARK.filter(m=>m.ok&&m.k!=='part').sort((a,b)=>(b.p===me)-(a.p===me)||Math.hypot(a.x-300,a.y-300)-Math.hypot(b.x-300,b.y-300))){const n=m.p.n,w=g.measureText(n).width,h=Z;
+    for(const [x,y] of [[m.x+13,m.y-h/2],[m.x-13-w,m.y-h/2],[m.x-w/2,m.y+12],[m.x-w/2,m.y-12-h],[m.x+6,m.y+11],[m.x-w-6,m.y+11],[m.x+6,m.y-11-h],[m.x-w-6,m.y-11-h]]){const b=[x,y,w,h];if(hit(b))continue;box.push(b);g.lineWidth=4;g.strokeStyle='#0d112a';g.strokeText(n,x,y+h*.8);g.fillStyle='#ffffff';g.fillText(n,x,y+h*.8);break;}}}
 let AMARK=[];
 $('acv').addEventListener('click',e=>{const b=$('acv').getBoundingClientRect(),x=(e.clientX-b.left)/b.width*600,y=(e.clientY-b.top)/b.height*600;let q=null,l=36;for(const m of AMARK){if(m.k==='part'&&m.ok)continue;const d=Math.hypot(m.x-x,m.y-y);if(d<l){l=d;q=m;}}if(q){const k=AROW.findIndex(a=>a.p===q.p);if(k>=0)pickRow(k);}});
 $('ax').addEventListener('click',()=>{SFX.blip();closeMap();});
@@ -2320,10 +2327,10 @@ function tripTick(dt){const W=WK,T=W.trip;T.t+=dt;W.gas=1;W.last=null;
     if(u>=1){W.trip=null;W.v=[0,0,0];W.vs=0;W.jet=0;W.jb=0;W.sj=false;if(!(WD&&WD.gas)){W.air=false;dust(20,1.5);}W.sq=.18;beep(120,.15,'sine',.12,-50);const id=WD?WD.id:'moon';if(WD){const first=!SAVE.been.includes(id);if(first){SAVE.been.push(id);save();sparkle(40);}SFX.clear();tell(WD.n+'!',WD.hello,6);}else tell('BACK ON THE MOON','THE PAD STILL SMELLS A LITTLE.',3);}}}
 /* floating in the clouds of a planet without ground: his own gas in a balloon carries him, the wind takes him along, gravity pulls him back down */
 const HOVER=1.5;
-function floatTick(dt,wx,wz,m,J){const W=WK,up=upNow(),g=MR+moonH(up),eq=g+HOVER+.18*sn(G.t*1.3),w=toView(WD.wind(up)),k=Math.min(1,dt*1.5);W.air=true;
+function floatTick(dt,wx,wz,m,J){const W=WK,up=upNow(),g=MR+moonH(up),eq=g+HOVER+.18*sn(G.t*1.3),k=Math.min(1,dt*1.5),near1=Math.min(...PLACES.filter(p=>p.d).map(p=>arc(up,p.d)-p.f)),/* the air is calm at every place, so that nobody is blown past it */calm=smooth(-2,9,near1),w=toView(WD.wind(up)).map(v=>v*calm),mm=m?RUN*1.2/Math.sqrt(m):0;W.air=true;
   if(W.jb>0){W.jb=0;if(W.r<eq+1.2){W.v[1]=3.6;SFX.jump(false);W.sq=.18;}else W.sj=true;}
-  W.v[0]+=(wx*RUN*1.15*(m?1:0)+w[0]-W.v[0])*k;W.v[2]+=(wz*RUN*1.15*(m?1:0)+w[2]-W.v[2])*k;
-  W.v[1]+=(W.r>eq?-Math.min(MG*.17+.4,(W.r-eq)*3):(eq-W.r)*7)*dt;W.v[1]*=Math.exp(-dt*(W.r>eq+1?.8:2));
+  W.v[0]+=(wx*mm+w[0]-W.v[0])*k;W.v[2]+=(wz*mm+w[2]-W.v[2])*k;
+  W.v[1]+=(W.r>eq?-Math.min(MG*.045+.45,(W.r-eq)*3):(eq-W.r)*7)*dt;W.v[1]*=Math.exp(-dt*(W.r>eq+1?.8:2));
   jetTick(dt,wx,wz,m,J||W.sj);if(!J&&!W.sj)W.gas=Math.min(1,W.gas+dt/2.4);if(W.r>MR+CEIL&&W.v[1]>0)W.v[1]*=1-Math.min(1,dt*4);
   roll3(W.v[0]*dt,W.v[2]*dt,W.v[1]*dt);W.trav=0;W.top=W.r;}
 /* the journey itself */
