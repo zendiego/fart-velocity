@@ -10913,7 +10913,7 @@ function radWatch(T){const r=FL.res,L=LD,once=(k,o)=>rdOnce(o||RD.key,k),ph=FL.p
     if(fly&&moon&&L.gas<.15&&L.gas>0&&once('30'+L.tries))radSay('s30',1,2);
     if(fly&&L.touch&&v<=LDV&&once('c'+L.tries)&&(moon||mars))radSay(moon?'contact':'tango',.8,3);
     if(L.ph==='down'&&once('ok'))radSay(moon?T?rdTurn('mback',['j_moon','orion']):['stop','landed','blue']:mars?rdTurn('mars',['mars1','mars2','mars3']):WD.id==='venus'?'j_venus':'gotit',4,4);
-    if(L.ph==='crash'&&L.t>.7&&once('x'+L.tries))radSay(moon&&L.tries===1?['problem','saya']:rdTurn('crash',[['howare','pretty'],'j_lawn','j_hill']),2,4);return;}
+    if(L.ph==='crash'&&L.t>.7&&once('x'+L.tries))radSay(moon&&L.tries===1?['problem','saya']:rdTurn('crash',[['howare','pretty'],'j_lawn','j_hill']),/* he is up there for some seconds: a talk under way may end first */7,4);return;}
   if(T){const s=T.sc,q=T.ph,P=T.plan,to=T.to;
     if(q==='count'&&T.t>T.n-1.9&&once('go'))radSay('ascent',.6,2);
     if(q==='up'&&T.t>.5&&once('up')&&T.z)radSay(T.from==='moon'?rdTurn('mup',[['quiet','us1'],'peace','fare13']):'quiet',2);
