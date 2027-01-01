@@ -7076,7 +7076,7 @@ function holoNames(g,w,h,L,px){g.font='600 '+px+'px Jost, sans-serif';g.textAlig
 /* the large picture: the world itself and what goes round it */
 function holoMain(g,w,h){const id=HOLO.see,cy=SMALL()?.455:.4,t=CALM?3:HOLO.t,m=MINI[id],c=holoCol(id),k=CALM?1:smooth(0,.75,HOLO.t-HOLO.at),a=t*.32,hit=[];let K=[],X=2;
   if(id==='earth')K=[{id:'moon',p:[Math.cos(-t*.35)*3.1,Math.sin(-t*.35)*.5,Math.sin(-t*.35)*3.1],r:3.1,q:u=>[Math.cos(u)*3.1,Math.sin(u)*.5,Math.sin(u)*3.1],s:.3}];else if(!m&&SIGHT[id]&&id!=='moon'){K=sys9(id,false,t,id==='saturn'?4.5:3.7);}
-  const R=id==='earth'||K.length||id==='saturn'&&!m?orbR(id):1,many=K.length,D0=id==='saturn'?4.5:id==='earth'?3.5:id==='uranus'?5.4:many?4.15:id==='sun'?1.75:id==='edge'?1.8:1.75;let D=D0;if(!SMALL())D*=id==='earth'?1.35:D<1.9?1.3:1;X=D/(.3093*w/h);
+  const R=id==='earth'||K.length||id==='saturn'&&!m?orbR(id):1,many=K.length,D0=id==='saturn'?5.05:id==='earth'?3.5:id==='uranus'?6.6:id==='neptune'?4.8:many?4.15:id==='sun'?1.75:id==='edge'?1.8:1.75;let D=D0;if(!SMALL())D*=id==='earth'?1.35:D<1.9?1.3:1;X=D/(.3093*w/h);
   holoShot(w,h,[0,0,X,0,0,.6,.5,cy,.3,200],()=>{for(const o of K){clear(.5,()=>{for(let i=0;i<64;i++)cap(o.q(i/64*TAU),o.q((i+.55)/64*TAU),.016,.016,c,1,1);});holoBall(o.id,...o.p,o.s*1.25,t*.5);}
     if(id==='sun'){holoBall('sun',0,0,0,.72,a);[['mercury',1.2,.06,1.1],['venus',1.45,.09,.7],['earth',1.75,.095,.5]].forEach(([q,d,r,v],i)=>{const u=t*v+i*2;holoBall(q,Math.cos(u)*d,Math.sin(u)*.34*d,Math.sin(u)*-d,r,t);});}
     else if(id==='edge')holoBall('edge',0,0,0,.8,t*.5);
