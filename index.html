@@ -786,7 +786,7 @@ function show(id){['pick','kitchen','result'].forEach(s=>$(s).classList.toggle('
 
 function warn(s){const h=$('coach');h.textContent=s;h.classList.remove('warn');void h.offsetWidth;h.classList.add('warn');SFX.nope();}
 function startFlight(){const ch=cur(),T=totals(ch);if(T.mf<=0){warn('YOUR PLATE IS EMPTY! TAP A FOOD TO FEED YOUR ROCKET FIRST.');return;}if(LUNCH){lunchGo(T);return;}melt();
-  if(WD)setWorld(null);WK.trip=null;closeMap();closeCard(1);STAYQ=[];FL.sick=.3;FL.hit=false;FL.hand=null;FL.score=null;FL.keep=false;FL.nui=null;FL.chunks=[];FL.bad=FOODS.filter(f=>hates(f,ch)&&(order[f.id]||0)>0).map(f=>f.id);
+  if(WD)setWorld(null);WK.trip=null;closeMap();closeCard(1);STAYQ=[];FL.sick=.3;FL.hit=false;FL.hand=null;FL.score=null;FL.keep=false;FL.nui=null;FL.sk=0;FL.chunks=[];FL.bad=FOODS.filter(f=>hates(f,ch)&&(order[f.id]||0)>0).map(f=>f.id);
   const res=simulate(ch);FL.res=res;FL.ph='count';FL.t=0;FL.p=0;FL.F=0;FL.h=0;FL.v=0;FL.burn=false;FL.rot=0;FL.ang=0;FL.fuel=1;FL.next=0;FL.pop=null;FL.puffs=[];FL.bil=[];FL.col=.4;FL.toot=null;FL.brap=.9;FL.st={};FL.stw=null;FL.cut=0;FL.rz=0;FL.chute=0;FL.mt=null;FL.t=-2.7;FL.cn=-3;
   FL.pieces=buildPieces();FL.nOff=res.apo>SOFT?0:res.apo>1e4?4:res.apo>1000?3:res.apo>150?1:0;FL.popped=0;
   const top=res.kind==='escape'?5.2e8:res.apo;FL.Fmax=fH(top);FL.Tup=3+FL.Fmax/110+(FL.Fmax>480?2.4:0);FL.T0=clamp(FL.Fmax*2.2/FL.Tup*KY/6,1.3,2.6);
@@ -1812,13 +1812,13 @@ const antic=(e,t,up)=>{const a={arm:{},held:{},foot:{},knee:{},ps:up?1.3:1.1};e[
 const fits=(e,w)=>!(e[3]&&e[3].includes(w));
 /* the turn of the one in front: what is on, how long already, and k from 0 to 1 while it comes and goes */
 const ACT={key:'',e:null,t:0,k:0,gap:.4,bag:[],last:null,line:''};
-function actTick(dt){if(otOn()){otAct(dt);return;}if(onMoonNow()){if(walking())moonAct(dt);return;}const c=cur(),st=G.state,up=st==='play'&&(FL.ph==='up'||nearing()&&ACT.e)||(st==='play'||st==='result')&&FL.ph==='escape',mode=up?'up':st==='kitchen'?'kitchen':st==='pick'?'pick':st==='play'&&FL.ph==='count'?'count':'',key=c.id+mode,A=ACT;
+function actTick(dt){if(otOn()){otAct(dt);return;}if(onMoonNow()){if(walking())moonAct(dt);return;}const c=cur(),st=G.state,up=st==='play'&&(FL.ph==='up'||nearing()&&(ACT.e||FL.t>8.6&&FL.t<15))||(st==='play'||st==='result')&&FL.ph==='escape',mode=up?'up':st==='kitchen'?'kitchen':st==='pick'?'pick':st==='play'&&FL.ph==='count'?'count':'',key=c.id+mode,A=ACT;
   if(key!==A.key){A.key=key;A.e=null;A.k=0;A.bag=[];A.line='';A.gap=mode==='pick'?.35:mode==='kitchen'?1.8:mode==='up'?.9:0;}
   if(!mode)return;const busy=mode==='kitchen'&&(HOLD||EAT.want>.02||EAT.chew>.02||EAT.mood||EAT.jig>.25||flying>0)||mode==='count'&&FL.t>2;
   if(!A.e){if(busy){A.gap=2;return;}if((A.gap-=dt)>0)return;
     if(!A.bag.length){A.bag=ANTICS[c.id][up?'fly':'idle'].filter(e=>mode!=='kitchen'||fits(e,'legs')).sort(()=>rnd()-.5);if(A.bag.length>1&&A.bag[A.bag.length-1]===A.last)A.bag.unshift(A.bag.pop());}
     A.e=A.last=A.bag.pop();A.t=0;A.k=0;A.line=mode==='count'?LASTWORD[c.id]:A.e[1];if(mode==='kitchen'&&EAT.bubT<=0&&EAT.sayT<=0)say(A.line,'',Math.min(2.4,A.e[0]-.6));}
-  A.t+=dt;const out=A.out=busy||nearing()||A.t>A.e[0]-.22;A.k=clamp(A.k+(out?-dt*(busy?9:5):dt*5),0,1);
+  A.t+=dt;const out=A.out=busy||nearing()&&(FL.t<8||FL.t>17)||A.t>A.e[0]-.22;A.k=clamp(A.k+(out?-dt*(busy?9:5):dt*5),0,1);
   if(out&&A.k<=0){A.e=null;A.line='';A.gap=mode==='pick'?.9:mode==='kitchen'?2.4:.2;}}
 /* whoever is at an antic faces the player (the user's wish), wherever the camera is: he turns round to it and, once he is done or has to run, back to where he was going.
    toYou gives the way he faces now: from is the way he faces otherwise, to the way to the camera, on while he is at it. key: one for everybody who turns; TURNS[key].v says how fast */
@@ -1840,14 +1840,14 @@ function bubble(s,x,y,sz,x0,x1,k){const low=FLAT&&G.t-CLT<.25&&x>hudArea()[0]&&y
 /* ---------- update ---------- */
 /* loose bits: dx, dy metres from the rocket's feet (up is positive), speeds in metres a second */
 const KY=.13,MID=1;                                   /* metres of the picture for one step of the height scale fH; the middle of a body */
-function puff(dx,dy,vx,vy,r,gr,t,col,o){const q={x:dx,y:dy+FL.F*KY,z:(rnd()-.5)*.5,vx:vx,vy:vy,vz:(rnd()-.5)*Math.abs(vx)*.8,r:r,gr:gr,t:t,t0:t,col:col||GAS[(rnd()*GAS.length)|0],g:0};if(o)Object.assign(q,o);FL.puffs.push(q);if(FL.puffs.length>900)FL.puffs.shift();return q;}
+function puff(dx,dy,vx,vy,r,gr,t,col,o){const q={x:dx,y:dy+flyY(),z:(rnd()-.5)*.5,vx:vx,vy:vy,vz:(rnd()-.5)*Math.abs(vx)*.8,r:r,gr:gr,t:t,t0:t,col:col||GAS[(rnd()*GAS.length)|0],g:0};if(o)Object.assign(q,o);FL.puffs.push(q);if(FL.puffs.length>900)FL.puffs.shift();return q;}
 const drop=(dx,dy,vx,vy,t,col,r)=>puff(dx,dy,vx,vy,r||.09,0,t,col,{g:22});
 function poof(x,n,big){for(let k=0;k<n;k++)puff(x+(rnd()-.5)*.6,.15+rnd()*.3,(rnd()-.5)*(big?16:7),rnd()*(big?3:1.6),.16+rnd()*.14,big?1.5:.9,.5+rnd()*.6,DUST[(rnd()*3)|0]);}
 /* where a part of the body is while the whole of it tumbles by rot: metres from the feet */
 function bodyPos(p,rot){const v=PIV[p.k],x=v[0]*.82,y=v[1]-MID,c=Math.cos(rot),s=Math.sin(rot);return[x*c-y*s,MID+x*s+y*c];}
 function update(dt){G.t+=dt;MELT+=dt;rkTick(dt);TUBE.t+=dt;if(G.shake>0)G.shake-=dt;if(G.flash>0)G.flash-=dt;
   for(const c of cloudsV){c.x-=c.s*dt*.16;if(c.x<-34)c.x=34;}
-  const Y=FL.F*KY,ride=Math.max(0,Y-(FL.yl||0))*(.12+.84*smooth(4,14,Y));FL.yl=Y;if(FL.toot&&(FL.toot.t+=dt)>.75)FL.toot=null;
+  const Y=flyY(),ride=Math.max(0,Y-(FL.yl||0))*(.12+.84*smooth(4,14,Y));FL.yl=Y;if(FL.toot&&(FL.toot.t+=dt)>.75)FL.toot=null;
   for(const q of FL.puffs){if(q.ride)q.y+=ride;q.t-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;if(q.g)q.vy-=q.g*dt;else{const k=1-dt*1.5;q.vx*=k;q.vy*=q.ride?1-dt*.5:k;q.vz*=k;}q.r+=q.gr*dt;
     /* what comes down on the pad turns outwards */if(q.fl){const f=(Math.abs(q.x)<5.3&&q.z<2.7&&q.z>-3.7&&q.y>-.6?.15:LOW)+q.r*.45;if(q.y<f){if(q.vy<-1){const a=rnd()*6.283,v=-q.vy*.9;q.vx+=Math.cos(a)*v;q.vz+=Math.sin(a)*v*(a<3.1416?.4:.9);}q.y=f;q.vy=.2;}}}FL.puffs=FL.puffs.filter(q=>q.t>0);billowTick(dt);
   for(const q of FL.chunks){q.t-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy-=24*dt;q.rot+=q.vr*dt;}FL.chunks=FL.chunks.filter(q=>q.t>0);
@@ -1863,25 +1863,27 @@ function update(dt){G.t+=dt;MELT+=dt;rkTick(dt);TUBE.t+=dt;if(G.shake>0)G.shake-
   if(FL.ph==='dud'){if(FL.t>1.6)finish();return;}
   if(FL.ph==='up'){/* slowly off the pad, then ever faster */FL.p=Math.min(1,FL.p+dt/FL.Tup*Math.min(1,FL.t/FL.T0));FL.F=FL.Fmax*(1-Math.pow(1-FL.p,2.2));FL.h=fInv(FL.F);FL.v=FL.p<1||r.kind!=='sub'?vAt(FL.h):0;
     const hb=r.kind==='sub'?r.hbo:r.kind==='orbit'?r.apo*.6:Math.min(r.apo,4e6)*.9;FL.burn=FL.h<hb;{const k=r.land?KEEP:r.kind==='orbit'?.16:0;FL.fuel=k+(1-k)*(FL.burn?Math.max(0,1-FL.F/fH(hb)):0);}
-    if(FL.burn){G.shake=Math.max(G.shake,.05);if(FL.mt==null||FL.mt>.75)plume(dt);const nz=rkAt(0,nozzle())[1]-FL.F*KY,cb=podY()-FL.F*KY;
+    if(FL.burn){G.shake=Math.max(G.shake,.05);if(FL.mt==null||FL.mt>.75)plume(dt);const nz=rkAt(0,nozzle())[1]-flyY(),cb=podY()-flyY();
       if(r.upset>.02){const BR=['#7a5a2a','#8a6a3a','#5a4420','#9a7a3a'],up=FL.Fmax*KY/FL.Tup;
         // diarrhea: a steady brown jet out the back
         for(let k=0;k<1+Math.round(r.upset*5);k++)drop(-.5-rnd()*.3,nz+rnd()*.15,-3.5-rnd()*6,up*.6-rnd()*4,.5+rnd()*.5,BR[(rnd()*4)|0],.07+rnd()*.07);
         if(rnd()<.25+r.upset*.4)puff(-.8,nz,-3.5-rnd()*3.5,-2-rnd()*3,.16,.6+r.upset*.5,.4+rnd()*.3,BR[(rnd()*4)|0]);
         // vomit: the actual offending food comes back up
         FL.sick-=dt;if(FL.sick<=0&&FL.bad.length){FL.sick=.45+(1-r.upset)*1.5+rnd()*.4;const my=cb+1.9;/* the window has a flap for it */
-          for(let k=0;k<3+Math.round(r.upset*6);k++)FL.chunks.push({id:FL.bad[(rnd()*FL.bad.length)|0],x:1.2,y:my+FL.F*KY,z:.9,vx:3+rnd()*8,vy:up+6-rnd()*5,rot:rnd()*6,vr:(rnd()-.5)*14,t:1.3});
+          for(let k=0;k<3+Math.round(r.upset*6);k++)FL.chunks.push({id:FL.bad[(rnd()*FL.bad.length)|0],x:1.2,y:my+flyY(),z:.9,vx:3+rnd()*8,vy:up+6-rnd()*5,rot:rnd()*6,vr:(rnd()-.5)*14,t:1.3});
           for(let k=0;k<22;k++)drop(1.2,my,2.5+rnd()*8,up+5-rnd()*6,.5+rnd()*.5,['#b5c948','#e0a030','#c9853a','#8bc34a'][(rnd()*4)|0],.06+rnd()*.06);
           FL.pop={s:['BLEURGH!','OH NO. OH NO.','STOMACH CRAMP!','CODE BROWN!','THERE GOES LUNCH','WHY DID I EAT THAT'][(rnd()*6)|0],t:.9};beep(160,.25,'sawtooth',.08,-90);beep(110,.2,'square',.05,-40,.12);G.shake=Math.max(G.shake,.2);}}}
     while(FL.next<MILES.length&&MILES[FL.next].h<=FL.h){FL.pop={s:'PASSED '+MILES[FL.next].n+'!',t:1.3};beep(880,.08,'square',.05);beep(1320,.12,'square',.05,0,.08);FL.next++;}
+    /* a flight that lands leaves the climb as soon as the engine is off: from there on `the approach` has it */
+    if(r.land&&!FL.burn&&FL.cut>.3){FL.ph='moon';FL.t=0;FL.F0=null;FL.vY=FL.Fmax*2.2*Math.pow(1-FL.p,1.2)/FL.Tup*KY;return;}
     if(FL.p>=1){FL.h=isFinite(r.apo)?r.apo:FL.h;if(r.kind==='sub'){FL.ph='down';FL.t=0;FL.Td=soft()?4.4+FL.Fmax/400:1.6+FL.Fmax/300;FL.rot0=FL.rz;if(soft()){for(const [,k] of RSTG)stageOff(k);stageOff('two','ONLY THE CABIN COMES HOME');}}else{if(r.kind!=='moon')melt();if(r.kind==='orbit')FL.ang=ORB0;FL.F0=null;if(r.kind==='moon'&&!r.land)ghost();FL.ph=r.kind;FL.t=0;if(!nearing()){FL.puffs=[];FL.chunks=[];}SFX.clear();}}
     return;}
   if(FL.ph==='down'){const q=Math.min(1,FL.t/FL.Td),sf=soft(),e=sf?smooth(0,1,q*.86)/smooth(0,1,.86):q*q;FL.F=FL.Fmax*(1-e);FL.h=fInv(FL.F);FL.v=vAt(FL.h)*(sf&&q>.55?Math.max(.02,1-(q-.55)*4):1);
     /* the cabin comes in blunt end first, glowing if it was in space, then the parachute. A whole rocket turns over and falls on its nose, and bits pop off */
     if(sf){FL.rot=.16*Math.sin(FL.t*2.6)*(1-q*.6);if(q>.5&&!FL.chute){FL.chute=.001;SFX.fart(true);noise(.3,700,.14,.02);FL.stw={s:'THE PANTS OPEN!',t:0};}if(FL.chute)FL.chute=Math.min(1,FL.chute+dt*1.6);
-      if(r.apo>8e4&&q>.14&&q<.5)for(let k=0;k<4;k++){const a=Math.PI*(.98+rnd()*1.04);/* behind the window and beside it */puff(Math.cos(a)*1.55,podY()-FL.F*KY-1.1,Math.cos(a)*(2+rnd()*2),6+rnd()*6,.22+rnd()*.2,.5,.35+rnd()*.35,FIRE[(rnd()*3)|0],{e:.7,z:Math.sin(a)*1.4-.2,vz:Math.sin(a),ride:1});}}
+      if(r.apo>8e4&&q>.14&&q<.5)for(let k=0;k<4;k++){const a=Math.PI*(.98+rnd()*1.04);/* behind the window and beside it */puff(Math.cos(a)*1.55,podY()-flyY()-1.1,Math.cos(a)*(2+rnd()*2),6+rnd()*6,.22+rnd()*.2,.5,.35+rnd()*.35,FIRE[(rnd()*3)|0],{e:.7,z:Math.sin(a)*1.4-.2,vz:Math.sin(a),ride:1});}}
     else{FL.rot=flips()?-2.85*smooth(0,.8,q)+.12*Math.sin(FL.t*9):.05*Math.sin(FL.t*13);
-    if(FL.popped<FL.nOff&&q>=.2+FL.popped*.17){const p=FL.pieces[FL.popped];p.off=true;const s0=rnd()<.5?-1:1,w0=rkAt(p.k==='nose'?0:s0*1.7,p.k==='nose'?CF+PODH+1.1:p.k==='hatch'?CF-.6:1.2);p.x=w0[0];p.y=w0[1]-FL.F*KY;p.vx=(p.k==='nose'?Math.sign(w0[0])||s0:s0)*(4+rnd()*5.3);p.vy=3.8+rnd()*6.8;p.vr=(rnd()<.5?-1:1)*(6+rnd()*8);p.rot=FL.rot;
+    if(FL.popped<FL.nOff&&q>=.2+FL.popped*.17){const p=FL.pieces[FL.popped];p.off=true;const s0=rnd()<.5?-1:1,w0=rkAt(p.k==='nose'?0:s0*1.7,p.k==='nose'?CF+PODH+1.1:p.k==='hatch'?CF-.6:1.2);p.x=w0[0];p.y=w0[1]-flyY();p.vx=(p.k==='nose'?Math.sign(w0[0])||s0:s0)*(4+rnd()*5.3);p.vy=3.8+rnd()*6.8;p.vr=(rnd()<.5?-1:1)*(6+rnd()*8);p.rot=FL.rot;
       FL.pop={s:['POP! THERE GOES THE NOSE','FIN OVERBOARD!','WHO NEEDS A DOOR','AND THE OTHER FIN'][FL.popped],t:.9};beep(700-FL.popped*80,.08,'square',.06,300);for(let k=0;k<7;k++)puff(p.x,p.y,(rnd()-.5)*6,(rnd()-.5)*6,.1,.6,.35,DUST[0]);FL.popped++;}
     for(const p of FL.pieces)if(p.off){p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;}}
     FL.rz=FL.rot;
@@ -1897,7 +1899,7 @@ function update(dt){G.t+=dt;MELT+=dt;rkTick(dt);TUBE.t+=dt;if(G.shake>0)G.shake-
     if(!soft()&&rnd()<dt*9)puff(-1.2+rnd()*.8,2.6,.3,1.2+rnd(),.2,.5,1.4,any(['#9a9aa6','#b9b9c6','#9bbf3a']),{z:-2});if(FL.t>FL.Tl)finish();return;}
   if(FL.ph==='orbit'){if(OT.res===FL.res)otTick(dt);if(otOn())return;FL.ang+=dt*1.75;/* one last push makes the orbit round, then the tank is empty and it goes round by itself */FL.fuel=.16*(1-smooth(0,2.2,FL.t));const p=orbitAt(FL.ang-(PORT?.42:.3));for(let k=0;k<(FL.t<2.2?2:0);k++)FL.puffs.push({x:p[0],y:p[1],z:p[2],vx:(rnd()-.5)*.3,vy:(rnd()-.5)*.3,vz:(rnd()-.5)*.3,r:.07+rnd()*.05,gr:.1,t:1.1,t0:1.1,col:GAS[(rnd()*5)|0],g:0});if(FL.t>6)finish();return;}
   if(FL.ph==='moon'&&r.land){/* the approach runs into the landing by hand; the flight counts from here on */
-    if(FL.t<SHOW)nearTick(dt);else if(!FL.hand){FL.hand={};score();FL.t=SHOW-.001;ldMoon(q=>{FL.hand=q||{};FL.t=SHOW;});return;}
+    if(FL.t<SHOW)nearTick(dt);else if(!FL.hand){FL.hand={};FL.sk=0;FL.F=FL.Fmax;score();FL.t=SHOW-.001;ldMoon(q=>{FL.hand=q||{};FL.t=SHOW;});return;}
     moonBuild(FL.t>SHOW-.4);if(FL.t>=SHOW)walkTick(dt);if(FL.t>SHOW+4)finish();return;}
   if(FL.ph==='moon'){const A=arrive(FL.t),u=FL.t-HITT,toot=(n,x,y,z,s)=>{for(let k=0;k<n;k++)FL.puffs.push({x:x,y:y,z:z,vx:(rnd()-.2)*3*s,vy:(rnd()*1.4)*s,vz:rnd()*2.5*s,r:.12*s,gr:.7*s,t:1,t0:1,col:GAS[(rnd()*GAS.length)|0],g:0});};
     if(!FL.hit){for(let k=0;k<2;k++)FL.puffs.push({x:A.pos[0]+A.o[0]*1.6,y:A.pos[1]+A.o[1]*1.6,z:A.pos[2]+A.o[2]*1.6,vx:A.o[0]*4+(rnd()-.5)*1.6,vy:A.o[1]*4+(rnd()-.5)*1.6,vz:A.o[2]*4+(rnd()-.5),r:.12+rnd()*.1,gr:.6,t:.6,t0:.6,col:GAS[(rnd()*5)|0],g:0});
@@ -1917,7 +1919,7 @@ const armOpen=i=>{if(G.state==='pick'||G.state==='kitchen')return 1;return FL.ph
 function lean(){const ph=FL.ph,t=FL.t;if(G.state==='pick'||G.state==='kitchen')return 0;if(ph==='count')return .05*smooth(1.7,2.6,t);if(ph==='dud')return .05;return ph==='up'?.05+.31*(1-Math.exp(-2.6*t)*Math.cos(4.2*t)):.36;}
 /* how much of the picture still belongs to the pad: 1 at liftoff, 0 once the rocket has left */
 const atPad=()=>G.state!=='play'?0:FL.ph==='count'?smooth(1.2,2.5,FL.t):FL.ph==='up'?1-smooth(1.7,3.4,FL.t):0;
-const roaring=()=>G.state==='play'&&FL.res&&FL.res.kind!=='dud'&&(FL.ph==='count'&&FL.t>2||FL.ph==='up'&&FL.t<3.2&&FL.F*KY<18);
+const roaring=()=>G.state==='play'&&FL.res&&FL.res.kind!=='dud'&&(FL.ph==='count'&&FL.t>2||FL.ph==='up'&&FL.t<3.2&&flyY()<18);
 /* fire that turns to smoke, two sorts of it: burning gas goes green */
 const RAMP=[['#fff3b8','#ffd23f','#ff9a3b','#f0703a','#c9a06a','#d9cfae','#ece6d2','#f6f3e8'],['#f4ffc0','#ffe04a','#ffa63b','#b5b944','#b9cc6a','#cfdc98','#e3ebc4','#f1f4e2'],['#ffffff','#f7f9fc','#eef2f8','#f7f9fc'],
   /* farts: fresh and bright at the seat, then green, then stale; never the colours of fire */['#eef7a6','#dcec72','#cfe25a','#b4d048','#bdd56c','#d3e29a'],['#e4f07e','#c4da50','#a9c93f','#93b53a','#a9c25c','#c6d58c'],['#dde56e','#c6d050','#b0bd48','#9aa744','#b0b56a','#cccd98'],['#f4f9d0','#f2f8cc','#eaf3bc','#e6efb8','#eaf0cc','#f3f6e2']];
@@ -1925,7 +1927,7 @@ const some=n=>Math.floor(n+rnd());
 /* the plume that pushes: it comes along with the rocket (ride), or it would be out of the picture at once at these speeds; near the
    pad it does so less, so that it hits the ground. Every now and then a big one, with its noise in letters (FL.toot) */
 const TOOTS=['PFFFT!','BRAAAP!','TOOOT!','PRRRT!','BLORP!','FRRRAP!','POOT!','BRRRT!'];
-function plume(dt){const y=FL.F*KY,b=girth(FL.res,cur()),big=gone('two')?1:gone('one')?1.9:2.8,w=(1+b*.35)*(gone('one')?1.05:1.3),n=dt*60,cz=Math.cos(FL.rz),sz=Math.sin(FL.rz),nz=nozzle(),go=(x,h,z,vx,vy,vz,r,gr,t,k)=>{const p=rkAt(x*big,nz+h);puff(p[0],p[1]-y,vx*cz-vy*sz,vx*sz+vy*cz,r*w,gr*w,t,null,{z:z*big,vz:vz,ramp:RAMP[k],ride:1,fl:y<9?1:0});};
+function plume(dt){const y=flyY(),b=girth(FL.res,cur()),big=gone('two')?1:gone('one')?1.9:2.8,w=(1+b*.35)*(gone('one')?1.05:1.3),n=dt*60,cz=Math.cos(FL.rz),sz=Math.sin(FL.rz),nz=nozzle(),go=(x,h,z,vx,vy,vz,r,gr,t,k)=>{const p=rkAt(x*big,nz+h);puff(p[0],p[1]-y,vx*cz-vy*sz,vx*sz+vy*cz,r*w,gr*w,t,null,{z:z*big,vz:vz,ramp:RAMP[k],ride:1,fl:y<9?1:0});};
   if(!gone('boost'))for(const s of [-1,1])for(let k=some(1.6*n);k--;){const p=rkAt(s*1.93+(rnd()-.5)*.3,.1),a=rnd()*TAU;puff(p[0],p[1]-y,Math.cos(a)*.6,-6-rnd()*4,.14+rnd()*.1,.6+rnd()*.4,.6+rnd()*.4,null,{z:(rnd()-.5)*.3,vz:Math.sin(a)*.6,ramp:RAMP[3+(rnd()*4|0)],ride:1,fl:y<9?1:0});}
   for(let k=some(5.5*n);k--;){const a=rnd()*TAU,v=.3+rnd()*1.9;go(cs(a)*.16*w,.1-rnd()*.5,-.1+sn(a)*.14*w,cs(a)*v,-6-rnd()*4,sn(a)*v-.3,.13+rnd()*.12,.45+rnd()*.6,.7+rnd()*.55,3+(rnd()*4|0));}
   if((FL.brap=(FL.brap==null?.9:FL.brap)-dt)<=0){FL.brap=.5+rnd()*.6;SFX.fart(false);noise(.35,420,.12,.03);G.shake=Math.max(G.shake,.14);const s=FL.toot&&FL.toot.s2<0?1:-1;FL.toot={s:TOOTS[(rnd()*TOOTS.length)|0],s2:s,t:0,a:(rnd()-.5)*.35};
@@ -1942,12 +1944,12 @@ function billows(){for(const q of FL.bil){const r=q.R*(1-.82*Math.exp(-1.9*q.t))
     sol(kind,q.x,q.y,q.z,r*.74,r*.7,r*.74,p[0],p[1]);
     for(const L of LOBES){const co=Math.cos(q.o),si=Math.sin(q.o),lx=L[0]*co-L[2]*si,lz=L[0]*si+L[2]*co,ly=L[1],d=(lx*q.ax+lz*q.az)*(1-c),x=lx*c+q.az*-ly*n+q.ax*d,z=lz*c+q.ax*ly*n+q.az*d,y=ly*c+(q.az*lx-q.ax*lz)*n,m=r*L[3],e=tone(y,y>.3?2:y<-.25?0:1);sol(m>.42?'puf':'ball',q.x+x*r*.78,q.y+y*r*.7,q.z+z*r*.78,m,m*.95,m,e[0],e[1]);}}}
 /* where they come from: the ends of the trench, the pad, and the standing column the rocket leaves behind */
-function heap(dt){const up=FL.ph==='up',t=FL.t,y=FL.F*KY,pw=clamp(.7+FL.Fmax/1400,.7,1.2),u=up?1:smooth(2,2.4,t);
+function heap(dt){const up=FL.ph==='up',t=FL.t,y=flyY(),pw=clamp(.7+FL.Fmax/1400,.7,1.2),u=up?1:smooth(2,2.4,t);
   for(const s of [-1,1])if(rnd()<dt*(up?6:7)*u)billow(s*(5+rnd()),-.5,-.6-rnd()*1.6,s*(4+rnd()*6)*pw,.8+rnd()*2.4,-1-rnd()*3,(1.5+rnd()*1.5)*pw,3.8+rnd()*2,1);
   if(up&&t<2.4)for(let k=some(dt*17);k--;){const a=Math.PI*(1.02+rnd()*.96),v=(3+rnd()*6)*pw,sd=Math.abs(Math.cos(a));billow(Math.cos(a)*1.6,.3,-.9+Math.sin(a)*.8,Math.cos(a)*v,1.4+rnd()*4.6*(.45+sd),Math.sin(a)*v,(1.5+rnd()*1.7)*pw,4.2+rnd()*2,1);}
   if((up||t>2.4)&&t<(up?1.8:9)&&rnd()<dt*8){const a=(rnd()-.5)*2.4,v=2.5+rnd()*3;billow(Math.sin(a)*1.5,.25,.9,Math.sin(a)*v*1.5,0,Math.cos(a)*v*.55,.45+rnd()*.4,2.2+rnd(),1);}
   if(up)while(FL.col<y-1.6&&FL.col<34){FL.col+=1.05;billow((rnd()-.5)*.7,Math.max(.2,FL.col-.6),-.75-rnd()*.5,(rnd()-.5)*1.6,.3,-.5-rnd()*.5,(.75+rnd()*.55)*(1+.25*pw),4+rnd()*1.5,0);}}
-function blast(dt){heap(dt);const up=FL.ph==='up',u=up?1:smooth(2,2.5,FL.t),t=FL.t,y=FL.F*KY,pw=clamp(.55+FL.Fmax/900,.55,1.15),n=dt*60*pw*.62;
+function blast(dt){heap(dt);const up=FL.ph==='up',u=up?1:smooth(2,2.5,FL.t),t=FL.t,y=flyY(),pw=clamp(.55+FL.Fmax/900,.55,1.15),n=dt*60*pw*.62;
   /* out of both ends of the trench, and up through the grating */
   for(const s of [-1,1]){for(let k=some(n*(up?1.5:1)*u);k--;)roll(s*5.3,-.75+rnd()*.4,(rnd()-.5)*1.6,s*(7+rnd()*12),rnd()*4.2,(rnd()-.72)*4,.22+rnd()*.22,1+rnd()*.8,.6+rnd()*.5,rnd()<.5?0:1);
     for(let k=some(n*(up?.7:.8)*u);k--;)roll(s*(1.2+rnd()*3.8),.15,(rnd()-.5)*1.1,s*(1+rnd()*3),1.2+rnd()*2.2,(rnd()-.5)*.8,.1+rnd()*.12,.35,.35+rnd()*.35,0);}
@@ -1999,7 +2001,9 @@ function padGlow(){const ph=FL.ph;if(G.state!=='play'&&G.state!=='result')return
   if(ph==='up'&&FL.t<.7&&FL.res.kind!=='dud'){const k=FL.t/.7;clear(.5*(1-k),()=>sol('hoop',0,.4,0,1+k*11,1.2,1+k*9,'#ffffff'));}}
 
 /* ---------- the places ---------- */
-const topOf=h=>fH(h)*KY;
+const topOf=h=>{const F=fH(h);return FL.sk&&F>FL.F0?FL.F0*KY+(F-FL.F0)*KY*FL.sk:F*KY;};
+/* the drawn height of whoever flies. Once the engine is off, a flight that lands has the rest of the way to the Moon drawn FL.sk times as long, or it would hardly seem to move */
+const flyY=()=>FL.sk&&FL.F>FL.F0?FL.F0*KY+(FL.F-FL.F0)*KY*FL.sk:FL.F*KY;
 function tree(x,z,s,k){at(x,0,z,()=>{shade(0,0,k==='palm'?1.1:1.8,.2);
     if(k==='palm'){cap([0,0,0],[.35,2.4,0],.17,.13,'#a8794a');cap([.35,2.4,0],[.5,4.3,0],.13,.1,'#b98855');for(let i=0;i<9;i++){const a=i/9*6.283,c=i%2?'#4fae3c':'#6cc64a';at(.5,4.35,0,()=>{cap([0,0,0],[0,.42,.95],.05,.17,c,.35);cap([0,.42,.95],[0,-.12,2.0],.17,.03,c,.35);},a);}for(let i=0;i<4;i++)ball(.5+Math.cos(i*1.6)*.2,4.15,Math.sin(i*1.6)*.2,.12,'#d98a2a');}
     else if(k==='pine'){cap([0,0,0],[.1,2.9,0],.17,.1,'#8a5a3a');for(const [a,b,c,r] of [[0,3.4,0,1.3],[1,3.2,.3,.95],[-1,3.25,-.2,1],[.2,3.3,-.9,.95],[.1,3.7,.4,.9]])ball(a,b,c,r,b>3.35?'#4fa23c':'#3f8f38',{y:.55});}
@@ -2153,9 +2157,11 @@ function moonFace(o){o=o||{};const c=o.grey>.01?blend('#fbf3dc','#dcdce2',o.grey
   /* cheeks, nose, chin */
   for(const s of [-1,1]){ball(s*(.43+sm*.02),-.2+Math.max(0,sm)*.06,.8,.2,blend(c,'#f0a58c',.3),{z:.75,k:'orb'});ball(s*.09,-.13,1.03,.07,c);}
   cap([0,.16,.95],[0,-.1,1.08],.065,.115,c);ball(0,-.72,.7,.17,c,{y:.8,k:'orb'});
-  /* eyes: ball, iris, lids */
-  [-1,1].forEach((s,i)=>{const x=s*EYE[0],y=EYE[1],z=EYE[2],l=Math.hypot(L[0],L[1],1.15);ball(x,y,z-.05,.215,c3,{z:.8,k:'orb'});if(!(o.gone&&s>0)){ball(x,y,z,.175,'#ffffff',{k:'orb'});const e=(r,q,k)=>ball(x+L[0]/l*r,y+L[1]/l*r,z+1.15/l*r,q,k,{k:'orb'});e(.118,.085,'#4f83c4');e(.165,.05,'#1b1b22');}
-    at(x,y,z,()=>dome(0,0,0,.195,.195,c),0,1.5*(1-op[i])-.12);const q=o.squint||0;if(q)at(x,y,z,()=>dome(0,0,0,.192,.192,c),0,-1.35*q,Math.PI);
+  /* eyes: ball, iris, lids. The lids go along with the gaze, as real ones do: the upper edge stays above the pupil and the lower one below it, however he looks, until the eye shuts.
+     Iris and pupil lie flat on the ball, under the lids (their radius is .195), so nothing ever sticks out through a closed one */
+  const lx=clamp(L[0]/1.15,-.75,.75),ly=clamp(L[1]/1.15,-.62,.5),ll=Math.hypot(lx,ly,1),el=Math.asin(ly/ll);
+  [-1,1].forEach((s,i)=>{const x=s*EYE[0],y=EYE[1],z=EYE[2];ball(x,y,z-.05,.215,c3,{z:.8,k:'orb'});if(!(o.gone&&s>0)){ball(x,y,z,.175,'#ffffff',{k:'orb'});const e=(r,q,k)=>ball(x+lx/ll*r,y+ly/ll*r,z+r/ll,q,k,{k:'orb'});e(.063,.12,'#4f83c4');e(.117,.073,'#1b1b22');}
+    const up=el+.38+.34*clamp((op[i]-.4)/.6,0,1.1),hi=-1.45+(up+1.45)*smooth(.02,.38,op[i]),q=o.squint||0;at(x,y,z,()=>dome(0,0,0,.195,.195,c),0,-hi);if(q)at(x,y,z,()=>dome(0,0,0,.192,.192,c),0,Math.max(.85-.5*q,.38-el),Math.PI);
     const cr=(o.cross||0)*.11,u=.5*0+.445+(o.up||0)*.09;cap([x-s*.17,u-cr,Z(x-s*.17,u)+.06],[x+s*.17,u+.0+cr*.6,Z(x+s*.17,u)+.05],.05,.032,c3);});
   /* the mouth */
   if(mo>.04){const h=.05+.17*mo,w=.2+.06*(1-mo)+Math.abs(sm)*.05,y=-.45;ball(0,y,.82,1,'#d98f7c',{x:w+.045,y:h+.045,z:.13,k:'orb'});ball(0,y,.85,1,'#54182a',{x:w,y:h,z:.125,k:'orb'});ball(0,y-h*.55,.88,1,'#f0788a',{x:w*.6,y:h*.42,z:.1,k:'orb'});cap([-w*.58,y+h*.6,.925],[w*.58,y+h*.6,.925],.028+h*.12,.028+h*.12,'#ffffff',.6);}
@@ -2205,7 +2211,7 @@ function faraway(ey){const y1=101,y2=112;if(ey>76&&ey<140)at(PORT?-6.5:-21,y1,-5
 function shooting(cx,cy,w,h,z){for(let k=0;k<2;k++){const T=G.t/(2.3+k*1.4)+k*.4,n=Math.floor(T),f=(T-n)*4;if(f>1)continue;const r=rng(n*7+k+3),x=cx+(r()-.5)*w,y=cy+(r()-.2)*h,d=r()<.5?-1:1,l=2.6*Math.sin(f*3.14)+.05,X=x+d*f*9,Y=y-f*4;cap([X,Y,z],[X-d*l,Y+l*.45,z],.07,.01,'#eafcff',1,1);}}
 /* the lines of the heights: far enough behind the rocket to be read before it gets there */
 const LINEZ=-24,MARKS=[];
-function lines(ey){MARKS.length=0;if(FL.ph!=='up'&&FL.ph!=='down'&&!nearing())return;MILES.forEach((m,i)=>{const Y=topOf(m.h),p=onScreen(0,Y,LINEZ);if(!p||p[1]<(PORT?20:14)||p[1]>VH*.97)return;const by=i<FL.next,now=by&&i===FL.next-1&&FL.pop?Math.min(1,FL.pop.t*2):0,q={m:m,y:p[1],by:by,now:now};MARKS.push(q);
+function lines(ey){MARKS.length=0;if(FL.ph!=='up'&&FL.ph!=='down'&&!nearing())return;MILES.forEach((m,i)=>{if(nearing()&&i===MILES.length-1)return;const Y=topOf(m.h),p=onScreen(0,Y,LINEZ);if(!p||p[1]<(PORT?20:14)||p[1]>VH*.97)return;const by=i<FL.next,now=by&&i===FL.next-1&&FL.pop?Math.min(1,FL.pop.t*2):0,q={m:m,y:p[1],by:by,now:now};MARKS.push(q);
     const c=by?'#c9e86a':'#ffffff',t=.13+.12*now,w=PORT?10:26;for(let x=-w;x<w;x+=1.5){box(x,Y-t/2,LINEZ,.95,t,.05,c,1,1);box(x,Y-t/2-.07,LINEZ-.1,1.09,t+.14,.05,'#141a3c',1,1);}});}
 const LATER=[],JUMPER={name:'',skin:'#eef2fa',shirt:'#eef2fa',sleeve:2,pants:'#eef2fa',shoes:'#ffd23f',bw:9,hair:'none',hairCol:'#c9d2e2',glasses:'shades',chain:2};
 const CLOUDS=[0,1,2,3].map(k=>bake(()=>{const r=rng(20+k),n=5+k%3;for(let i=0;i<n;i++){const u=(i+.5)/n*2-1;ball(u*1.5,(1-u*u)*.32+r()*.1,(r()-.5)*.5,.42+(1-u*u)*.42,'#ffffff',{y:.78,k:'orb'});}ball(0,-.14,0,1.45,'#e4eefb',{y:.24,z:.5});}));
@@ -2233,14 +2239,14 @@ function bits(){for(const q of FL.puffs){const a=q.t/q.t0,r=q.r*Math.min(1,a*2.4
    How it comes down: from above SOFT metres the cabin alone, on a parachute; from lower down all of it falls and breaks (FL.pieces) */
 const CF=6.1,S2B=2.3,SOFT=2.5e4,RSTG=[[8e3,'boost','BOOSTERS AWAY!'],[4.5e4,'one','STAGE ONE IS EMPTY!'],[1.3e5,'nose','NOSE CONE OFF!']];
 const gone=k=>FL.st&&FL.st[k]!=null,soft=()=>FL.res.apo>SOFT,flips=()=>FL.Fmax*KY>6;
-function podY(){const y=FL.F*KY,up=v=>v+(CF+.17)*(1-smooth(8,34,v));if(FL.ph!=='down'&&FL.ph!=='land')return up(y);const y0=Math.max(.01,FL.Fmax*KY),E=soft()?1.6:flips()?4.6:CF+.17;return y+E+(up(y0)-y0-E)*Math.min(1,y/y0);}
+function podY(){const y=flyY(),up=v=>v+(CF+.17)*(1-smooth(8,34,v));if(FL.ph!=='down'&&FL.ph!=='land')return up(y);const y0=Math.max(.01,FL.Fmax*KY),E=soft()?1.6:flips()?4.6:CF+.17;return y+E+(up(y0)-y0-E)*Math.min(1,y/y0);}
 const nozzle=()=>gone('two')?CF-1.4:gone('one')?S2B-.1:.35;
 /* a point of the rocket in the world */
 const rkAt=(x,h)=>{const d=h-CF-1.5,c=Math.cos(FL.rz),n=Math.sin(FL.rz);return[x*c-d*n,podY()+1.5+x*n+d*c];};
 /* the belly is the gauge: what is left of it, evenly, down to the normal shape */
 const KEEP=.4,girth=(r,ch)=>r&&(G.state==='play'||G.state==='result')?bulk(ch,r.mf)*(FL.ph==='count'||FL.ph==='dud'?1:FL.fuel):bulk(ch,fuelNow(r,ch));
 function stageOff(k,w){if(gone(k))return;FL.st[k]=0;rkHit('r',.7,3);if(w)FL.stw={s:w,t:0};SFX.fart(false);noise(.35,1300,.16,.02);beep(120,.25,'square',.09,-60);G.shake=Math.max(G.shake,.3);
-  const h=k==='nose'?CF+3.2:k==='two'?CF-.4:k==='one'?S2B:1.6;for(let i=0;i<30;i++){const a=rnd()*TAU,q=rkAt(Math.cos(a)*(k==='boost'?1.9:1.4),h+(rnd()-.5)*.4),v=3+rnd()*4;puff(q[0],q[1]-FL.F*KY,Math.cos(a)*v,(rnd()-.5)*3,.1+rnd()*.1,.7,.5+rnd()*.4,any(['#ffffff','#e3ee9a','#c9d86a','#c3cad8']),{z:Math.sin(a)*1.4,vz:Math.sin(a)*v*.6,ride:1});}}
+  const h=k==='nose'?CF+3.2:k==='two'?CF-.4:k==='one'?S2B:1.6;for(let i=0;i<30;i++){const a=rnd()*TAU,q=rkAt(Math.cos(a)*(k==='boost'?1.9:1.4),h+(rnd()-.5)*.4),v=3+rnd()*4;puff(q[0],q[1]-flyY(),Math.cos(a)*v,(rnd()-.5)*3,.1+rnd()*.1,.7,.5+rnd()*.4,any(['#ffffff','#e3ee9a','#c9d86a','#c3cad8']),{z:Math.sin(a)*1.4,vz:Math.sin(a)*v*.6,ride:1});}}
 function stageTick(dt){for(const k in FL.st)FL.st[k]+=dt;if(FL.stw&&(FL.stw.t+=dt)>1.25)FL.stw=null;if(FL.ph!=='up')return;const r=FL.res;
   if(FL.burn)for(const [h,k,w] of RSTG)if(FL.h>=h&&!gone(k)){/* stage one burns out, falls away, and only then the next one takes over */
       if(k==='one'){if(FL.mt==null)FL.mt=0;if(FL.mt>.3)stageOff(k,w);}else if(k!=='nose'||FL.mt>1.5)stageOff(k,w);}
@@ -2359,11 +2365,11 @@ function heroBox(id){const e=$(id),w=rectOf(wrap),b=rectOf(e);return[(b.left+b.w
 let DT=.016,BUB=null;/* for the speech bubble: x, y, size, limits */
 /* the camera at the table, from the thighs up, so that the face can be seen eating: distance, where the feet stand, height of the eye */
 function kitCam(b,h,tn,asp){const q=heroBox('kport'),hy=h+(headBig(b)-1)*.27,cut=PORT?hy-1.02-b*.42:.62;/* on a phone closer still: head and chest, or as much belly as leaves the face large */const dist=Math.max((hy-cut)*1.02/(tn*Math.max(.05,q[2])),(PORT?1+b*.45:Math.max(1.35,b*1.05))/(tn*asp*Math.max(.05,q[3])));return[dist,q[0],q[1]+q[2]+cut/(dist*tn),PORT?Math.max(1.5,hy-.5):1.7];}
-function drawShips(ch,y,nk){const t=FL.t,S=ship(t),A=(x,h,z,fn,s)=>at(x,y+h,0,fn,0,0,z,s),b=girth(FL.res,ch),mine=t<12.5,Q=mine?acting():null;
-  if(t<11.5)A(S.c[0]-Math.sin(S.rz)*S.st,S.c[1]+Math.cos(S.rz)*S.st,S.rz+.5*FL.side*Math.max(0,t-PULL-.6)*.35,()=>at(0,-S2B,0,()=>stageTwo(clamp((t-3.2)/2.6,0,1)*(t<3.2?0:1))));
-  if(t<18)A(S.csm[0],S.csm[1],S.rz+S.cr,()=>at(0,-2.1,0,()=>pod3({rk:rick('p',.15+.85*shipJet(t)),j:shipJet(t),in:mine?inPod(ch,b,'float',{act:Q,k:ACT.k,flow:Math.max(shipJet(t),RCS.some(q=>t>q[0]&&t<q[1])?.3:0)}):FL.mate?inPod(FL.mate,0,t>UNDOCK?'cheer':'stand',{flow:null}):null})));
-  if(t>3.2)A(S.lm[0],S.lm[1],S.lz,()=>at(0,-1.2,0,()=>craft3({rk:t>12.6?.2+.8*nearJet(t):.08,me:t>12.6?ch:null,b:b,sink:1.5*(1-smooth(UNDOCK,14.3,t)),j:nearJet(t),leg:S.leg,probe:1,mast:smooth(14.4,15,t),yaw:.9*FL.side*smooth(15.6,17,t)}),S.spin),1);}
-function drawScene(){const F=FL.F,h=FL.h,ch=cur(),r=FL.res,play=G.state==='play'||G.state==='result',fly=play&&FL.ph!=='count'&&FL.ph!=='dud',y=F*KY,b=girth(r,ch),menu=!play,py0=play?podY():0;
+function drawShips(ch,y,nk){const t=FL.t,S=ship(t),A=(x,h,z,fn,ry)=>at(x,y+h,0,()=>at(0,0,0,fn,ry||0),0,0,z),b=girth(FL.res,ch),mine=t<ABOARD,Q=mine?acting():null;
+  if(t<11)A(S.c[0]-Math.sin(S.rz)*S.st,S.c[1]+Math.cos(S.rz)*S.st,S.rz+.5*FL.side*Math.max(0,t-PULL-.6)*.35,()=>at(0,-S2B,0,()=>{stageTwo(clamp((t-APART)/2.4,0,1)*(t<APART?0:1));}));
+  if(t<33)A(S.csm[0],S.csm[1],S.rz+S.cr,()=>at(0,-2.1,0,()=>pod3({rk:rick('p',.15+.85*shipJet(t)),j:shipJet(t),in:mine?inPod(ch,b,'float',{act:Q,k:ACT.k,flow:Math.max(shipJet(t),RCS.some(q=>t>q[0]&&t<q[1])?.3:0)}):FL.mate?inPod(FL.mate,0,t>UNDOCK?'cheer':'stand',{flow:null}):null})),-S.bbq);
+  if(t>APART)A(S.lm[0],S.lm[1],S.lz,()=>at(0,-1.2,0,()=>craft3({rk:t>ABOARD?.2+.8*nearJet(t):.08,me:t>ABOARD?ch:null,b:b,sink:1.5*(1-smooth(UNDOCK,UNDOCK+.9,t)),j:nearJet(t),leg:S.leg,probe:1,mast:smooth(UNDOCK+1,UNDOCK+1.6,t),yaw:.9*FL.side*smooth(31.6,33.5,t)}),S.spin+S.bbq));}
+function drawScene(){const F=FL.F,h=FL.h,ch=cur(),r=FL.res,play=G.state==='play'||G.state==='result',fly=play&&FL.ph!=='count'&&FL.ph!=='dud',y=flyY(),b=girth(r,ch),menu=!play,py0=play?podY():0;
   /* the camera */
   let dist,ax,ay,ty=y,eye,hy=headY(r,ch)+hatY(ch);const fov=.76,tn=Math.tan(fov/2)*2,asp=gc.width/gc.height;
   if(G.state==='kitchen'){const K=kitCam(b,hy,tn,asp);dist=K[0];ax=K[1];ay=K[2];eye=K[3];}
@@ -2374,29 +2380,30 @@ function drawScene(){const F=FL.F,h=FL.h,ch=cur(),r=FL.res,play=G.state==='play'
     else if(ph==='down'){const k=smooth(0,.3,FL.t/FL.Td);dist=(PORT?12:10.5)+(soft()?6:7)*k;ay=.6+(soft()?.18:-.1)*k;}
     else{dist=(gone('two')?10.6:gone('nose')?14.6:gone('one')?15.6:17.2)+(PORT?1.4:0);ay=gone('two')?.68:gone('nose')?.53:gone('one')?.5:.45;ty=py0-Math.min(y,2.2)*w;}
     eye=1.8-(ty-y)*(1-smooth(14,34,y));if(ph==='land')eye=1.7;}
-  const nr=nearing()&&FL.F0!=null,nk=nr?smooth(16.4,19.3,FL.t):0;if(nr){const N=NEAR(),k=nk,q=smooth(.2,2.4,FL.t);dist+=(keys(FL.t,PORT?[[2.4,27],[8.5,25],[10.5,31],[13.8,31],[15.6,22]]:[[2.4,20],[9,17],[12,17],[15.4,13]])-dist)*q;ay+=(.6-ay)*q;eye+=(1-eye)*q;dist*=Math.pow(N.d/dist,k);ax+=(N.x-ax)*k;ay+=(N.y-ay)*k;eye+=(.13*N.d-eye)*k;ty-=1.3*k;}
+  const nr=nearing()&&FL.F0!=null,nk=nr?smooth(33.2,36.2,FL.t):0;if(nr){const N=NEAR(),k=nk,q=smooth(0,3,FL.t);dist+=(keys(FL.t,PORT?[[3.4,27],[8,25],[13,30],[18.5,36],[23,36],[26.5,31],[31.5,22]]:[[3.4,20],[8,18],[13,22],[18.5,24],[24,17],[27,17],[31.4,13]])-dist)*q;ay+=(.6-ay)*q;eye+=(1-eye)*q;dist*=Math.pow(N.d/dist,k);ax+=(N.x-ax)*k;ay+=(N.y-ay)*k;eye+=(.13*N.d-eye)*k;ty-=1.3*k;}
   dist=glide('dist',dist,DT);ax=glide('ax',ax,DT);ay=glide('ay',ay,DT);eye=glide('eye',eye,DT);ax*=DOCK.x;ay*=DOCK.y;
   const sw=play?Math.sin(G.t*.35)*.05*(1-nk):0,ex=Math.sin(sw)*dist+(G.shake>0?(rnd()-.5)*.3:0),ez=Math.cos(sw)*dist,ey=ty+eye+(G.shake>0?(rnd()-.5)*.3:0),f=1/Math.tan(fov/2);
   /* the feet stand at (ax, ay): the eye is a little higher, so what is straight ahead of it lies a little higher too */
   const hz=ay-eye*f/dist/2,[top,hor]=skyAt(h),sp=smooth(4.2,5.1,Math.log10(h+1));
   camera(ex,ey,ez,sw,0,fov,ax,hz);sky(top,hor,CAM.hy,sp,y,[PORT?.55:.62,.66,1-sp]);
   /* the planet, once one can see that it is one */
-  if(h>25000){const t=clamp((Math.log10(h)-4.4)/4.2,0,1),rr=1500-(1500-24)*Math.pow(t,.6),up=smooth(4.4,4.75,Math.log10(h)),px=VW*(.5+.24*t);let py=VH+8-up*(VH*.14)-(VH*.36)*t+rr;if(nr)py+=VH*.9*smooth(.6,3.6,FL.t);
+  if(h>25000){const t=clamp((Math.log10(h)-4.4)/4.2,0,1),rr=1500-(1500-24)*Math.pow(t,.6),up=smooth(4.4,4.75,Math.log10(h)),px=VW*(.5+.24*t);let py=VH+8-up*(VH*.14)-(VH*.36)*t+rr;const T=nr?FL.t:0;if(nr)py+=VH*(.16*smooth(0,3,T)+.9*smooth(12,18,T));
     /* first the way north from the launch site, later the whole of it */
-    earthDisc(px*DOCK.x,py*DOCK.y,rr,.999,-.16+t*.75,-.5+.85*smooth(.1,.75,t),.012+.03*t);gl.clear(gl.DEPTH_BUFFER_BIT);}
+    if(T>21)/* and on the other side of the Moon it comes up over the edge, as Apollo 8 saw it */earthDisc(VW*(PORT?.8:.79),VH*(1.02-.5*smooth(22.2,27.5,T)-.75*smooth(26,37,T)),VH*(PORT?.045:.075),.999,-.9+G.t*.02,.3,.05);
+    else earthDisc(px*DOCK.x,py*DOCK.y,rr,.999,-.16+t*.75,-.5+.85*smooth(.1,.75,t),.012+.03*t);gl.clear(gl.DEPTH_BUFFER_BIT);}
   const haze=1/(430-320*smooth(8,54,y));fog(hor,haze);
   if(y<58)showB(HOME,0,0,0);if(y<24){crowd(ch);tower3();clock3();wildlife();padGlow();}
   /* clouds, high ones and low ones */
   cloudsV.forEach((c,i)=>{const cy=fH(c.h)*KY;if(Math.abs(cy-ey)<22)showS(CLOUDS[i&3],c.x,cy,c.z,c.w);});
   for(const k in THINGS){const ky=topOf(+k);if(Math.abs(ky-ey)<17&&play)THINGS[k](ky);}
   if(h>1e5&&play){traffic(ey);flush();fog(hor,0);faraway(ey);shooting(0,ey+5,PORT?16:44,14,-40);flush();fog(hor,haze);}
-  if(play)lines(ey);
+  if(play)lines(ey);if(play&&h>1e6&&(nr||FL.ph==='up'&&!FL.burn&&r.kind!=='sub'&&r.kind!=='orbit')){flush();fog(hor,0);crumbs(y);flush();fog(hor,haze);}
   for(const l of LATER)showB(l[0],l[1],l[2],l[3]);LATER.length=0;
-  {const my=topOf(384400000);if((nr||Math.abs(my-ey)<55)&&play&&r.kind!=='sub'){flush();fog(hor,0);
+  {const my=topOf(384400000);const early=play&&!nr&&r.land&&FL.ph==='up';if((early?h>1e5:nr||Math.abs(my-ey)<55)&&play&&r.kind!=='sub'){flush();fog(hor,0);
     /* he sees somebody coming, and then he sees where they are heading */
-    const q=smooth(7.4,8.55,Math.log10(h+1)),gone=FL.ph==='escape'?smooth(.3,1.4,FL.t):0,near=smooth(8.3,8.58,Math.log10(h+1))*(1-gone)*(nr?1-smooth(0,.9,FL.t):1),mx=PORT?5:13,bl=(G.t%3.7)<.13?0:1;
+    const q=smooth(7.4,8.55,Math.log10(h+1)),gone=FL.ph==='escape'?smooth(.3,1.4,FL.t):0,near=smooth(8.3,8.58,Math.log10(h+1))*(1-gone)*(nr||early?0:1),mx=PORT?5:13,bl=(G.t%3.7)<.13?0:1;
     const face={open:[bl*(.5+.55*q-.2*gone),bl*(.5+.55*q-.2*gone)],look:[PORT?-.35:-.9,clamp((ey-my-5)*.05,-.9,.5)],smile:.75-1.1*near,mouth:near*.75,up:q*(1-gone)};
-    if(nr)nearMoon(y,face,mx,PORT?8.6:10);else at(mx,my+4,-34,()=>moonFace(face),PORT?-.12:-.3,PORT?.06:.1,.03*Math.sin(G.t*.8),PORT?8.6:10);flush();fog(hor,haze);}}
+    if(nr)nearMoon(y,face);else if(early)nearMoon(y,face,26*(1-smooth(5,6.6,Math.log10(h))));else at(mx,my+4,-34,()=>moonFace(face),PORT?-.12:-.3,PORT?.06:.1,.03*Math.sin(G.t*.8),PORT?8.6:10);flush();fog(hor,haze);}}
   /* the one it is all about */
   if(play&&(FL.ph==='count'||FL.ph==='up'||FL.ph==='down'))billows();bits();if(nr)drawShips(ch,y,nk);
   const HOW=r&&(FL.ph==='up'&&!FL.burn&&!r.land||FL.ph==='up'&&FL.cut>.2||FL.ph==='escape')?'float':FL.ph==='down'?'fall':'stand',wob=FL.burn&&fly?.06*Math.sin(G.t*50)+(r?r.upset:0)*.5*Math.sin(G.t*9):0,cs=FL.ph==='count'&&FL.t>2?.03*Math.sin(G.t*34):0;
@@ -2411,7 +2418,7 @@ function drawScene(){const F=FL.F,h=FL.h,ch=cur(),r=FL.res,play=G.state==='play'
   else if(!play){const yaw=G.state==='pick'?toYou('pick',.15+Math.sin(G.t*.7),0,showing()):.6;if(G.state==='kitchen')eater(ch,b);else at(0,.17,0,()=>at(0,MID,0,()=>at(0,-MID,0,()=>perform(ch,{pose:'stand',b:b,t:G.t},acting(),ACT.k),yaw)));}
   flush();
   /* where the words of the one in front start: at the left of the head, away from the names of the heights */
-  {const p=onScreen(0,play&&!nr?FL.ph==='land'?1.4:py0+hy-.3:y+hy-.3,0);if(p){if(G.state==='pick'){const q=heroBox('hero');BUB=[p[0]-VW*.012,p[1],PORT?5.6:5,Math.max(3,(q[0]-q[3]/2)*VW+(PORT?3:0)),(q[0]+q[3]/2)*VW-3];}else BUB=[p[0]-(PORT?9:10),p[1],PORT?6.2:6,4,VW*DOCK.x-4];}}
+  {const p=onScreen(0,play&&!nr?FL.ph==='land'?1.4:py0+hy-.3:y+hy-.3,0);if(p){if(G.state==='pick'){const q=heroBox('hero');BUB=[p[0]-VW*.012,p[1],PORT?5.6:5,Math.max(3,(q[0]-q[3]/2)*VW+(PORT?3:0)),(q[0]+q[3]/2)*VW-3];}else BUB=[p[0]-(PORT?9:10),p[1],PORT?6.2:6,nr&&!PORT&&RD.k>0&&RD.box?RD.box[0]+RD.box[2]+2:4,VW*DOCK.x-4];}}
   return{sp:sp};}
 /* a baked thing at a size of its own: on the camera in use, scaled and turned */
 function showS(R,x,y,z,s,ry,rx){const m=CAM.m,c=Math.cos(ry||0),n=Math.sin(ry||0),p=Math.cos(rx||0),q=Math.sin(rx||0),A=[[c*s,0,-n*s,0],[n*q*s,p*s,c*q*s,0],[n*p*s,-q*s,c*p*s,0],[x,y,z,1]],o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++)o[i*4+j]=m[j]*A[i][0]+m[4+j]*A[i][1]+m[8+j]*A[i][2]+m[12+j]*A[i][3];turnS(ry||0,rx||0,()=>{gl.uniformMatrix4fv(UL.V,false,o);gl.uniform3f(UL.E,(CAM.e[0]-x)/s,(CAM.e[1]-y)/s,(CAM.e[2]-z)/s);showB(R,0,0,0);});gl.uniformMatrix4fv(UL.V,false,m);gl.uniform3f(UL.E,...CAM.e);}
@@ -2460,48 +2467,73 @@ function moonEye(ch,t){const u=t-HITT,A=arrive(t),d=PORT?17:14,G2=G.t,hit=u>=0,s
   if(u>.9)at(PORT?1.2-3*over:-6.6+1.5*over,(PORT?-6.3+(4.7+6.4*DOCK.y)*over:2.5+1.3*over)+(1-Math.min(1,(u-.9)*1.6))*(PORT?-6:9),PORT?1:-1,()=>{ufo();for(const [x,m] of [[-.75,'2'],[.75,'10']])at(x,.2,.3,()=>little(u>1.8?m:null),.1,0,0,.8);},.0,.1,.05*Math.sin(G2*1.4),PORT?.72:.95);
   bits();flush();}
 /* ---------- the approach ----------
-   A flight that will land runs straight on from the climb (drawScene stays in charge) and goes the way of Apollo 11, one step after the other. NT holds the
-   steps with their words; all of it is worked out from FL.t, in metres round the place where he flew during the climb. `ship` says where everything is:
-   the cabin he started in parts from the spent stage, turns round, docks with the lander and pulls it out, brakes into
-   an orbit round the Moon, the lander puts out its legs, undocks and shows itself, brakes feet first and at last stands up. True order, toy sizes, and farts for engines.
-   NEAR is where the lander then stands on the screen, where the landing by hand has it too; ghost() keeps the last picture and fades it out over the next
-   one. SHOW: when the landing begins, and afterwards the moonwalk. nearSkip leaves the rest out */
-const SHOW=20,nearing=()=>FL.ph==='moon'&&!!FL.res&&FL.res.land&&FL.t<SHOW;
+   A flight that lands leaves the climb when the engine stops and goes the way of Apollo 11, one step after the other, without ever standing still. NT holds the
+   steps with their names and words; all of it is worked out from FL.t, in metres round the place where he flew during the climb. Near the Earth the cabin parts from the spent
+   stage, turns round, docks with the lander and pulls it out; then both coast to the Moon, turning slowly, past all the heights that are left; they swing round its back, brake into an orbit,
+   see the Earth come up, the lander puts out its legs, undocks, brakes feet first and at last stands up. True order, toy sizes, and farts for engines. `ship` says where everything is,
+   `nearMoon` where the Moon is, `crumbs` draws what sweeps past. NEAR is where the lander then stands on the screen, where the landing by hand has it too; ghost() keeps the last picture and
+   fades it out over the next one. SHOW: when the landing begins, and afterwards the moonwalk. nearSkip leaves the rest out */
+const SHOW=37,nearing=()=>FL.ph==='moon'&&!!FL.res&&FL.res.land&&FL.t<SHOW;
 const NEAR=()=>PORT?{x:.5-.0568*FL.side*VH/VW,y:.4407,d:57.5}:{x:.5-.1724*FL.side*VH/VW,y:.591,d:53.7};
-const NT=[[.5,3.1,'NEXT STOP: THE MOON','ENGINE OFF. NOW IT IS ALL COASTING AND SNACKS.'],[3.2,5.2,'SEPARATION!','THE PANELS FLY OFF. THE LANDER SAT UNDER THEM.'],[5.2,7.3,'TURN ROUND AND DOCK','NOSE TO NOSE WITH THE LANDER'],
-  [7.4,9.5,'CLUNK! DOCKED.','THE LANDER COMES OUT, THE SPENT STAGE DRIFTS OFF.'],[9.8,12.3,'BRAKING WIND...','ONE LONG FART BEHIND THE MOON, AND THIS IS AN ORBIT.'],[12.4,15.2,'UNDOCKING!','LEGS OUT. @ CAME OUT OF THE TOILET AND MINDS THE SHIP.'],
-  [15.3,17.7,'POWERED DESCENT','FEET FIRST, FARTING AGAINST THE FLIGHT'],[17.8,20,'PITCH OVER!','STANDING UP. NOW THE LANDING PLACE COMES INTO VIEW.']];
+/* from, name of the step, headline, line under it. A headline stays up to HEADT seconds, a step lasts until the next one */
+const HEADT=3.9,NT=[[0,'cut','ENGINE OFF!','FAST ENOUGH FOR THE MOON. FROM HERE ON ONE COASTS.'],[2.4,'apart','SEPARATION!','THE PANELS FLY OFF. THE LANDER SAT UNDER THEM.'],[4.2,'dock','TURN ROUND AND DOCK','NOSE TO NOSE WITH THE LANDER'],
+  [6.2,'pull','CLUNK! DOCKED.','THE LANDER COMES OUT, THE SPENT STAGE DRIFTS OFF.'],[9.6,'coast','THREE DAYS OF COASTING','TURNING SLOWLY, SO THE SUN GRILLS ALL SIDES ALIKE'],[15.2,'behind','ROUND THE BACK','BEHIND THE MOON NOBODY ON EARTH CAN HEAR IT'],
+  [19.2,'brake','BRAKING WIND...','ONE LONG FART, AND THE MOON HOLDS ON TO THE SHIP'],[23.2,'orbit','IN ORBIT!','ROUND THE MOON, AND THERE COMES THE EARTH'],[27.1,'undock','UNDOCKING!','LEGS OUT. @ CAME OUT OF THE TOILET AND MINDS THE SHIP.'],
+  [31,'descent','POWERED DESCENT','FEET FIRST, FARTING AGAINST THE FLIGHT'],[34.5,'pitch','PITCH OVER!','STANDING UP. NOW THE LANDING PLACE COMES INTO VIEW.']];
+/* the name of the step under way, '' when there is none: for whoever wants to say something about it, such as the radio */
+function nearStep(){if(!nearing()||FL.F0==null||LD.on)return'';let n='';for(const q of NT)if(FL.t>=q[0])n=q[1];return n;}
 /* a value along points of time, eased between them */
 const keys=(t,L)=>{let a=L[0];for(const b of L){if(t<b[0])return a===b?b[1]:a[1]+(b[1]-a[1])*smooth(a[0],b[0],t);a=b;}return a[1];};
 /* rz: how the stack lies (its nose points along +y before that), S the stack's middle, all y along the stack: st the spent stage, lm the feet of the lander, cs the ship and cr how far it has turned */
-const CLUNK=7.2,PULL=7.7,UNDOCK=13.4;
-function ship(t){const a0=PORT?.35:1,rz=-FL.side*keys(t,[[.2,0],[3,a0],[8.8,a0],[10.6,1.5708]]),mid=-2.1*smooth(PULL,9.4,t),o={rz:rz,c:[0,-2*(1-smooth(.2,3,t))]},ax=[-Math.sin(rz),Math.cos(rz)];
-  o.st=-1.8-13*Math.pow(Math.max(0,t-PULL)/2.4,1.5);o.cs=keys(t,[[3.3,4.1],[4.9,PORT?6.9:7.7],[5.9,PORT?6.9:7.7],[CLUNK,3.3]])+mid;o.cr=Math.PI*smooth(4.7,6.2,t);o.on=t<11;
-  const l0=-.95+mid,k=smooth(UNDOCK,15.2,t),mv=v=>[o.c[0]+ax[0]*v,o.c[1]+ax[1]*v],a=mv(l0+1.2),w=k*k*(3-2*k);
+const APART=2.4,CLUNK=6.2,PULL=6.7,ABOARD=25,UNDOCK=28,ROLL=[9.4,15.4],BEHIND=[12.6,19.6],ATMOON=16.5;
+function ship(t){const a0=PORT?.35:1,rz=-FL.side*keys(t,[[.3,0],[3.4,a0],[15,a0],[19,1.5708]]),mid=-2.1*smooth(PULL,8.5,t),o={rz:rz,c:[0,-2*(1-smooth(0,3.2,t))]},ax=[-Math.sin(rz),Math.cos(rz)];
+  o.st=-1.8-13*Math.pow(Math.max(0,t-PULL)/2.4,1.5);o.cs=keys(t,[[APART+.1,4.1],[3.9,PORT?6.9:7.7],[5,PORT?6.9:7.7],[CLUNK,3.3]])+mid;o.cr=Math.PI*smooth(3.8,5.2,t);
+  const l0=-.95+mid,k=smooth(UNDOCK,UNDOCK+1.9,t),mv=v=>[o.c[0]+ax[0]*v,o.c[1]+ax[1]*v],a=mv(l0+1.2),w=k*k*(3-2*k);
+  /* the barbecue roll of the coast: once round, slowly */
+  o.bbq=TAU*smooth(ROLL[0],ROLL[1],t);
   /* from the undocking on the two go their own ways */
   o.csm=mv(o.cs);const u=Math.max(0,t-UNDOCK);o.csm[0]+=FL.side*(.7*u+.9*u*u);o.csm[1]+=.3*u+.65*u*u;
-  o.lm=[a[0]*(1-k)-FL.side*2.2*Math.sin(3.1416*k),a[1]*(1-k)-.1*k];o.lz=t<UNDOCK?rz:FL.side*keys(t,[[UNDOCK+.3,-1.5708],[15.5,1.34],[17.6,1.02],[19.3,0]]);o.spin=TAU*smooth(UNDOCK+.5,15.6,t);o.leg=smooth(12.5,13.2,t);return o;}
+  o.lm=[a[0]*(1-k)-FL.side*2.2*Math.sin(3.1416*k),a[1]*(1-k)-.1*k];o.lz=t<UNDOCK?rz:FL.side*keys(t,[[UNDOCK+.3,-1.5708],[UNDOCK+2.6,1.34],[34.2,1.02],[36.2,0]]);o.spin=TAU*smooth(UNDOCK+.5,UNDOCK+2.7,t);o.leg=smooth(UNDOCK-1,UNDOCK-.2,t);return o;}
 /* how hard which engine works: the ship, the lander */
-const burst=(t,L)=>Math.max(...L.map(([a,b])=>smooth(a,a+.12,t)*(1-smooth(b-.12,b,t)))),shipJet=t=>burst(t,[[9.9,12]]),nearJet=t=>burst(t,[[15.2,17.7],[18.05,18.7],[19,19.5]]);
+const burst=(t,L)=>Math.max(...L.map(([a,b])=>smooth(a,a+.12,t)*(1-smooth(b-.12,b,t)))),shipJet=t=>burst(t,[[19.3,22.7]]),nearJet=t=>burst(t,[[31,34.2],[34.7,35.4],[35.8,36.4]]);
 /* the small ones that push and turn the ship */
-const RCS=[[3.3,3.8,1],[4.6,5,0],[5.9,6.3,-1],[7.7,8.3,1],[13.4,13.8,1]];
-function nearTick(dt){const t=FL.t,hit=T=>t>=T&&t-dt<T,S0=()=>ship(t);if(FL.F0==null){FL.F0=FL.F;FL.side=1;FL.spit=0;const L=CHARS.filter(c=>c.id!==cur().id);FL.mate=any(L);nearUI();}FL.F=FL.F0+34/KY*Math.pow(smooth(0,3.4,t),1.4);
+const RCS=[[2.5,3,1],[3.7,4.1,0],[4.9,5.3,-1],[6.7,7.3,1],[ROLL[0],ROLL[0]+.4,0],[ROLL[1]-.5,ROLL[1]-.1,0],[UNDOCK,UNDOCK+.4,1]];
+/* the swing round the Moon: 0 on the way there, 1 behind it. Up is the way he flies at first, at the end it is along the ground */
+const swing1=t=>smooth(BEHIND[0],BEHIND[1],t),heading=t=>Math.PI/2*(1-swing1(t));
+function nearTick(dt){const t=FL.t,hit=T=>t>=T&&t-dt<T,S0=()=>ship(t);if(FL.F0==null){FL.F0=FL.F;FL.side=1;FL.spit=0;const L=CHARS.filter(c=>c.id!==cur().id);FL.mate=any(L);
+    /* the true heights go on to the Moon, and the picture goes on at the speed it had when the engine stopped */
+    FL.sk=clamp((FL.vY||8)*ATMOON/1.5/((fH(384400000)-FL.F0)*KY),1,6);nearUI();}
+  {const u=Math.min(1,t/ATMOON),o=Math.max(0,t-ATMOON);FL.F=FL.F0+(fH(384400000)-FL.F0)*(1.5*u-.5*u*u+.5/ATMOON*(o+.4*o*o));}FL.h=Math.min(384400000,fInv(FL.F));
+  while(FL.next<MILES.length-1&&MILES[FL.next].h<=FL.h){FL.pop={s:'',t:1.3};beep(880,.08,'square',.05);beep(1320,.12,'square',.05,0,.08);FL.next++;}
   const S=S0(),j=Math.max(shipJet(t),nearJet(t));if(j>.3&&(FL.spit-=dt)<=0){FL.spit=.13;beep(74+rnd()*46,.19,'sawtooth',.075,-34);noise(.24,480,.09,.03);}
   const jet=(x,y,z,n,w)=>{/* z: which way the nose points; the fart goes the other way */const a=[Math.sin(z),-Math.cos(z)];for(let i=0;i<n;i++){const v=5+rnd()*3;puff(x+a[0]*.3,y+a[1]*.3,a[0]*v+(rnd()-.5)*2,a[1]*v+(rnd()-.5)*2,(.16+rnd()*.12)*w,.8*w,.9,any(GAS),{ride:1});}};
   if(shipJet(t)>.3){const z=S.rz+S.cr,a=[Math.sin(z),-Math.cos(z)];jet(S.csm[0]+a[0]*3.5,S.csm[1]+a[1]*3.5,z,2,1.1);}
-  if(nearJet(t)>.3){const a=[Math.sin(S.lz),-Math.cos(S.lz)];jet(S.lm[0]+a[0]*1,S.lm[1]+a[1]*1,S.lz,2,1+.5*smooth(17,19.4,t));}
+  if(nearJet(t)>.3){const a=[Math.sin(S.lz),-Math.cos(S.lz)];jet(S.lm[0]+a[0]*1,S.lm[1]+a[1]*1,S.lz,2,1+.5*smooth(33.8,36.3,t));}
   for(const [a,b,d] of RCS)if(t>a&&t<b){const z=S.rz+S.cr,u=[-Math.sin(z),Math.cos(z)],q=d*(S.cr>1.6?-1:1);for(const s of [-1,1])puff(S.csm[0]+Math.cos(z)*s*1.55+u[0]*1.1,S.csm[1]+Math.sin(z)*s*1.55+u[1]*1.1,Math.cos(z)*s*1.5-u[0]*3*(q||s),Math.sin(z)*s*1.5-u[1]*3*(q||s),.05+rnd()*.05,.35,.5,any(GAS),{ride:1});}
   for(const [a] of RCS)if(hit(a))SFX.fart(false);
-  if(t<14)FL.fuel=KEEP*(1-.35*smooth(9.9,12,t));else FL.fuel=KEEP*(.65-.15*smooth(15.2,19.5,t));if(hit(3.2)){G.shake=.3;beep(110,.35,'square',.1,-60);noise(.3,1400,.14,.02);const u=[-Math.sin(S.rz),Math.cos(S.rz)];for(let i=0;i<34;i++){const a=rnd()*TAU,q=Math.cos(a),y=rnd()<.5?2.2:-1.4;puff(S.c[0]+u[0]*y+u[1]*q*1.3,S.c[1]+u[1]*y-u[0]*q*1.3,u[1]*q*6+(rnd()-.5),-u[0]*q*6+(rnd()-.5),.05,.05,.7,any(['#ffffff','#ffd23f','#c3cad8']),{z:Math.sin(a)*1.3,vz:Math.sin(a)*5,ride:1});}}
-  if(hit(CLUNK)){beep(190,.14,'square',.1,-70);noise(.12,900,.12,.01);G.shake=.2;}if(hit(UNDOCK)){beep(240,.12,'square',.08,120);noise(.2,2200,.08,.02);}if(hit(13.2))beep(330,.08,'square',.05);}
+  FL.fuel=KEEP*(1-.35*smooth(19.3,22.7,t)-.15*smooth(31,36.4,t));if(hit(APART)){G.shake=.3;beep(110,.35,'square',.1,-60);noise(.3,1400,.14,.02);const u=[-Math.sin(S.rz),Math.cos(S.rz)];for(let i=0;i<34;i++){const a=rnd()*TAU,q=Math.cos(a),y=rnd()<.5?2.2:-1.4;puff(S.c[0]+u[0]*y+u[1]*q*1.3,S.c[1]+u[1]*y-u[0]*q*1.3,u[1]*q*6+(rnd()-.5),-u[0]*q*6+(rnd()-.5),.05,.05,.7,any(['#ffffff','#ffd23f','#c3cad8']),{z:Math.sin(a)*1.3,vz:Math.sin(a)*5,ride:1});}}
+  if(hit(CLUNK)){beep(190,.14,'square',.1,-70);noise(.12,900,.12,.01);G.shake=.2;}if(hit(UNDOCK)){beep(240,.12,'square',.08,120);noise(.2,2200,.08,.02);}if(hit(UNDOCK-.2))beep(330,.08,'square',.05);}
 function nearUI(){const on=nearing()&&FL.F0!=null&&G.state==='play';if(on===FL.nui)return;FL.nui=on;$('nskip').classList.toggle('hide',!on);}
-function nearSkip(){if(LD.on||!nearing()||FL.F0==null)return;SFX.blip();ghost();FL.keep=true;FL.puffs=[];FL.t=SHOW;nearUI();}
+function nearSkip(){if(LD.on||!nearing()||FL.F0==null)return;SFX.blip();ghost();FL.keep=true;FL.puffs=[];FL.t=SHOW;FL.sk=0;FL.F=FL.Fmax;FL.h=384400000;nearUI();}
 /* the Moon on the way: from where he stood during the climb to right under the lander. The far side has craters instead of a face */
-const BACK=(()=>{const r=rng(77),L=[];while(L.length<64){let v=[r()*2-1,r()*2-1,r()*2-1.25];const l=Math.hypot(...v)||1;v=v.map(q=>q/l);if(v[2]<.12)L.push([v,.035+.13*r()*r()]);}return L;})();
-function nearMoon(y,face,x0,s0){const t=FL.t,m=smooth(6.5,14.5,t),R=PORT?80:170,s=s0*Math.pow(R/s0,m),g=(s-s0)/(R-s0),y0=topOf(384400000)+4-FL.F0*KY,mix=(a,b,k)=>a+(b-a)*k;
-  at(mix(x0,0,smooth(7,12,t)),y+mix(y0,-R-mix(PORT?17:13,PORT?31:36,smooth(16.4,19.3,t)),g)-(PORT?0:3)*smooth(0,3,t)*(1-g),mix(-34,-30,m),()=>at(0,0,0,()=>{moonFace(Object.assign(face,{grey:smooth(.3,1,m)}));
-    for(const [v,q] of BACK)aim(v[0]*.992,v[1]*.992,v[2]*.992,v,()=>{sol('ring',0,.004,0,q,q*.26,q,'#e4dfd2');sol('disc',0,.004,0,q*.8,q*.12,q*.8,'#c2bdb2');});
-  },mix(PORT?-.12:-.3,3.3,smooth(7.2,11.2,t)),mix(PORT?.06:.1,.5,m),.03*Math.sin(G.t*.8)*(1-m)),0,0,FL.side*1.15*smooth(10,20.5,t),s);}
+const BACK=(()=>{const r=rng(77),L=[];while(L.length<64){let v=[r()*2-1,r()*2-1,r()*2-1.25];const l=Math.hypot(...v)||1;v=v.map(q=>q/l);if(v[2]<.12)L.push([v,.035+.13*r()*r()]);}return L;})(),
+  FRONT=(()=>{const r=rng(78),L=[];while(L.length<26){let v=[r()*2-1,r()*2-1,r()];const l=Math.hypot(...v)||1;v=v.map(q=>q/l);if(v[2]>.2)L.push([v,.03+.08*r()*r()]);}return L;})(),
+  /* small ones along the way he flies, so that one sees the ground go by. They are worked out as they lie at the end, then turned back (3.3 and .5 as in nearMoon) */
+  TRAIL=(()=>{const r=rng(79),L=[],a=Math.sin(3.3),b=Math.cos(3.3),c=Math.sin(.5),d=Math.cos(.5);for(let i=0;i<96;i++){const u=-.7+(i+r())/96*2.9,z=-.1+.5*r(),k=Math.sqrt(1-z*z),x=k*Math.cos(u),y=k*Math.sin(u);L.push([[x*b-z*a,x*a*c+y*d+z*b*c,x*a*d-y*c+z*b*d],.007+.022*r()*r()]);}return L;})();
+/* during the climb it already stands where the approach has it at first (up = how far it has still to come down into the picture) */
+function nearMoon(y,face,up){const t=up==null?FL.t:0,R=PORT?80:170,s0=PORT?2.5:2.9,
+    /* it grows by the same share every second, then ever faster; on the way he passes it, so that it goes from ahead to beside him to right under him: a true swing round it */
+    g=Math.pow(R/s0,.26*clamp(t/17,0,1)+.74*smooth(9.5,20.4,t)),s=s0*g,m=smooth(13,19,t),f=(s-s0)/(R-s0),mix=(a,b,k)=>a+(b-a)*k,
+    gap=mix(PORT?14:24,PORT?mix(17,36,smooth(33.2,36.2,t)):mix(13,31,smooth(33.2,36.2,t)),f),phi=mix(PORT?1.2:.42,-Math.PI/2,swing1(t));
+  at(Math.cos(phi)*(s+gap)*FL.side,y+Math.sin(phi)*(s+gap)+(up||0),mix(-34,-30,m),()=>at(0,0,0,()=>{/* once the face is out of sight the ball is bare, and craters lie there too */const bare=t>20.4;if(bare)ball(0,0,0,1,dk('#dcdce2',.9),{k:'globe'});else moonFace(Object.assign(face,{grey:smooth(.3,1,m)}));
+    for(const L of [BACK,t>11?TRAIL:[],bare?FRONT:[]])for(const [v,q] of L){const d=L===TRAIL?.9985:.992;aim(v[0]*d,v[1]*d,v[2]*d,v,()=>{sol('ring',0,.004,0,q,q*.26,q,'#e4dfd2');sol('disc',0,.004,0,q*.8,q*.12,q*.8,'#c2bdb2');});}
+  },mix(PORT?-.12:-.3,3.3,smooth(11,18,t)),mix(PORT?.06:.1,.5,m),.03*Math.sin(G.t*.8)*(1-m)),0,0,FL.side*1.9*smooth(15,39,t),s);}
+/* crumbs and ice that hang in space and sweep past: near ones fast, far ones slowly, so that one feels the speed where there is nothing else to see. They go by the other way he flies */
+const CRUMB=(()=>{const r=rng(311),L=[];for(let i=0;i<110;i++)L.push([r(),r(),-36+r()*r()*6+r()*36,.5+r(),i%9===0?'#ffe9a8':i%4===0?'#a9c8ff':'#ffffff']);return L;})(),CRUMD={x:0,y:0,t:0,r:null};
+function crumbs(y){const near=nearing(),t=FL.t,a=near?heading(t):Math.PI/2,k=smooth(.1,.9,near?.3+t:FL.cut||0)*(near?1-smooth(18,22,t):1),v=near?8.5+5*smooth(13,17,t):Math.max(7,4),c=Math.cos(a)*(FL.side||1),n=Math.sin(a),W=PORT?34:78,H=PORT?60:44;if(CRUMD.r!==FL.res){CRUMD.r=FL.res;CRUMD.x=CRUMD.y=0;CRUMD.t=G.t;}
+  const dt=clamp(G.t-CRUMD.t,0,.1);CRUMD.t=G.t;CRUMD.x+=c*v*dt;CRUMD.y+=n*v*dt;if(k<.02)return;const w=(u,d,L)=>(((u*L-d)%L)+L)%L-L/2;
+  for(const [u,q,z,s,col] of CRUMB){const X=w(u,CRUMD.x,W),Y=y+w(q,CRUMD.y,H)+2,l=.05*v*s,r=.03*s*k*(z>-8?.7:1.25);cap([X,Y,z],[X-c*l,Y-n*l,z],r,r*.3,col,1,1);}}
+
 let GHOST=null,MELT=9;
 /* the picture as it is now melts into the next one */
 function melt(){if(!gl)return;MELT=9;ghost();MELT=0;}
@@ -8274,7 +8306,7 @@ function fun(s,x,y,sz,col,max){s=String(s);if(s.length<3)return tx(s,x,y,sz*.95,
 /* a headline over the picture with lines under it: [text, colour] */
 let CLT=-9;/* when the instruments were last drawn: no headline over them */
 function head(s,y,sz,col,L){let m=VW*.94,X=VW/2;const A=hudArea();if(!PORT&&G.t-CLT<.05&&G.t>=CLT&&y-sz<A[1]){if(FLAT&&LD.on){X=(VW+A[0])/2;m=VW-A[0]-6;}else m=VW-A[0]*2;}fun(s,X,y,sz,col,m);if(!L)return;const Z=PORT?6:5.6,q=L.map(l=>txw(l[0],Z)),k=Math.min(1,(m-12)/Math.max(...q)),w=Math.ceil(Math.max(...q)*k+12),t=y+sz*.5+1;glass(X-w/2,t,w,L.length*8+4.5,4);L.forEach((l,i)=>tx(l[0],X,t+7.9+i*8,Z*k,l[1],{al:'center'}));}
-function tootWord(){const q=FL.toot;if(!q||FL.ph!=='up')return;const p=onScreen(q.s2*(PORT?1.35:2.1),FL.F*KY-.9,0);if(!p)return;const k=q.t/.75,z=(PORT?11:12)*(.6+.55*Math.min(1,k*5)),g=ctx,w=txw(q.s,z,700)/2+3;
+function tootWord(){const q=FL.toot;if(!q||FL.ph!=='up')return;const p=onScreen(q.s2*(PORT?1.35:2.1),flyY()-.9,0);if(!p)return;const k=q.t/.75,z=(PORT?11:12)*(.6+.55*Math.min(1,k*5)),g=ctx,w=txw(q.s,z,700)/2+3;
   g.save();g.globalAlpha=1-smooth(.65,1,k);g.translate(clamp(p[0]+q.s2*k*9,w,VW-w),p[1]+k*7+(FLAT?22:0));g.rotate(q.a);tx(q.s,0,0,z,'#d9f06a',{al:'center',w:700,ol:z*.22,dy:z*.07});g.restore();}
 /* where the label of a landmark points, metres */
 const SPOT={93:[-7,-38],443:[5.5,-52],828:[15.5,-80],8849:[-34,-172]};
@@ -8311,8 +8343,8 @@ function draw(){const k=cv.width/VW;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(
   if(!play)return;const r=FL.res,ch=cur(),gold='#ffd23f',lime='#c9e86a',red='#ff9a9a',bl=n=>((G.t*n|0)&1)?gold:'#ffffff',C={al:'center'};
   if(ph==='orbit'){head('ORBIT ACHIEVED!',PORT?46:24,PORT?21:20,bl(6),[[ch.name+' IS CIRCLING THE EARTH AT '+fmtAlt(r.apo),lime],[fmtV(r.vmax)+' - ONE LAP EVERY '+Math.round(2*Math.PI*Math.sqrt(Math.pow(RE+r.apo,3)/MU)/60)+' MINUTES','#fff']]);return;}
   if(ph==='moon'){const y=PORT?60:28;iris();
-    if(nearing()){const t=FL.t,a=1-smooth(.2,1,t);if(a>0){ctx.globalAlpha=a;if(MARKS.length&&t<.9)labels();ctx.globalAlpha=a;hud();ctx.globalAlpha=1;}
-      const q=NT.find(q=>t>=q[0]&&t<q[1]);if(q)head(q[2],PORT?78:30,PORT?15:17,gold,[[q[3].replace('@',FL.mate?FL.mate.name:''),'#fff']]);}
+    if(nearing()){const t=FL.t,a=1-smooth(.05,.5,t);if(a>0){ctx.globalAlpha=a;hud();ctx.globalAlpha=1;}if(MARKS.length&&t<ATMOON)labels();
+      const q=NT.find((q,i)=>t>=q[0]+(i?.1:.5)&&t<Math.min(q[0]+HEADT,NT[i+1]?NT[i+1][0]:SHOW));if(q)head(q[2],PORT?78:30,PORT?15:17,gold,[[q[3].replace('@',FL.mate?FL.mate.name:''),'#fff']]);}
     else if(r.land){if(!WK.moved)head('TOUCHDOWN!',y,22,bl(6),[[ch.name+' IS STANDING ON THE MOON',lime],['ONE SMALL TOOT FOR MAN','#fff']]);}
     else{ghostOver(FL.t*1.4);if(!FL.hit)head('INCOMING!',y,22,bl(8));else head('SPLAT! IN THE EYE!',y,PORT?18:20,bl(6),[[ch.name+' REACHED THE MOON BUT COULD NOT BRAKE',red],['384,400 KM FROM THE NEAREST BATHROOM','#fff']]);}return;}
   tootWord();if(ph!=='land')labels();
@@ -8771,7 +8803,7 @@ function radPlay(ids,rank){const id=ids[0],l=RDL[id],c={id:id,l:l,rest:ids.slice
 /* how old the signal is when it gets to the Earth: the true distance on the day of the journey */
 function rdDelay(){const T=WK.trip,far=a=>a<90?a.toFixed(1)+' S':a<5400?Math.round(a/60)+' MIN':(a/3600).toFixed(1)+' H',P=T&&T.plan;let id=null,t=nowT();
   if(T&&T.ph!=='count'&&T.ph!=='up'&&T.ph!=='hop'&&P){if(T.sc==='star'||T.sc==='laps')return far(499);if(T.sc==='far')return far(121*499);if(T.star)return'';const a=T.sc==='low'||T.sc==='dock'||T.sc==='fit'||T.sc==='orb1'||T.sc==='esc';if(T.sc==='fly')return'';id=T.z<3||a?T.from:T.to;t=a?P.t:P.t+(P.tof||0);RD.at={id:id,t:t};}
-  else if(WD){id=WD.id;if(RD.at&&RD.at.id===id)t=RD.at.t;}else if(T||LD.on||onMoonNow()||FL.ph==='moon'&&(!nearing()||FL.t>9))id='moon';
+  else if(WD){id=WD.id;if(RD.at&&RD.at.id===id)t=RD.at.t;}else if(T||LD.on||onMoonNow()||FL.ph==='moon'&&(!nearing()||FL.t>16))id='moon';
   if(!id)return'';if(id==='moon')return far(1.3);const a=helio('earth',t),b=helio(id,t);return far(Math.hypot(a.x-b.x,a.y-b.y)*499);}
 function radTick(dt){if(paused)return;RD.t+=dt;rdLoad();if(RD.wait&&RD.t>RD.wait){RD.wait=0;RD.ask=false;}const T=WK.trip,go=(G.state==='play'||G.state==='result')&&!WK.show&&!LUNCH;
   if(!RD.on||!go){if(RD.cur||RD.q.length||RD.last)radStop(true);RD.k=0;RD.h=0;RD.key=null;RD.trip=null;return;}
@@ -8837,7 +8869,7 @@ function radWatch(T){const r=FL.res,L=LD,once=(k,o)=>rdOnce(o||RD.key,k),ph=FL.p
   if(ph==='down'){if(soft()){if(r.apo>8e4&&t>.35&&once('fire'))radSay(rdTurn('fire',[['fire8','outst'],'fire']),1,2);if(FL.chute&&once('ch'))radSay(rdTurn('ch',['mains','babe']),1.5,3);}
     else if(r.apo<900&&t>.1&&once('el'))radSay('j_short',1);return;}
   if(ph==='land'){if(soft()){if(once('sp'))radSay(['splash','j_water'],2,4);}else if(t>.7&&once('cr'))radSay(rdTurn('crash',[['howare','pretty'],'j_lawn','j_hill']),2,4);return;}
-  if(ph==='moon'){if(nearing()){if(FL.F0==null)return;if(t>.3&&once('ride'))radSay(['ride','passon'],2,2);if(t>7.75&&once('dock'))radSay(['docked','smooth'],1.5,3);if(t>10.6&&once('oth'))radSay(rdTurn('oth',[['safe','other'],['custard','nocomp']]),1.2);if(t>13.6&&once('wing'))radSay(['wings0','wings'],1.5,3);if(t>16.8&&once('pdi'))radSay('pdi',1.5);}
+  if(ph==='moon'){if(nearing()){if(FL.F0==null)return;if(t>2.7&&once('ride'))radSay(['ride','passon'],2,2);if(t>6.3&&once('dock'))radSay(['docked','smooth'],1.5,3);if(t>13.4&&once('oth'))radSay(rdTurn('oth',[['safe','other'],['custard','nocomp']]),1.2);if(t>28.4&&once('wing'))radSay(['wings0','wings'],1.5,3);if(t>30.3&&once('pdi'))radSay('pdi',1.5);}
     else if(!r.land){if(!FL.hit&&t>.3&&once('imp'))radSay('impact',1,3);if(FL.hit&&once('hit'))radSay(rdTurn('hit',[['problem','saya'],'j_eye']),3,4);}}}
 /* the set on a phone (the user's wish: it took too much of the view): only a strip, as low as the words allow, down between or right above the keys.
    Who speaks and the mission share a line; once he has finished it says how old the signal is */
