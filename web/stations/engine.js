@@ -37,7 +37,7 @@ const laptop=(x,y,c)=>{slab(x,y,.36,.03,.26,'#2b2d35',0,.05);slab(x,y+.14,.36,.2
 const bagW=(x,y,w,h,d,c)=>{slab(x,y,w,h,d,c||'#eceae2');slab(x,y,w*1.01,.035,d*1.01,'#9a9da8');slab(x,y+h*.18,w*.3,h*.16,d*1.02,'#c9ccd6');};
 
 /* the walls, one bundle per side, painted once: panels with gaps for hatches and windows, then whatever the station wants on them (m.deco[side], S.deco) */
-function wallPaint(S,m,f){const col=m.sc&&m.sc[f.k]||f.k==='D'||f.n[1]<-.9?m.f:f.n[1]>.9?m.o||m.w:isNaN(f.k)&&!m.b?m.e||m.w:m.w,H=[...f.holes,...f.wins],cut=(a,l)=>{const X=new Set([-l,l]);for(const h of H)for(const s of [-1,1]){const x=h[a]+s*h[a+2];if(ab(x)<l)X.add(x);}const g=m.g||1.05,n=Math.max(1,Math.round(2*l/g));for(let i=1;i<n;i++)X.add(-l+2*l*i/n);return[...X].sort((a,b)=>a-b).filter((v,i,L)=>!i||v-L[i-1]>.004);},U=cut(0,f.w),V=cut(1,f.l);
+function wallPaint(S,m,f){if(m.nw&&m.nw.includes(f.k))return;const col=m.sc&&m.sc[f.k]||f.k==='D'||f.n[1]<-.9?m.f:f.n[1]>.9?m.o||m.w:isNaN(f.k)&&!m.b?m.e||m.w:m.w,H=[...f.holes,...f.wins],cut=(a,l)=>{const X=new Set([-l,l]);for(const h of H)for(const s of [-1,1]){const x=h[a]+s*h[a+2];if(ab(x)<l)X.add(x);}const g=m.g||1.05,n=Math.max(1,Math.round(2*l/g));for(let i=1;i<n;i++)X.add(-l+2*l*i/n);return[...X].sort((a,b)=>a-b).filter((v,i,L)=>!i||v-L[i-1]>.004);},U=cut(0,f.w),V=cut(1,f.l);
   for(let i=0;i+1<U.length;i++)for(let j=0;j+1<V.length;j++){const x=(U[i]+U[i+1])/2,y=(V[j]+V[j+1])/2;if(H.some(h=>ab(x-h[0])<h[2]&&ab(y-h[1])<h[3]))continue;const a=.012;pane(U[i],V[j],U[i+1],V[j+1],-.004,dk(col,.6));pane(U[i]+a,V[j]+a,U[i+1]-a,V[j+1]-a,0,(i*7+j*5)%3?col:dk(col,.95),S.glow==null?.42:S.glow);}
   for(const [x,y,q] of f.holes){const c=m.h||'#8a90a4';for(const s of [-1,1]){slab(x+s*(q+.05),y,.1,q*2+.2,.05,c);slab(x,y+s*(q+.05),q*2,.1,.05,c);}}
   for(const [x,y,w,h] of f.wins){for(const s of [-1,1]){slab(x+s*(w+.035),y,.07,h*2+.14,.07,'#c3cad8');slab(x,y+s*(h+.035),w*2,.07,.07,'#c3cad8');}}
@@ -176,7 +176,7 @@ STX.draw=function(){if(ST.dk){dockDraw();return;}const S=ST.S,W=WK,s=W.show,D=ST
   stSky();if(!(g&&g.K.bare||s&&s.p==='on'&&s.q.out&&s.q.out(s.t)))stRoomDraw(V);if(s&&s.p!=='in'&&!s.off)s.q.draw(s.p==='on'?s.t:s.f.dur);else if(!(g&&g.K.alone))stMe();if(D&&D.a.draw)D.a.draw(D.t,D);if(g&&g.K.draw)g.K.draw(g);
   /* the opening to take for what is looked for */
   if(!s&&!g&&!D&&ST.to&&ST.to.L&&!W.map){const L=ST.to.L,k=.5+.5*sn(G.t*4);clear(.25+.35*k,()=>{for(const i of [0,1,2])if(i!==L.j)for(const s of [-1,1]){const A=L.P.slice(),B=L.P.slice(),o=3-i-L.j;A[L.j]=B[L.j]=ST.p[L.j]<L.mid?Math.min(L.p0,L.p1)-.06:Math.max(L.p0,L.p1)+.06;A[i]+=s*L.q;B[i]+=s*L.q;A[o]-=L.q;B[o]+=L.q;bar(A,B,.03,'#c9e86a',null,1);}});}
-  flush();const h=onScreen(ST.p[0],ST.p[1]+.55,ST.p[2]);if(h)BUB=[h[0]-(PORT?8:9),h[1]-2,PORT?6:5.6,4,VW*DOCK.x-4];if(g&&g.K.shot)g.K.shot(g);};
+  flush();const bp=D&&D.a.pose&&!(D.a.pose(D.t,D)||{}).no&&(D.a.pose(D.t,D)||{}).p||ST.p,h=onScreen(bp[0],bp[1]+.55,bp[2]);if(h)BUB=[h[0]-(PORT?8:9),h[1]-2,PORT?6:5.6,4,VW*DOCK.x-4];if(g&&g.K.shot)g.K.shot(g);};
 
 /* ----- the words ----- */
 STX.words=function(){const W=WK,S=ST.S,g=ST.g;if(ST.dk){dockWords();return;}if(!S)return;if(W.show){const s=W.show,d=s.p==='on'&&s.q.dark?s.q.dark(s.t):0;/* lights that fail */if(d>0){ctx.fillStyle='rgba(2,3,8,'+d+')';ctx.fillRect(0,0,VW,VH);}showWords();return;}if(!W.fold&&G.state==='result'&&!DASH.on)return;
@@ -223,6 +223,7 @@ const CREW=(shirt,skin,hair,col,o)=>Object.assign({name:'',skin:skin,shirt:shirt
 /* a point d metres off the wall at a thing, du dv along it; the way he faces to look at it, or away from it; a camera on it */
 const by=(t,d,du,dv)=>t.w?t.w.o.map((c,i)=>c+t.w.u[i]*(t.u+(du||0))+t.w.v[i]*(t.v+(dv||0))+t.w.N[i]*(d||0)):[t.p[0]+(du||0),t.p[1]+(dv||0),t.p[2]+(d||0)];
 const faceW=t=>Math.atan2(t.w.n[0],t.w.n[2]),view=(t,du,dv,d,f)=>({e:by(t,d*(PORT?1.6:1.34),du*1.25,dv),to:by(t,.5,0,-.12),f:f});
+/* somebody else who would stand between the camera and him, or right before the lens, is left out */const tooNear=p=>{const E=CAM.e,a=ST.p.map((c,i)=>c-E[i]),b=p.map((c,i)=>c-E[i]),l=dot3(a,a)||1,u=dot3(a,b)/l;return Math.hypot(...b)<.9||u>0&&u<.9&&Math.hypot(...b.map((c,i)=>c-a[i]*u))<.55;};
 const thing=id=>ST.S.things.find(t=>t.id===id);
 /* floating drops, notes, crumbs */
 const bitsAt=(p,n,cols,v,r,t)=>{for(let i=0;i<n;i++)stBit(p.slice(),[(rnd()-.5)*v,(rnd()-.5)*v,(rnd()-.5)*v],r*(.6+rnd()*.8),any(cols),{t:t*(.6+rnd()*.6),gr:0,dr:.5});};
