@@ -128,6 +128,7 @@ const SRC=[
  ['NASA Jet Propulsion Laboratory','The paths of the planets, and the HORIZONS system. Public domain'],
  ['NASA NSSDC','Planetary fact sheets. Public domain'],
  ['ESA and its missions','Rosetta, Huygens, Mars Express, Gaia, Hipparcos: what is known from them'],
+ ['NASA/SPHEREx, Caltech/IPAC','The Milky Way, the nebulae and galaxies of the night sky, from the all-sky maps of SPHEREx'],
  ['JAXA and its missions','Hayabusa, Hayabusa2, Akatsuki, SLIM: what is known from them'],
  ['Natural Earth','The coasts of the Earth. Public domain'],
  ['d3-celestial, Olaf Frohn','Stars, constellations and the Milky Way. Licence below'],

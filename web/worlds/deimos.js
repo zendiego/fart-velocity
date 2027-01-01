@@ -228,7 +228,7 @@ function drawCatch(){const D=TH;if(!D)return;const t=G.t,H=MR+moonH(D.d);
 const FC=d=>FACE(d,WORLDS.deimos.start);
 const post=(w,a,b,c)=>{bar([0,0,-.06],[0,1.6,-.06],.05,'#6b3a1c');box(0,b?1.1:1.3,0,w,b?.72:.5,.07,c||'#fff6e8');sign3(a,0,b?1.48:1.46,.06,Math.min(.085,w*.88/4/a.length),'#3a2a2a');if(b)sign3(b,0,1.19,.06,Math.min(.04,w*.88/4/b.length),'#a8403a');};
 const desk9=()=>{cyl(0,0,0,.45,.9,'#5a5f6a',.7);};
-const marsF=()=>at(0,0,0,()=>globe('mars',{sun:unit(toView(dirOf(38,-128)))}),G.t*.004-1.2,0,0);
+const marsF=()=>at(0,0,0,()=>globe('mars',{sun:unit(toView(dirOf(38,-128)))}));
 const world={seed:53,T:TN,nt:8,st:[2,-85],look:[0,0],map:true,mt:.35,m0:.15,rough:.05,stars:true,pull:.7,run:3.9,hello:'SMOOTH AND QUIET HERE, AND NOBODY TO PLAY WITH. BUT A THROWN BALL COMES BACK BY ITSELF!',trip:'THE PROBE HOPE CAME WITHIN 100 KM',places,away:()=>0,peek:()=>TH,tgt:bagAt,
   v:()=>null,sky(){sky(rgb('#020204'),rgb('#1c1614'),-1,0,0,0);},
   far(){sky3(38,-128,7,()=>sunDisc({w:.75,c:.7,l:.5}));moons9();},
