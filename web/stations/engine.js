@@ -187,7 +187,7 @@ STX.draw=function(){if(ST.dk){dockDraw();return;}const S=ST.S,W=WK,s=W.show,D=ST
 
 /* ----- the words ----- */
 STX.words=function(){const W=WK,S=ST.S,g=ST.g;if(ST.dk){dockWords();return;}if(!S)return;if(W.show){const s=W.show,d=s.p==='on'&&s.q.dark?s.q.dark(s.t):0;/* lights that fail */if(d>0){ctx.fillStyle='rgba(2,3,8,'+d+')';ctx.fillRect(0,0,VW,VH);}showWords();return;}if(!W.fold&&G.state==='result'&&!DASH.on)return;
-  if(S.over&&!g)S.over();if(g){dashGame(g.K.n);g.K.words(g);stMap();return;}
+  if(S.over&&!g)S.over();if(g){dashGame(g.K.n);g.K.words(g);if(!(CON.c&&CON.c.m))stMap();return;}
   /* names over what is found, "?" over what is not, in this room and through its openings */
   const z=PORT?4.8:4.4;ST.to=null;if(!W.map&&!ST.do)for(const t of S.things){if(t.hush)continue;const q=t.pos?t.pos():t.p,l=Math.hypot(...q.map((c,i)=>c-CAM.e[i]));if(t.mi!==ST.m&&!S.mods[ST.m].hs.some(L=>(L.a===t.mi||L.b===t.mi)&&l<9&&stSees(L,q)))continue;if(t.mi===ST.m&&t.w&&!t.w.on)continue;const s=onScreen(q[0],q[1]+(t.tag==null?.38:t.tag),q[2]);if(!s||s[0]<6||s[0]>VW-6||s[1]>dashY()-3||s[1]<topY()+10)continue;
     if(t.exit){if(l>6)continue;}else if(!stHas(t)){if(ST.odd===t&&!CARD&&s[1]<(PORT?84:68)&&ab(s[0]-VW/2)<60)continue;askTag(s[0],s[1],clamp(1.15-l/12,.5,1)*(ST.odd===t?1.3:1));continue;}if(t.mi!==ST.m||l>6)continue;const k=clamp(1.15-l/14,.6,1),n=t.tn||t.n,w=txw(n,z*k,700)+7*k,x=clamp(s[0]-w/2,2,VW-w-2);glass(x,s[1]-8*k,w,7.8*k,3*k,.7);tx(n,x+w/2,s[1]-2.5*k,z*k,t.exit?'#ffa63b':'#ffffff',{al:'center',w:700});}
