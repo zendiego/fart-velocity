@@ -759,6 +759,7 @@ function noise(d,cut,vol,up=.01){if(!AC||muted||QUIET)return;if(!NB){NB=AC.creat
   o.connect(f);f.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05);NOISE.push(o);o.onended=()=>NOISE.splice(NOISE.indexOf(o),1);}
 const hush=()=>NOISE.slice().forEach(o=>{try{o.stop();}catch(e){}});
 const SFX={
+  mast:(i,out)=>{/* one section of the antenna clicks into place */noise(.12,2600,.035,.05);beep(900+i*170,.03,'triangle',.05,out?250:-250,.04);if(out&&i>=4)beep(1900,.25,'sine',.02,-60,.07);if(!out&&!i)beep(190,.07,'triangle',.07,-60,.03);},
   jump:n=>beep(n?520:380,.12,'square',.04,300),
   coin:c=>{const f=880+Math.min(c,24)*20;beep(f,.05,'square',.035);beep(f*1.5,.08,'square',.035,0,.05);},
   hit:()=>beep(220,.3,'sawtooth',.08,-170),
@@ -11828,15 +11829,38 @@ function radSmall(c,walk,res,tr){const g=ctx,l=c.l,z=PORT?6.2:5.4,lh=z*1.2,sm=PO
   else if(two){tx(l.w,lx+2,b,sm,'#ffd23f',{max:tw});tx(m,lx+2,b+sm+1,sm*.92,l.m?'#74e893':'#f3ee5c',{max:tw});}
   else{const a=txw(l.w,sm),q=txw(m,sm*.92),k=Math.min(1,(tw-4)/(a+q));tx(l.w,lx+2,b,sm*k,'#ffd23f');tx(m,lx+2+a*k+4,b,sm*.92*k,l.m?'#74e893':'#f3ee5c');}
   g.globalAlpha=1;}
+/* the antenna of the radio (the user's wish): while RADIO is on it stands on the edge of the panel beside that switch, with rings of radio waves round its tip, and when the radio is switched off it slides back in.
+   ANT.k is how far it is out: the thin end comes first, one section after the other, with a wobble at the end. Every ring (ANT.L) is as strong as the voice was when it left the tip (RD.lv); in silence there is a faint one now and then.
+   Switched off, the rings die first. In films it is in, as the radio is silent there and nothing may stand in the picture; then, and with the radio off, only its cap is to be seen. On a phone the strip with the words is pushed up along it.
+   Sounds (SFX.mast) only after the switch was used (ANT.snd), not each time a scene begins */
+const ANT={k:0,a:0,v:0,L:[],gap:0,rest:0,snd:0,on:false,n:4};
+function antTick(dt,on){const A=ANT,n=A.n,was=A.k*n;if(CALM){A.k=on?1:0;A.a=A.v=0;A.L=on?[{t:.5,s:.35,q:RD.cur}]:[];return;}
+  A.rest=on?0:A.rest+dt;if(on)A.k=Math.min(1,A.k+dt/.9);else if(A.rest>.35)A.k=Math.max(0,A.k-dt/.65);const now=A.k*n;
+  if(Math.floor(now+1e-6)!==Math.floor(was+1e-6)){A.v+=(on?1:-.5)*(now>=n?4:1.6);if(A.snd>0)SFX.mast(Math.floor(now+1e-6),on);}A.snd=Math.max(0,A.snd-dt);
+  const lv=RD.cur?RD.lv:0;A.v+=(G.shake||0)*(rnd()-.5)*dt*60+(rnd()-.5)*lv*dt*30;A.v+=(-A.a*260-A.v*5)*dt;A.a=clamp(A.a+A.v*dt,-.5,.5);
+  A.gap-=dt;if(on&&A.k>=1&&A.gap<=0){const c=!!RD.cur;if(!c||lv>.06){A.L.push({t:0,s:c?.45+.55*Math.min(1,lv*1.4):.5,q:c});A.gap=c?.2:1.15;}}
+  for(const o of A.L)o.t+=dt/(o.q?.95:1.9)+(on?0:dt*2.5);A.L=A.L.filter(o=>o.t<1);}
+function antDraw(){const A=ANT,ok=DASH.on&&gl&&!VIS.on&&G.state!=='pick';if(!ok){A.k=0;A.L=[];A.a=A.v=0;A.up=0;return;}const on=RD.on&&DECK.k!=='film';antTick(Math.min(DT,.033),on);
+  const g=ctx,D=DECK.k?deckGeo():dashGeo(),x=PORT?183:D.k[0]+D.k[2]+2,y0=D.y,n=A.n,B=RD.box,e=RD.k*RD.k*(3-2*RD.k),
+    /* the words of the radio stand before it: then it is longer, up to their upper edge */y=y0-(A.up=on&&B&&RD.k>0&&x>B[0]&&x<B[0]+B[2]?glide('ant',Math.max(0,y0-B[1]),DT*2)*e:0),dark='rgba(4,5,7,.55)',H=(CON.c&&!DECK.k&&PORT?16:27)-clamp(A.up,0,CON.c&&PORT?2:13)/* shorter there, clear of the headlines, and in games on a phone */;
+  const top=[x,y];g.save();g.lineCap='butt';
+  if(A.k>0){if(y<y0-1){g.strokeStyle=dark;g.lineWidth=3.2;g.beginPath();g.moveTo(x,y0);g.lineTo(x,y);g.stroke();g.strokeStyle='#8f959c';g.lineWidth=2.2;g.stroke();}
+    /* the sections, thick to thin, bent like a rod that swings */let h=0;const P=[],l=H/n,bend=q=>x+A.a*q*q/H*1.6;for(let i=0;i<n;i++){const u=clamp(A.k*n-(n-1-i),0,1),q=l*u*(2-u);if(q>.01)P.push([h,h+=q,2.3-i*.5]);}
+    for(let j=0;j<2;j++)for(const [a,b,w] of P){const X=bend(a),Y=bend(b);g.beginPath();g.moveTo(X,y-a+.1);g.lineTo(Y,y-b-.1);if(!j){g.strokeStyle=dark;g.lineWidth=w+1;g.stroke();continue;}g.strokeStyle='#7d838b';g.lineWidth=w;g.stroke();g.strokeStyle='#f1f4f6';g.lineWidth=w*.38;g.beginPath();g.moveTo(X-w*.14,y-a);g.lineTo(Y-w*.14,y-b);g.stroke();g.strokeStyle='#d5dade';g.lineWidth=w+.5;g.beginPath();g.moveTo(Y,y-b+1);g.lineTo(Y,y-b);g.stroke();}
+    top[0]=bend(h);top[1]=y-h-.6;const v=RD.cur?RD.lv:0,lit=on&&A.k>=1;
+    for(const o of A.L){const r=2.4+o.t*(o.q?14:11),al=o.s*(1-o.t)*Math.min(1,o.t*8);g.beginPath();g.ellipse(top[0],top[1],r,r*.8,0,0,TAU);g.globalAlpha=al*.5;g.strokeStyle='#06140d';g.lineWidth=1.9;g.stroke();g.globalAlpha=al;g.strokeStyle='#8dffb5';g.lineWidth=.6+o.s*.5;g.stroke();}g.globalAlpha=1;
+    if(lit&&v>.1){g.globalAlpha=.4*v;g.fillStyle='#ff6a5e';g.beginPath();g.arc(top[0],top[1],3.4,0,TAU);g.fill();g.globalAlpha=1;}
+    g.fillStyle='#07080a';g.beginPath();g.arc(top[0],top[1],1.9,0,TAU);g.fill();g.fillStyle=lit?blend('#b8402f','#ff8a78',Math.min(1,v*1.5)):'#8d3a30';g.beginPath();g.arc(top[0],top[1],1.45,0,TAU);g.fill();g.fillStyle='rgba(255,255,255,.75)';g.beginPath();g.arc(top[0]-.45,top[1]-.5,.4,0,TAU);g.fill();}
+  /* its seat on the edge of the panel */g.fillStyle='#08090a';rr(x-4,y0-2.100,8,3.100,1);g.fill();const s=g.createLinearGradient(x-3.5,0,x+3.5,0);s.addColorStop(0,'#55595f');s.addColorStop(.4,'#d9dde0');s.addColorStop(1,'#4b4f55');g.fillStyle=s;rr(x-3.5,y0-1.700,7,2.200,.8);g.fill();if(A.k<=0){g.fillStyle='#2a2c30';rr(x-1.6,y0-2.500,3.2,1.200,.5);g.fill();}g.restore();}
 /* a small riveted set: loudspeaker at the left, the words on a lit strip, who says it, and whether that is history or a joke */
-function radDraw(){{/* MENU, FULL and RADIO fit beside what stands at the upper left of an upright phone; MENU has all the others */const f=PORT&&G.state!=='pick';if(f!==RD.few)$('corner').classList.toggle('few',RD.few=f);}RD.h=0;const c=RD.cur||RD.last;if(!c||RD.k<=0||!gl)return;const g=ctx,l=c.l,walk=onMoonNow()||otOn(),res=G.state==='result'&&!((walk||WK.trip)&&WK.fold),tr=!!WK.trip&&!LD.on,z=PORT?6.6:5.6,lh=z*1.24,w=walk&&res?142:112,sw=23,tw=w-sw-14;
+function radDraw(){{/* MENU, FULL and RADIO fit beside what stands at the upper left of an upright phone; MENU has all the others */const f=PORT&&G.state!=='pick';if(f!==RD.few)$('corner').classList.toggle('few',RD.few=f);}antDraw();RD.h=0;const c=RD.cur||RD.last;if(!c||RD.k<=0||!gl)return;const g=ctx,l=c.l,walk=onMoonNow()||otOn(),res=G.state==='result'&&!((walk||WK.trip)&&WK.fold),tr=!!WK.trip&&!LD.on,z=PORT?6.6:5.6,lh=z*1.24,w=walk&&res?142:112,sw=23,tw=w-sw-14;
   if(SMALL()){radSmall(c,walk,res,tr);return;}
   const W=[''];for(const q of l.s.toUpperCase().split(' ')){const p=W[W.length-1];if(p&&txw(p+' '+q,z)>tw)W.push(q);else W[W.length-1]=p?p+' '+q:q;}
   const sm=PORT?5.1:4.2,old=c.old,rows=old?3:2,wv=9,h=Math.max(30,W.length*lh+rows*(sm+1.3)+8.5)+wv+1,e=RD.k*RD.k*(3-2*RD.k);let x=4,y=VH-h-5,dx=-(w+12)*(1-e),dy=0;
   if(DASH.on)y=dashY()-h-(DECK.k==='land'?7:19)-(!DECK.k&&!WK.moved&&walking()?16:0)/* the first hints stand there */;/* clear of the round instrument, which stands out above the panel except in a landing (the user saw them touch) */else if(walk&&!tr&&!res)y=33;else if(walk&&!tr){x=VW*DOCK.x/2-w/2;dx=0;dy=(h+12)*(1-e);}
   if(WK.hang&&WK.hang.on&&walk&&!LD.on){/* out of the view */y=VH-h-5;}
   const v=RD.cur?RD.lv:0,j=CALM?0:v*.5;x+=dx+(rnd()-.5)*j;y+=dy+(rnd()-.5)*j;RD.box=[x,y,w,h];
-  /* the aerial */if(!PORT||!RD.h){g.strokeStyle='#c3cbc0';g.lineWidth=.8;g.lineCap='round';g.beginPath();g.moveTo(x+w-9,y+1);g.lineTo(x+w-3+(CALM?0:Math.sin(G.t*31)*v*1.4),y-11);g.stroke();g.fillStyle=v>.15?'#ff6a5e':'#8d948c';g.beginPath();g.arc(x+w-3+(CALM?0:Math.sin(G.t*31)*v*1.4),y-11.500,1.3,0,TAU);g.fill();}
+  /* an aerial of its own where there is no panel with the large one */if(!DASH.on&&(!PORT||!RD.h)){g.strokeStyle='#c3cbc0';g.lineWidth=.8;g.lineCap='round';g.beginPath();g.moveTo(x+w-9,y+1);g.lineTo(x+w-3+(CALM?0:Math.sin(G.t*31)*v*1.4),y-11);g.stroke();g.fillStyle=v>.15?'#ff6a5e':'#8d948c';g.beginPath();g.arc(x+w-3+(CALM?0:Math.sin(G.t*31)*v*1.4),y-11.500,1.3,0,TAU);g.fill();}
   glass(x,y,w,h,5);const X=x+sw/2+3,Y=y+h/2-4,R=9;g.fillStyle='#050807';g.beginPath();g.arc(X,Y,R+1,0,TAU);g.fill();g.fillStyle='#232a28';g.beginPath();g.arc(X,Y,R,0,TAU);g.fill();
   for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++){const d=Math.hypot(a,b);if(d>3.3)continue;const k=1+v*.13*(3.4-d)/3.4*(1+.4*Math.sin(G.t*60+d));g.fillStyle=blend('#0a0e0d','#ffd23f',v*(1-d/5));g.beginPath();g.arc(X+a*2.45*k,Y+b*2.45*k,.72+v*.35,0,TAU);g.fill();}
   annun(X-8,y+h-10.500,16,6,'ON AIR','#ff6a5e',!!RD.cur);
@@ -11845,7 +11869,7 @@ function radDraw(){{/* MENU, FULL and RADIO fit beside what stands at the upper 
 /* a phone puts the sound to sleep after a call or while it is locked, and lets it wake up only when the screen is touched */
 for(const n of ['pointerup','touchend','keydown'])addEventListener(n,()=>{if(AC&&AC.state!=='running')audioInit();},{passive:true});
 {const b=$('follow'),ui=()=>{b.classList.toggle('no',!follows());b.setAttribute('aria-pressed',follows());};ui();b.addEventListener('click',()=>{SAVE.follow=!follows();save();ui();SFX.blip();});}
-{const b=$('radio'),ui=()=>{b.classList.toggle('no',!RD.on);b.setAttribute('aria-pressed',RD.on);};ui();b.addEventListener('click',()=>{audioInit();RD.on=!RD.on;SAVE.radio=RD.on;save();if(!RD.on)radStop(true);ui();SFX.blip();b.blur();});}
+{const b=$('radio'),ui=()=>{b.classList.toggle('no',!RD.on);b.setAttribute('aria-pressed',RD.on);};ui();b.addEventListener('click',()=>{audioInit();RD.on=!RD.on;SAVE.radio=RD.on;save();if(!RD.on)radStop(true);ui();SFX.blip();ANT.snd=3;b.blur();});}
 function frame(now){const ms=now-last,dt=clamp(ms/1000,0,.033);last=now;DT=dt;if(GMP.n)gpTick(now,dt);if(SCO.on){SCO.frame(dt);requestAnimationFrame(frame);return;}if(LGB.on||WK.show&&WK.show.hold&&!WK.show.wind){/* everything waits; only a turned phone needs its picture again */DT=0;music();if(LGB.fit){LGB.fit=false;draw();radDraw();}cues();kbTick();requestAnimationFrame(frame);return;}pace(ms);lgTick(dt);update(dt);radTick(dt);music();draw();radDraw();cues();kbTick();LOOK.cut=0;requestAnimationFrame(frame);}
 /* ---------- where he was ----------
    The user's wish: the game starts where he last was. save() notes that in SAVE.here (hereMark): the world, where he stands there, and the flight that brought him to
