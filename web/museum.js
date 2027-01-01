@@ -220,6 +220,8 @@ const UPX={'orb-sts':[37.2,'MUSEUMS IN VIRGINIA, FLORIDA AND CALIFORNIA','All re
 'orb-laika':[.6,'BURNT UP ON 14 APRIL 1958','Nothing is left of Sputnik 2. This place is for her.'],
 'orb-sky':[36,'PIECES OF IT IN AUSTRALIA','Burnt and broken on 11 July 1979. Tanks, a hatch and lumps of metal from the farms around Esperance are in museums there. This is how it was.'],
 'orb-sal1':[20,'BURNT UP OVER THE PACIFIC','It was brought down on purpose over the Pacific on 11 October 1971, after 175 days. This is how it was.'],
+'orb-sal3':[15,'BURNT UP OVER THE PACIFIC','It was brought down on purpose on 24 January 1975. This is how it was, cannon and all.'],
+'orb-sal4':[16,'BURNT UP OVER THE PACIFIC','It was brought down on purpose over the Pacific on 3 February 1977. This is how it was.'],
 'orb-sal6':[16,'BURNT UP OVER THE PACIFIC','It was brought down on purpose over the Pacific on 29 July 1982. This is how it was. The bride and groom are in the museum of military history in Dresden.'],
 'orb-sal7':[16,'PIECES OF IT IN ARGENTINA','It came down over Argentina on 7 February 1991, and pieces of it were found near the town of Capitan Bermudez. This is how it was.'],
 'orb-mir':[31,'AT THE BOTTOM OF THE PACIFIC','What did not burn sank east of New Zealand on 23 March 2001. This is how it was.'],
