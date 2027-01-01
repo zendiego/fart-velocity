@@ -183,7 +183,7 @@ function drawGun(){const D=GUN,aim=D&&!D.fly,F=aim?force9():D?Math.max(0,1-D.ft*
   const P=W.pg;if(P&&P.ph!=='done'){const s=SHIELDS[P.pts.length-(P.hit!=null?1:0)];if(s)onMoon(s.d,()=>{for(let i=0;i<4;i++)sol('disc',0,.06+.03*i,0,4-i,.04,4-i,i%2?'#ffffff':'#e8303a');clear(.4,()=>cap([0,0,0],[0,26,0],.4,.1,'#ff5a4a',1,1));bar([3.6,0,0],[3.6,3.2,0],.06,'#c3cad8');box(3,2.3,0,1.2,.8,.05,'#e8303a');},0);}}
 
 const FC=d=>FACE(d,WORLDS.mimas.start);
-const post=(w,a,b,c)=>{bar([0,0,-.06],[0,1.6,-.06],.05,'#6b3a1c');box(0,b?1.1:1.3,0,w,b?.72:.5,.07,c||'#f6fafc');sign3(a,0,b?1.48:1.46,.06,Math.min(.085,w*.88/4/a.length),'#24406a');if(b)sign3(b,0,1.19,.06,Math.min(.04,w*.88/4/b.length),'#a8404a');};
+const post=(w,a,b,c)=>{bar([0,0,-.06],[0,1.6,-.06],.05,'#6b3a1c');brd(0,b?1.1:1.3,0,w,b?.72:.5,.07,c||'#f6fafc',b?[[a,.085,'#24406a'],[b,.052,'#a8404a']]:[[a,.085,'#24406a']]);};
 const tab9=()=>{cyl(0,0,0,.4,.8,'#6b3f1c');cyl(0,.8,0,1.7,.12,'#8a5a2b');for(let i=0;i<8;i++){const a=i*.785;ball(cs(a)*1.25,.93,sn(a)*1.25,.13,'#c3cad8',{y:.4});}cyl(0,.92,0,.5,.02,'#e9b93a');};
 /* Saturn from the edge of its rings, as on Enceladus */
 const upright=fn=>{const o=M,r=Math.hypot(o[0],o[1],o[2]),A=[[1,0,0],[0,1,0],[0,0,1]].flatMap(a=>toView(a).map(v=>v*r));M=[...A,o[9],o[10],o[11]];fn();M=o;},

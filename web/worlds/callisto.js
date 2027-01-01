@@ -216,7 +216,7 @@ function drawWave9(){if(WV){const u=upNow(),a0=SF?SF.a:azi9(u),r=WV.r,s=WV.s,R=M
       onMoon(d,()=>{if(g[2]){at(0,gh+H+HOOP+.9,0,()=>{for(let k=0;k<16;k++){const a=k*.3927,b=a+.3927;cap([cs(a)*1.9,sn(a)*1.9,0],[cs(b)*1.9,sn(b)*1.9,0],.13,.13,k%2?c:'#ffffff',1,nx?1:.4);}});for(const x of [-1,1])bar([x*1.9,0,0],[x*1.9,gh+H+HOOP+.9,0],.05,'#c3cad8');}else{for(const x of [-1,1]){cap([x*2.5,0,0],[x*2.5,gh+H+2.6,0],.11,.08,c,1,nx?.9:.3);at(x*2.5,gh+H+2.1,0,()=>{for(let k=0;k<4;k++)box(x*(.18+k*.24),-.3+.06*sn(G.t*6+k),0,.25,.62-.1*k,.04,k%2?'#ffffff':'#e8503a');});}if(nx)clear(.22,()=>box(0,gh+H,0,5,2.6,.05,c,1,1));}},ry);}}}
 
 const FC=d=>FACE(d,WORLDS.callisto.start);
-const post=(w,a,b,c)=>{bar([0,0,-.06],[0,1.6,-.06],.05,'#6b3a1c');box(0,b?1.1:1.3,0,w,b?.72:.5,.07,c||'#f6fafc');sign3(a,0,b?1.48:1.46,.06,Math.min(.085,w*.88/4/a.length),'#24406a');if(b)sign3(b,0,1.19,.06,Math.min(.04,w*.88/4/b.length),'#a8404a');};
+const post=(w,a,b,c)=>{bar([0,0,-.06],[0,1.6,-.06],.05,'#6b3a1c');brd(0,b?1.1:1.3,0,w,b?.72:.5,.07,c||'#f6fafc',b?[[a,.085,'#24406a'],[b,.052,'#a8404a']]:[[a,.085,'#24406a']]);};
 const desk9=()=>{cyl(0,0,0,.45,.9,'#5a5f6a',.7);};
 const world={seed:47,T:TN,nt:8,st:[-13,85],look:[0,0],map:true,mt:.5,m0:.1,rough:.05,stars:true,run:4.3,hello:'CRATERS FROM TOP TO TOE. AND THE LARGEST BULL\'S-EYE OF THEM ALL',trip:'FAR ENOUGH FROM JUPITER TO BE HEALTHY',places,away:()=>SF?Math.max(.1,WK.r-MR):0,peek:()=>({SF,WV}),gt:GT,tilt(){return SF&&SF.ph==='on'?-.05:0;},
   v:()=>null,sky(){sky(rgb('#010208'),rgb('#10131f'),-1,0,0,0);},
