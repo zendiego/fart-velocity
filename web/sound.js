@@ -774,7 +774,7 @@ const FACE={venus:'danger',io:'danger',neptune:'mystery',uranus:'mystery',titan:
 const X={on:false,load:0,raw:0,who:null,film:null,e:.3,done:{},rv:-999,w:null,vm:3,vf:3,src:new Map()},STEP=[0,.38,.68,1,1.35],FXG=1.7;
 const ab=Math.abs,hid=id=>{const e=document.getElementById(id);return!e||e.classList.contains('hide');},spd=()=>Math.hypot(WK.v[0]||0,WK.v[1]||0,WK.v[2]||0);
 /* the same whale everywhere, a little higher or lower with the world one stands on: deep over the gas planets, high over the small ones */const tint9=k=>k==='moon'?0:WD&&WD.gas?-4:(hash(k)%5)-1+(typeof MINI!=='undefined'&&MINI[k]?1:0);
-/* waits for the user's verdict */const WHALE=false;
+/* approved by the user */const WHALE=true;
 function where(){const w=(id,e,o)=>Object.assign({id,e},o),T9=WK.trip,wt=(k,e,o)=>w(songOf(k),e,o);
   /* the grand finale and the memorial choose their own, null is silence */if(CRD.on)return w(CRD.song||'hush',CRD.still?.4:.62);
   /* the first screen, MENU, HELP and WHERE NEXT? have the music that the user chose for them (sample 6: the panel playing in time, with its old base) */if(LGB.on||WK.map===true||G.state==='pick')return w('menu',.5);
