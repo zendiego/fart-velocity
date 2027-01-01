@@ -274,13 +274,15 @@ function watch(p){const W=WK;S.keep=W.show;melt();W.show={f:{id:'vis-'+p.id,n:p.
 function back9(){hush();holdShow(0);melt();WK.show=S.keep||null;VIS.sc=false;G.shake=0;DECK.re=1;LOOK.cut=1;box9.classList.remove('hide');$('wrap').classList.add('vdesk');const p=P[S.i];ROWS[S.i].lastChild.textContent=seen().includes(p.id)?'SEEN':'';}
 /* the camera of a scene: [time, eye, what it looks at, angle, 1 = cut] */
 function shot(C,t){let i=0;while(i<C.length-1&&t>=C[i+1][0])i++;const a=C[i],b=C[i+1],k=b&&!b[4]?smooth(a[0],b[0],t):0,m=(j)=>k?lerp3(a[j],b[j],k):a[j],e=m(1),q=m(2),f=a[3]+(k?(b[3]-a[3])*k:0),d=q.map((v,j)=>v-e[j]),l=Math.hypot(...d),s=G.shake>0?G.shake*.12:0;camera(e[0]+sn(G.t*71)*s,e[1]+cs(G.t*83)*s,e[2],Math.atan2(-d[0],-d[2]),Math.asin(d[1]/l),PORT?Math.min(1.5,f*1.42):f,.5,.43);}
+const DESK9={k:'desk',r:()=>box9,no:'#vlist button',def:()=>$('vwatch'),nav(){KB.at=null;return false;},tab:()=>['vwatch','vmus','vbk','vst','vfw','vtd','vev','vzo','vout'].map($)};
 Object.assign(VIS,{P:P,S:S,
  open(){VIS.on=true;VIS.sc=false;box9.classList.remove('hide');$('wrap').classList.add('vdesk');hush();$('vout').textContent=VIS.vr?'HEADSET OFF':'LEAVE';$('wrap').classList.toggle('vr',VIS.vr);S.fig='';pick(S.i);S.ya=.7;S.pi=-.55;DECK.re=1;LOOK.cut=1;SFX.unlock();},
  tick(dt){if(VIS.sc){const s=WK.show,p=VIS.sc;if(!s||s.p==='out'){back9();return;}s.t+=dt;s.real=(s.real||0)+dt;if(s.t>=p.dur){if(!seen().includes(p.id)){SAVE.vis.push(p.id);save();SFX.unlock();}back9();}return;}
   S.t+=dt;S.idle=(S.idle||0)+dt;if(!S.drag&&S.idle>2.5)S.ya+=dt*.05;if(S.v){S.j+=S.v*dt;if(S.to&&S.j>=S.to){S.j=S.to;S.to=null;S.v=0;keys();SFX.blip();}S.j=clamp(S.j,day(1800,1,1),day(2200,1,1));}else if(ab(S.j-JD(Date.now()))<.01)S.j=JD(Date.now());figs();},
  draw(){free(()=>{if(VIS.sc){SUN[0]=.45;SUN[1]=.62;SUN[2]=.64;shot(VIS.sc.cam,WK.show.t);VIS.sc.draw(WK.show.t);flush();}else desk();});},
  words(){if(VIS.sc){showWords();return;}tags9();},
- key(k,rep){if(VIS.sc){if(rep)return true;if(k==='Space'||k==='Enter')holdShow(!WK.show.hold);else if(k==='KeyR')rewind();else if(k==='Escape'||k==='KeyF')endShow();else if(k==='KeyH'||k==='KeyT')return true;else return /^Arrow/.test(k);return true;}
-  const m={ArrowUp:()=>pick(S.i-1),ArrowDown:()=>pick(S.i+1),ArrowLeft:()=>press9('vbk'),ArrowRight:()=>press9('vfw'),Space:()=>press9('vst'),Enter:()=>press9('vwatch'),KeyV:()=>press9('vwatch'),KeyF:()=>press9('vwatch'),KeyZ:()=>press9('vzo'),Escape:()=>press9('vout')}[k];if(m){if(!rep||/^Arrow(Up|Down)/.test(k))m();return true;}return false;}});
+ /* Enter, Tab and the white ring (KL) */layer:()=>DESK9,
+ key(k,rep){if(VIS.sc){if(rep)return true;if(k==='Space'||k==='Enter')holdShow(!WK.show.hold);else if(k==='KeyR')rewind();else if(k==='Escape')endShow();else if(k==='KeyH'||k==='KeyT')return true;else return /^Arrow/.test(k);return true;}
+  const m={ArrowUp:()=>pick(S.i-1),ArrowDown:()=>pick(S.i+1),ArrowLeft:()=>press9('vbk'),ArrowRight:()=>press9('vfw'),Space:()=>press9('vst'),Enter:()=>press9('vwatch'),KeyV:()=>press9('vwatch'),KeyZ:()=>press9('vzo'),Escape:()=>press9('vout')}[k];if(m){if(!rep||/^Arrow(Up|Down)/.test(k))m();return true;}return false;}});
 function leave(){melt();VIS.on=false;VIS.sc=false;box9.classList.add('hide');$('wrap').classList.remove('vdesk');DECK.re=1;LOOK.cut=1;const b=VIS.back;VIS.back=null;if(b)b();}
 })();
