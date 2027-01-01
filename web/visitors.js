@@ -281,7 +281,7 @@ Object.assign(VIS,{P:P,S:S,
   S.t+=dt;S.idle=(S.idle||0)+dt;if(!S.drag&&S.idle>2.5)S.ya+=dt*.05;if(S.v){S.j+=S.v*dt;if(S.to&&S.j>=S.to){S.j=S.to;S.to=null;S.v=0;keys();SFX.blip();}S.j=clamp(S.j,day(1800,1,1),day(2200,1,1));}else if(ab(S.j-JD(Date.now()))<.01)S.j=JD(Date.now());figs();},
  draw(){free(()=>{if(VIS.sc){SUN[0]=.45;SUN[1]=.62;SUN[2]=.64;shot(VIS.sc.cam,WK.show.t);VIS.sc.draw(WK.show.t);flush();}else desk();});},
  words(){if(VIS.sc){showWords();return;}tags9();},
- /* Enter, Tab and the white ring (KL) */layer:()=>DESK9,
+ /* Enter, Tab and the white ring (KL) */layer:()=>DESK9,/* the shoulder buttons of a controller: the next part of the list */lr(d){if(VIS.sc)return false;const i=secNext(ROWS,S.i,d);KB.at=null;SFX.blip();pick(i);return true;},
  key(k,rep){if(VIS.sc){if(rep)return true;if(k==='Space'||k==='Enter')holdShow(!WK.show.hold);else if(k==='KeyR')rewind();else if(k==='Escape')endShow();else if(k==='KeyH'||k==='KeyT')return true;else return /^Arrow/.test(k);return true;}
   const m={ArrowUp:()=>pick(S.i-1),ArrowDown:()=>pick(S.i+1),ArrowLeft:()=>press9('vbk'),ArrowRight:()=>press9('vfw'),Space:()=>press9('vst'),Enter:()=>press9('vwatch'),KeyV:()=>press9('vwatch'),KeyZ:()=>press9('vzo'),Escape:()=>press9('vout')}[k];if(m){if(!rep||/^Arrow(Up|Down)/.test(k))m();return true;}return false;}});
 function leave(){melt();VIS.on=false;VIS.sc=false;box9.classList.add('hide');$('wrap').classList.remove('vdesk');DECK.re=1;LOOK.cut=1;const b=VIS.back;VIS.back=null;if(b)b();}
