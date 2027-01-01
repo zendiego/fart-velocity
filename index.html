@@ -3653,7 +3653,7 @@ const WICO={c:document.createElement('canvas'),g:null,t:-1,skin:{}},WTEX=(()=>{c
   none:g=>{B(g,'#2a7be0',0,64);land(g);}};})();
 function whereSkin(id){let c=WICO.skin[id];if(c)return c;c=WICO.skin[id]=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');g.scale(2,2);(WTEX[id]||WTEX.none)(g);return c;}
 function whereDraw(g,S,id,t,fire){const k=S/100,ring=id==='saturn'||id==='uranus',sun=id==='sun',edge=id==='edge';g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,S,S);g.setTransform(k,0,0,k,0,0);g.lineCap='round';g.lineJoin='round';
-  const x=fire?62:50,y=fire?37:50,R=(ring?25:sun?24:32)*(fire?ring?1:1.05:1);
+  const x=fire?ring?57:62:50,y=fire?37:50,R=(ring?25:sun?24:32)*(fire?ring?.86:1.05:1);
   /* the edge: a small far Sun and the bow wave where its wind gives up, as on the map */
   if(edge){g.fillStyle='#070a22';g.beginPath();g.arc(x,y,34,0,TAU);g.fill();g.lineWidth=3;g.strokeStyle='#8fa2ff';g.stroke();g.save();g.clip();g.fillStyle='#fff';for(const [a,b] of [[-10,-22],[8,-26],[-22,-12],[-6,24],[14,25],[-25,13]]){g.beginPath();g.arc(x+a,y+b,1.5,0,TAU);g.fill();}
       for(let i=0;i<3;i++){g.globalAlpha=.45+.55*Math.max(0,Math.sin(t*3-i*1.1));g.lineWidth=5;g.strokeStyle=['#6fd0ff','#8f8fff','#c58bff'][i];g.beginPath();g.arc(x-19,y,20+i*10,-.8,.8);g.stroke();}g.globalAlpha=1;g.fillStyle='#ffd23f';g.beginPath();g.arc(x-19,y,8.5,0,TAU);g.fill();g.restore();}
