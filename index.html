@@ -142,7 +142,7 @@ button.alt:hover{background:rgba(140,156,235,.8)}
 /* the moonwalk: a stick wherever the finger comes down, two buttons for the other thumb, the way back at the top */
 #moonui{touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 #wstick{position:absolute;width:calc(var(--u)*46);height:calc(var(--u)*46);margin:calc(var(--u)*-23) 0 0 calc(var(--u)*-23);border-radius:50%;background:rgba(16,17,20,.35);box-shadow:inset 0 0 0 calc(var(--u)*.7) rgba(255,255,255,.3);opacity:0;pointer-events:none}
-#wstick.on{opacity:1}
+/* over the dashboard with all its keys, below cards and maps; the key under it shines through */#wstick{z-index:4}#wstick.on{opacity:.74}#wstick s{box-shadow:0 0 0 calc(var(--u)*.5) #050506,0 0 0 calc(var(--u)*1.1) rgba(255,255,255,.8)!important}
 #wstick s{position:absolute;inset:30%;border-radius:50%;background:rgba(201,232,106,.9)}
 body:not(.port) #panel .row{gap:calc(var(--u)*2.6)}body:not(.port) #panel .row button{font-size:calc(var(--u)*3.9);padding-left:calc(var(--u)*2.6);padding-right:calc(var(--u)*2.6)}body.low #panel .row button{font-size:calc(var(--u)*4.6)}#sab{position:absolute;width:0;height:env(safe-area-inset-bottom,0px);visibility:hidden}#sat{position:absolute;width:0;height:env(safe-area-inset-top,0px);visibility:hidden}
 
@@ -8976,7 +8976,7 @@ addEventListener('keydown',e=>{const k=e.code;if(G.state==='play'&&FL.ph==='coun
   else if(G.state==='result'){if(k==='Enter'||k==='Space'){e.preventDefault();toKitchen();}else if(k==='Escape')toPick();}});
 addEventListener('keyup',e=>{delete KEYS[e.code];});addEventListener('blur',()=>{for(const k in KEYS)delete KEYS[k];STICK.id=null;jumpDown=fartDown=downDown=false;});
 /* the moonwalk by finger: anywhere on the picture is a stick, the buttons at the right are for the other thumb */
-{const U=$('moonui'),K=$('wstick'),stop=e=>{if(e.pointerId===STICK.id){const tp=e.type==='pointerup'&&STICK.tap&&performance.now()-STICK.tap<450&&Math.hypot(PX(e)-STICK.x0,PY(e)-STICK.y0)<9;if(tp){if(STICK.ask)useIt();else openAtlas();}STICK.id=null;STICK.x=STICK.y=0;K.classList.remove('on');}},
+{const U=$('moonui'),K=$('wstick'),stop=e=>{if(STICK.id===null)K.classList.remove('on');if(e.pointerId===STICK.id){const tp=e.type==='pointerup'&&STICK.tap&&performance.now()-STICK.tap<450&&Math.hypot(PX(e)-STICK.x0,PY(e)-STICK.y0)<9;if(tp){if(STICK.ask)useIt();else openAtlas();}STICK.id=null;STICK.x=STICK.y=0;K.classList.remove('on');}},
   grab=(e,x,y)=>{const b=rectOf(wrap);Object.assign(STICK,{id:e.pointerId,x0:x,y0:y,x:0,y:0,lx:x,ly:y,dx:0,dy:0});K.style.left=x-b.left+'px';K.style.top=y-b.top+'px';K.firstElementChild.style.transform='';K.classList.toggle('on',!WK.sky);},
   /* fingers on keys (the user's wish: a thumb that lands on a key and drags means the stick, without lifting). Keys of the kind 'up' act when the finger lifts: a drag of more than SLIP pixels makes it the stick instead,
      unless it was all over in a moment, then it was a careless tap. Those of the kind 'down' (BOOST) act at once, so they wait for a longer way, WOBBLE, before they let go; whoever has held one for longer than KEEP
