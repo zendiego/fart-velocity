@@ -9642,7 +9642,8 @@ const otN=()=>UPS.filter(p=>SAVE.found.includes(p.id)).length;
    The user's wish: dock with every station there has ever been and go inside. What they share is in web/stations/engine.js, each station in web/stations/<id>.js, and both are fetched when he docks for the first time.
    Here are only the stubs, so that maps, STATS and keys know of them: ups: which thing in free flight, N things and T true stories inside (a check in the engine says so if they are wrong), when: the day to go back to if it is gone.
    ST is where he is in there (ST.on), STX the doors into the engine: dock, tick, draw, words, use, key, log, quit, back, spot */
-const ST={on:false},STX={},STNS=[{id:'iss',ups:'orb-iss',n:'INTERNATIONAL SPACE STATION',short:'THE ISS',N:34,T:5}];
+const ST={on:false},STX={},STNS=[{id:'iss',ups:'orb-iss',n:'INTERNATIONAL SPACE STATION',short:'THE ISS',N:34,T:5},
+  {id:'mir',ups:'orb-mir',n:'MIR',short:'MIR',when:'1997-01-01',N:22,T:3}];
 const inSt=()=>ST.on&&otOn(),stOf=p=>p&&STNS.find(s=>s.ups===p.id);
 function stDock(p){const s=stOf(p);if(!s||ST.on)return;closeCard();WK.alt=null;keyLook($('wstory'),WK.altL='');tell('DOCKING','WITH '+(s.short||s.n)+'...',3);fileNeed('stations/engine',()=>{if(otOn()&&!ST.on)STX.dock(p);});}
 /* from him to a thing, in the picture */
