@@ -4194,7 +4194,7 @@ function aimUp(e){const o=TAPS.get(e.pointerId),A=AIM;if(!o)return;TAPS.delete(e
   if(last&&o.t-last.t<330&&Math.hypot(o.x-last.x,o.y-last.y)<48)centre(p);else A.tap={x:o.x,y:o.y,t:now};}
 addEventListener('pointermove',e=>{const o=TAPS.get(e.pointerId);if(o)o.far=Math.max(o.far,Math.hypot(PX(e)-o.x,PY(e)-o.y));});for(const n of ['pointerup','pointercancel'])addEventListener(n,aimUp);
 
-function walkTick(dt){const W=WK;if(W.res!==FL.res)walkInit();showTick(dt);aliveTick(dt);remTick(dt);W.newsT-=dt;W.lastT-=dt;W.ow=Math.max(0,W.ow-dt);W.sq=Math.max(0,W.sq-dt);W.at+=dt;
+function walkTick(dt){const W=WK;if(W.res!==FL.res)walkInit();W.cdt=dt;showTick(dt);aliveTick(dt);remTick(dt);W.newsT-=dt;W.lastT-=dt;W.ow=Math.max(0,W.ow-dt);W.sq=Math.max(0,W.sq-dt);W.at+=dt;
   for(const b of W.bits){b.t-=dt;const l=Math.hypot(...b.p),g=b.g?MG*MR*MR/(l*l):0;for(let i=0;i<3;i++){b.v[i]-=b.p[i]/l*g*dt;b.p[i]+=b.v[i]*dt;}b.r+=b.gr*dt;if(b.g&&l<MR+3.5&&dot3(b.v,b.p)<0&&l<MR+moonH(b.p.map(v=>v/l)))b.t=0;}W.bits=W.bits.filter(b=>b.t>0);
   if(W.goal&&!W.map&&(arc(upNow(),W.goal.d)<3&&(!W.goal.p.up||SAVE.found.includes(W.goal.p.id))||hasPart(W.goal.p.id)))W.goal=null;techTick();useTick();liftTick(dt);sciTick(dt);if(W.trip){tripTick(dt);return;}if(W.golf){golfTick(dt);return;}if(W.pg&&!pgTick(dt)){if(W.pg)W.g=MR+moonH(upNow());return;}const go=W.pg?W.pg.ph!=='ready':!W.race||raceTick(dt);if(!WD){padTick(dt);sunTick();askTick(dt);}finTick(dt);moonHint(dt);picnicTick(dt);pnBeans(dt);if(W.sit){sitTick(dt);return;}if(hangTick(dt))return;
   /* what the player wants: keys, or the finger */
@@ -4379,11 +4379,16 @@ let CARD=null;
 let STAYQ=[],SELF=false;
 function byItself(fn,h){SELF=true;AFLOAT=h||null;fn();SELF=false;AFLOAT=null;}
 function stayTick(){const W=WK;if(!STAYQ.length||CARD||!walking()||!W.moved||W.show||W.map||W.trip||W.pg||W.golf||W.race||W.sky||W.sit||G.state==='result'&&!W.fold)return;card(STAYQ.shift());}
+/* the user's wish: a card goes away by itself when he walks off, every one of them. Those of a place know where they belong (at, orb, stt); the rest (the destination just chosen, a piece picked up, the goal) go once he has
+   gone GONE metres. Whoever was running when it opened gets 5 seconds to read, or until he stops. Only steps of his own count, not the wind. Not for cards that came by themselves (stay) */
+const GONE=5;
+function awayTick(dt){const W=WK,o=CARD;if(!o||o.at||o.orb||o.stt||o.stay||o.ans||W.show||W.map||W.sky||W.trip)return;const go=STICK.id!==null&&Math.hypot(STICK.x,STICK.y)>.12||W.air&&!(WD&&WD.gas)&&!otOn()||['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD'].some(k=>KEYS[k]);
+  o.seen=(o.seen||0)+dt;if(!go||o.seen>5)o.calm=1;if(go&&o.calm&&(o.way=(o.way||0)+Math.hypot(W.v[0],W.v[2])*dt)>GONE)closeCard();}
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 /* the little lit plates before a line: one colour for one meaning, everywhere (the user's wish: they were grey, and too long for their boxes). A new word needs its place here, or it is plain information, in blue */
 const TAGS={};for(const [c,l] of [['real','REAL'],['movie','MOVIE'],['show','SHOW'],['fun','FUN|JUST A JOKE'],['idea','IMAGINED'],['goal','THE GOAL|HUNT|NEXT|LAUNCH|HOW'],['amat','AMATEUR'],['who','FOUND BY'],['good','READY|FOUND|DONE|STAYS|YES!'],['warn','NOT YET|HIDDEN|SURE?|NO']])for(const k of l.split('|'))TAGS[k]=c;
 const tag=k=>'<s class="tag'+(TAGS[k]?' t-'+TAGS[k]:'')+'">'+esc(k)+'</s>';
-function card(o){if(SELF)o.stay=true;hangOn(o);if(CARD&&CARD.stay&&CARD!==o){o.stay=true;STAYQ.push(o);return;}CARD=o;WK.newsT=0;$('fname').textContent=o.n;$('fsub').textContent=o.sub||'';$('flist').innerHTML=(o.facts||[]).map(([k,s])=>'<div class="fr">'+tag(k)+'<span>'+esc(s)+'</span></div>').join('');
+function card(o){if(SELF)o.stay=true;hangOn(o);if(CARD&&CARD.stay&&CARD!==o){if(o.at||o.hang)o.stay=true;STAYQ.push(o);return;}CARD=o;WK.newsT=0;$('fname').textContent=o.n;$('fsub').textContent=o.sub||'';$('flist').innerHTML=(o.facts||[]).map(([k,s])=>'<div class="fr">'+tag(k)+'<span>'+esc(s)+'</span></div>').join('');
   $('fgo').textContent=o.btn?o.btn[0]:'';$('fgo').classList.toggle('hide',!o.btn);$('fgo2').textContent=o.btn2?o.btn2[0]:'';$('fgo2').classList.toggle('hide',!o.btn2);for(const [k,q] of [['fgo',o.btn],['fgo2',o.btn2]])$(k).classList.toggle('tape',!!q&&/^(PLAY (IT|THE SCENE)|SEE (HOW|IT|THEM))/.test(q[0]));$('fact').classList.remove('hide','air','quiz');if(o.stay)$('fact').classList.add('air');$('fclose').textContent='CLOSE';$('fact').scrollTop=0;cardFit();SFX.blip();}
 /* wider before it has to scroll, where there is width to spare */
 function cardFit(){const e=$('fact'),c=e.classList;c.remove('big');if(!PORT&&e.scrollHeight>e.clientHeight+1)c.add('big');}
@@ -4764,7 +4769,7 @@ function whereDraw(g,S,id,t,fire){const k=S/100,ring=id==='saturn'||id==='uranus
 function icoTick(){const W=WICO,c=$('wuse').classList;if(!c.contains('where')||c.contains('hide')||G.t-W.t<.04&&G.t>=W.t)return;W.t=G.t;if(!W.g){W.c.width=W.c.height=192;W.g=W.c.getContext('2d');}const a=SAVE.aim;whereDraw(W.g,192,a&&a!==(WD?WD.id:'moon')&&(TILES[a]||MINI[a])?a:null,CALM?0:G.t,c.contains('fire'));}
 /* choosing where to fly, or launching, is the next thing to do */
 const whereNext=()=>!SAVE.aim||!!goNow()||!loot().length&&!partsHere().length&&(!!WD||!carried().length);
-function useTick(){const W=WK;let u=null;if(walking()&&W.moved&&!W.show&&!CARD&&!W.map&&!W.trip){if(W.pg)u=W.pg.ph==='done'&&W.pg.t2>1?{l:'AGAIN',go:()=>{const id=W.pg.id;W.pg=null;pgStart(id);}}:null;else{const o=odd();if(o)u={l:'IDENTIFY',odd:o,go:()=>identify(o)};else for(const f of USES)if(u=f())break;}if(W.all&&W.newsT<=0){W.all=false;tell('ALL '+PLACES.length+' FOUND!',(WD?WD.n:'THE MOON')+' IS YOURS.',9);}}const l=u?u.l:'';if(l!==W.useL){W.useL=l;const b=$('wuse');keyLook(b,l);}{const x=(l==='WHERE NEXT?'||l==='LAUNCH')&&whereNext();if(x!==W.useX){W.useX=x;$('wuse').classList.toggle('next',x);}}icoTick();if(W.off&&walking()&&!CARD&&!W.map){tell(...W.off,5);W.off=null;}W.use=u;storyTick();stayTick();if(CARD&&CARD.at&&!CARD.stay&&arc(upNow(),CARD.at.d)>CARD.at.r)closeCard();}
+function useTick(){const W=WK;let u=null;if(walking()&&W.moved&&!W.show&&!CARD&&!W.map&&!W.trip){if(W.pg)u=W.pg.ph==='done'&&W.pg.t2>1?{l:'AGAIN',go:()=>{const id=W.pg.id;W.pg=null;pgStart(id);}}:null;else{const o=odd();if(o)u={l:'IDENTIFY',odd:o,go:()=>identify(o)};else for(const f of USES)if(u=f())break;}if(W.all&&W.newsT<=0){W.all=false;tell('ALL '+PLACES.length+' FOUND!',(WD?WD.n:'THE MOON')+' IS YOURS.',9);}}const l=u?u.l:'';if(l!==W.useL){W.useL=l;const b=$('wuse');keyLook(b,l);}{const x=(l==='WHERE NEXT?'||l==='LAUNCH')&&whereNext();if(x!==W.useX){W.useX=x;$('wuse').classList.toggle('next',x);}}icoTick();if(W.off&&walking()&&!CARD&&!W.map){tell(...W.off,5);W.off=null;}W.use=u;storyTick();stayTick();if(CARD&&CARD.at&&!CARD.stay&&arc(upNow(),CARD.at.d)>CARD.at.r)closeCard();awayTick(W.cdt||0);}
 /* What happened at a place, or its movie, can be watched whenever he is there, before and after the game and as often as he likes (the user's wish). Where the use
    button is busy with something else (golf, the start line, a parked buggy, a seat, a game that is over), a button of its own offers it: V, #wstory, WK.alt */
 function storyHere(){const W=WK,u=upNow(),gas=WD&&WD.gas,has=p=>p&&TRUE1[p.id]&&SAVE.found.includes(p.id)?p:null,re=p=>({p:p,l:'STORY',go:()=>{if(W.pg)pgEnd();else if(W.golf)golfEnd();else if(W.race)raceEnd();if(W.ride)parkHere();startShow(reOf(p));}});let p=null;
@@ -10651,7 +10656,7 @@ function otTick(dt){const W=WK;OT.t+=dt;if(OT.t<0)return;if(ST.on){STX.tick(dt);
   OT.jet=(OT.jet||0)+((go?J?1:.55:0)-(OT.jet||0))*Math.min(1,dt*8);
   /* not found before he identifies it, here too: OT.odd is what he is at */
   OT.odd=n&&!known(n)&&nd<n.s*.8+4.5?n:W.r>OTOP-1.5&&arc(upNow(),OL2)>30?UPS.find(p=>!p.d&&!known(p))||null:null;
-  if(CARD&&CARD.orb&&CARD.orb.d&&Math.hypot(...otTo(CARD.orb))>CARD.orb.s+14)closeCard();
+  awayTick(dt);if(CARD&&CARD.orb&&CARD.orb.d&&Math.hypot(...otTo(CARD.orb))>CARD.orb.s+14)closeCard();
   /* the use button */
   OT.use=W.map||CARD?null:OT.odd||(n&&known(n)&&nd<n.s+9?n:null);if(W.all&&!CARD&&W.newsT<=0){W.all=false;tell('ALL '+UPS.length+' FOUND!','THE SKY IS YOURS.',9);}const lb=OT.use?OT.use===OT.odd?'IDENTIFY':OT.use.go?OT.use.go[0]:'INFO':'';if(lb!==W.useL){W.useL=lb;keyLook($('wuse'),lb);}
   const mv=OT.use&&OT.use!==OT.odd&&(OT.use.mv||OT.use.tale&&'STORY'),dl=mv||(OT.use&&OT.use!==OT.odd&&stOf(OT.use)?'DOCK':'');if(dl!==W.altL){W.altL=dl;keyLook($('wstory'),dl);}W.alt=dl?{go:()=>mv?ofPlay(OT.use):stDock(OT.use)}:null;}
