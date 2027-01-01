@@ -147,7 +147,9 @@ Object.assign(scenes,{
   cue(.6,()=>{noise(.6,160,.4,.01);G.shake=.3;});cue(1.1,()=>noise(.6,200,.3,.01));cue(2.9,()=>noise(.7,600,.25,.01));cue(3.5,()=>noise(.7,500,.25,.01));cue(4.3,()=>beep(120,3,'sine',.06,20));for(let i=0;i<5;i++)cue(8+i*.55,()=>beep(740,.09,'sine',.05));cue(11.3,()=>{noise(.6,160,.4,.01);G.shake=.4;});cue(12.3,()=>{beep(200,.9,'sine',.09,-130);noise(1.2,420,.12,.2);});cue(12.9,()=>beep(140,.5,'sine',.08,90));cue(14.8,()=>{for(let i=0;i<3;i++)beep([392,494,440][i],.4,'triangle',.07,0,i*.2);});}});
 
 /* ---- the game: there and back on the wave ---- */
-const game={at:ID+'val',btn:'THERE AND BACK',jump:'HOP',jet:true,walk:true,med:[2500,1900,1100],fmt:v=>Math.round(v)+' POINTS',how:[['THE WAVE RUNS ROUND THE MOON AND BACK AGAIN, AND YOU ARE ON TOP','#fff'],['LEFT AND RIGHT TAKE YOU THROUGH THE GATES','#c9e86a'],['THE HOOPS HANG IN THE AIR: $ TO HOP THROUGH THEM','#ffd23f']],
+const game={at:ID+'val',btn:'THERE AND BACK',jump:'HOP',con:{n:'WAVE RIDER',c:'#8fe8ff',b:'SURF',g(P){const n=gate9(),q=n&&n[1]*WV.s;return P.ph==='ready'||!WV?'HOLD YOUR BREATH':!n?'THE END OF THE WORLD':n[2]?['A HOOP: HOP!','#ffd23f']:ab(q)<2?'STRAIGHT ON':q>0?'GO RIGHT':'GO LEFT';},
+    /* the next gate as he sees it, and how far the wave has come */u(q,P){const g=ctx,[x,y,w,h]=q,X=x+w/2,Y=y+h*.68,k=w*.045,D=SF,n=gate9();g.fillStyle='#07131c';g.fillRect(x,y,w,h);g.fillStyle='#2f6f9a';g.beginPath();g.moveTo(x,Y);for(let i=0;i<=16;i++)g.lineTo(x+w*i/16,Y+1.4*sn(i*.9+G.t*3));g.lineTo(x+w,Y+8);g.lineTo(x,Y+8);g.fill();if(n&&WV){const f=clamp(1-ab(n[0]-WV.r)/17,0,1),s=.45+.55*f,o=clamp(n[1]*WV.s*k,-w*.42,w*.42),c=n[2]?'#ffd23f':'#7dffb0',r=2.5*k*s;if(n[2])ring9c(X+o,Y-HOOP*k*s*1.300,r,c,1);else for(const a of [-1,1])path9([[X+o+a*r,Y],[X+o+a*r,Y-r*2.200]],c,1.1);}
+      const j=D&&D.y||0;path9([[X-3.2,Y-j*k*1.2],[X+3.2,Y-j*k*1.2]],'#e8503a',1.2);me9(X,Y-3.500-j*k*1.2,PORT?3:2.3,D?clamp(D.w*.06,-.6,.6):0);tube(x+4,y+h-7.500,w-8,4,WV?(WV.s>0?WV.r:HALF9-WV.r)/HALF9:0,'#8fe8ff');}},jet:true,walk:true,med:[2500,1900,1100],fmt:v=>Math.round(v)+' POINTS',how:[['THE WAVE RUNS ROUND THE MOON AND BACK AGAIN, AND YOU ARE ON TOP','#fff'],['LEFT AND RIGHT TAKE YOU THROUGH THE GATES','#c9e86a'],['THE HOOPS HANG IN THE AIR: $ TO HOP THROUGH THEM','#ffd23f']],
   start(P){P.i=0;P.pts=0;P.got=0;P.leg=0;P.w=0;stomp(1,1);},
   tick(P,dt){if(P.leg>1){P.w+=dt;if(P.w>.6&&!WK.air){P.score=P.pts;pgDone();}}},
   draw(){},
@@ -189,6 +191,8 @@ const low9=(r,a)=>{let s=0;for(const k of [-3,0,3])s+=moonH(at9(r+k,a));return s
 const SPD=8.2,GN=9,GT=[];/* the gates of both ways: [r, a, hoop?] */
 {let a=.6;for(let l=0;l<2;l++)for(let i=0;i<GN;i++){const k=17+i*15.4,r=l?HALF9-k:k,m=[6,-8,7.5,-4,-9,8,5,-8.5,6][(i+l*4)%GN]*(l?-1:1);a+=m/(MR*ring9(r));GT.push([r,a,i%3===2]);}}
 /* he jumps up, and comes down on it with all he has got */
+/* the next gate on the way: [where, metres to the side, hoop?] */
+const gate9=()=>{if(!WV||!SF)return null;const L=SF.s>0?0:1;let b=null;for(let i=0;i<GN;i++){const g=GT[L*GN+i];if((g[0]-WV.r)*WV.s>0&&(!b||ab(g[0]-WV.r)<ab(b[0]-WV.r)))b=g;}return b&&[b[0],wrapA(b[1]-SF.a)*MR*ring9(b[0]),b[2]];};
 function stomp(s,game){const W=WK;closeCard(1);boostOff();SF={ph:'up',t:0,s,a:s>0?(game?.6:azi9(dirOf(0,0))+1.2):SF?SF.a:0,w:0,y:0,vy:0,c:W.cam,gh:null};WV=null;W.air=true;W.gas=1;SFX.fart(false);LOOK.cut=1;if(!game)tell('HOLD YOUR BREATH...','ONE, TWO...',1.2);}
 function boom9(s){WV={r:s>0?2:HALF9-2,s,t:0};G.shake=.7;noise(1.6,130,.5,.005);beep(70,1.5,'sine',.16,-30);beep(105,1.1,'triangle',.09,-45);dust(26,2.6);}
 function surf9(dt){const W=WK,D=SF,key=(...k)=>k.some(c=>KEYS[c])?1:0;D.t+=dt;W.air=true;W.at=1;W.v=[0,0,0];W.gas=1;
