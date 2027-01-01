@@ -175,6 +175,7 @@ const texOf=(src,t)=>{t=t||g2.createTexture();g2.bindTexture(g2.TEXTURE_2D,t);g2
 /* ---------- fetching the pictures, one by one ---------- */
 SCO.got=(n,d)=>{if(typeof d!=='string'){TEX[n]={ok:true,d:d};return;}const i=new Image(),T=TEX[n]={ok:false,i:i};i.onload=()=>{T.ok=true;T.w=i.naturalWidth;T.h=i.naturalHeight;};i.onerror=()=>{T.bad=true;};i.src=d;};
 function need(n){if(!n||TEX[n]||PENDING[n])return;PENDING[n]=1;fileNeed('scope/'+n,()=>{delete PENDING[n];},()=>{delete PENDING[n];if(S)S.fail=n;});}
+/* for the museum: its deep sky shows the same pictures */SCO.fetch=need;SCO.pic=n=>TEX[n]&&TEX[n].ok?TEX[n].i:null;
 function picOf(p){const n=p.f||'drawn:'+CUR.id;if(p.dr&&!TEX[n]){const c=p.dr();TEX[n]={ok:true,i:c,w:c.width,h:c.height};}const T=TEX[n];if(!T){need(p.f);return null;}if(!T.ok)return null;if(!T.t&&g2)T.t=texOf(T.i);return T;}
 /* what is not looked at goes, or an old phone runs out of room */
 function sweep(){const k=CUR&&CUR.pics?CUR.pics.map(p=>p.f||'drawn:'+CUR.id):[];for(const n in TEX)if(!k.includes(n)&&TEX[n].t){g2.deleteTexture(TEX[n].t);delete TEX[n].t;}}
