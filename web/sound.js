@@ -138,7 +138,7 @@ const inR=(m,lo,hi)=>{while(m<lo)m+=12;while(m>hi)m-=12;return m;};
 const SEC={};function section(X,n){const d=X.d,key=X.id+n;if(SEC[key])return SEC[key];let s=d[n];if(n==='L')s=Object.assign({ch:LMC[d.m],mel:LM},d.L||{});if(!s)s=d.A;const ch=s.ch.trim().split(/\s+/);return SEC[key]={ch,mel:s.mel?mel(s.mel,d.w?d.bl||16:0):null,o:s.o||0,mi:s.mi||d.mi||['fl','ob'],x:s};}
 /* what happens at the beginning of a bar: a new part, a new chord */
 function newBar(X,bar,t){let S=X.S;X.bar=bar;if(X.rv&&bar>=X.rv.b0+X.rv.n){X.rv=null;X.S=null;S=null;X.v={};}
-  if(!S||bar-X.at>=S.ch.length){X.at=bar;X.sec++;const f=X.F,i=X.sec%f.length;if(!i&&X.sec)X.pass++;X.ltr=f[i];S=X.S=section(X,X.ltr);X.mi++;X.arc=(X.d.arc||{A:0,B:.08,L:.14,C:-.18})[X.ltr]||0;/* now and then the music draws breath */if(X.sec%7===6)X.arc-=.3;
+  if(!S||bar-X.at>=S.ch.length||X.hurry&&bar>X.at&&(bar-X.at)%4===0){X.at=bar;X.sec++;const f=X.F,i=X.sec%f.length;if(!i&&X.sec)X.pass++;/* a piece with turn: the part of the room every other time and at once when he gets there */X.ltr=X.want&&(X.hurry||X.sec%2===0)?X.want:f[i];X.hurry=false;S=X.S=section(X,X.ltr);X.mi++;X.arc=(X.d.arc||{A:0,B:.08,L:.14,C:-.18})[X.ltr]||0;/* now and then the music draws breath */if(X.sec%7===6)X.arc-=.3;
     X.sing=S.mel&&X.sec%7!==6&&(X.sec<2||R()<.86);X.ins=S.mi[X.mi%S.mi.length];if(X.sec&&X.ee>.5&&!X.rv){play(X,'drum','cy',60,t,3,.35+.3*X.ee);play(X,'drum','bd',60,t,1,.6);}}
   X.i=bar-X.at;let c,len=1;
   if(X.rv&&bar>=X.rv.b0){const q=bar-X.rv.b0;c=X.rv.ch[q];X.c9='r'+q;X.fresh=true;X.len=1;X.c=c;return;}
@@ -174,6 +174,7 @@ function step(X,n,t){if(X.d.w)return stepW(X,n,t);const d=X.d,bl=X.bl,s=n%bl,bar
    gt  the pads breathe in this pattern; gs moves it on by so many sixteenths each bar: the syncopation drifts round the bar and is back after a while. The same gs in the rows of beat
    bots who the robots are (VO), and each part has a line for every one of them: words of steps, see bot(). They hold the tune
    mg  the magic on top: [instrument, row, lowest note], sparse, with much hall; each part begins with a run of it
+   turn which part belongs to which room of a station, calm: the robots keep to their lines, bal what sound/balance.py should give more or less of (dB)
    lv  in a part: how much of each layer is heard. Energy of the game adds beat and strings */
 /* the robots. o octave shift, w wave, r and x ratio and depth of the second tone, f and q the mouth (times the note), v vibrato, g loud, p place, glue how much of a step sounds */
 /* the pieces themselves are in web/music.js */
@@ -489,7 +490,12 @@ const sweep=a=>{FR=now();/* the angle may come as it is or within one turn */if(
    The user's wish: electronic blips and radar, computers, vacuum tubes, and space vibrations running through the structure; each station a place of its own, by age and country. This is the place; the computer that sings to itself is its music (THEMES, st-...).
    habitat(id, lv, t) every 1/20 s. No noise as in wind or breath: tones, struck metal and relays only.
    HAB: hum the mains, tube / dig how much of valves and of digital beeps, rel relays and teleprinters, mt metal that warms and cools, hull the lowest tone of the structure in Hz, rad seconds between two calls of the radar */
-const HAB={mir:{hum:50,tube:1,dig:.35,rel:1,mt:1,hull:41,rad:5.6}};
+const HAB={mir:{hum:50,tube:1,dig:.35,rel:1,mt:1,hull:41,rad:5.6},
+  /* the Soviet ones: valves, relays, creaks. Salyut 1 keeps quiet. Salyut 7 is frozen: only its metal speaks, until the batteries are joined (sal7w) */
+  sal1:{hum:50,tube:.6,dig:.05,rel:.3,mt:.45,hull:38,rad:9},sal3:{hum:50,tube:.9,dig:.3,rel:1.6,mt:.8,hull:44,rad:3.6},sal4:{hum:50,tube:1,dig:.35,rel:.7,mt:.7,hull:40,rad:6.4},sal5:{hum:50,tube:1.3,dig:.15,rel:.8,mt:1.2,hull:36.5,rad:7},
+  sal6:{hum:50,tube:.9,dig:.45,rel:1.2,mt:.8,hull:43,rad:5},sal7:{hum:50,tube:.12,dig:.03,rel:.1,mt:1.9,hull:34.5,rad:11},sal7w:{hum:50,tube:.9,dig:.35,rel:1,mt:1.1,hull:39,rad:5.8},
+  /* the American ones */sky:{hum:60,tube:.35,dig:.5,rel:.9,mt:.9,hull:37,rad:5.2},sts:{hum:100,tube:.05,dig:.9,rel:.5,mt:.45,hull:52,rad:4.4},
+  /* the Chinese ones and the ISS: clean and digital */tg1:{hum:50,tube:0,dig:1,rel:.2,mt:.4,hull:55,rad:4.8},tg2:{hum:50,tube:0,dig:.7,rel:.12,mt:.35,hull:49,rad:6},tian:{hum:50,tube:0,dig:1.1,rel:.15,mt:.35,hull:46,rad:5.2},iss:{hum:60,tube:.1,dig:1.1,rel:.3,mt:.6,hull:44,rad:4.6}};
 let HB=null;
 /* struck: a row of partials [times f, loud, seconds] */
 function struck(to,f,P,t,v,at){const g=N.g(v,to);let l=null,m=0;for(const [k,a,d] of P){const o=C.createOscillator(),e=N.g(0,g);o.frequency.value=f*k;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(a,t+(at||.003));e.gain.setTargetAtTime(0,t+(at||.003),d/4);o.connect(e);o.start(t);o.stop(t+d*1.6);if(d>m){m=d;l=o;}}if(l)l.onended=()=>g.disconnect();}
@@ -649,12 +655,12 @@ let tl=-9;
 function tick(){if(!X.on)return;const t=now();if(muted||document.hidden){if(!X.mu){X.mu=1;N.out.gain.setTargetAtTime(0,t,.03);}return;}if(X.mu){X.mu=0;if(T)T.next=t-1;N.out.gain.setTargetAtTime(1,t,.05);}
   if(t-tl>.045){const dt=Math.min(.5,t-tl);tl=t;try{const w=where(),vm=STEP[X.vm],menu=w.id==='menu',five=w.id==='five',beat=menu||five,wait=paused&&!beat,tk=!!RD.cur;
       if(w.id!==X.id||(w.tr||0)!==X.tr){/* a moment of patience, so that nothing flickers between two themes */X.ch=(X.ch||0)+dt;if(X.ch>.12){X.id=w.id;X.tr=w.tr||0;X.ch=0;X.e=w.e;theme(w.id,{tr:X.tr,e:w.e,fade:w.id?2.4:1.1});}}else X.ch=0;
-      X.e+=(w.e-X.e)*Math.min(1,dt/(w.e>X.e?1.6:5));if(T){T.e=wait?Math.min(X.e,.3):X.e;T.hush=tk;}
+      X.e+=(w.e-X.e)*Math.min(1,dt/(w.e>X.e?1.6:5));if(T){/* which part of the piece belongs to the room he is in */const tn=T.d.turn,q7=tn&&inSt()&&ST.S&&ST.S.mods&&ST.S.mods[ST.m]&&tn[ST.S.mods[ST.m].id]||null;if(q7!==T.want){T.hurry=!!q7;T.want=q7;}T.e=wait?Math.min(X.e,.3):X.e;T.hush=tk;}
       const q=sight();SWL.f=q.f;SWL.p+=(q.p-SWL.p)*Math.min(1,dt*3);
       AMB.on=!beat;if(five){const u=t-(X.f5||(X.f5=t));BL.hum=sm(.5,2,u);BL.tick=sm(2,3.5,u);BL.scan=sm(4,6,u);}else if(X.f5){X.f5=0;BL.hum=BL.tick=BL.scan=1;}const muf=w.map&&!menu||wait?1400:19000;if(muf!==X.mf){X.mf=muf;N.muf.frequency.setTargetAtTime(muf,t,.25);}const dk=(tk?.45:1)*(wait?.7:1)*(menu?.55:1);if(dk!==X.dk){X.dk=dk;N.duck.gain.setTargetAtTime(dk,t,tk?.12:.5);}
       /* the panel steps back for a voice, for the score of a film and, less, for a game that is running */const S9=WK.show,ud=(tk?.25:1)*(S9&&S9.p==='on'&&!S9.hold&&SCORE[S9.f.id]?.5:five&&!S9?.7:1);if(ud!==X.ud){X.ud=ud;N.ui.gain.setTargetAtTime(ud*.42,t,ud<1?.15:.7);}
       if(vm!==X.gm){X.gm=vm;N.mus.gain.setTargetAtTime(.44*vm,t,.06);}const vf=STEP[X.vf];if(vf!==X.gf){X.gf=vf;N.fx.gain.setTargetAtTime(FXG*vf,t,.06);}
-      if(!wait)motors();engines();const bz=wait?0:beat?1:busy();if(menu||five&&t-X.f5>5)panel(1);moments(w);/* in a station its own machines are heard, those of his cockpit only through the hatch */const st=!beat&&inSt()&&HAB[ST.id]&&!LGB.on,q9=rdBusy()?.6:.85;habitat(st?ST.id:null,wait||!st?0:q9*(WK.show?.3:ST.dk?.4:.9));bed(bz*q9*(st&&!ST.dk?.22:1),front()?swA:typeof SWP!=='undefined'?G.t*SWP:null,!beat);}catch(e){if(!X.err){X.err=1;console.warn('sound',e);}}}
+      if(!wait)motors();engines();const bz=wait?0:beat?1:busy();if(menu||five&&t-X.f5>5)panel(1);moments(w);/* in a station its own machines are heard, those of his cockpit only through the hatch */const st=!beat&&inSt()&&HAB[ST.id]&&!LGB.on,q9=rdBusy()?.6:.85;habitat(st?ST.id==='sal7'&&SAVE.warm7?'sal7w':ST.id:null,wait||!st?0:q9*(WK.show?.3:ST.dk?.4:.9));bed(bz*q9*(st&&!ST.dk?.22:1),front()?swA:typeof SWP!=='undefined'?G.t*SWP:null,!beat);}catch(e){if(!X.err){X.err=1;console.warn('sound',e);}}}
   if(X.vm)run(.24);}
 /* the two old tools of the game, beep and noise, in new clothes: same moment, same pitch (pulled into the key), same length. Farts and thumps stay as they were */
 function beep2(f,d,type,vol,slide,delay){const t=C.currentTime+(delay||0);vol=vol||.05;if(X.film)return filmNote(f,d,type,vol,slide,t);const plain=f<=135||type==='sawtooth'&&X.who==null,sl=slide||0;
