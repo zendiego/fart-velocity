@@ -3,6 +3,30 @@
    Lines of robots and tunes: bars are parted by |, what is missing at the end of a bar is silence. node sound/check.js looks for mistakes */
 (()=>{
 const M={
+/* ---------- the grand finale and the memorial (web/credits.js) ---------- */
+/* FLOWN: everybody who ever went. Wide, warm and proud: strings and horns over arpeggios that never stop climbing */
+flown:{w:1,g:.9,b:96,k:50,m:'maj',form:'ABCB',pad:['saw','cho'],str:'vl',run:'hp',
+  ar:[{i:'hp',p:['0.2.3.4.5.4.3.2.'],lo:50,v:.55,ac:4,br:[8,.3],pan:-.3,h:.4},{i:'pls',p:['024'],lo:62,v:.36,ac:3,br:[6,0],pan:.35},{i:'cel',p:['5..3..4....'],lo:62,v:.34,ac:2,br:[10,.6],h:.5}],
+  gt:'X..X..X.',gs:0,bs:{i:'bas',p:['0-----0-0---5---'],lo:31,v:.55},
+  beat:[['bd','X.......x.......',.55],['tm','..........x...x.',.3],['hat','..o...o...o...o.',.35]],
+  mg:[['gl','0.......4......2.......',74,.45],['bel','....0...............3...',62,.3]],
+  A:{ch:'0 0 5 5 3 3 4s 4',lv:{pad:.7,ar:[.8,.5,.3],beat:.4,str:.7,hn:.6,gt:.3},bots:{lull:['|n4/3 n7/1 n9/8||n5/3 n7/1 n9/8||n7/3 n5/1 n10/8||n8/4 z11/8']}},
+  B:{ch:'0 4 5 3 0 4 3 4s',lv:{ar:[.9,.8,.6],beat:1,str:1,hn:1,gt:.4},mi:['hn','vl'],mel:'4/6 7/2 9/8|8/12 6/4|7/6 9/2 12/8|10/12 7/4|9/6 11/2 14/8|13/8 11/8|12/6 10/2 7/8|8/16'},
+  C:{ch:'5 5 3 3 0 0 4s 4',lv:{pad:.9,ar:[.5,0,.8],beat:.1,str:.9,hn:.5,gt:.1,mg:1.4},mi:['vc'],mel:'5/12 7/4|9/16|7/12 5/4|3/16|4/12 7/4|9/16|8/12 7/4|8/16'}},
+/* MEMOIR: for those who died on the way. Hardly more than breathing: a choir far away, one cello, now and then a harp. No beat, no robots, nothing that wants to be noticed */
+memoir:{w:1,g:.8,calm:1,b:46,k:50,m:'maj',form:'CACB',pad:['cho'],str:'vc',run:'hp',
+  ar:[{i:'hp',p:['0...2...4.......'],lo:50,v:.36,ac:1,br:[8,.4],pan:-.2,h:.6},{i:'gla',p:['....3.........5.........'],lo:62,v:.22,ac:1,br:[7,0],pan:.3,h:.7}],
+  gt:'X...............',gs:0,bs:{i:'ree',p:['0---------------'],lo:31,v:.28},beat:[],
+  mg:[['gl','........................2...............',74,.16]],
+  A:{ch:'0 0 5 5 3 3 4s 4',lv:{pad:.7,ar:[.6,.3],beat:0,str:.6,gt:0,mg:.5},mi:['vc'],mel:'4/12 2/4|7/16|5/12 4/4|2/16|3/12 5/4|7/16|4/12 3/4|1/16'},
+  B:{ch:'5 3 0 4 5 3 4s 0',lv:{pad:.8,ar:[.7,.5],beat:0,str:.8,hn:.3,gt:0,mg:.5},mi:['vl'],mel:'2/12 0/4|5/16|4/8 7/8|8/16|9/12 7/4|10/8 7/8|8/12 7/4|7/16'},
+  C:{ch:'0 0 3 3 5 5 4s 4',lv:{pad:.8,ar:[.35,0],beat:0,str:.4,gt:0,mg:.4}}},
+/* DEDIC: under the last words. A music box for children, and strings that hold it */
+dedic:{w:1,g:.85,calm:1,b:56,k:53,m:'maj',form:'AB',pad:['cho'],str:'vl',run:'hp',
+  ar:[{i:'hp',p:['0.2.4.2.'],lo:53,v:.4,ac:4,br:[8,.4],pan:-.25,h:.5}],gt:'X...............',gs:0,bs:{i:'ree',p:['0---------------'],lo:31,v:.3},beat:[],
+  mg:[['gl','................4...............',77,.2]],
+  A:{ch:'0 5 3 4s 0 5 3 0',lv:{pad:.7,ar:[.6],beat:0,str:.5,gt:0,mg:.6},mi:['cel'],mel:'2/6 4/2 7/8|7/12 5/4|5/6 3/2 5/8|4/16|2/6 4/2 9/8|7/12 9/4|10/8 7/8|7/16'},
+  B:{ch:'5 3 0 4 5 3 4s 0',lv:{pad:.9,ar:[.7],beat:0,str:.9,hn:.5,gt:0,mg:.6},mi:['cel'],mel:'9/8 7/8|5/8 10/8|9/12 7/4|8/16|9/8 12/8|10/12 9/4|8/12 7/4|7/16'}},
 /* MARS: rust-red hopscotch. Two robots, a quick one and a clumsy one, tease each other over thumb pianos */
 mars:{w:1,g:.85,b:112,k:55,m:'mix',sw:.2,form:'ABCB',pad:['saw'],str:'vl',
   ar:[{i:'kal',p:['0.2.4.7.4.2.'],lo:55,v:.62,ac:3,br:[8,.35],oc:3,lc:900,pan:-.25},{i:'pls',p:['02413'],lo:67,v:.42,ac:5,br:[6,0],pan:.35},{i:'plk',p:['0..3..5'],lo:55,v:.4,ac:2,br:[10,.6],pan:-.5}],
