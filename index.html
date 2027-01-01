@@ -5619,11 +5619,10 @@ function dialFace(g,x,y,R,u){const r=dialR(R,u),ring=(a,b,c)=>{g.lineWidth=b-a;g
   g.save();g.translate(x,y);g.rotate(N);g.fillStyle='#e9e7df';for(let i=0;i<48;i++){if(i%12){const b=i%4===0,w=(b?.62:.34)*u,h=(b?2.3:1.3)*u;g.fillRect(-w/2,-R,w,h);}g.rotate(TAU/48);}g.restore();
   g.font=FT(4.9*u,600);g.textAlign='center';g.textBaseline='alphabetic';const q=(r+R+.4*u)/2;DIAL.L=[];for(let i=0;i<4;i++){const a=N+i*TAU/4;DIAL.L.push([x+sn(a)*q-2.4*u,y-cs(a)*q-2.4*u,4.8*u,4.8*u]);g.fillStyle=i?'#f4f2ea':'#ff8a5c';g.fillText('NESW'[i],x+sn(a)*q,y-cs(a)*q+1.74*u);}
   /* where he looks */g.beginPath();g.moveTo(x-1.9*u,y-R-1.5*u);g.lineTo(x+1.9*u,y-R-1.5*u);g.lineTo(x,y-R+1.6*u);g.closePath();g.lineWidth=.7*u;g.lineJoin='round';g.strokeStyle='#08090a';g.stroke();g.fillStyle='#ffffff';g.fill();}
-/* the glass, a dome: darker towards its rim, the lamp of the cabin in it at the upper left, a thin light along the lower right */
+/* the glass, a dome: darker towards its rim, a thin light along the lower right. No shine across the map: the user had it taken out */
 function dialGlass(g,x,y,R,u){g.save();g.beginPath();g.arc(x,y,R+.4*u,0,TAU);g.clip();const fill=(G,...c)=>{c.forEach(([k,v])=>G.addColorStop(k,v));g.fillStyle=G;g.fillRect(x-R-u,y-R-u,2*R+2*u,2*R+2*u);};
   /* the shade lies on the map, the card stays easy to read */g.save();g.beginPath();g.arc(x,y,dialR(R,u),0,TAU);g.clip();fill(g.createRadialGradient(x,y,R*.45,x,y,dialR(R,u)*1.01),[0,'rgba(0,0,0,0)'],[.6,'rgba(0,0,0,.1)'],[1,'rgba(0,0,0,.5)']);fill(g.createRadialGradient(x+R*.09,y+R*.11,R*.72,x+R*.09,y+R*.11,R*.98),[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.5)']);g.restore();
-  /* the lamp */g.save();g.translate(x-R*.3,y-R*.4);g.rotate(-.64);g.scale(1,.62);const G=g.createLinearGradient(0,-R*.62,0,R*.5);G.addColorStop(0,'rgba(255,255,255,.46)');G.addColorStop(.5,'rgba(255,255,255,.13)');G.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=G;g.beginPath();g.arc(0,0,R*.62,0,TAU);g.fill();g.restore();
-  /* and its light that comes out again below */fill(g.createRadialGradient(x+R*.5,y+R*.56,0,x+R*.5,y+R*.56,R*.5),[0,'rgba(190,215,255,.17)'],[1,'rgba(190,215,255,0)']);
+  /* a little light of the cabin below */fill(g.createRadialGradient(x+R*.5,y+R*.56,0,x+R*.5,y+R*.56,R*.5),[0,'rgba(190,215,255,.17)'],[1,'rgba(190,215,255,0)']);
   g.lineCap='round';for(const [w,a] of [[2.2,.1],[.7,.34]]){g.lineWidth=w*u;g.strokeStyle='rgba(220,233,255,'+a+')';g.beginPath();g.arc(x,y,dialR(R,u)*.93,.42,1.2);g.stroke();}g.restore();}
 const dialCover=(x,y,R)=>fixed('dome'+R,x-R,y-R,2*R,2*R,g=>dialGlass(g,R,R,R,R/25));
 /* how brightly a thing still glows since the beam of the radar passed it: 1 down to 0. Things only get dim in between, so that the map can be read at any moment */
