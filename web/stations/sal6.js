@@ -77,5 +77,5 @@ S6.stories={
       if(t>10.4){const u=sm(t,10.4,15),p=[1.5,1.5,-3+10*u];at(...p,()=>{orlan({hand:t>15.4&&t<19?{1:[.16+.06*sn(t*6),1.3,.5],'-1':[-.16,1.3,.5]}:{1:[.3,1.5+.12*sn(t*5),.35],'-1':[-.3,1.5-.12*sn(t*5),.35]}},'#d8303a');if(t>15.4&&t<19)for(const s of [-1,1])cap([.1+s*.02,.35,.55],[.1+s*.05*ab(sn(t*6)),.37,.78],.02,.012,'#c9362c');},0,t>19&&t<20.4?-.6:0,.1*sn(t),.95);}},
     tick(t){once(4.2,()=>{noise(.5,500,.2,.02);beep(110,.5,'sawtooth',.08,-30);});for(const q of [6,7.2,8.4])once(q,()=>{beep(60,.7,'sine',.14,20);G.shake=.15;});for(const q of [15.9,16.8,17.7,18.6])once(q,()=>{noise(.06,3600,.2,.004);beep(1200,.1,'square',.05,-500);});once(19.2,()=>beep(120,.3,'sine',.18,-50));once(22.4,()=>SFX.good());}}};
 gang(S6,[{m:'wo1',p:[-.5,.15,-2.55],y:.7,c:JAE,l:'NOTHING SPECIAL, ALL THIS. BUT THE VIEW IS VERY NICE.'},{m:'wo1',p:[.72,-.05,-.5],y:-1.2,c:BYK,l:'MASHA IS A LITTLE NERVOUS. IT IS HER BIG DAY.'},{m:'wo2',p:[1.05,-.1,4.9],y:-2.3,c:KOV,l:'I HAVE COUNTED THE CLOUDS. ALL OF THEM. TWICE.'},{m:'wo2',p:[-1,.1,1.3],y:.9,c:IVA,l:'THE BACK DOOR IS FOR DELIVERIES. PLEASE WIPE YOUR FLIPPERS.'}]);
-S6.ext=()=>at(0,0,0,()=>{wing3();at(0,0,-8.9,()=>soyuz(),Math.PI);},Math.PI);S6.extZ=-7.2;S6.extS=1;
+S6.ext=()=>{wing3();at(0,0,-8.9,()=>soyuz(),Math.PI);};S6.extZ=-7.2;S6.extS=1;
 stAdd(S6);}
