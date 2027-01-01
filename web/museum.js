@@ -223,6 +223,8 @@ const UPX={'orb-sts':[37.2,'MUSEUMS IN VIRGINIA, FLORIDA AND CALIFORNIA','All re
 'orb-sal3':[15,'BURNT UP OVER THE PACIFIC','It was brought down on purpose on 24 January 1975. This is how it was, cannon and all.'],
 'orb-sal4':[16,'BURNT UP OVER THE PACIFIC','It was brought down on purpose over the Pacific on 3 February 1977. This is how it was.'],
 'orb-sal5':[16,'BURNT UP IN THE AIR','It was brought down on purpose on 8 August 1977. This is how it was, aired and all.'],
+'orb-tg1':[16,'BURNT UP OVER THE SOUTH PACIFIC','It came down by itself on 2 April 2018, and nobody could steer it. This is how it was.'],
+'orb-tg2':[16,'BURNT UP OVER THE SOUTH PACIFIC','It was brought down on purpose on 19 July 2019. This is how it was.'],
 'orb-sal6':[16,'BURNT UP OVER THE PACIFIC','It was brought down on purpose over the Pacific on 29 July 1982. This is how it was. The bride and groom are in the museum of military history in Dresden.'],
 'orb-sal7':[16,'PIECES OF IT IN ARGENTINA','It came down over Argentina on 7 February 1991, and pieces of it were found near the town of Capitan Bermudez. This is how it was.'],
 'orb-mir':[31,'AT THE BOTTOM OF THE PACIFIC','What did not burn sank east of New Zealand on 23 March 2001. This is how it was.'],
