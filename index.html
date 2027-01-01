@@ -801,7 +801,7 @@ const FOODS=[
 /* ---------- save ---------- */
 let SAVE={bank:0,sel:'frat',best:{},orbit:[],cheap:{},muted:false};
 try{const s=JSON.parse(localStorage.getItem('fartVelocity')||'null');if(s)SAVE=Object.assign(SAVE,s);}catch(e){}
-function save(){try{localStorage.setItem('fartVelocity',JSON.stringify(SAVE));}catch(e){}}
+function save(){try{hereMark();}catch(e){}try{localStorage.setItem('fartVelocity',JSON.stringify(SAVE));}catch(e){}}
 muted=!!SAVE.muted;if(!CH[SAVE.sel])SAVE.sel='frat';if(!SAVE.cheap)SAVE.cheap={};if(!SAVE.moon)SAVE.moon=[];if(!SAVE.found)SAVE.found=[];if(!SAVE.films)SAVE.films=[];
 if(!SAVE.look||typeof SAVE.look!=='object')SAVE.look={};CHARS.filter(c=>c.plain).forEach(plainLook);
 /* older saves could store a Moon crash or overshoot as the cheapest orbit */
@@ -858,7 +858,7 @@ const buildPieces=()=>['nose','finL','hatch','finR'].map(k=>({k:k,off:false,x:0,
 function show(id){['pick','kitchen','result'].forEach(s=>$(s).classList.toggle('hide',s!==id));}
 
 function warn(s){const h=$('coach');h.textContent=s;h.classList.remove('warn');void h.offsetWidth;h.classList.add('warn');SFX.nope();}
-function startFlight(){const ch=cur(),T=totals(ch);if(T.mf<=0){warn('YOUR PLATE IS EMPTY! TAP A FOOD TO FEED YOUR ROCKET FIRST.');return;}if(LUNCH){lunchGo(T);return;}melt();
+function startFlight(){const ch=cur(),T=totals(ch);if(T.mf<=0){warn('YOUR PLATE IS EMPTY! TAP A FOOD TO FEED YOUR ROCKET FIRST.');return;}if(LUNCH){lunchGo(T);return;}melt();SAVE.here=null;
   if(WD)setWorld(null);WK.trip=null;closeMap();closeCard(1);STAYQ=[];FL.sick=.3;FL.hit=false;FL.hand=null;FL.score=null;FL.keep=false;FL.nui=null;FL.sk=0;FL.chunks=[];FL.bad=FOODS.filter(f=>hates(f,ch)&&(order[f.id]||0)>0).map(f=>f.id);
   const res=simulate(ch);FL.res=res;FL.ph='count';FL.t=0;FL.p=0;FL.F=0;FL.h=0;FL.v=0;FL.burn=false;FL.rot=0;FL.ang=0;FL.fuel=1;FL.next=0;FL.pop=null;FL.puffs=[];FL.bil=[];FL.col=.4;FL.toot=null;FL.brap=.9;FL.st={};FL.stw=null;FL.cut=0;FL.rz=0;FL.chute=0;FL.mt=null;FL.t=-2.7;FL.cn=-3;
   FL.pieces=buildPieces();FL.nOff=res.apo>SOFT?0:res.apo>1e4?4:res.apo>1000?3:res.apo>150?1:0;FL.popped=0;
@@ -8675,7 +8675,7 @@ function renderPick(){const chip=(k,n,v)=>'<span class="chip"><s class="'+k+'"><
   $('looks').classList.toggle('hide',!c.plain);if(c.plain){$('lshirt').lastChild.style.background=c.shirt;$('lskin').lastChild.style.background=c.skin;}
   if(PICKED!==c.id){PICKED=c.id;reveal(cards.children[CHARS.indexOf(c)]);}}
 let PICKED='';
-function toPick(){G.state='pick';LINED=null;FL.ph='idle';FL.F=0;FL.h=0;FL.puffs=[];show('pick');renderPick();}
+function toPick(){SAVE.here=null;G.state='pick';LINED=null;FL.ph='idle';FL.F=0;FL.h=0;FL.puffs=[];show('pick');renderPick();}
 
 /* ---------- kitchen ---------- */
 const foodsEl=$('foods');
@@ -8748,7 +8748,7 @@ function letGo(){const h=HOLD;HOLD=null;EAT.want=0;if(!h)return;TILE[h.f.id].d.c
 addEventListener('pointerup',v=>{const h=HOLD;if(!h||h.id!==v.pointerId)return;letGo();if(!h.on)helping(h.f,h.dir);});
 addEventListener('pointercancel',v=>{if(HOLD&&HOLD.id===v.pointerId)letGo();});
 addEventListener('pointermove',v=>{if(HOLD&&!HOLD.on&&HOLD.id===v.pointerId&&Math.hypot(PX(v)-HOLD.x,PY(v)-HOLD.y)>12)letGo();});
-addEventListener('blur',letGo);document.addEventListener('visibilitychange',letGo);
+addEventListener('blur',letGo);document.addEventListener('visibilitychange',letGo);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});addEventListener('pagehide',save);
 foodsEl.addEventListener('touchmove',v=>{if(HOLD&&HOLD.on&&v.cancelable)v.preventDefault();},{passive:false});
 foodsEl.addEventListener('wheel',v=>{if(PORT&&!v.deltaX){foodsEl.scrollLeft+=v.deltaY;v.preventDefault();}},{passive:false});
 foodsEl.addEventListener('contextmenu',v=>v.preventDefault());foodsEl.addEventListener('dragstart',v=>v.preventDefault());
@@ -8806,7 +8806,7 @@ function confetti(){const y=headY(null,cur());for(let k=0;k<46;k++)drop((rnd()-.
 /* favourites first, what upsets the stomach last; only on the way in, so that no tile moves under a finger */
 function setTable(){const c=cur(),rk=f=>f.fans.includes(c.id)?0:hates(f,c)?2:1;
   FOODS.map((f,i)=>[rk(f),i,f]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).forEach(([k,i,f])=>{const t=TILE[f.id],n=clamp(Math.round(veOf(f,c)/600),0,5);foodsEl.appendChild(t.d);t.d.className='fd'+['  fan','',' hate'][k];const o=t.e.querySelector('svg');if(o)o.remove();if(k!==1)t.e.insertAdjacentHTML('afterbegin',k?YUCK:HEART);[...t.pw.children].forEach((s,j)=>s.className=j<n?'on':'');});}
-function toKitchen(){const c=cur(),T=totals(c);letGo();Object.assign(EAT,{mouth:0,want:0,chew:0,jig:0,mood:'',moodT:0,bubT:0,sayT:0,zone:zoneOf(dvOf(T,KG[c.id])),big:99,m:null,about:''});G.state='kitchen';if(!LUNCH)FL.ph='idle';FL.F=0;FL.h=0;FL.puffs=[];$('kitchen').classList.toggle('lunch',!!LUNCH);$('kback').textContent=LUNCH?'STAY HERE':'CHANGE ROCKET';show('kitchen');setTable();$('ktoast').className='';$('kbub').className='';$('kinfo').innerHTML='<i>HEART = FAVOURITE</i> &nbsp; <em>GREEN FACE = UPSETS THE STOMACH</em>';renderKitchen();foodsEl.scrollTop=foodsEl.scrollLeft=0;say(T.mf>0?'STILL HUNGRY!':'FEED ME!');}
+function toKitchen(){const c=cur(),T=totals(c);letGo();Object.assign(EAT,{mouth:0,want:0,chew:0,jig:0,mood:'',moodT:0,bubT:0,sayT:0,zone:zoneOf(dvOf(T,KG[c.id])),big:99,m:null,about:''});G.state='kitchen';if(!LUNCH){FL.ph='idle';SAVE.here=null;}FL.F=0;FL.h=0;FL.puffs=[];$('kitchen').classList.toggle('lunch',!!LUNCH);$('kback').textContent=LUNCH?'STAY HERE':'CHANGE ROCKET';show('kitchen');setTable();$('ktoast').className='';$('kbub').className='';$('kinfo').innerHTML='<i>HEART = FAVOURITE</i> &nbsp; <em>GREEN FACE = UPSETS THE STOMACH</em>';renderKitchen();foodsEl.scrollTop=foodsEl.scrollLeft=0;say(T.mf>0?'STILL HUNGRY!':'FEED ME!');}
 $('tokitchen').addEventListener('click',()=>{audioInit();order={};PAST.length=0;toKitchen();});
 $('launch').addEventListener('click',()=>{audioInit();startFlight();});
 $('undo').addEventListener('click',()=>{audioInit();undo();});
@@ -8872,7 +8872,7 @@ function lgStatSpace(){const s=SAVE.sun.length,k=lgShip('edge'),S=SAVE.star;retu
 const HKEY={move:['ARROWS','DRAG'],boost:['SPACE','BOOST'],fast:['G','BOOST'],use:['F','GOLD BUTTON'],map:['M','SMALL MAP'],sky:['Q','SKY'],story:['V','STORY'],go:['SPACE','BUTTON'],brake:['SPACE','FART'],tilt:['LEFT RIGHT','ARROWS'],up:['SPACE','UP'],down:['C','DOWN'],help:['H','MENU'],stat:['T','MENU']};
 const lgTouch=()=>LGB.keys==null?TOUCHY:LGB.keys,lgKeys=s=>s.replace(/\{(\w+)\}/g,(_,k)=>'<kbd>'+(HKEY[k]?HKEY[k][lgTouch()?1:0]:k)+'</kbd>').replace(/\[([^|\]]*)\|([^\]]*)\]/g,(_,a,b)=>lgTouch()?b:a);
 const HELP=[
-['start','IN SHORT',['Your rocket is a person, and the fuel is <b>food</b>. Feed them, launch on the gas, and land on the <b>Moon</b>.','On the Moon go to the <b>launch base</b> first. The orange arrow and the orange beam always show the way.','There choose a <b>planet</b>. Then find the parts of the ship that goes there, eat, and fly.','On the way <b>identify</b> everything that shows a question mark.','On every planet do the same again: explore, choose the next planet, find its parts, leave.','<b>The great goal:</b> one piece of a special ship is hidden on each of the seven planets. All seven take you round the <b>Sun</b>, and then home to the <b>Earth</b>.','You cannot lose anything. Whatever you have found is saved at once, and a crash only means another try.'],'STATS shows what you have done and what comes next.'],
+['start','IN SHORT',['Your rocket is a person, and the fuel is <b>food</b>. Feed them, launch on the gas, and land on the <b>Moon</b>.','On the Moon go to the <b>launch base</b> first. The orange arrow and the orange beam always show the way.','There choose a <b>planet</b>. Then find the parts of the ship that goes there, eat, and fly.','On the way <b>identify</b> everything that shows a question mark.','On every planet do the same again: explore, choose the next planet, find its parts, leave.','<b>The great goal:</b> one piece of a special ship is hidden on each of the seven planets. All seven take you round the <b>Sun</b>, and then home to the <b>Earth</b>.','You cannot lose anything. Whatever you have found is saved at once, and a crash only means another try. Next time the game starts <b>where you last were</b>.'],'STATS shows what you have done and what comes next.'],
 ['eat','EAT, LAUNCH',['Pick a character and go to the kitchen.','[Click|Tap] a food for a helping, or <b>hold</b> it to gobble. The strip below a food gives some back.','A <b>heart</b> is a favourite and gives more gas. A <b>green face</b> upsets the stomach and wastes thrust. More green dots mean more thrust.','Watch the needle. <b>ORBIT</b> takes you round the Earth, <b>MOON LANDING</b> to the Moon. Just short of it you crash into the Moon, and too much shoots you past it.','Press {LAUNCH}. The flight goes by itself.'],''],
 ['land','LAND',['Close to the Moon you fly the lander yourself. It falls, and your farts are the brake.','Hold {brake} to brake. Lean with {tilt} to move sideways.','Come down on a <b>striped pad</b>, slowly and upright: slower than 3 metres a second down, and hardly any sideways. Keep it in the green marks.','A small or far pad multiplies the points. If you crash, you simply try again.','{SKIP THE LANDING} lands for you.'],''],
 ['walk','WALK AND FLY',['{move} [|anywhere ]to run.','[Press|Tap] {boost} to jump. [Press|Tap] it <b>again and again</b> and the jump turns into a fart, then thrust, then a blast: every [press|tap] takes you higher.','<b>Hold</b> {boost} and it does the work for you. Hold it and steer to go far and fast. The strip on the button is your gas. It fills up again on the ground.','Some things hang high in the air. Stand below them and keep [pressing|tapping] {boost}. The arrows above you fill up, and when all are lit you are fast enough. Their card opens by itself, and you hang there until you close it.','Now and then your character does something silly, all by itself. {sky} looks at the real stars.'],'On the gas planets there is no ground: you float in a probe and steer it the same way.'],
@@ -8905,7 +8905,7 @@ function lgKey(k){const P=lgPages(),i=P.findIndex(p=>p[0]===LGB.at[LGB.tab]),mv=
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.code;if(LGB.on){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat||/^(Arrow|Page)/.test(k))lgKey(k);}else if((k==='KeyH'||k==='KeyT')&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();audioInit();lgOpen(k==='KeyH'?'help':'stats');}},true);
 for(const [id,f] of [['stat',()=>lgOpen('stats')],['menu',()=>lgOpen('help')],['ltst',()=>lgOpen('stats')],['lthp',()=>lgOpen('help')],['lx',lgClose]])$(id).addEventListener('click',()=>{audioInit();f();$(id).blur();});
 /* the clock of the logbook, now and then written down */
-function lgTick(dt){const L=SAVE.log;L.t+=dt;if((LGB.t+=dt)>20){LGB.t=0;save();}}
+function lgTick(dt){const L=SAVE.log;L.t+=dt;if((LGB.t+=dt)>5){LGB.t=0;save();}}
 
 /* whatever holds more than it shows says so: SCR are the boxes that can scroll, cues() looks at them every frame. The keys are Page Up / Down, Home and End, and on a
    card and the report also the arrows up and down, as long as there is somewhere to go; after that they are for walking again */
@@ -9384,6 +9384,29 @@ function radDraw(){{/* MENU, FULL and RADIO fit beside what stands at the upper 
 for(const n of ['pointerup','touchend','keydown'])addEventListener(n,()=>{if(AC&&AC.state!=='running')audioInit();},{passive:true});
 {const b=$('radio'),ui=()=>{b.classList.toggle('no',!RD.on);b.setAttribute('aria-pressed',RD.on);};ui();b.addEventListener('click',()=>{audioInit();RD.on=!RD.on;SAVE.radio=RD.on;save();if(!RD.on)radStop(true);ui();SFX.blip();b.blur();});}
 function frame(now){const ms=now-last,dt=clamp(ms/1000,0,.033);last=now;DT=dt;if(LGB.on){/* everything waits; only a turned phone needs its picture again */DT=0;music();if(LGB.fit){LGB.fit=false;draw();radDraw();}cues();requestAnimationFrame(frame);return;}pace(ms);lgTick(dt);update(dt);radTick(dt);music();draw();radDraw();cues();LOOK.cut=0;requestAnimationFrame(frame);}
+/* ---------- where he was ----------
+   The user's wish: the game starts where he last was. save() notes that in SAVE.here (hereMark): the world, where he stands there, and the flight that brought him to
+   the Moon (res), which everything on foot leans on. A phone closes pages without a word, so it is saved every few seconds, at every find and when the page is hidden.
+   No note is taken in films, games and on the way: then he comes back to where he stood before, or to the other end (neu) once the ship has got there. null is the
+   Earth: the game begins with choosing, as it does after NEW FLIGHT and after coming home */
+let hereR=null,hereF=null;
+function hereMark(){const W=WK,T=W.trip,f=v=>Math.round(v*1e5)/1e5,note=(w,o)=>{if(hereF!==FL.res){hereF=FL.res;const {S,...a}=FL.res;hereR=a;}SAVE.here=Object.assign({w:w,res:hereR},o);},spot=()=>({q:W.q.map(f),r:f(W.r),hd:f(W.hd),cam:f(W.cam)});
+  if(otOn())note('orbit',spot());
+  else if(FL.ph!=='moon'||!FL.res||!FL.res.land||G.state==='pick')return;
+  else if(T){if(T.saved)SAVE.here=null;else if(!T.star&&T.to!=='earth'&&T.z>2&&(T.ph==='down'||T.ph==='space'&&(T.sc==='orb2'||T.sc==='drop')))note(T.to,{neu:1,rig:shipFor(T)});else if(SAVE.here)SAVE.here.way=1;}
+  else if(LD.on)note('moon',{});
+  else if(walking()&&W.res===FL.res&&!W.show&&!W.golf&&!W.race&&!W.pg&&!W.sit)note(WD?WD.id:'moon',Object.assign(spot(),W.air||W.ride?{air:1}:{}));}
+function hereBack(){const h=SAVE.here,W=WK;if(!h||!h.res||!gl||h.w!=='moon'&&h.w!=='orbit'&&!WORLDS[h.w])return;
+  try{const R=Object.assign({},h.res),ok=h.q&&h.q.length===9&&[...h.q,h.r].every(isFinite),orb=h.w==='orbit';for(const k in R)if(R[k]===null)R[k]=Infinity;
+    Object.assign(FL,{res:R,score:{pay:0},hand:{},st:{},bad:[],pieces:[],sk:0,Fmax:fH(R.apo),ph:orb?'orbit':'moon',t:orb?9:SHOW+5});FL.F=FL.Fmax;hereR=h.res;hereF=R;G.state='result';show('result');
+    if(orb){otStart();OT.t=0;if(ok)Object.assign(W,{q:h.q,r:h.r,hd:h.hd||0,cam:h.cam||0});tell('BACK IN ORBIT','RIGHT WHERE YOU LEFT OFF.',5);}
+    else{walkInit();if(h.w!=='moon')setWorld(h.w);const gas=WD&&WD.gas,put=q=>{W.q=q;const g=MR+moonH(upNow());W.r=W.rc=gas?g+HOVER:h.air?g:floorAt(upNow(),Math.max(g,h.r||0)+.05)[0];W.g=g;W.air=!!gas;};
+      if(h.neu||!ok)put(axes(WD?WD.start:h.neu?near(SITE,0,4.4):START));else{put(h.q);W.hd=h.hd||0;W.cam=h.cam||0;}
+      if(h.neu){if(h.rig)SAVE.rig=h.rig;if(SAVE.aim===h.w)SAVE.aim=null;if(WD&&!SAVE.been.includes(h.w))SAVE.been.push(h.w);}
+      moonBuild(true);fold(true);if(h.neu&&WD)tell(WD.n+'!',WD.hello,6);else tell('BACK ON '+(WD?WD.n:'THE MOON'),h.way?'YOU CAN SET OFF AGAIN FROM HERE.':'RIGHT WHERE YOU LEFT OFF.',5);}
+    LOOK.cut=1;save();}
+  catch(e){console.warn(e);SAVE.here=null;WK.trip=null;setWorld(null);closeCard(1);toPick();}}
+hereBack();
 requestAnimationFrame(frame);
 window.__G=G;window.__FL=FL;window.__sim=simulate;window.__order=o=>{order=o;};window.__SAVE=SAVE;window.__WK=WK;window.__LD=LD;window.__OT=OT;
 </script>
