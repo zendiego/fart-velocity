@@ -413,18 +413,16 @@ let MD=null,mdAsk=0;async function carrier(){if(mdAsk)return;mdAsk=1;const sr=22
    lv how loud, 0 is silence, a the angle of the beam on the map. It breathes: every layer swells and sinks slowly, and no two together, so that it does not tire anybody */
 const TICKS=[{s:2,n:0,p:4,o:0,v:.3},{s:0,n:3,p:6,o:2,v:.26},{s:4,n:1,p:5,o:1,v:.28},{s:5,n:5,p:12,o:7,v:.5},{s:3,n:2,p:8,o:3,v:.3},{s:6,n:4,p:16,o:11,v:.5}],BL={base:1,hum:1,tick:1,scan:1};let BD=null,bt=0,bk=0,bn=0;
 /* the beam itself. The user's rule: a digital sweep, never anything like wind: tones only, no noise, no hall. The turn is cut into N fine steps, each set at its exact time while the beam gets there; the pitch is high when it points up.
-   SW.k: stair, one tone that climbs and falls in tiny steps; ticks, a run of fine short pips; zip, eight quick chirps a turn */
-const SW={k:'stair',N:{stair:64,ticks:96,zip:8},w:1.6};
-function scanner(t,a,on){const S=BD,N9=SW.N[SW.k],q=TAU/SW.w/N9,u=(a+Math.PI/2)/TAU,ph=x=>u+(x-t)*SW.w/TAU;if(on<.03){if(S.sn){S.sn=0;S.sl.gain.cancelScheduledValues(t);S.sl.gain.setTargetAtTime(0,t,.02);}S.st=0;return;}S.sn=1;
+   A run of fine short pips (sample 19, "a keeper"), every eighth an octave lower */
+const SW={N:96,w:1.6};
+function scanner(t,a,on){const S=BD,N9=SW.N,q=TAU/SW.w/N9,u=(a+Math.PI/2)/TAU,ph=x=>u+(x-t)*SW.w/TAU;if(on<.03){S.st=0;return;}
   if(!(S.st>t-.1&&S.st<t+.6))S.st=t+(Math.ceil(u*N9)/N9-u)*TAU/SW.w;
   for(;S.st<t+.2;S.st+=q){const x=Math.max(S.st,t+.002),k=((Math.round(ph(S.st)*N9)%N9)+N9)%N9,up=Math.abs(1-2*k/N9);/* 1 at the top, 0 at the bottom */
-    if(SW.k==='stair'){const f=mh(70+.75*Math.round(up*N9/2));S.s[0].frequency.setValueAtTime(f,x);S.s[1].frequency.setValueAtTime(f*2,x);S.sl.gain.setTargetAtTime(k%8?.11:.17,x,.002);S.sl.gain.setTargetAtTime(.035,x+.014,.014);}
-    else if(SW.k==='ticks')beep(S.sg,'sine',mh(key(Math.round(up*9),86)-(k%8?0:12)),x,.016,k%8?.13:.2);
-    else for(let i=0;i<9;i++)beep(S.sg,'triangle',mh(66+22*up+i*(up>.01&&k>=N9/2?1.5:-1.5)+(k>=N9/2?0:12)),x+i*.018,.017,.17*(1-i*.07));}}
-function beep(to,ty,f,t,d,v){const o=C.createOscillator(),g=N.g(0,to);o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.002);g.gain.setValueAtTime(v,t+d*.45);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g);o.start(t);o.stop(t+d+.005);o.onended=()=>g.disconnect();}
+    beep(S.sg,mh(key(Math.round(up*9),86)-(k%8?0:12)),x,.016,k%8?.13:.2);}}
+function beep(to,f,t,d,v){const o=C.createOscillator(),g=N.g(0,to);o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.002);g.gain.setValueAtTime(v,t+d*.45);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g);o.start(t);o.stop(t+d+.005);o.onended=()=>g.disconnect();}
 function bed(lv,a,amb){if(!C||!ready)return;const t=now();if(!BD){if(lv<=.02)return;const g=N.g(0,N.ui),o=(ty,f,to)=>{const n=C.createOscillator();n.type=ty;n.frequency.value=f;n.connect(to);n.start(t);return n;},F=(ty,f,q,to)=>{const n=C.createBiquadFilter();n.type=ty;n.frequency.value=f;n.Q.value=q;n.connect(to);return n;};
-    const mg=N.g(0,pan(.12,g)),mf=F('lowpass',2600,.8,mg),hg=N.g(0,g),hf=F('lowpass',430,1.2,hg),sp=C.createStereoPanner?C.createStereoPanner():N.g(1),sg=N.g(0,sp),sl=N.g(0,F('lowpass',3200,.7,sg));sp.connect(g);
-    const og=N.g(0,pan(.12,g)),of=F('lowpass',2600,.8,og);BD={g,mg,mf,og,hg,sg,sl,sp,st:0,o:[o('triangle',990,of),o('square',990,N.g(.28,of))],m:[],h:[o('sawtooth',55,N.g(.5,hf)),o('sawtooth',55.35,N.g(.5,hf)),o('square',110,N.g(.25,hf)),o('sine',660,N.g(.03,hg))],s:[o('triangle',700,sl),o('square',1400,N.g(.09,sl))]};bt=0;}
+    const mg=N.g(0,pan(.12,g)),mf=F('lowpass',2600,.8,mg),hg=N.g(0,g),hf=F('lowpass',430,1.2,hg),sp=C.createStereoPanner?C.createStereoPanner():N.g(1),sg=N.g(0,sp);sp.connect(g);
+    const og=N.g(0,pan(.12,g)),of=F('lowpass',2600,.8,og);BD={g,mg,mf,og,hg,sg,sp,st:0,o:[o('triangle',990,of),o('square',990,N.g(.28,of))],m:[],h:[o('sawtooth',55,N.g(.5,hf)),o('sawtooth',55.35,N.g(.5,hf)),o('square',110,N.g(.25,hf)),o('sine',660,N.g(.03,hg))]};bt=0;}
   if(!BD.m.length&&MD){const n=C.createBufferSource();n.buffer=MD;n.loop=true;n.connect(BD.mf);n.start(t);BD.m=[n];BD.ch=0;}
   const wv=(p,q)=>.5+.5*Math.sin(t/p*6.283+q);if(a!=null&&!front()&&amb&&lv>.02)turn(a,false);if(ab9(BD.lv,lv)){BD.lv=lv;BD.g.gain.setTargetAtTime(lv,t,lv>.02?.7:.25);}if(lv<=.02){bt=0;return;}
   BD.og.gain.setTargetAtTime(amb?0:BL.base*(.05+.018*wv(23,0)),t,.4);BD.mg.gain.setTargetAtTime(amb?BL.base*(.085+.02*wv(23,0))*(front()?.15:1):0,t,.4);BD.hg.gain.setTargetAtTime(BL.hum*(.15+.05*wv(31,2)),t,.25);
@@ -647,7 +645,7 @@ function gameSfx(){const o=(n,f)=>{const was=SFX[n];SFX[n]=(...a)=>{if(!X.on||mu
 /* something found: harp and bells up the scale, a short word of the brass, and the machines are pleased */
 function fanfare(big){const t=now()+.01,s=sp9(),b=N.g(.5,N.fx);b.connect(N.g(.6,N.fr));[0,1,2,3,4,5,7].forEach((k,i)=>{note(b,'hp',key(k,67),t+i*s*.5,1,.55);if(i%2===0)note(b,'gl',key(k,79),t+i*s*.5,1,.5);});const r=key(0,55),q=T?T.M:MODES.maj;[[0,0,1.4],[1.5,0,1.2],[3,4,6]].forEach(([p,d,l])=>{for(const z of [0,4])note(b,l>3?'tp':'ts',inR(r+dg(q,d+z),60,80),t+p*s,l*s,.42);});note(b,'hn',inR(r,48,60),t+3*s,6*s,.5);if(big){note(b,'cy',60,t+3*s,2,.5);note(b,'ti',inR(r,43,54),t+3*s,1,.7);}droid(5,'happy',.06,{t:t+7*s});}
 const sp9=()=>T?cl(T.sp,.085,.13):.11;
-const SND={SW,build,get C(){return C;},N:()=>N,INS,T:()=>T,THEMES,theme,run,reveal,SWL,droid,lamp,panel,mech,MP,ping,sweep,tuning,underVoice,AIR,bed,BL,AMB,AM,rush,cascade,ck,pip,eng,engines,key,tune,ublip,WORK,PAN,MODES,mel,chord,LM,LMC,RVL,
+const SND={build,get C(){return C;},N:()=>N,INS,T:()=>T,THEMES,theme,run,reveal,SWL,droid,lamp,panel,mech,MP,ping,sweep,tuning,underVoice,AIR,bed,BL,AMB,AM,rush,cascade,ck,pip,eng,engines,key,tune,ublip,WORK,PAN,MODES,mel,chord,LM,LMC,RVL,
   async init(ctx,o){build(ctx);offl=!!(o&&o.off);await carrier();const S=synths();await render(S[0]);await render(S[1]);ready=true;await render(S[2]);await orchestra(ctx);},
   sim:t=>{sim=t;},live:()=>live,max:n=>{MAXV=n;},note,synths};
 window.SND=Object.assign(SND,{on:false});for(const k of Object.keys(SND2))if(!(k in SND))Object.defineProperty(SND,k,Object.getOwnPropertyDescriptor(SND2,k));if(typeof AC!=='undefined'&&AC)SND.start(AC);
