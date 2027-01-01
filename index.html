@@ -8900,7 +8900,7 @@ function lgShow(){const st=LGB.tab==='stats',L=$('llist'),P=lgPages(),at=LGB.at[
   const p=P.find(p=>p[0]===at)||P[0];$('ldet').innerHTML=p[3]();$('ldet').scrollTop=0;
   /* the switches of the corner once more, as a phone has no room for all of them there; and the way back to the start, for whoever is out exploring (asks once more) */const F=$('lfoot');F.textContent='';if(st&&(DASH.on||WK.sky)&&!WK.golf&&!WK.race&&!WK.pg&&!WK.sit){const b=document.createElement('button');b.className='alt nf';b.tabIndex=-1;b.textContent='NEW FLIGHT';b.addEventListener('click',()=>{if(b.dataset.q){lgClose();closeCard(1);WK.sky=false;toPick();}else{b.dataset.q=1;b.textContent='SURE? ALL YOU FOUND STAYS YOURS';}});F.append(b);}if(!st){const b=document.createElement('button');b.className='alt';b.tabIndex=-1;b.textContent=lgTouch()?'SHOW THE KEYBOARD':'SHOW THE TOUCH BUTTONS';b.addEventListener('click',()=>{LGB.keys=!lgTouch();lgShow();});F.append(b);}
   const h=document.createElement('span');h.id='lhint';h.textContent=lgTouch()?'':'ARROWS: PAGES AND SCROLLING. ESC: BACK TO THE GAME';F.prepend(h);for(const o of document.querySelectorAll('#corner .sw')){if(o.classList.contains('hide'))continue;const b=document.createElement('button');b.className=o.className;b.tabIndex=-1;b.textContent=o.textContent;b.addEventListener('click',()=>{o.click();setTimeout(()=>LGB.on&&lgShow(),80);});F.append(b);}}
-function lgOpen(tab){if(!LGB.on){dispatchEvent(new Event('blur'));/* lets go of every key and finger */hush();radStop();if(!MAPON){mapPics();LGB.fit=true;}LGB.on=true;LGB.at.help=lgHere();LGB.at.stats=G.state==='pick'?'all':'now';$('log').classList.remove('hide');}LGB.tab=tab;lgShow();}
+function lgOpen(tab){if(!LGB.on){dispatchEvent(new Event('blur'));/* lets go of every key and finger */hush();radHold();if(!MAPON){mapPics();LGB.fit=true;}LGB.on=true;LGB.at.help=lgHere();LGB.at.stats=G.state==='pick'?'all':'now';$('log').classList.remove('hide');}LGB.tab=tab;lgShow();}
 function lgClose(){LGB.on=false;$('log').classList.add('hide');save();if(document.activeElement)document.activeElement.blur();}
 function lgKey(k){const P=lgPages(),i=P.findIndex(p=>p[0]===LGB.at[LGB.tab]),mv=k==='ArrowRight'||k==='KeyD'?1:k==='ArrowLeft'||k==='KeyA'?-1:0,o=SCR.find(o=>o.id==='ldet'),s={ArrowDown:.3,KeyS:.3,ArrowUp:-.3,KeyW:-.3,PageDown:.8,Space:.8,PageUp:-.8,End:99,Home:-99}[k];
   if(k==='Escape'||k==='Enter'||k==='KeyH'&&LGB.tab==='help'||k==='KeyT'&&LGB.tab==='stats')lgClose();else if(k==='KeyH'||k==='KeyT')lgOpen(k==='KeyH'?'help':'stats');else if(mv){LGB.at[LGB.tab]=P[(i+mv+P.length)%P.length][0];SFX.blip();lgShow();}else if(s)scrollOn(o,s);}
@@ -8989,7 +8989,7 @@ let last=performance.now();
    Mission control talks while he flies: real lines of real missions, spoken again by made-up voices, and a few jokes by GASA (ids j_...). The lines
    and who says them are in radio/lines.py; radio/pack.py puts captions (RDL) and voices (#rdx, one row of small MP3s) into this file.
    Nothing in the game calls the radio: radWatch looks at the state every frame and says each thing once per flight, trip or landing (rdOnce).
-   radSay(ids, how long it may wait, rank): a talk of one or more lines; a higher rank breaks in on a lower one. Looks and sound only, it never changes a flight */
+   radSay(ids, how long it may wait, rank): a talk of one or more lines. Nobody is ever cut off (the user's rule): a talk runs to its end, over the next scene too; what comes meanwhile waits, the higher rank first, and is left out if it would come too late. Looks and sound only, it never changes a flight */
 const RDL=/*RDL*/{
 internal:{"s":"T minus 15 seconds. Guidance is internal.","w":"JACK KING, LAUNCH CONTROL","m":"APOLLO 11, 1969","d":3.13,"o":0,"n":6408},
 ignition:{"s":"Ignition sequence starts.","w":"JACK KING, LAUNCH CONTROL","m":"APOLLO 11, 1969","d":1.64,"o":6408,"n":3456},
@@ -9231,7 +9231,13 @@ const rdOnce=(o,k)=>{let s=RD.seen.get(o);if(!s)RD.seen.set(o,s=new Set());retur
 /* one after the other, so that every flight sounds different */
 const rdTurn=(n,L)=>L[(RD.turn[n]=RD.turn[n]==null?(rnd()*L.length)|0:RD.turn[n]+1)%L.length];
 function radSay(ids,wait,rank){if(!RD.on)return;ids=(Array.isArray(ids)?ids:[ids]).filter(i=>RDL[i]);if(ids.length)RD.q.push({ids:ids,end:RD.t+(wait==null?1.5:wait),rank:rank||1});}
-function radStop(all){const c=RD.cur;if(c&&c.node)try{c.node.stop();}catch(e){}if(c){c.over=true;RD.last=c;c.done=RD.t;}RD.cur=null;if(all){RD.q=[];RD.last=null;}}
+/* how long a talk takes, and how long the one going on still needs */
+const rdLen=ids=>(Array.isArray(ids)?ids:[ids]).reduce((n,i)=>n+RDL[i].d+.36,0),rdLeft=()=>(RD.cur?RD.cur.dur-RD.cur.t+.2+(RD.cur.rest.length?rdLen(RD.cur.rest):0):0)+(RD.cont?rdLen(RD.cont.ids):0);
+/* like rdTurn, but only what is over in so many seconds; null if nothing is */
+function rdFit(n,L,room){const a=room-rdLeft();for(let i=0;i<L.length;i++){const q=rdTurn(n,L);if(rdLen(q)<=a)return q;}return null;}
+function radStop(all){const c=RD.cur;if(c&&c.node)try{c.node.stop();}catch(e){}if(c){c.over=true;RD.last=c;c.done=RD.t;}RD.cur=null;if(all){RD.q=[];RD.last=RD.cont=null;}}
+/* the logbook opens: he waits, and says his sentence again afterwards */
+function radHold(){const c=RD.cur;radStop();if(c)RD.cont={ids:[c.id,...c.rest],rank:c.rank};}
 /* the voices come by themselves, later than the game and only if somebody may hear them: on the first food or launch, never at the start. A script and not a fetch, so that it also
    works from a double click on the file. Until they are here (or if they never come) the radio shows its words */
 const RDVER=/*RDV*/'1d6869f0';
@@ -9241,7 +9247,7 @@ function rdBytes(){if(RD.bytes)return RD.bytes;if(!window.RDX)return null;const 
 function rdHiss(d){if(!AC||muted)return;const t=AC.currentTime,o=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();if(!NB)noise(.02,200,.001,.01);if(!NB)return;o.buffer=NB;o.loop=true;f.type='bandpass';f.frequency.value=1900;f.Q.value=.7;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.012,t+.14);g.gain.setValueAtTime(.012,t+d);g.gain.linearRampToValueAtTime(.045,t+d+.03);g.gain.exponentialRampToValueAtTime(.001,t+d+.16);o.connect(f);f.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.2);return o;}
 function radPlay(ids,rank){const id=ids[0],l=RDL[id],c={id:id,l:l,rest:ids.slice(1),rank:rank,t:0,dur:l.d+.12,over:false,buf:null,node:null,who:l.w+(l.m?', '+l.m:'')};RD.cur=c;c.old=rdDelay();
   const q=l.m&&/APOLLO/.test(l.m);if(q)beep(2525,.25,'sine',.012);
-  if(!AC||muted||!l.n)return;const B=rdBytes();if(!B)return;const go=b=>{if(c.over||RD.cur!==c||c.t>.6)return;if(!RD.out){RD.out=AC.createGain();RD.out.connect(AC.destination);}RD.out.gain.value=muted?0:.5;c.buf=b;c.dur=b.duration;c.t=0;c.node=AC.createBufferSource();c.node.buffer=b;c.node.connect(RD.out);c.node.start();const h=rdHiss(b.duration);if(h){const s=c.node.stop.bind(c.node);c.node.stop=()=>{s();try{h.stop();}catch(e){}};}};
+  if(!AC||muted||!l.n)return;const B=rdBytes();if(!B)return;const go=b=>{if(c.over||RD.cur!==c||c.t>.6)return;if(!RD.out){RD.out=AC.createGain();RD.out.connect(AC.destination);}RD.out.gain.value=muted?0:.5;c.buf=b;c.dur=b.duration+.08;c.t=0;c.node=AC.createBufferSource();c.node.buffer=b;c.node.connect(RD.out);c.node.start();const h=rdHiss(b.duration);if(h){const s=c.node.stop.bind(c.node);c.node.stop=()=>{s();try{h.stop();}catch(e){}};}};
   try{const p=AC.decodeAudioData(B.slice(l.o,l.o+l.n).buffer,go,()=>{});if(p&&p.catch)p.catch(()=>{});}catch(e){}}
 /* how old the signal is when it gets to the Earth: the true distance on the day of the journey */
 function rdDelay(){const T=WK.trip,far=a=>a<90?a.toFixed(1)+' S':a<5400?Math.round(a/60)+' MIN':(a/3600).toFixed(1)+' H',P=T&&T.plan;let id=null,t=nowT();
@@ -9249,14 +9255,16 @@ function rdDelay(){const T=WK.trip,far=a=>a<90?a.toFixed(1)+' S':a<5400?Math.rou
   else if(WD){id=WD.id;if(RD.at&&RD.at.id===id)t=RD.at.t;}else if(T||LD.on||onMoonNow()||FL.ph==='moon'&&(!nearing()||FL.t>16))id='moon';
   if(!id)return'';if(id==='moon')return far(1.3);const a=helio('earth',t),b=helio(id,t);return far(Math.hypot(a.x-b.x,a.y-b.y)*499);}
 function radTick(dt){if(paused)return;RD.t+=dt;rdLoad();if(RD.wait&&RD.t>RD.wait){RD.wait=0;RD.ask=false;}const T=WK.trip,go=(G.state==='play'||G.state==='result')&&!WK.show&&!LUNCH;
-  if(!RD.on||!go){if(RD.cur||RD.q.length||RD.last)radStop(true);RD.k=0;RD.h=0;RD.key=null;RD.trip=null;return;}
-  const key=LD.on?LD.o:T||FL.res;if(key!==RD.key){RD.q=[];if(RD.cur&&RD.cur.rank<4){RD.cur.rank=0;RD.cur.rest=[];}RD.key=key;}
-  radWatch(T);RD.trip=T;
-  let c=RD.cur;if(c){c.t+=dt;if(RD.out)RD.out.gain.value=muted?0:.5;if(c.t>=c.dur){if(/APOLLO/.test(c.l.m))beep(2475,.25,'sine',.012);const rest=c.rest,rank=c.rank;c.node=null;radStop();if(rest.length)RD.q.unshift({ids:rest,end:RD.t+2,rank:Math.min(rank+.5,Math.floor(rank)+.5)});RD.gap=.18;}}
-  RD.gap-=dt;RD.q=RD.q.filter(q=>q.end>RD.t);if(RD.q.length){let b=RD.q[0];for(const q of RD.q)if(q.rank>b.rank)b=q;if(!RD.cur?RD.gap<=0:b.rank>=RD.cur.rank+1){radStop();RD.q.splice(RD.q.indexOf(b),1);radPlay(b.ids,b.rank);}}
+  if(!RD.on){if(RD.cur||RD.cont||RD.q.length||RD.last)radStop(true);RD.k=0;RD.h=0;RD.key=null;RD.trip=null;return;}
+  const key=LD.on?LD.o:T||FL.res;RD.due=1e9;
+  /* eating, choosing, at the movies: nothing new, and the set is not seen, but who is talking may finish; at the movies only his sentence */
+  if(!go){RD.q=[];RD.key=null;RD.trip=null;if(WK.show){if(RD.cur)RD.cur.rest=[];RD.cont=null;}}else{if(key!==RD.key){RD.q=[];RD.key=key;}radWatch(T);RD.trip=T;}
+  let c=RD.cur;if(c){c.t+=dt;if(RD.out)RD.out.gain.value=muted?0:.5;if(c.t>=c.dur){if(/APOLLO/.test(c.l.m))beep(2475,.25,'sine',.012);const rest=c.rest,rank=c.rank;c.node=null;radStop();if(rest.length)RD.cont={ids:rest,rank:rank};RD.gap=.18;}}
+  /* the next one only when nobody speaks. RD.due is a moment that must not be missed (liftoff): what would still be talking then does not begin */
+  RD.gap-=dt;RD.q=RD.q.filter(q=>q.end>RD.t);if(!RD.cur&&RD.gap<=0){const fits=q=>RD.t+rdLen(q.ids)-.3<=RD.due;let b=RD.cont;RD.cont=null;if(b&&!fits(b))b=null;if(!b){for(const q of RD.q)if(fits(q)&&(!b||q.rank>b.rank))b=q;if(b)RD.q.splice(RD.q.indexOf(b),1);}if(b)radPlay(b.ids,b.rank);}
   /* how loud it is right now, for the speaker */
   c=RD.cur;let v=0;if(c){if(c.buf){const d=c.buf.getChannelData(0),n=c.buf.sampleRate*.03|0,i=c.t*c.buf.sampleRate|0;let s=0;for(let k=0;k<n;k+=4)s+=ab(d[i+k]||0);v=Math.min(1,s/n*4*4.5);}else v=ab(sn(c.t*23)*sn(c.t*9.1+1))*.9;}RD.lv+=(v-RD.lv)*Math.min(1,dt*28);
-  const show=RD.cur||RD.last&&RD.t-RD.last.done<2.6;RD.k=clamp(RD.k+(show?dt*5:-dt*4),0,1);if(!show&&RD.k<=0)RD.last=null;}
+  if(!go){RD.k=RD.h=0;if(!RD.cur)RD.last=null;return;}const show=RD.cur||RD.last&&RD.t-RD.last.done<2.6;RD.k=clamp(RD.k+(show?dt*5:-dt*4),0,1);if(!show&&RD.k<=0)RD.last=null;}
 /* talk for quiet moments (the user's wish: more banter, and conversations between crews and mission control): each a whole conversation, in turn, and never in the way of what has to be said now */
 const RDTALK={
   any:[['tax1','tax2','tax3','tax4'],['loo1','loo2','loo3','loo4'],['dog1','dog2'],['turd1','turd2','turd3','turd4'],['anyone','sayag'],['corn1','corn2','corn3','corn4'],['heart1','heart2'],['saus1','saus2','saus3'],['bags1','bags2'],['stink1','stink2','stink3'],['tax5','tax6'],['loo5','loo6'],'bored'],
@@ -9267,9 +9275,10 @@ const RDTALK={
 /* what was said at the landing places themselves, for whoever stands there */
 const RDHERE={a11:['smiles','twoof','forget'],a12:'whoop',a14:['dirt1','dirt2','slice','miles'],a15:'gali',a16:['descar','image'],a17:['strol1','strol2','strol3','strol4']};
 /* a place of its own and what fits anywhere, by turns */
-function rdTalk(own){radSay(rdTurn('mix',[own,'any'])==='any'?rdTurn('any',RDTALK.any):rdTurn(own,RDTALK[own]),1,-1);}
+function rdTalk(own,room){const k=rdTurn('mix',[own,'any']),q=rdFit(k,RDTALK[k],room||99);if(q)radSay(q,1,-1);}
+const rdBusy=()=>!!(RD.cur||RD.cont||RD.q.length);
 /* after a while in which nobody spoke; first and later: how long */
-function rdQuiet(key,first,later,own){if(RD.qk!==key){RD.qk=key;RD.qt=first;}if(RD.cur||RD.q.length||CARD||WK.map||WK.sky)return;RD.qt-=DT;if(RD.qt<=0){RD.qt=later;rdTalk(own);}}
+function rdQuiet(key,first,later,own,room){if(RD.qk!==key){RD.qk=key;RD.qt=first;}if(rdBusy()||CARD||WK.map||WK.sky)return;RD.qt-=DT;if(RD.qt<=0){RD.qt=later;rdTalk(own,room);}}
 /* what there is to say, and when */
 function radWatch(T){const r=FL.res,L=LD,once=(k,o)=>rdOnce(o||RD.key,k),ph=FL.ph,t=FL.t;
   if(L.on){const moon=!WD,o=L.o,h=L.y-ldH(L.x),v=-L.vy,fly=L.ph==='fly',mars=WD&&WD.id==='mars';
@@ -9294,7 +9303,7 @@ function radWatch(T){const r=FL.res,L=LD,once=(k,o)=>rdOnce(o||RD.key,k),ph=FL.p
       if(T.z<3){if(s==='orb1'&&T.s>1&&once('z'))radSay(['read'],2);return;}
       if(s==='esc'&&once('esc'))radSay(new Date().getMonth()===11&&T.from==='moon'&&!T.star?['goall','santa']:T.from==='moon'&&!T.star?rdTurn('esc',['winds','goall']):'goall',2,2);
       if((s==='orb1'||s==='orb2')&&T.z>=3&&T.s>7)rdQuiet(s,0,22,'fly');
-      if(s==='fly'&&T.s>3)rdQuiet(s,0,9,'fly');
+      if(s==='fly'&&T.s>3)rdQuiet(s,0,9,'fly',flyTime(P)-T.s+2);
       if(s==='star'){if(T.s>.5&&once('st'))radSay('god',3,2);if(T.s>6&&once('st2'))radSay('j_sun',3);}
       if(s==='far'){if(T.s>1.5&&once('far'))radSay('search',3);if(T.s>8&&once('far2'))radSay('j_edge',3);if(T.s>14&&once('far3'))radSay(['carrier','telem'],3);}
       /* the way home. Nothing at all while the hot gas is round him */
@@ -9308,18 +9317,18 @@ function radWatch(T){const r=FL.res,L=LD,once=(k,o)=>rdOnce(o||RD.key,k),ph=FL.p
   /* just back: the trip is over */
   if(RD.trip){const o=RD.trip;if(o.ph==='down'&&!WD&&o.z>2&&rdOnce(o,'end'))radSay(o.star?['home','team']:rdTurn('home',['home','green',['lrl1','lrl2']]),5,3);else if(o.ph==='down'&&WD&&WD.gas&&o.z>2&&rdOnce(o,'end'))radSay('gotit',5,3);return;}
   if(!r)return;
-  if(walking()){if(!RD.heard&&WK.jet>.5&&!WK.pg){RD.heard=true;radSay(['farts','hot','howlong'],2,2);}if(WD&&WK.jet>.5&&!WK.pg&&once('vent',RD))radSay(['vent1','vent2','vent3'],2,1);
+  if(walking()){if(!RD.heard&&WK.jet>.5&&!WK.pg&&!rdBusy()){RD.heard=true;radSay(['farts','hot','howlong'],2,2);}if(WD&&WK.jet>.5&&!WK.pg&&!rdBusy()&&once('vent',RD))radSay(['vent1','vent2','vent3'],2,1);
     const g=WK.golf;if(g){/* at golf the gallery in Houston has its say */if(g.ph==='roll'&&g.off!=null&&ab(g.off)>FAIR&&rdOnce(g,'s'+g.h+'-'+g.sum+'-'+g.n))radSay('slice',1);if(g.ph==='rest'&&rdOnce(g,'r'+g.h+'-'+g.sum+'-'+g.n)){if(g.last>SHEP)radSay('miles',2);else if(g.last<6&&rdOnce(g,'dirt'))radSay(['dirt1','dirt2'],2);}return;}
     if(WK.pg||WK.race||WK.sit||WK.ride||WK.hang&&WK.hang.on)return;
-    if(!WD&&!CARD)for(const p of PLACES)if(RDHERE[p.id]&&known(p)&&arc(upNow(),p.d)<11&&once('at-'+p.id))radSay(RDHERE[p.id],3,1);
+    if(!WD&&!CARD&&!rdBusy())for(const p of PLACES)if(RDHERE[p.id]&&known(p)&&arc(upNow(),p.d)<11&&once('at-'+p.id))radSay(RDHERE[p.id],3,1);
     rdQuiet('walk'+(WD?WD.id:''),26,62,WD?'land':'moon');return;}
   const set=RD.set;
   if(ph==='count'){if(once('new'))RD.set=rdTurn('set',['king','glenn','powers','schir','gaga']);
-    if(t<-2.2&&once('int'))radSay(r.upset>.2?'j_smell':RD.turn.set%3===1?'j_lid':'internal',.4);
-    if(t>.75&&once('ign'))radSay(RD.set==='glenn'?'god':'ignition',.6,2);if(t>2.05&&r.kind!=='dud'&&once('eng'))radSay('engines',.4,2);return;}
+    RD.due=r.kind==='dud'?1e9:RD.t+3-t;if(t<-2.2&&once('int'))radSay(r.upset>.2?'j_smell':RD.turn.set%3===1?'j_lid':'internal',.4);
+    /* ALL ENGINE RUNNING just fits before LIFT-OFF, if nothing else is said before it */const king=RD.set==='king'&&r.kind!=='dud';if(t>(king?1.66:.75)&&once('ign'))radSay(king?'engines':RD.set==='glenn'?'god':'ignition',.6,2);return;}
   if(ph==='dud'){if(once('dud'))radSay(['shutdown','j_dud'],2,4);return;}
   if(ph==='up'){const g=k=>FL.st&&FL.st[k]!=null,big=r.apo>8e3;
-    if(once('up'))radSay({king:'liftoff',glenn:'clock',powers:'lift34',schir:'real1',gaga:'herewe'}[set]||'liftoff',.8,4);
+    if(once('up'))radSay({king:'liftoff',glenn:'clock',powers:'lift34',schir:'real1',gaga:'herewe'}[set]||'liftoff',1,4);
     if(t>1.95&&FL.burn&&once('clear'))radSay('clear',1.2,2);
     if(big&&t>3.1&&FL.burn&&once('roll'))radSay(r.upset>.2?['sce','what']:r.mf>400&&rnd()<.35?'j_crack':set==='glenn'?'bumpy':set==='powers'?'aok':['roll','rollc'],1.2,r.upset>.2?3:1);
     if(big&&g('boost')&&once('bo'))radSay(rdTurn('bo',['min1','staging']),1);
@@ -9327,25 +9336,28 @@ function radWatch(T){const r=FL.res,L=LD,once=(k,o)=>rdOnce(o||RD.key,k),ph=FL.p
     if(g('nose')&&once('nose'))radSay(r.upset>.2?'allw':['towerg','window'],1.5);
     if(!FL.burn&&FL.p<1&&r.kind!=='sub'&&once('cut'))radSay('shut',1.5,2);
     if(!FL.burn&&r.kind==='sub'&&FL.h>8e4&&once('view'))radSay(rdTurn('view',['view','sviol']),1);
-    if(r.kind==='moon'&&FL.h>1e7&&once('tli'))radSay(['tli','hoop'],1.5,2);return;}
+    if(r.kind==='moon'&&FL.h>1e7&&once('tli'))radSay('tli',1.5,2);return;}
   if(ph==='orbit'){if(OT.res===r&&OT.t>=0){if(OT.t>1.5&&once('ot'))radSay('sviol',2);if(!(WK.hang&&WK.hang.on))rdQuiet('orbit',16,40,'orb');}else if(t>.1&&once('orb'))radSay(rdTurn('orb',['goorbit','seven']),2,3);return;}
   if(ph==='escape'){if(t>.2&&once('esc'))radSay(['read','j_seconds'],2,3);return;}
-  if(ph==='down'){if(soft()){if(r.apo>8e4&&t>.35&&once('fire'))radSay(rdTurn('fire',[['fire8','outst'],'fire']),1,2);if(FL.chute&&once('ch'))radSay(rdTurn('ch',['mains','babe']),1.5,3);}
+  if(ph==='down'){if(soft()){if(r.apo>8e4&&t>.35&&once('fire'))radSay(rdTurn('fire',['fire8','fire']),1,2);if(FL.chute&&once('ch'))radSay(rdTurn('ch',['mains','babe']),2.2,3);}
     else if(r.apo<900&&t>.1&&once('el'))radSay('j_short',1);return;}
   if(ph==='land'){if(soft()){if(once('sp'))radSay(r.apo>1e5?rdTurn('sp',[['splash','j_water'],'green',['miss','welld']]):['splash','j_water'],2,4);}else if(t>.7&&once('cr'))radSay(rdTurn('crash',[['howare','pretty'],'j_lawn','j_hill']),2,4);return;}
   if(ph==='moon'){if(nearing()){if(FL.F0==null)return;
     /* the approach, by its own steps (nearStep): at each one what was really said there, by one crew or another. While they brake behind the Moon nobody hears them, so the line is dead */
-    const s=nearStep();if(s&&once('ap-'+s))switch(s){
-      case'apart':radSay(['ride','passon'],2,2);break;
-      case'pull':radSay(rdTurn('pull',[['docked','smooth'],'hug',['cont75','capt75']]),1.5,3);break;
-      case'coast':radSay(rdTurn('coast',['bored','hoop','drive2','dog1']),2,2);break;
-      case'behind':radSay(rdTurn('behind',[['los1','los2'],['safe','other'],['love26','side26'],['custard','nocomp']]),1.5,3);break;
-      case'orbit':radSay(rdTurn('around',[['aos1','aos2'],['burn8','good8'],['sta15','roman'],['look1','look2'],'sweet','hear26']),2,3);break;
-      case'undock':radSay('there1',1.5,3);break;
-      case'descent':radSay('pdi',2,3);break;
-      case'pitch':radSay(rdTurn('pitch',['earthw','contpd','cats']),2,2);break;}
-    if(s==='undock'&&t>28.4&&once('wing'))radSay(rdTurn('wing',[['wings0','wings'],['care','later'],['howgo','swim2'],'snoop',['flying','upside']]),2,2);}
-    else if(!r.land){if(!FL.hit&&t>.3&&once('imp'))radSay('impact',1,3);if(FL.hit&&once('hit'))radSay(rdTurn('hit',[['problem','saya'],'j_eye']),3,4);}}}
+    /* each talk is chosen so that it is over before the next that matters. After the far side there is time for one good talk: by turns on coming round (0), or at the undocking (1 short, 2 long) */
+    const s=nearStep(),say=(n,L,till,wait,rank)=>{const q=rdFit(n,L,till-t);if(q)radSay(q,wait||2.5,rank||2);return!!q;},m=RD.side||0;
+    if(s&&once('ap-'+s))switch(s){
+      case'cut':if(say('ride',[['ride','passon']],7.9,4))once('ride');RD.side=rdTurn('side',[0,1,2]);break;
+      case'apart':if(once('ride'))say('ride1',['ride'],7.9);break;
+      case'pull':say('pull',[['docked','smooth'],'hug',['cont75','capt75']],11,4);break;
+      case'coast':say('coast',['bored','hoop','drive2','dog1'],15.9,4);break;
+      case'behind':say('behind',[['los1','los2'],['safe','other'],['love26','side26'],['custard','nocomp']],23.6,2);break;
+      case'orbit':if(m)say('around1',m>1?['sweet','hear26']:['sweet',['burn8','good8'],'hear26'],29);else say('around',[['aos1','aos2'],['sta15','roman'],['look1','look2']],32);break;
+      case'undock':if(m>1)say('wing2',[['flying','upside'],['howgo','swim2']],34.9);break;
+      case'descent':say('pdi',['pdi'],35.3,3,3);break;
+      case'pitch':say('pitch',['earthw','contpd','cats'],38.5,3);break;}
+    if(s==='undock'&&m<2&&t>28.2&&once('wing'))say('wing',[['wings0','wings'],['care','later'],'snoop','there1'],32);}
+    else if(!r.land){if(!FL.hit&&t>.3&&once('imp')){const q=rdFit('imp',['impact'],2.6-t);if(q)radSay(q,.5,3);}if(FL.hit&&once('hit'))radSay(rdTurn('hit',[['problem','saya'],'j_eye']),3,4);}}}
 /* the set on a phone (the user's wish: it took too much of the view): only a strip, as low as the words allow, down between or right above the keys.
    Who speaks and the mission share a line; once he has finished it says how old the signal is */
 function radSmall(c,walk,res,tr){const g=ctx,l=c.l,z=PORT?6.2:5.4,lh=z*1.2,sm=PORT?4.7:4.3,sw=15,e=RD.k*RD.k*(3-2*RD.k),H1=wrap.clientHeight/VH,foot=walk&&!LD.on&&!tr&&!res,P=$('wpad'),pad=foot&&!P.classList.contains('hide')&&P.offsetWidth>0,M=miniAt(),up=WK.hang&&WK.hang.on&&walk&&!LD.on;
