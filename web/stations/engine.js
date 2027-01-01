@@ -37,7 +37,7 @@ const laptop=(x,y,c)=>{slab(x,y,.36,.03,.26,'#2b2d35',0,.05);slab(x,y+.14,.36,.2
 const bagW=(x,y,w,h,d,c)=>{slab(x,y,w,h,d,c||'#eceae2');slab(x,y,w*1.01,.035,d*1.01,'#9a9da8');slab(x,y+h*.18,w*.3,h*.16,d*1.02,'#c9ccd6');};
 
 /* the walls, one bundle per side, painted once: panels with gaps for hatches and windows, then whatever the station wants on them (m.deco[side], S.deco) */
-function wallPaint(S,m,f){const col=f.k==='D'||f.n[1]<-.9?m.f:f.n[1]>.9?m.o||m.w:isNaN(f.k)&&!m.b?m.e||m.w:m.w,H=[...f.holes,...f.wins],cut=(a,l)=>{const X=new Set([-l,l]);for(const h of H)for(const s of [-1,1]){const x=h[a]+s*h[a+2];if(ab(x)<l)X.add(x);}const g=m.g||1.05,n=Math.max(1,Math.round(2*l/g));for(let i=1;i<n;i++)X.add(-l+2*l*i/n);return[...X].sort((a,b)=>a-b).filter((v,i,L)=>!i||v-L[i-1]>.004);},U=cut(0,f.w),V=cut(1,f.l);
+function wallPaint(S,m,f){const col=m.sc&&m.sc[f.k]||f.k==='D'||f.n[1]<-.9?m.f:f.n[1]>.9?m.o||m.w:isNaN(f.k)&&!m.b?m.e||m.w:m.w,H=[...f.holes,...f.wins],cut=(a,l)=>{const X=new Set([-l,l]);for(const h of H)for(const s of [-1,1]){const x=h[a]+s*h[a+2];if(ab(x)<l)X.add(x);}const g=m.g||1.05,n=Math.max(1,Math.round(2*l/g));for(let i=1;i<n;i++)X.add(-l+2*l*i/n);return[...X].sort((a,b)=>a-b).filter((v,i,L)=>!i||v-L[i-1]>.004);},U=cut(0,f.w),V=cut(1,f.l);
   for(let i=0;i+1<U.length;i++)for(let j=0;j+1<V.length;j++){const x=(U[i]+U[i+1])/2,y=(V[j]+V[j+1])/2;if(H.some(h=>ab(x-h[0])<h[2]&&ab(y-h[1])<h[3]))continue;const a=.012;pane(U[i],V[j],U[i+1],V[j+1],-.004,dk(col,.6));pane(U[i]+a,V[j]+a,U[i+1]-a,V[j+1]-a,0,(i*7+j*5)%3?col:dk(col,.95),S.glow==null?.42:S.glow);}
   for(const [x,y,q] of f.holes){const c=m.h||'#8a90a4';for(const s of [-1,1]){slab(x+s*(q+.05),y,.1,q*2+.2,.05,c);slab(x,y+s*(q+.05),q*2,.1,.05,c);}}
   for(const [x,y,w,h] of f.wins){for(const s of [-1,1]){slab(x+s*(w+.035),y,.07,h*2+.14,.07,'#c3cad8');slab(x,y+s*(h+.035),w*2,.07,.07,'#c3cad8');}}
@@ -180,7 +180,7 @@ STX.draw=function(){if(ST.dk){dockDraw();return;}const S=ST.S,W=WK,s=W.show,D=ST
 
 /* ----- the words ----- */
 STX.words=function(){const W=WK,S=ST.S,g=ST.g;if(ST.dk){dockWords();return;}if(!S)return;if(W.show){const s=W.show,d=s.p==='on'&&s.q.dark?s.q.dark(s.t):0;/* lights that fail */if(d>0){ctx.fillStyle='rgba(2,3,8,'+d+')';ctx.fillRect(0,0,VW,VH);}showWords();return;}if(!W.fold&&G.state==='result'&&!DASH.on)return;
-  if(g){dashGame(g.K.n);g.K.words(g);stMap();return;}
+  if(S.over&&!g)S.over();if(g){dashGame(g.K.n);g.K.words(g);stMap();return;}
   /* names over what is found, "?" over what is not, in this room and through its openings */
   const z=PORT?4.8:4.4;ST.to=null;if(!W.map&&!ST.do)for(const t of S.things){if(t.hush)continue;const q=t.pos?t.pos():t.p,l=Math.hypot(...q.map((c,i)=>c-CAM.e[i]));if(t.mi!==ST.m&&!S.mods[ST.m].hs.some(L=>(L.a===t.mi||L.b===t.mi)&&l<9&&stSees(L,q)))continue;if(t.mi===ST.m&&t.w&&!t.w.on)continue;const s=onScreen(q[0],q[1]+(t.tag==null?.38:t.tag),q[2]);if(!s||s[0]<6||s[0]>VW-6||s[1]>dashY()-3||s[1]<topY()+10)continue;
     if(t.exit){if(l>6)continue;}else if(!stHas(t)){if(ST.odd===t&&!CARD&&s[1]<(PORT?84:68)&&ab(s[0]-VW/2)<60)continue;askTag(s[0],s[1],clamp(1.15-l/12,.5,1)*(ST.odd===t?1.3:1));continue;}if(t.mi!==ST.m||l>6)continue;const k=clamp(1.15-l/14,.6,1),n=t.tn||t.n,w=txw(n,z*k,700)+7*k,x=clamp(s[0]-w/2,2,VW-w-2);glass(x,s[1]-8*k,w,7.8*k,3*k,.7);tx(n,x+w/2,s[1]-2.5*k,z*k,t.exit?'#ffa63b':'#ffffff',{al:'center',w:700});}
