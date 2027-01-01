@@ -8405,7 +8405,7 @@ function radWatch(T){const r=FL.res,L=LD,once=(k,o)=>rdOnce(o||RD.key,k),ph=FL.p
 function radSmall(c,walk,res,tr){const g=ctx,l=c.l,z=PORT?6.2:5.4,lh=z*1.2,sm=PORT?4.7:4.3,sw=15,e=RD.k*RD.k*(3-2*RD.k),H1=wrap.clientHeight/VH,foot=walk&&!LD.on&&!tr&&!res,P=$('wpad'),pad=foot&&!P.classList.contains('hide')&&P.offsetWidth>0,M=miniAt(),up=WK.hang&&WK.hang.on&&walk&&!LD.on;
   let x=4,w=PORT?VW-8:130,bot=VH-4;
   if(foot&&!up){if(PORT){bot=(pad?Math.min(M[1]-M[2],P.offsetTop/H1):M[1]-M[2])-5;let r=VW,hi=bot;for(const id of ['wuse','wstory']){const b=$(id);if(pad&&b.offsetWidth){r=Math.min(r,(P.offsetLeft+b.offsetLeft)/H1);hi=Math.min(hi,(b.offsetTop+P.offsetTop)/H1-6);}}w=Math.min(w,r-8);if(w<100){w=VW-8;bot=hi;}}
-    else{x=M[0]+M[2]+5;const R=(pad?P.offsetLeft/H1:VW)-5;w=Math.min(170,R-x);if(w<92){x=4;w=130;bot=M[1]-M[2]-4;}}}
+    else{x=M[0]+M[2]+5;const R=Math.min(pad?P.offsetLeft/H1:VW,$('corner').offsetLeft/H1)-5;w=Math.min(170,R-x);if(w<92){x=4;w=130;bot=M[1]-M[2]-4;}}}
   else if(PORT){if(LD.on)bot=VH-(VH<380?60:76);else if(res)bot=VH*DOCK.y-4;else if(tr)bot=WK.trip.sc==='dock'?VH*.185+24:VH*.8;if(LD.on&&VH<380)w=126;}
   else if(LD.on)x=66;else if(!walk&&!tr&&!res)bot=0;
   const tw=w-sw-9,L=[''];for(const q of l.s.toUpperCase().split(' ')){const p=L[L.length-1];if(p&&txw(p+' '+q,z)>tw)L.push(q);else L[L.length-1]=p?p+' '+q:q;}
