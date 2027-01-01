@@ -1,0 +1,645 @@
+/* The sound of the game: music, orchestra, machines and panels. Everything is made here out of notes; the only recordings are single notes of a real
+   orchestra (web/orchestra.js). How it is built: CLAUDE.md, "The sound". The game goes on without this file, with its old beeps. */
+(()=>{'use strict';
+const TAU=Math.PI*2,R=Math.random,cl=(v,a,b)=>v<a?a:v>b?b:v,mh=m=>440*Math.pow(2,(m-69)/12),sm=(a,b,x)=>{x=cl((x-a)/(b-a||1e-9),0,1);return x*x*(3-2*x);},pick=a=>a[R()*a.length|0],
+  hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;};
+/* ---------- scales and chords ----------
+   Notes are steps of the scale of the theme (0 = its root, 7 = an octave up). A chord is the step it stands on, with 7, 9 or s (fourth in place of the third) behind it */
+const MODES={maj:[0,2,4,5,7,9,11],min:[0,2,3,5,7,8,10],dor:[0,2,3,5,7,9,10],lyd:[0,2,4,6,7,9,11],phr:[0,1,3,5,7,8,10],mix:[0,2,4,5,7,9,10],hmi:[0,2,3,5,7,8,11],loc:[0,1,3,5,6,8,10]};
+const dg=(M,d)=>M[((d%7)+7)%7]+12*Math.floor(d/7);
+function chord(M,c){const d=+c[0],x=c.slice(1),q=[d,d+(x.includes('s')?3:2),d+4];if(x.includes('7'))q.push(d+6);if(x.includes('9'))q.push(d+8);return q.map(k=>dg(M,k));}
+/* the melody that goes through the whole game, 8 bars, and the chords under it in every scale */
+const LM='0/6 2/2 4/8|7/6 6/2 4/8|3/6 4/2 5/4 4/4|1/16|0/6 2/2 4/8|7/6 8/2 9/8|8/6 7/2 6/4 4/4|7/16',
+  LMC={min:'0 57 3 4 0 5 6 0',dor:'0 07 3 4 0 37 6 0',lyd:'0 57 1 4 0 5 4 0',mix:'0 57 3 6 0 5 6 0',phr:'0 57 3 6 0 5 6 0',maj:'0 57 3 4 0 5 4 0',hmi:'0 57 3 4 0 5 4 0',loc:'0 1 3 4 0 5 1 0'};
+const mel=s=>{const o=[];let p=0;for(const b of s.split('|'))for(const q of b.trim().split(/\s+/)){if(!q)continue;const [a,l]=q.split('/');if(a!=='.')o.push([p,+a,+l]);p+=+l;}return{n:o,len:p};};
+
+/* ---------- the desk ---------- */
+let C=null,N=null,T=null,INS={},live=0,MAXV=56,ready=false,offl=false;
+const LV={mus:1,fx:1};
+function curve(k){const a=new Float32Array(1025);for(let i=0;i<1025;i++){const x=i/512-1;a[i]=Math.tanh(x*k)/Math.tanh(k);}return a;}
+function build(ctx){C=ctx;const g=(v,to)=>{const q=C.createGain();q.gain.value=v;if(to)q.connect(to);return q;};
+  const lim=C.createDynamicsCompressor();lim.threshold.value=-6;lim.knee.value=5;lim.ratio.value=8;lim.attack.value=.004;lim.release.value=.16;lim.connect(C.destination);
+  const out=g(1,lim),mus=g(.44,out),air=C.createBiquadFilter();air.type='highshelf';air.frequency.value=3600;air.gain.value=7;air.connect(mus);const duck=g(1,air),muf=C.createBiquadFilter();muf.type='lowpass';muf.frequency.value=19000;muf.Q.value=.3;muf.connect(duck);
+  const fx=g(1,out),ui=g(.72,fx);
+  /* a hall: made of noise that gets darker as it dies away */
+  const rate=C.sampleRate,len=rate*(MAXV<50?1.5:2.3)|0,ir=C.createBuffer(2,len,rate);for(let c=0;c<2;c++){const a=ir.getChannelData(c);let l=0;for(let i=0;i<len;i++){const t=i/rate,k=cl(.62-.24*t,.1,.62);l+=(R()*2-1-l)*k;a[i]=l*Math.pow(10,-3*t/2.2)*Math.min(1,t/.012);}}
+  const rev=C.createConvolver();rev.buffer=ir;const rin=g(1),rhp=C.createBiquadFilter();rhp.type='highpass';rhp.frequency.value=180;rin.connect(rhp);rhp.connect(rev);const rout=g(.9,muf);rev.connect(rout);
+  /* and an echo from side to side */
+  const dly=C.createDelay(1.5),dl2=C.createDelay(1.5),fb=g(.42),pl=C.createStereoPanner?C.createStereoPanner():g(1),pr=C.createStereoPanner?C.createStereoPanner():g(1),din=g(1),dlp=C.createBiquadFilter();dlp.type='lowpass';dlp.frequency.value=3800;if(pl.pan){pl.pan.value=-.7;pr.pan.value=.7;}
+  din.connect(dly);dly.connect(pl);dly.connect(dl2);dl2.connect(pr);dl2.connect(dlp);dlp.connect(fb);fb.connect(dly);const dout=g(.5,muf);pl.connect(dout);pr.connect(dout);dly.delayTime.value=dl2.delayTime.value=.3;
+  const fr=g(.5,rin);/* hall for the machines */
+  N={lim,out,mus,duck,muf,fx,ui,rin,din,dly,dl2,fr,g};}
+const pan=(v,to)=>{if(!C.createStereoPanner)return to;const p=C.createStereoPanner();p.pan.value=v;p.connect(to);return p;};
+
+/* ---------- instruments ----------
+   The orchestra is decoded from web/orchestra.js; the electronic ones are played once into memory (render), so that a phone only has to play back samples.
+   INS[name] = [{b buffer, m its note, off where it begins, ls, le the loop}] */
+function addIns(n,b,m,off,ls,le,g){(INS[n]||(INS[n]=[])).push({b,m,off:off||0,ls:ls||0,le:le||0,g:g||1});INS[n].sort((a,c)=>a.m-c.m);}
+async function orchestra(ctx){const X=window.ORCH,B=window.ORCHB;if(!X||!B)return;const s=atob(B),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);window.ORCHB=null;
+  for(const k in X){const [o,l,m,ls,le,pk]=X[k];try{const b=await new Promise((y,n)=>{const p=ctx.decodeAudioData(a.slice(o,o+l).buffer,y,n);if(p&&p.catch)p.catch(n);});
+    /* browsers differ in what silence they leave in front: look where the sound begins */const d=b.getChannelData(0);let i=0;const th=k.startsWith('sw')?0:.012;while(i<d.length&&Math.abs(d[i])<th)i++;const on=Math.max(0,i/b.sampleRate-.003),sh=ls?.02:0;if(ls){/* the decoder moves the sound a little: blend the last piece of the loop once more, so that it meets exactly */const q=b.sampleRate,X=q*.1|0,A=Math.round((ls+sh)*q),E=A+Math.round((le-ls)*q);for(let j=0;j<X&&E-X+j<d.length;j++){const u=j/X;d[E-X+j]=d[E-X+j]*(1-u)+d[A-X+j]*u;}}
+    addIns(k.replace(/\d+$/,''),b,m||60,on,ls?Math.round((ls+sh)*b.sampleRate)/b.sampleRate:0,ls?(Math.round((ls+sh)*b.sampleRate)+Math.round((le-ls)*b.sampleRate))/b.sampleRate:0,pk);}catch(e){}}}
+/* one tape for many short sounds: each is built by fn(ctx,to,f,t) on a piece of its own, then cut off */
+const sat=(d,k)=>{for(let i=0;i<d.length;i++)d[i]=Math.tanh(d[i]*k)/Math.tanh(k);},crush=(d,h,q)=>{let v=0;for(let i=0;i<d.length;i++){if(i%h===0)v=Math.round(d[i]*q)/q;d[i]=v;}};
+async function render(L){const O=window.OfflineAudioContext||window.webkitOfflineAudioContext,tot=L.reduce((a,q)=>a+q.d+.05,0);let c;try{c=new O(1,Math.ceil(tot*32000),32000);}catch(e){c=new O(1,Math.ceil(tot*44100),44100);}
+  let t=0;for(const q of L){q.t=t;const g=c.createGain();g.gain.setValueAtTime(0,0);g.gain.setValueAtTime(1,t);g.gain.setValueAtTime(0,t+q.d);g.connect(c.destination);q.f(c,g,mh(q.m),t,q.d);t+=q.d+.05;}
+  const b=await c.startRendering(),sr=b.sampleRate,all=b.getChannelData(0);
+  for(const q of L){const i=Math.round(q.t*sr),n=Math.round(q.d*sr),o=C.createBuffer(1,n,sr),d=o.getChannelData(0);d.set(all.subarray(i,i+n));if(q.px)q.px(d,sr);let pk=0,e=0;for(let j=0;j<n;j++){pk=Math.max(pk,Math.abs(d[j]));e+=d[j]*d[j];}
+    let ls=0,le=0;if(q.lp){/* ends like it began: blend */const X=Math.round(.7*sr),a=Math.round(.9*sr);for(let j=0;j<X;j++){const u=j/X;d[n-X+j]=d[n-X+j]*Math.cos(u*1.5708)+d[a-X+j]*Math.sin(u*1.5708);}ls=a/sr;le=n/sr;}else for(let j=0,f=Math.min(n,sr*.02|0);j<f;j++)d[n-1-j]*=j/f;
+    const k=q.lp?.16/Math.sqrt(e/n):.89/pk;for(let j=0;j<n;j++)d[j]*=k;addIns(q.n,o,q.m,0,ls,le);}}
+const osc=(c,type,f,t,d,to,det)=>{const o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);if(det)o.detune.value=det;o.connect(to);o.start(t);o.stop(t+d);return o;},
+  gn=(c,v,to)=>{const g=c.createGain();g.gain.value=v;g.connect(to);return g;},env=(c,to,t,a,p,d)=>{const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(p,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);g.connect(to);return g;},
+  flt=(c,type,f,q,to)=>{const b=c.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;b.connect(to);return b;};
+let NZ=null;const nz=(c,t,d,to)=>{if(!NZ||NZ.sampleRate!==c.sampleRate){NZ=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const a=NZ.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=R()*2-1;}const s=c.createBufferSource();s.buffer=NZ;s.loop=true;s.connect(to);s.start(t,R());s.stop(t+d);return s;};
+const many=(n,ms,d,f,o)=>ms.map(m=>Object.assign({n,m,d,f},o));
+function synths(){
+  const saw=(c,o,f,t,d)=>{const l=flt(c,'lowpass',Math.min(9000,f*14+900),.4,o);for(const [k,v] of [[-16,.7],[-10,.9],[-4,1],[3,1],[9,.9],[15,.7]])osc(c,'sawtooth',f,t,d,gn(c,v*.1,l),k);osc(c,'sine',f/2,t,d,gn(c,.12,o));},
+   cho=(c,o,f,t,d)=>{const m=gn(c,1,o);for(const [q,w,v] of [[650,7,1],[1080,8,.7],[2650,9,.3],[3300,9,.16]]){const b=flt(c,'bandpass',q,w,gn(c,v,m));for(const k of [-13,-5,4,12]){const s=osc(c,'sawtooth',f,t,d,gn(c,.25,b),k),l=osc(c,'sine',4.3+R()*1.6,t,d,gn(c,f*.005,s.frequency));}}const h=flt(c,'bandpass',2400,1.2,gn(c,.016,o));nz(c,t,d,h);},
+   ree=(c,o,f,t,d)=>{const l=flt(c,'lowpass',620,2,o);for(const k of [-22,0,21])osc(c,'sawtooth',f,t,d,gn(c,.3,l),k);osc(c,'sine',f/2,t,d,gn(c,.35,o));},
+   led=(c,o,f,t,d)=>{const l=flt(c,'lowpass',f*5+700,3,o),v=osc(c,'sine',5.4,t,d,gn(c,f*.007,l.detune));for(const [ty,k,a] of [['square',0,.3],['sawtooth',7,.3],['sawtooth',-7,.3]]){const s=osc(c,ty,f,t,d,gn(c,a,l),k);v.connect(gn(c,f*.0045,s.frequency));}},
+   plk=(c,o,f,t)=>{const e=env(c,o,t,.003,1,.55),l=flt(c,'lowpass',400,5,e);l.frequency.setValueAtTime(Math.min(11000,f*12+1500),t);l.frequency.exponentialRampToValueAtTime(f*1.6+150,t+.24);for(const k of [-7,6])osc(c,'sawtooth',f,t,.65,gn(c,.4,l),k);osc(c,'square',f/2,t,.65,gn(c,.2,l));},
+   bas=(c,o,f,t,d)=>{const e=c.createGain();e.gain.setValueAtTime(.0001,t);e.gain.exponentialRampToValueAtTime(1,t+.005);e.gain.setTargetAtTime(.5,t+.03,.14);e.gain.setTargetAtTime(0,t+d-.15,.05);e.connect(o);const l=flt(c,'lowpass',200,7,e);l.frequency.setValueAtTime(f*16+300,t);l.frequency.exponentialRampToValueAtTime(f*3+70,t+.2);osc(c,'sawtooth',f,t,d,gn(c,.5,l));osc(c,'square',f*1.003,t,d,gn(c,.3,l));osc(c,'sine',f,t,d,gn(c,.5,e));},
+   acd=(c,o,f,t)=>{const e=env(c,o,t,.003,1,.3),l=flt(c,'lowpass',400,15,e);l.frequency.setValueAtTime(f*22+200,t);l.frequency.exponentialRampToValueAtTime(f*2.2+80,t+.17);osc(c,'sawtooth',f,t,.36,gn(c,.6,l));osc(c,'sine',f,t,.36,gn(c,.25,e));},
+   bel=(c,o,f,t,d)=>{const e=env(c,o,t,.002,.8,d-.1),s=osc(c,'sine',f,t,d,e),g=c.createGain();g.gain.setValueAtTime(f*3.2,t);g.gain.exponentialRampToValueAtTime(f*.04,t+.9);g.connect(s.frequency);osc(c,'sine',f*3.503,t,d,g);osc(c,'sine',f*2,t,d,env(c,o,t,.002,.2,.5));},
+   gla=(c,o,f,t,d)=>{for(const [k,a,z] of [[1,1,d-.1],[2.756,.45,1],[5.404,.2,.5],[.5,.25,d-.1]])osc(c,'sine',f*k,t,d,env(c,o,t,.006,a,z));},
+   /* a machine that tries to sing: saw teeth through a mouth that moves, then robbed of most of its bits */
+   vox=(a,b)=>(c,o,f,t,d)=>{const e=env(c,o,t,.012,1,d-.03);for(let i=0;i<3;i++){const p=flt(c,'bandpass',a[i],8,gn(c,[1,.8,.35][i],e));p.frequency.setValueAtTime(a[i],t);p.frequency.exponentialRampToValueAtTime(b[i],t+d*.55);osc(c,'sawtooth',f,t,d,p);osc(c,'square',f*1.006,t,d,gn(c,.5,p));}},
+   F={a:[730,1090,2440],o:[420,800,2400],i:[280,2250,2900],u:[310,760,2200],e:[530,1840,2480]},
+   bit=(c,o,f,t,d)=>{osc(c,'square',f,t,d,env(c,o,t,.002,.8,d-.02));},
+   /* the clean bleep of a panel: a bell with hardly any overtones, and a tiny chirp at the start */
+   blp=(c,o,f,t,d)=>{const e=env(c,o,t,.002,1,d-.02),s=osc(c,'sine',f,t,d,e);s.frequency.setValueAtTime(f*1.18,t);s.frequency.exponentialRampToValueAtTime(f,t+.014);osc(c,'triangle',f*2,t,d,env(c,o,t,.002,.34,d*.45));osc(c,'square',f,t,d,env(c,o,t,.002,.16,d*.6));},
+   /* seven beeps of the panels, each with a character of its own, all with a hard edge */
+   hd=(c,to,t,p,d,l)=>{const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(p,t+.0012);g.gain.setValueAtTime(p,t+(l||.03));g.gain.exponentialRampToValueAtTime(.0001,t+d);g.connect(to);return g;},
+   pu=(c,o,f,t,d)=>{/* thin pulse */const e=hd(c,o,t,.5,.09,.05),n=flt(c,'highpass',f*.9,.7,e);osc(c,'square',f,t,d,n);osc(c,'square',f*2,t,d,gn(c,.5,n));},
+   rg=(c,o,f,t,d,q)=>{/* bell metal: two tones multiplied */const e=hd(c,o,t,.9,.13,.02),m=gn(c,0,e);osc(c,'sine',f*(q||1.5),t,d,m);osc(c,'square',f,t,d,m.gain);osc(c,'sine',f,t,d,gn(c,.45,e));},
+   pp=(c,o,f,t,d)=>{/* the clean pip of a time signal */const e=hd(c,o,t,.9,.075,.055);osc(c,'sine',f,t,d,e);osc(c,'sine',f*3,t,d,gn(c,.1,e));},
+   zi=(c,o,f,t,d)=>{/* a resonance that snaps shut */const e=hd(c,o,t,.9,.14,.01),l=flt(c,'lowpass',f*9,14,e);l.frequency.setValueAtTime(f*10,t);l.frequency.exponentialRampToValueAtTime(f*.9,t+.1);osc(c,'sawtooth',f,t,d,gn(c,.5,l));},
+   tw=(c,o,f,t,d,q)=>{/* two tones in quick turns */const e=hd(c,o,t,.6,.12,.09),s=osc(c,'square',f,t,d,flt(c,'lowpass',f*5,1,e));for(let i=0;i<9;i++)s.frequency.setValueAtTime(i&1?f*(q||1.5):f,t+i*.0125);},
+   dn=(c,o,f,t,d)=>{/* a glassy ding */const e=env(c,o,t,.001,.8,d-.02),s=osc(c,'sine',f,t,d,e),g=env(c,s.frequency,t,.0005,f*4.5,.09);osc(c,'sine',f*2.01,t,d,g);},
+   bo=(c,o,f,t,d)=>{/* a round drop */const e=hd(c,o,t,1,.17,.03),s=osc(c,'triangle',f,t,d,e);s.frequency.setValueAtTime(f*2.6,t);s.frequency.exponentialRampToValueAtTime(f,t+.026);osc(c,'square',f*2,t,d,gn(c,.12,e));},
+   kik=(c,o,f,t)=>{const s=osc(c,'sine',170,t,.45,env(c,o,t,.002,1,.38));s.frequency.setValueAtTime(190,t);s.frequency.exponentialRampToValueAtTime(47,t+.085);nz(c,t,.02,flt(c,'highpass',2500,.5,env(c,o,t,.001,.3,.014)));},
+   snr=(c,o,f,t)=>{nz(c,t,.26,flt(c,'bandpass',2900,.5,env(c,o,t,.001,.8,.2)));const s=osc(c,'triangle',240,t,.15,env(c,o,t,.001,.7,.11));s.frequency.exponentialRampToValueAtTime(165,t+.07);},
+   clp=(c,o,f,t)=>{const b=flt(c,'bandpass',1700,.9,o);for(const [k,l] of [[0,.018],[.014,.018],[.027,.02],[.04,.17]])nz(c,t+k,l+.01,env(c,b,t+k,.001,.9,l));},
+   hat=l=>(c,o,f,t)=>{const h=flt(c,'highpass',7400,.8,env(c,o,t,.001,.7,l));nz(c,t,l+.02,h);for(const k of [5400,8011,9733])osc(c,'square',k,t,l+.02,gn(c,.09,h));},
+   met=(c,o,f,t)=>{const s=osc(c,'square',f,t,.22,env(c,o,t,.001,.6,.17)),g=c.createGain();g.gain.setValueAtTime(f*5,t);g.gain.exponentialRampToValueAtTime(f*.3,t+.14);g.connect(s.frequency);osc(c,'sine',f*1.414,t,.22,g);},
+   zap=(c,o,f,t)=>{const s=osc(c,'sawtooth',3600,t,.2,flt(c,'lowpass',5200,2,env(c,o,t,.001,.7,.17)));s.frequency.setValueAtTime(3600,t);s.frequency.exponentialRampToValueAtTime(90,t+.16);},
+   ris=(c,o,f,t,d)=>{const e=c.createGain();e.gain.setValueAtTime(.001,t);e.gain.exponentialRampToValueAtTime(.9,t+d-.03);e.gain.linearRampToValueAtTime(0,t+d);e.connect(o);const b=flt(c,'bandpass',300,1.6,e);b.frequency.setValueAtTime(260,t);b.frequency.exponentialRampToValueAtTime(7800,t+d);nz(c,t,d,b);const s=osc(c,'sawtooth',90,t,d,gn(c,.12,b));s.frequency.exponentialRampToValueAtTime(1400,t+d);};
+  const S2=d=>sat(d,2.2),cr=(h,q)=>d=>{sat(d,1.6);crush(d,h,q);};
+  return [[...many('kik',[60],.45,kik,{px:S2}),...many('snr',[60],.28,snr,{px:S2}),...many('clp',[60],.26,clp),...many('hat',[60],.07,hat(.045)),...many('oht',[60],.3,hat(.24)),...many('met',[62,74],.24,met,{px:cr(3,40)}),...many('zap',[60],.2,zap,{px:cr(2,30)}),
+     ...many('blp',[72,84,96],.22,blp),...many('pu',[79,91],.1,pu,{px:cr(2,24)}),...many('rg',[72,84],.14,rg),...many('pp',[84,96],.09,pp),...many('zi',[67,79],.15,zi),...many('tw',[76,88],.13,tw,{px:cr(2,20)}),...many('rgl',[72,84],.14,(c,o,f,t,d)=>rg(c,o,f,t,d,Math.SQRT2)),...many('twl',[76,88],.13,(c,o,f,t,d)=>tw(c,o,f,t,d,Math.SQRT2),{px:cr(2,20)}),...many('dn',[84,96],.5,dn),...many('bo',[60,72],.18,bo),...many('bit',[72,84],.13,bit,{px:cr(3,16)}),...many('ris',[60],3,ris)],
+    [...many('bas',[28,36,44],.95,bas,{px:S2}),...many('acd',[33,42],.4,acd,{px:S2}),...many('plk',[48,60,72,84],.68,plk),...many('bel',[60,72,84],1.7,bel),...many('gla',[72,86],2.2,gla),...many('vxa',[50,62],.42,vox(F.o,F.a),{px:cr(4,22)}),...many('vxi',[50,62],.34,vox(F.u,F.i),{px:cr(4,22)}),...many('vxw',[50,62],.6,vox(F.a,F.u),{px:cr(3,30)})],
+    [...many('saw',[43,55,67],4.6,saw,{lp:1}),...many('cho',[50,60,69],4.4,cho,{lp:1}),...many('ree',[31,40],3.6,ree,{lp:1}),...many('led',[60,72],3.2,led,{lp:1})]];}
+
+/* ---------- playing a note ----------
+   Every theme has a group of its own (T.out), in it a fader for every layer, in that a place on the stage for every instrument: DESK = [loudness, left or right, hall, echo] */
+const DESK={vl:[.5,-.35,.55],vc:[.56,.35,.4],cb:[.62,.25,.25],vt:[.46,-.3,.6],ct:[.5,.3,.45],vs:[.42,-.4,.4],cs:[.5,.35,.32],pz:[.5,-.15,.4,.12],hn:[.6,-.2,.6],hs:[.5,-.2,.5],tp:[.42,.25,.5],ts:[.4,.25,.45],tb:[.5,.3,.45],bs:[.48,.3,.4],tu:[.55,.1,.35],
+  fl:[.62,-.12,.55,.12],ob:[.5,.12,.5,.1],cl:[.58,.08,.45,.1],hp:[.5,-.5,.5,.15],gl:[.26,.45,.6,.2],ti:[.75,.1,.45],tr:[.55,.1,.45],bd:[.85,0,.4],go:[.55,-.1,.5],cy:[.42,.2,.45],sw:[.5,-.1,.4],sn:[.4,.05,.35],bt:[.3,.4,.5,.2],tg:[.25,.5,.5,.1],tm:[.5,-.25,.25,.05],
+  saw:[.36,0,.35],cho:[.42,0,.6],ree:[.5,0,.06],led:[.3,.1,.3,.3],plk:[.3,-.1,.22,.28],bas:[.5,0,.04],acd:[.8,0,.08,.08],bel:[.28,.2,.45,.3],gla:[.26,-.2,.6,.35],vxa:[.34,-.3,.25,.3],vxi:[.32,.3,.25,.3],vxw:[.34,0,.3,.3],kik:[.74,0,.03],snr:[.42,0,.16],clp:[.36,.05,.24],hat:[.3,.25,.05],oht:[.25,.25,.1],met:[.22,-.35,.25,.2],zap:[.16,.3,.2,.3],bit:[.12,-.25,.15,.35],blp:[.2,.3,.2,.35],ris:[.24,0,.25]};
+function bus(T,L,n){const k=L+n;if(T.b[k])return T.b[k];const [g,p,r,d]=DESK[n]||[.4,0,.2],q=N.g(g*((T.d.mix||{})[n]||1)),y=pan(p,T.l[L]);q.connect(y);if(r)q.connect(N.g(r*.8,T.rs[L]));if(d)q.connect(N.g(d,T.ds[L]));return T.b[k]=q;}
+function note(to,ins,m,t,d,v,o){const I=INS[ins];if(!I||v<.012||!offl&&(live>MAXV&&v<.45||live>MAXV*1.5))return;let s=I[0];for(const q of I)if(Math.abs(q.m-m)<Math.abs(s.m-m))s=q;o=o||{};const n=C.createBufferSource(),g=C.createGain(),r=Math.pow(2,(m-s.m)/12),A=o.a==null?s.le?.05:.001:o.a,Z=o.r==null?s.le?.3:.06:o.r;
+  n.buffer=s.b;n.playbackRate.value=r;v*=s.g;let e=t+Math.max(d,A+.01);const P=g.gain;P.setValueAtTime(0,t);if(A>.002)P.linearRampToValueAtTime(v,t+A);else P.setValueAtTime(v,t);if(o.to!=null){P.linearRampToValueAtTime(o.to*s.g,e);v=o.to*s.g;}
+  if(o.bend){n.playbackRate.setValueAtTime(r*Math.pow(2,o.bend/12),t);n.playbackRate.exponentialRampToValueAtTime(r,t+(o.bt||.09));}
+  if(s.le){n.loop=true;n.loopStart=s.ls;n.loopEnd=s.le;}n.connect(g);g.connect(to);n.start(t,s.off+(o.off||0));const full=t+(s.b.duration-s.off)/r;if(s.le||o.gate&&e<full){P.setValueAtTime(v,e);P.setTargetAtTime(0,e,Z/3);n.stop(e+Z*2);}else n.stop(full);
+  live++;n.onended=()=>{live--;g.disconnect();};return n;}
+const play=(T,L,ins,m,t,d,v,o)=>note(bus(T,L,ins),ins,m,t,d,v,o);
+
+/* ---------- a theme at work ---------- */
+const LAY=['pad','arp','bass','hat','drum','str','spi','brs','mel','deco','sw'],
+  /* from which energy on a layer comes in, and where it is all there */
+  TH={pad:[-1,-.5],arp:[.08,.3],bass:[.14,.32],hat:[.22,.4],drum:[.3,.46],str:[.26,.5],spi:[.48,.68],brs:[.7,.88],mel:[-1,-.5],deco:[-1,-.5],sw:[-1,-.5]};
+  /* how loud the layers are against each other, measured one by one (sound/render.js, T.solo): beat and tune in front, arpeggios close behind, the orchestra around them */
+const LG={pad:.95,arp:3.3,bass:1.2,hat:3,drum:.95,str:.5,spi:.75,brs:.75,mel:2.3,deco:2.4,sw:1};
+function begin(id,t,o){const d=THEMES[id];if(!d)return null;const X={id,d,M:MODES[(o&&o.m)||d.m],k:d.k+((o&&o.tr)||0),sp:60/d.b/4,bl:d.bl||16,n:0,next:t,b:{},l:{},rs:{},ds:{},lg:{},out:N.g(0,N.muf),bar:-1,sec:-1,at:0,F:d.form||'AB',e:(o&&o.e)||.3,arc:0,pass:0,mi:R()*9|0,v:{},c:null,rv:null,bag:0,t0:t};
+  X.pump=N.g(1,X.out);for(const L of LAY){const q=N.g(0);X.l[L]=q;X.rs[L]=N.g(0,N.rin);X.ds[L]=N.g(0,N.din);X.lg[L]=-1;if(L==='pad'||L==='arp'||L==='bass'){const f=C.createBiquadFilter();f.type='lowpass';f.frequency.value=900;f.Q.value=L==='arp'?2.5:.6;q.connect(f);f.connect(X.pump);X.l['f'+L]=f;}else q.connect(L==='str'?X.pump:X.out);}
+  X.out.gain.setValueAtTime(0,t);X.out.gain.linearRampToValueAtTime(d.g||1,t+((o&&o.in)||1.2));return X;}
+function end(X,t,fade){X.dead=t+fade;X.out.gain.cancelScheduledValues(t);X.out.gain.setTargetAtTime(0,t,fade/3.5);for(const L of LAY){X.rs[L].gain.cancelScheduledValues(t);X.rs[L].gain.setTargetAtTime(0,t,fade/3.5);X.ds[L].gain.cancelScheduledValues(t);X.ds[L].gain.setTargetAtTime(0,t,fade/3.5);}}
+function bury(X){X.out.disconnect();for(const L of LAY){X.rs[L].disconnect();X.ds[L].disconnect();}}
+function layers(X,t){const H=X.d.th||{};X.ee=cl(X.e+X.arc,0,1);for(const L of LAY){const [a,b]=H[L]||TH[L];let v=sm(a,b,X.ee);if(X.solo)v=X.solo===L?1:0;if(X.rv&&t>=X.rv.t&&(L==='hat'||L==='arp'))v*=.6;if(L==='mel'&&(X.hush||X.rv))v*=X.hush?.25:0;if(L==='deco'&&X.hush)v*=.3;if(Math.abs(v-X.lg[L])>.012||v===0&&X.lg[L]>0){X.lg[L]=v;for(const q of [X.l,X.rs,X.ds])q[L].gain.setTargetAtTime(v*LG[L],t,.45);}}
+  const w=.5+.5*Math.sin(t*.21+X.id.length),c=X.d.cut||1;X.l.farp.frequency.setTargetAtTime(cl(700*c*Math.pow(2,X.ee*3.5+w*1.1),200,15000),t,.35);X.l.fpad.frequency.setTargetAtTime(cl(700*c*Math.pow(2,X.ee*2.6+(1-w)*.8),200,14000),t,.5);X.l.fbass.frequency.setTargetAtTime(cl(420*Math.pow(2,X.ee*3.2),200,9000),t,.4);}
+/* four voices that move as little as they can from chord to chord */
+function voicing(X,k,c,lo,hi,n){const P=X.v[k],o=[];for(let m=lo;m<=hi;m++)if(c.some(q=>((X.k+q-m)%12+12)%12===0))o.push(m);if(!P){const s=Math.max(1,Math.floor(o.length/(n+1))),r=[];for(let i=0;i<n&&i<o.length;i++)r.push(o[Math.min(o.length-1,(i*s)+(s>>1))]);return X.v[k]=r;}
+  const r=[];for(const p of P){let b=null;for(const m of o)if(!r.includes(m)&&(b==null||Math.abs(m-p)<Math.abs(b-p)))b=m;if(b!=null)r.push(b);}/* every note of the triad must be there */for(const q of c.slice(0,3)){const pc=((X.k+q)%12+12)%12;if(!r.some(m=>m%12===pc)){let w=-1,bd=99,bm=0;r.forEach((m,i)=>{if(r.filter(z=>z%12===m%12).length>1)for(const z of o)if(z%12===pc&&Math.abs(z-m)<bd){bd=Math.abs(z-m);w=i;bm=z;}});if(w>=0)r[w]=bm;}}
+  return X.v[k]=r.sort((a,b)=>a-b);}
+const inR=(m,lo,hi)=>{while(m<lo)m+=12;while(m>hi)m-=12;return m;};
+const SEC={};function section(X,n){const d=X.d,key=X.id+n;if(SEC[key])return SEC[key];let s=d[n];if(n==='L')s=Object.assign({ch:LMC[d.m],mel:LM},d.L||{});if(!s)s=d.A;const ch=s.ch.trim().split(/\s+/);return SEC[key]={ch,mel:s.mel?mel(s.mel):null,o:s.o||0,mi:s.mi||d.mi||['fl','ob'],x:s};}
+/* what happens at the beginning of a bar: a new part, a new chord */
+function newBar(X,bar,t){let S=X.S;X.bar=bar;if(X.rv&&bar>=X.rv.b0+X.rv.n){X.rv=null;X.S=null;S=null;X.v={};}
+  if(!S||bar-X.at>=S.ch.length){X.at=bar;X.sec++;const f=X.F,i=X.sec%f.length;if(!i&&X.sec)X.pass++;X.ltr=f[i];S=X.S=section(X,X.ltr);X.mi++;X.arc=(X.d.arc||{A:0,B:.08,L:.14,C:-.18})[X.ltr]||0;/* now and then the music draws breath */if(X.sec%7===6)X.arc-=.3;
+    X.sing=S.mel&&X.sec%7!==6&&(X.sec<2||R()<.86);X.ins=S.mi[X.mi%S.mi.length];if(X.sec&&X.ee>.5&&!X.rv){play(X,'drum','cy',60,t,3,.35+.3*X.ee);play(X,'drum','bd',60,t,1,.6);}}
+  X.i=bar-X.at;let c,len=1;
+  if(X.rv&&bar>=X.rv.b0){const q=bar-X.rv.b0;c=X.rv.ch[q];X.c9='r'+q;X.fresh=true;X.len=1;X.c=c;return;}
+  const tk=S.ch[X.i],was=S.ch[X.i-1];c=chord(X.M,tk);X.fresh=!X.i||tk!==was;if(X.fresh)while(X.i+len<S.ch.length&&S.ch[X.i+len]===tk)len++;X.len=len;X.c=c;
+  /* the last bar of a part leads over to the next */X.turn=X.i===S.ch.length-1;if(X.turn&&X.ee>.42){const L=X.bl*X.sp;play(X,'drum','sw',60,t,L,.28+.3*X.ee,{off:Math.max(0,6-L)});if(R()<.4)play(X,'deco','ris',60,t+Math.max(0,L-3),3,.35,{off:Math.max(0,3-L)});}
+}
+const VEL={x:.62,X:1,o:.34,'-':0,'.':0};
+function step(X,n,t){const d=X.d,bl=X.bl,s=n%bl,bar=n/bl|0,sp=X.sp;if(s===0)newBar(X,bar,t);const c=X.c,S=X.S,lg=X.lg,rv=X.rv&&bar>=X.rv.b0?X.rv:null,tt=t+(s&1?(d.sw||0)*sp:0),hv=.9+R()*.2,root=X.k+c[0],pi=(X.at/8|0)+X.i;
+  const pt=(p,i)=>{if(!p)return '.';const q=typeof p==='string'?p:p[(i==null?X.i:i)%p.length];return q[s%q.length];};
+  if(s===0&&X.fresh){const L=X.len*bl*sp;
+    if(d.pad&&lg.pad>.02)for(const i of [].concat(d.pad))voicing(X,'p'+i,c,i==='cho'?53:50,i==='cho'?74:72,4).forEach(m=>play(X,'pad',i,m,t,L*.97,.5,{a:Math.min(.9,L*.25),r:.9}));
+    if(!rv&&lg.str>.02&&d.str!==0){const v=voicing(X,'s',c,60,81,3),I=d.str||'vl';v.forEach((m,i)=>play(X,'str',I,m,t,L*.98,.42+.2*X.ee,{a:.22,r:.5}));play(X,'str','vc',inR(root,36,47),t,L*.98,.55,{a:.14,r:.5});if(X.ee>.55)play(X,'str','vc',inR(X.k+c[2],47,58),t,L*.98,.4,{a:.2,r:.5});}
+    if(!rv&&lg.brs>.05&&d.brs!==0){voicing(X,'b',c,48,64,3).forEach(m=>play(X,'brs','hn',m,t,L*.96,.5,{a:.1}));play(X,'brs','tb',inR(root,36,47),t,L*.9,.5,{a:.07});}}
+  /* bass: 0 root, 5 fifth, 8 octave, 3 third, 7 the step below */
+  const B=d.bass;if(B&&lg.bass>.02){const q=pt(B.p);if(q!=='.'&&q!=='-'){let l=1;const pp=typeof B.p==='string'?B.p:B.p[X.i%B.p.length];while(s+l<bl&&pp[(s+l)%pp.length]==='-')l++;const lo=B.lo||28,m=inR(root,lo,lo+11)+(q==='8'?12:q==='5'?inR(c[2]-c[0],0,11):q==='3'?c[1]-c[0]:q==='7'?-2:0);play(X,'bass',B.i,m,tt,l*sp*(B.g||.92),(B.v||.75)*hv,{gate:1,r:.05});}}
+  const A=d.arp;if(A&&lg.arp>.02){const q=pt(A.p);if(q!=='.'){const i=parseInt(q,36),k=c.length,b=inR(X.k+c[0],A.lo||55,(A.lo||55)+11)-c[0],m=b+c[i%k]+12*(i/k|0);play(X,'arp',A.i,m,tt,sp*(A.g||1.4),(A.v||.55)*(s%4?.78:1)*hv,{gate:A.gate});}}
+  const A2=d.arp2;if(A2&&X.ee>(A2.e||.35)){const q=pt(A2.p);if(q!=='.'){const i=parseInt(q,36),k=c.length,b=inR(X.k+c[0],A2.lo||67,(A2.lo||67)+11)-c[0];play(X,'arp',A2.i,b+c[i%k]+12*(i/k|0),tt,sp*1.4,(A2.v||.4)*hv);}}
+  if(d.spi&&lg.spi>.02){const a=pt(d.spi[0]),b=pt(d.spi[1]);if(a!=='.')play(X,'spi','cs',inR(X.k+c[+a%c.length],36,57),tt,.5,(s%4?.5:.75)*hv);if(b&&b!=='.')play(X,'spi','vs',inR(X.k+c[+b%c.length],62,83),tt,.5,(s%4?.42:.6)*hv);}
+  const D=d.dr;if(D&&!(rv&&rv.f!=='joy')){if(lg.drum>.02){const k=VEL[pt(D.k)];if(k){play(X,'drum','kik',60,tt,.4,k*.95);const p=X.pump.gain;p.setValueAtTime(1,tt);p.linearRampToValueAtTime(1-.42*k*lg.drum,tt+.02);p.linearRampToValueAtTime(1,tt+Math.min(.3,sp*3.4));}for(const [q,i,m] of [[D.s,D.si||'snr',60],[D.t,'tm',60+(s%3)*2-2],[D.b,'bd',60],[D.m,'met',62+(hash(X.id+s)%8)]]){const v=VEL[pt(q)];if(v)play(X,'drum',i,m,tt,.3,v*.8*hv);}
+      /* a roll into the next part */if(X.turn&&s>=bl-4&&X.ee>.5)play(X,'drum',d.fill||'sn',60,tt,.3,.3+.14*(s-bl+4));}
+    if(lg.hat>.02){const v=VEL[pt(D.h)],w=VEL[pt(D.o)];if(v)play(X,'hat','hat',60,tt,.06,v*.8*hv);if(w)play(X,'hat','oht',60,tt,.3,w*.7);}}
+  if(d.orn&&lg.str>.1&&!rv){const q=VEL[pt(d.orn.p)];if(q)for(const k of d.orn.c||[0])play(X,'str',d.orn.i,inR(X.k+c[k%c.length],d.orn.lo||60,(d.orn.lo||60)+11),tt,.5,q*(d.orn.v||.5)*hv);}
+  /* the tune */
+  if(X.sing&&S.mel&&!rv&&(X.sec||X.i>3||X.ltr==='L')){const at=X.i*bl+s;for(const [p,a,l] of S.mel.n)if(p===at){const I=X.ins,o=DESK[I]?I:'fl',m=X.k+dg(X.M,a+(S.o||0))+(OCT[o]||0),L=l*sp;play(X,'mel',o,m,tt,L*.94,.72,{a:INS[o]&&INS[o][0].le?.045:.001,r:.22,bend:(o==='led'&&l>3)?-1:0});if(X.ee>.62&&o!=='vl')play(X,'mel','vl',inR(m+12,60,88),tt,L*.95,.34,{a:.07});}}
+  /* small things machines say in passing, in key */
+  if(!rv&&d.cho!==0&&lg.deco>.1&&s===(bl>>1)&&X.i%2===1&&R()<.34){const g=pick(CHOP),i=pick(d.chop||['vxa','vxi','vxw','bit','met','blp']);for(const [p,k] of g)play(X,'deco',i,inR(X.k+c[k%c.length],i==='bit'||i==='blp'?72:50,i==='bit'||i==='blp'?90:66),t+p*sp,.3,.3+R()*.2);}
+  swell(X,s,t,bar,rv);}
+const OCT={vl:12,fl:12,ob:12,cl:0,hn:-12,vc:-12,tp:0,led:0,tb:-24,gl:24,bel:12,gla:12,hp:12,pz:0,cho:0,plk:0,vxa:-12};
+const CHOP=[[[0,0],[1,0],[3,1]],[[0,2],[2,1],[3,0]],[[0,0],[3,0],[6,0]],[[0,1],[.5,1],[1,1],[1.5,1],[2,2]],[[0,0],[2,2],[4,1],[5,3]],[[1,0],[1.5,1],[2,2],[2.5,3]]];
+
+/* ---------- orchestral manoeuvres (the user's wish) ----------
+   Something fantastic comes near: SWL.p goes from 0 (far) to 1 (there), and the orchestra opens up with it, in the chords and the time of what is playing:
+   trembling strings, harp, horns, a climbing line, kettledrum and cymbal. reveal(feeling) is the moment itself: on the very next eighth the bar begins anew and the whole
+   orchestra plays 8 bars in the chords of that feeling, which the theme underneath follows; then all settles again */
+const SWL={p:0,f:'awe'};
+const RVL={
+  awe:{ch:[[0,4,7],[0,4,7],[8,12,15],[10,14,17],[0,4,7],[0,4,7,14],[5,9,12],[0,4,7]],mel:'0/6 4/2 7/8|12/6 10/2 7/8|8/6 12/2 15/8|14/6 12/2 10/8|12/16|16/8 19/8|21/6 19/2 17/8|19/16'},
+  mystery:{ch:[[0,3,7],[0,3,7],[1,5,8],[1,5,8],[0,3,7],[8,12,15],[6,10,13],[0,7,12]],mel:'7/12 8/4|7/16|8/12 5/4|1/16|3/8 7/8|8/12 12/4|13/8 10/8|12/16'},
+  danger:{ch:[[0,3,7],[1,5,8],[0,3,7],[-1,2,5],[0,3,7],[8,12,15],[1,5,8],[0,7,12]],mel:'0/4 0/4 3/8|1/12 0/4|7/4 7/4 3/8|2/8 5/8|12/12 7/4|8/8 3/8|5/8 1/8|0/16'},
+  joy:{ch:[[0,4,7],[7,11,14],[9,12,16],[5,9,12],[0,4,7],[5,9,12],[7,11,14],[0,4,7]],mel:'7/4 7/2 7/2 12/8|14/4 11/4 7/8|9/6 12/2 16/8|17/4 16/4 14/4 12/4|16/6 14/2 12/8|17/4 21/4 17/8|19/4 17/4 14/4 11/4|12/16'}};
+for(const k in RVL)RVL[k].m=mel(RVL[k].mel);
+function reveal(f,n){const X=T,t=now();if(!X||X.rv||!RVL[f])return;/* the next eighth that is not planned yet */while(X.n%2||X.next<t+.03){if(X.n%2===0&&X.next>=t+.03)break;step(X,X.n++,X.next);X.next+=X.sp;}
+  X.n=Math.ceil(X.n/X.bl)*X.bl;const b0=X.n/X.bl|0;X.rv={f,b0,n:n||8,ch:RVL[f].ch,t:X.next};X.at=b0;X.S=X.S||section(X,'A');X.v={};X.turn=false;SWL.p=0;}
+function swell(X,s,t,bar,rv){const bl=X.bl,sp=X.sp,c=X.c,L=bl*sp,P=(i,m,tt,d,v,o)=>play(X,'sw',i,m,tt,d,v*(rv?1.55:1.15),o&&o.to?Object.assign({},o,{to:o.to*(rv?1.55:1.15)}):o);
+  if(!rv){const p=SWL.p;if(p<.06||X.rv)return;const H=bl>>1,f=SWL.f,dk=f==='danger';
+    if(s%H===0){const d=H*sp,hi=voicing(X,'w',c,dk?57:64,dk?74:84,3),j=Math.min(hi.length,1+(p*3|0));for(let i=0;i<j;i++)P('vt',hi[hi.length-1-i],t,d*1.02,.16+.5*p*p,{a:.12,r:.25,to:.2+.56*p*p});
+      if(p>.18&&f!=='danger')for(let i=0;i<4+(p*5|0);i++)P(f==='mystery'?'gla':'hp',inR(X.k+c[0],55,66)-c[0]+c[i%c.length]+12*(i/c.length|0),t+i*d/(4+(p*5|0)),1,.2+.3*p);
+      if(p>.34)voicing(X,'wh',c,48,64,3).slice(0,1+(p*2.4|0)).forEach(m=>P(dk?'tb':'hn',m-(dk?12:0),t,d*1.01,.2+.4*p,{a:.15,to:.25+.5*p}));
+      if(p>.3)P('ct',inR(X.k+c[0],36,47),t,d*1.02,.2+.45*p,{a:.1,r:.2});if(p>.5&&f==='mystery')hi.forEach(m=>P('cho',inR(m,55,72),t,d*1.05,.3*p,{a:.3,r:.5}));
+      if(p>.62)P('tr',inR(X.k,43,54),t,d*1.01,.16+.4*p,{a:.15,to:.2+.55*p});}
+    /* the line that climbs: one more step of the chord every beat */if(p>.45&&s%2===0){const k=(s/2|0)+((bar&1)?bl/2:0);P('vs',inR(X.k+c[0],55,66)-c[0]+c[k%c.length]+12*Math.min(2,k/c.length|0),t,.4,.16+.36*p);}return;}
+  /* the moment itself */const q=bar-rv.b0,f=rv.f,F=RVL[f],r=X.k+c[0],fade=q<rv.n-2?1:q===rv.n-2?.72:.46,big=q===0||q===4;
+  if(s===0){if(!q){P('cy',60,t,3.5,f==='mystery'?.3:.85);P('bd',60,t,1.5,f==='mystery'?.5:1);if(f!=='joy')P('go',60,t,5,f==='mystery'?.6:.5);P('bt',60,t,2,.5);}else if(big){P('cy',60,t,3,.5);P('bd',60,t,1,.8);}
+    if(f!=='mystery')P('ti',inR(X.k+c[0],43,54),t,1.5,.8*fade);if(f==='danger'||q===3||q===7)P('tr',inR(X.k+c[0],43,54),t,L*.98,.25*fade,{to:q===3?.6:.3});
+    if(q===3&&f!=='mystery')P('sw',60,t,L,.6,{off:Math.max(0,6-L)});
+    voicing(X,'r1',c,62,86,4).forEach(m=>P(f==='mystery'||f==='danger'?'vt':'vl',m,t,L*.99,.5*fade,{a:.06,r:.5}));
+    P('vc',inR(r,36,47),t,L*.99,.7*fade,{a:.05});P('cb',inR(r,28,39),t,L*.99,.62*fade,{a:.05});P('vc',inR(X.k+c[2],47,58),t,L*.99,.5*fade,{a:.05});
+    if(f!=='mystery'){voicing(X,'r2',c,48,66,3).forEach(m=>P('hn',m,t,L*.96,.5*fade,{a:.04}));P('tb',inR(r,36,47),t,L*.94,.62*fade,{a:.04});P('tu',inR(r,26,37),t,L*.9,.5*fade,{a:.05});}
+    if(f!=='joy')voicing(X,'r3',c,55,74,3).forEach(m=>P('cho',m,t,L*1.02,(f==='mystery'?.62:.5)*fade,{a:.18,r:.9}));}
+  /* harp up, glockenspiel, running strings */if(f==='awe'||f==='joy'){if(q%2===0&&s<12)P('hp',inR(X.k+c[0],48,59)-c[0]+c[s%c.length]+12*(s/c.length|0),t,1.4,.4*fade);if(s%2===0)P('vs',inR(X.k+c[(s/2)%c.length],67,84),t,.4,.34*fade);}
+  if(f==='danger'){P('cs',inR(X.k+c[s%4===0?0:s%3?0:1],36,50),t,.4,(s%4?.45:.8)*fade);if(s%8===0||s===6)P('bd',60,t,1,.6*fade);}
+  if(f==='mystery'&&s%4===0)P('gla',inR(X.k+c[(s/4+q)%c.length],76,90),t,1.5,.4*fade);
+  for(const [p,a,l] of F.m.n)if((p>>4)===q&&Math.round((p&15)*bl/16)===s){const m=X.k+a,d=l*L/16*.96;if(f==='awe'){P('tp',inR(m,58,79),t,d,.52*fade,{a:.03});P('hn',inR(m-12,46,64),t,d,.75*fade,{a:.03});P('vl',inR(m+12,70,91),t,d,.5*fade,{a:.05});}
+    else if(f==='joy'){P('tp',inR(m,60,81),t,d,.6*fade,{a:.02});P('fl',inR(m+12,72,93),t,d,.5*fade,{a:.02});P('gl',inR(m+12,76,96),t,1,.45*fade);}
+    else if(f==='danger'){P('tb',inR(m-12,36,55),t,d,.85*fade,{a:.02});P('hn',inR(m-12,43,60),t,d,.7*fade,{a:.02});}else{P('fl',inR(m,67,86),t,d,.62*fade,{a:.1});P('led',inR(m,60,80),t,d,.16*fade,{a:.2,bend:-.5,bt:.2});}}}
+
+/* ---------- time ---------- */
+let sim=null;const now=()=>sim==null?C.currentTime:sim;let old=[];
+function theme(id,o){if(!C||!ready)return;o=o||{};const t=now();if(T&&T.id===id&&T.k===THEMES[id].k+(o.tr||0))return;if(T){end(T,t,o.fade||2.2);old.push(T);}T=id&&THEMES[id]?begin(id,t+(T?.35:.08),Object.assign({in:T?1.6:.6},o)):null;if(T){const q=T.sp*3;N.dly.delayTime.setTargetAtTime(Math.min(1.4,q),t,.05);N.dl2.delayTime.setTargetAtTime(Math.min(1.4,q),t,.05);}}
+function run(LA){const t=now();if(!offl)old=old.filter(X=>{if(t>X.dead+.5){bury(X);return false;}return true;});if(!T)return;if(T.next<t-.25){/* he was away: on with the next bar, without a rush of notes */T.n=Math.ceil(T.n/T.bl)*T.bl;T.next=t+.05;}
+  layers(T,t);while(T.next<t+LA){step(T,T.n,Math.max(t,T.next));T.n++;T.next+=T.sp;}}
+/* ---------- the themes ----------
+   b beats a minute, k the root (50 = D), m the scale, bl sixteenths in a bar, form the order of the parts. A part: ch one chord for every bar, mel the tune as step/length
+   in sixteenths, '|' between the bars ('.' = rest), o moves it by steps. L is the melody of the whole game (LM). mi: who sings, in turn. bass, arp, arp2, spi (cellos, violins),
+   dr (kick, snare, hat, open hat, tumba, bass drum, metal) are patterns of a bar each, several follow one another. Energy decides what is heard of them (TH) */
+const THEMES={
+/* the first screen: the melody in full dress */
+pick:{b:112,k:50,m:'mix',form:'LABLC',mi:['hn','tp','vl','led'],pad:'saw',
+  A:{ch:'0 0 6 6 3 3 0 0',mel:'4/4 3/2 4/2 7/8|6/4 4/4 2/8|6/4 5/2 6/2 8/8|5/6 4/2 3/8|3/4 4/2 5/2 7/8|9/4 8/4 7/8|4/6 3/2 2/4 1/4|0/16'},
+  B:{ch:'5 5 3 3 0 0 6 6',mel:'9/8 7/8|5/4 7/4 9/8|10/8 9/8|7/12 5/4|4/8 7/8|9/4 8/4 7/4 4/4|6/8 8/8|10/12 8/4'},C:{ch:'0 0 5 5 3 3 6 6'},
+  bass:{i:'bas',p:['0..0..8.0..0..7.','0..0..8.0..5..7.']},arp:{i:'plk',p:['0.2.4.3.1.4.2.5.','0.2.4.6.5.4.3.2.'],lo:55},arp2:{i:'bit',p:'..4...5...3...6.',e:.5,v:.25},spi:['0.00.00.0.00.0.0','2...1...2...0.1.'],
+  dr:{k:'X...x..xX...x...',s:'....X.......X...',h:'x.o.x.o.x.o.x.oo',o:'..............x.',m:'...o......o.....'}},
+/* the kitchen: eating in a swing */
+kitchen:{b:108,k:55,m:'mix',sw:.34,form:'ABAC',mi:['cl','pz','vxa','ob'],pad:0,str:0,brs:0,g:.9,
+  A:{ch:'0 0 3 3 0 0 6 4',mel:'0/2 2/2 4/2 5/2 4/4 ./4|4/2 5/2 7/2 5/2 4/2 2/2 ./4|3/2 5/2 7/2 8/2 7/4 ./4|5/2 3/2 2/2 3/2 5/4 ./4|4/2 2/2 0/4 ./2 2/2 4/4|7/3 8/1 7/4 4/4 2/4|6/2 5/2 3/2 1/2 6/8|4/2 3/2 2/2 1/2 ./8'},
+  B:{ch:'3 3 0 0 3 3 4 4',mel:'5/6 3/2 5/8|7/4 5/4 3/8|4/6 2/2 4/8|7/4 4/4 2/8|5/2 5/2 7/4 8/8|7/2 5/2 3/2 5/2 7/8|8/4 6/4 4/8|1/4 ./12'},C:{ch:'0 0 0 0 3 3 0 0'},
+  bass:{i:'pz',p:['0...5...8...7...','0...3...5...8...'],lo:36,v:.9},arp:{i:'pz',p:['..2...3...2...3.','..3...2...4...2.'],lo:55,v:.5},arp2:{i:'bit',p:['............4.5.','................','....5.4.........','................'],e:.1,v:.3},
+  dr:{k:'x.......x.......',s:'....o.......o..o',h:'x.xox.xox.xox.xo',t:'..o...o...o..oo.',m:'......o.........'},chop:['vxa','vxw','bit','blp'],th:{drum:[.1,.3],hat:[0,.2],bass:[-1,-.5],arp:[0,.15]}},
+/* counting down and lifting off */
+launch:{b:126,k:50,m:'min',form:'ALBL',mi:['hn','tp','vl'],pad:'saw',
+  A:{ch:'0 0 5 5 3 3 4 4',mel:'0/12 4/4|3/8 2/4 1/4|5/12 4/4|2/16|3/12 5/4|7/8 5/8|4/8 6/8|8/12 6/4'},B:{ch:'5 6 0 0 5 6 2 4',mel:'5/4 7/4 9/8|8/4 6/4 8/8|7/8 9/4 11/4|7/16|9/4 7/4 5/8|6/4 8/4 10/8|9/8 11/8|8/16'},
+  bass:{i:'bas',p:'0.00.00.0.00.0.8'},arp:{i:'plk',p:'0123123423452345',lo:50,v:.4},spi:['0.000.000.000.00','2.1.2.1.2.0.1.2.'],
+  dr:{k:'X...X...X...X...',s:'....X..o....X.oo',si:'sn',h:'xoxoxoxoxoxoxoxo',b:'X.....x...x.....',m:'......o.......o.'},arc:{A:0,L:.12,B:.18}},
+/* among the planets, on the way: a long straight road of light */
+trip:{b:100,k:48,m:'min',form:'ABLAC',mi:['led','vl','fl','hn'],pad:['saw'],
+  A:{ch:'0 0 5 57 2 2 6 6',mel:'4/12 3/2 4/2|7/16|5/12 4/2 2/2|4/16|9/12 8/2 7/2|6/8 4/8|8/12 7/2 6/2|8/16'},B:{ch:'3 3 0 0 5 5 6 6',mel:'7/4 5/4 3/8|./4 5/4 7/4 8/4|9/8 7/8|4/16|9/4 7/4 5/8|./4 7/4 9/4 11/4|10/8 8/8|6/16'},C:{ch:'0 0 2 2 5 5 3 3'},
+  bass:{i:'bas',p:'0.0.0.0.0.0.0.0.',v:.6},arp:{i:'plk',p:['0.3.2.4.3.5.4.2.','0.3.2.4.5.4.3.1.'],lo:60},arp2:{i:'bel',p:'4.......6.....5.',e:.3,v:.35},spi:['0..0..0.0..0..0.','2.......1.......'],
+  dr:{k:'X...x...X...x...',s:'....X.......X...',h:'..x...x...x...x.',o:'..............o.',m:'.......o........'}},
+/* round the Earth */
+orbit:{b:84,k:56,m:'lyd',form:'ABLC',mi:['fl','vl','bel','cl'],pad:['cho','saw'],mix:{saw:.5},
+  A:{ch:'0 09 1 1 5 5 4 4',mel:'4/8 6/4 7/4|8/12 4/4|5/8 3/4 1/4|3/16|7/8 5/4 7/4|9/12 7/4|8/8 6/8|4/16'},B:{ch:'5 1 0 0 2 5 1 4',mel:'2/6 4/2 7/8|5/6 3/2 1/8|2/4 4/4 6/4 7/4|9/16|8/6 6/2 4/8|7/6 5/2 2/8|3/8 5/8|6/16'},C:{ch:'0 0 1 1 0 0 1 1'},
+  bass:{i:'bas',p:'0.......0...5...',v:.55,g:.8},arp:{i:'bel',p:['0...2...4...3...','1...3...5...4...'],lo:68,v:.4},arp2:{i:'plk',p:'..2.3.4...4.3.2.',e:.3,v:.3},spi:['0.......0.......','2..1..2...1...0.'],
+  dr:{k:'x.........x.....',s:'........o.......',si:'clp',h:'....o.......o.o.',m:'..o.......o.....'}},
+/* the last kilometres: clock, cellos, held breath */
+landing:{b:120,k:52,m:'min',form:'ABAL',mi:['hn','cl','vc'],pad:'saw',
+  A:{ch:'0 0 09 0 5 5 4 4',mel:'0/16|./8 2/8|1/16|./16|5/16|./8 4/4 2/4|6/16|1/16'},B:{ch:'5 57 6 6 0 0 0 0',mel:'7/8 5/8|4/16|8/8 6/8|3/16|4/8 7/8|9/16|7/16|./16'},
+  bass:{i:'ree',p:'0---------------',lo:28,v:.5,g:.98},arp:{i:'pz',p:['0...0...0...0...','0...0.1.0...0.1.'],lo:50,v:.6},arp2:{i:'blp',p:'4...4...4...4...',e:.05,v:.3},spi:['0.0.0.0.0.0.0.1.','..2...2...2...1.'],
+  dr:{k:'X.......X.......',s:'................',h:'x...x...x...x...',b:'X.......x.......',t:'......o.......oo'},th:{spi:[.3,.5],drum:[.3,.5]}},
+/* THE MOON: weightless, silver, a little in love */
+moon:{b:88,k:53,m:'lyd',form:'ABLAC',mi:['fl','bel','ob','vl'],pad:['saw','cho'],mix:{cho:.6},
+  A:{ch:'0 0 1 1 5 5 4 4',mel:'4/6 6/2 8/8|7/4 6/4 4/8|5/6 7/2 8/8|3/4 4/4 5/8|7/6 9/2 11/8|9/4 7/4 5/8|6/6 8/2 6/8|4/16'},B:{ch:'2 2 5 5 1 1 4 4',mel:'6/8 4/8|2/12 4/4|5/8 7/8|9/12 7/4|8/4 7/4 5/8|3/4 5/4 8/8|6/8 8/8|4/16'},C:{ch:'0 0 1 1 0 0 1 1'},
+  bass:{i:'bas',p:['0.....0...5.....','0.....0...8...5.'],v:.6},arp:{i:'plk',p:['0..2..4..3..2..1','0..2..4..5..4..3'],lo:65,v:.45},arp2:{i:'bel',p:'....4.......6...',e:.2,v:.4},spi:['0..0..0...0..0..','..2..1....2..1..'],orn:{i:'pz',p:'x.....o...x.....',c:[0,1],lo:60},
+  dr:{k:'X.........x.....',s:'........X.......',si:'clp',h:'x.o.x.o.x.o.x.o.',o:'......o.........',m:'...o.......o....'}},
+/* MARS: rust, dust, drums in the distance and a rover with a beat */
+mars:{b:110,k:50,m:'phr',form:'ABLC',mi:['ob','hn','vxa','vc'],pad:'saw',cut:.8,
+  A:{ch:'0 0 1 1 0 0 6 6',mel:'4/6 5/1 4/1 3/8|4/4 2/2 1/2 0/8|5/6 4/1 3/1 5/8|8/4 7/2 5/2 3/8|4/3 5/3 7/2 8/8|7/4 5/2 4/2 2/8|3/6 1/2 6/8|1/16',o:0},B:{ch:'5 5 6 6 3 3 0 0',mel:'7/12 5/4|9/8 7/8|8/12 6/4|3/16|5/12 3/4|7/8 5/8|4/6 3/2 2/4 1/4|0/16'},C:{ch:'0 0 1 1 0 0 1 1'},
+  bass:{i:'acd',p:['0..0..0.0..0.8..','0..0..0.0..0.7.8'],lo:33},arp:{i:'plk',p:['..0...1...2..1..','..0...2...1..3..'],lo:62,v:.5},spi:['0..00.0.0..00.0.','........2.1.....'],
+  dr:{k:'X..x....X.......',s:'....X.......X..o',si:'clp',h:'..x...x...x...xo',t:'x.oxo.x.x.oxo.xx',b:'X...............',m:'.....o.......o..'},th:{drum:[.2,.45]}},
+/* VENUS: under a pot lid, slow, thick, glowing */
+venus:{b:76,k:49,m:'phr',form:'ABCL',mi:['vc','cl','hn','vxw'],pad:['cho','saw'],cut:.6,mix:{ree:1.1},
+  A:{ch:'0 0 1 1 0 0 6 6',mel:'0/12 1/4|2/8 1/8|3/12 5/4|3/8 1/8|4/12 5/4|7/8 4/8|6/12 3/4|1/16'},B:{ch:'5 5 3 3 1 1 0 0',mel:'7/16|5/8 4/8|3/16|5/8 7/8|8/16|5/8 3/8|4/8 2/8|0/16'},C:{ch:'0 0 0 0 1 1 1 1'},
+  bass:{i:'ree',p:['0-------0---1---'.replace('1','7'),'0-----------0---'],lo:25+4,v:.6},arp:{i:'gla',p:['0.......3.......','....2.......4...'],lo:61,v:.5},arp2:{i:'acd',p:'..0..0....0..0..',e:.45,lo:37,v:.45},spi:['0...0...0...0.0.','............2.1.'],
+  dr:{k:'X......x..x.....',s:'........X.......',h:'....o.......o...',b:'X...............',m:'..o....o.....o..',t:'............x.x.'}},
+/* MERCURY: the fastest of them, half in the fire */
+mercury:{b:132,k:52,m:'dor',form:'ABLAC',mi:['led','tp','vl','fl'],pad:'saw',cut:1.5,
+  A:{ch:'0 0 6 6 3 3 0 0',mel:'4/2 4/2 7/4 6/2 4/2 2/4|4/2 5/2 4/4 2/8|6/2 6/2 8/4 7/2 6/2 3/4|1/2 3/2 6/4 3/8|5/2 5/2 7/4 9/4 7/4|10/4 9/2 7/2 5/8|4/2 2/2 4/4 7/8|0/16'},B:{ch:'2 2 6 6 3 3 4 4',mel:'9/8 8/4 6/4|4/12 6/4|8/8 6/4 3/4|1/12 3/4|5/8 7/4 9/4|10/12 9/4|8/8 6/8|4/16'},C:{ch:'0 0 0 0 3 3 3 3'},
+  bass:{i:'bas',p:['0.0.0.8.0.0.0.5.','0.0.0.8.0.0.7.8.']},arp:{i:'plk',p:['0123432101234321','0213243524354243'],lo:64,v:.42},arp2:{i:'bit',p:'5...4...5...3.2.',e:.55,v:.25},spi:['0.000.000.000.00','2...2.1.2...1...'],
+  dr:{k:'X...X...X...X...',s:'....X.......X...',si:'clp',h:'..X...X...X...X.',o:'..o...o...o...o.',m:'.o.....o...o....'}},
+/* JUPITER: the king. Half the speed, twice the size */
+jupiter:{b:140,k:48,m:'min',form:'ALBC',mi:['hn','tb','tp','vl'],pad:['cho','saw'],
+  A:{ch:'0 0 0 0 5 5 6 6',mel:'0/16|4/16|7/12 6/4|4/16|5/16|7/8 9/8|8/16|6/8 4/8'},B:{ch:'5 5 3 3 2 2 6 6',mel:'9/16|7/8 5/8|10/16|7/8 5/8|9/12 8/4|6/8 4/8|8/16|6/8 3/8'},C:{ch:'0 0 1 1 0 0 1 1'.replace(/1/g,'5')},L:{},
+  bass:{i:'ree',p:['0-------0-------','0-------0---7---'],lo:28,v:.62},arp:{i:'plk',p:['0..3..2.0..3..4.','0..3..2.0..4..5.'],lo:48,v:.5},spi:['0..0..0.0..0..00','2.....1.2.....0.'],
+  dr:{k:'X.........X.....',s:'........X.......',h:'..o...o...o...o.',b:'X...............',t:'............xxXX',m:'......o.........'},th:{brs:[.5,.75],spi:[.35,.55]}},
+/* SATURN: a waltz of the rings */
+saturn:{g:.6,b:126,bl:12,k:51,m:'lyd',form:'ABLC',mi:['vl','fl','gl','ob'],pad:'cho',
+  A:{ch:'0 0 4 4 5 5 1 1',mel:'4/8 6/4|7/12|8/8 6/4|4/12|9/8 7/4|5/12|5/4 7/4 8/4|3/12'},B:{ch:'2 2 5 5 1 1 4 4',mel:'6/4 4/4 2/4|4/12|7/4 5/4 2/4|5/12|8/4 7/4 5/4|3/8 5/4|6/8 4/4|1/12'},C:{ch:'0 0 1 1 0 0 1 1'},L:{mel:'0/6 2/2 4/4|7/6 6/2 4/4|3/4 4/4 5/4|1/12|0/6 2/2 4/4|7/6 8/2 9/4|8/4 7/4 6/4|7/12'},
+  bass:{i:'pz',p:'0...........',lo:36,v:.95},arp:{i:'hp',p:['0.1.2.3.4.3.','0.2.3.4.5.4.'],lo:51,v:.62},arp2:{i:'bel',p:'......4.....',e:.3,v:.35},spi:['0.....0.0...','....2...1...'],orn:{i:'pz',p:'....x...x...',c:[1,2],lo:58,v:.5},
+  dr:{k:'X...........',s:'....o...o...',h:'..x...x...x.',b:'x...........',m:'.......o....'}},
+/* URANUS: seven eighths, because it lies on its side */
+uranus:{b:120,bl:14,k:47,m:'dor',form:'ABCA',mi:['cl','vxw','pz','ob'],pad:'saw',brs:0,
+  A:{ch:'0 0 3 3 0 0 6 6',mel:'4/2 2/2 4/4 5/2 4/4|2/4 0/4 ./6|5/2 3/2 5/4 7/2 5/4|3/4 5/4 ./6|7/2 8/2 7/4 4/2 2/4|4/4 5/4 4/6|3/2 1/2 6/4 3/2 1/4|-1/8 ./6'},B:{ch:'2 2 6 6 3 3 4 4',mel:'6/8 4/6|2/4 4/4 6/6|8/8 6/6|3/8 1/6|7/8 5/6|3/4 5/4 7/6|6/8 4/6|1/14'},C:{ch:'0 0 0 0 3 3 3 3'},
+  bass:{i:'acd',p:['0...0.8...5...','0...0.8...7.8.'],lo:35},arp:{i:'plk',p:['0.2.3.1.2.4.3.','0.2.3.1.4.3.2.'],lo:59,v:.46},spi:['0...0.0...0...','..2.....1...2.'],orn:{i:'pz',p:'....x.....x.x.',c:[1,2],lo:59},
+  dr:{k:'X.....x...X...',s:'....X.....X...',si:'clp',h:'x.x.x.x.x.x.x.',t:'..o..o..o..oo.',m:'.......o......'},th:{drum:[.3,.5]}},
+/* NEPTUNE: wind and deep blue */
+neptune:{b:94,k:55,m:'min',form:'ALBC',mi:['ob','vl','fl','led'],pad:['saw','cho'],mix:{cho:.7},
+  A:{ch:'0 0 5 5 3 3 4 4',mel:'7/4 6/4 4/8|2/4 3/4 4/8|5/4 7/4 9/8|7/4 5/4 2/8|3/4 5/4 7/8|8/4 7/4 5/8|4/4 6/4 8/8|6/16'},B:{ch:'2 2 6 6 5 5 4 4',mel:'9/12 8/4|6/8 4/8|8/12 6/4|3/8 1/8|7/12 9/4|5/8 2/8|6/12 8/4|4/16'},C:{ch:'0 0 5 5 0 0 5 5'},
+  bass:{i:'bas',p:'0.....0...0.....',v:.6},arp:{i:'plk',p:['0123456543210121','0123456545432321'],lo:55,v:.36},arp2:{i:'gla',p:'4...............',e:.1,v:.45},spi:['0.00.0.00.00.0.0','2...1.....2.1...'],
+  dr:{k:'X.....x...x.....',s:'....o.......X...',h:'xoxoxoxoxoxoxoxo',o:'......o.........',m:'.........o......'}},
+/* TITAN: amber haze, seas of gas, wings */
+titan:{b:80,k:52,m:'mix',form:'ABLC',mi:['hn','cl','vl','led'],pad:['saw','cho'],cut:.7,
+  A:{ch:'0 0 6 6 3 3 0 0',mel:'4/8 7/8|9/4 8/4 7/8|8/8 6/8|3/16|5/8 7/8|10/4 9/4 7/8|4/6 5/2 4/4 2/4|0/16'},B:{ch:'5 5 3 3 0 0 6 6',mel:'9/8 7/4 5/4|4/4 5/4 7/8|8/8 7/4 5/4|3/16|4/8 7/4 9/4|11/8 9/8|8/8 6/8|8/16'},C:{ch:'0 0 3 3 0 0 3 3'},
+  bass:{i:'bas',p:'0.......0..0....',v:.6},arp:{i:'plk',p:['0...3...2...4...','0...3...4...5...'],lo:59,v:.5},arp2:{i:'bel',p:'..4.....5.....3.',e:.25,v:.35},spi:['0...0...0...0...','..2...1...2...1.'],dr:{k:'X.......x.x.....',s:'....o.......X...',si:'clp',h:'..x...x...x...x.',t:'...o..o....o..o.',m:'.....o..........'}},
+/* IO: everything boils */
+io:{b:124,k:48,m:'phr',form:'ABAC',mi:['tb','hn','vxw','tp'],pad:'saw',
+  A:{ch:'0 0 1 1 0 0 1 6',mel:'0/4 0/4 1/4 0/4|2/12 1/4|3/4 3/4 5/4 3/4|1/12 3/4|4/4 4/4 5/4 4/4|7/12 4/4|5/4 3/4 1/8|1/8 -1/8'},B:{ch:'5 5 6 6 3 3 1 1',mel:'7/8 5/8|9/16|8/8 6/8|10/16|7/8 5/8|3/16|5/8 3/8|1/16'},C:{ch:'0 0 0 0 1 1 1 1'},
+  bass:{i:'acd',p:['0.0.0.0.0.0.8.7.','0.0.0.0.0.0.8.0.'],lo:33},arp:{i:'plk',p:['0..1..2..1..0..1','0..1..2..3..2..1'],lo:60,v:.42},spi:['0.00.00.0.00.000','....2.......1...'],dr:{k:'X...X...X...X.x.',s:'....X.......X...',h:'x.xxx.xxx.xxx.xx',t:'x..x..x.x..x.xxx',b:'X.......X.......',m:'.......o......o.'},th:{drum:[.3,.5],brs:[.5,.7]}},
+/* worlds of ice: Europa, Enceladus, Triton */
+ice:{b:84,k:54,m:'min',form:'ABLC',mi:['bel','fl','cl','vl'],pad:['cho'],cut:1.3,
+  A:{ch:'0 0 5 5 2 2 4 4',mel:'7/8 4/8|./8 6/4 7/4|9/8 7/8|5/16|4/8 6/8|./8 8/4 9/4|8/8 6/8|4/16'},B:{ch:'3 3 5 5 0 0 6 6',mel:'5/8 7/8|10/16|9/8 7/8|2/8 5/8|4/8 7/8|9/8 8/4 7/4|8/8 6/8|3/16'},C:{ch:'0 0 5 5 0 0 5 5'},
+  bass:{i:'bas',p:'0...........5...',v:.5,g:.7},arp:{i:'gla',p:['0...2...1...3...','2...4...3...1...'],lo:66,v:.5},arp2:{i:'plk',p:'..3...4...5...4.',e:.2,lo:66,v:.35},orn:{i:'gl',p:'......o.........',c:[2],lo:80,v:.6},spi:['0.....0.....0...','..2..2..1..1..2.'],dr:{k:'X...............',s:'........o.......',si:'clp',h:'..o...o...o...oo',m:'x.....o...o.....'}},
+/* little moons: Phobos, Deimos, Mimas. One step and you are off the ground */
+pebble:{b:118,k:57,m:'dor',form:'ABCL',mi:['pz','vxa','cl','fl'],pad:'saw',g:.95,
+  A:{ch:'0 0 3 3 0 0 6 6',mel:'0/2 4/2 2/2 4/2 7/4 ./4|6/2 4/2 2/2 4/2 0/4 ./4|3/2 7/2 5/2 7/2 10/4 ./4|9/2 7/2 5/2 7/2 3/4 ./4|4/2 7/2 9/4 8/2 7/2 ./4|4/2 2/2 0/4 ./8|6/2 8/2 10/4 8/2 6/2 ./4|3/4 1/4 ./8'},B:{ch:'2 2 6 6 3 3 4 4',mel:'6/4 4/4 2/8|4/4 6/4 9/8|8/4 6/4 3/8|6/4 8/4 10/8|9/4 7/4 5/8|7/4 5/4 3/8|4/4 6/4 8/8|4/16'},C:{ch:'0 0 0 0 3 3 3 3'},
+  bass:{i:'bas',p:['0..0....0..8.5..','0..0....0..8.7..']},arp:{i:'pz',p:['..0.2...1...2.3.','..0.2...3...2.1.'],lo:57,v:.55},arp2:{i:'bit',p:'4.....5...4.....',e:.3,v:.28},spi:['0..0..0...0..0..','....2...1...2...'],dr:{k:'X..x....X..x....',s:'....X.......X...',si:'clp',h:'x.xxx.x.x.xxx.x.',t:'......o..o......',m:'..o.......o.....'},th:{drum:[.25,.45]}},
+/* old giants: Ganymede, Callisto, Iapetus */
+giant:{b:90,k:50,m:'dor',form:'ALBC',mi:['vc','hn','ob','vl'],pad:['cho','saw'],
+  A:{ch:'0 0 6 6 3 3 0 0',mel:'4/8 2/4 4/4|7/12 4/4|6/8 3/4 6/4|8/12 6/4|7/8 5/4 7/4|10/8 9/4 7/4|4/8 5/4 4/4|2/8 0/8'},B:{ch:'2 2 3 3 6 6 0 0',mel:'6/12 8/4|9/8 6/8|7/12 5/4|3/16|8/12 6/4|3/8 1/8|4/12 2/4|0/16'},C:{ch:'0 0 3 3 0 0 3 3'},
+  bass:{i:'bas',p:'0.....0.0...5...',v:.6},arp:{i:'plk',p:['0..2....3..1....','0..2....4..3....'],lo:62,v:.5},arp2:{i:'gla',p:'........4.......',e:.1,v:.4},spi:['0..0..0.0..0..0.','....2.......1...'],dr:{k:'X.....x.........',s:'........X.......',h:'x...o...x...o...',b:'X...............',t:'..........o.x.oo',m:'....o...........'}},
+/* the strange ones: Miranda, Charon */
+odd:{b:78,k:56,m:'hmi',form:'ABCL',mi:['cl','bel','vc','vxw'],pad:['cho'],cut:.8,
+  A:{ch:'0 0 3 3 5 5 4 4',mel:'4/6 5/2 4/8|2/4 1/4 0/8|3/6 5/2 7/8|5/4 3/4 0/8|7/6 9/2 7/8|5/4 4/4 2/8|6/6 8/2 6/8|4/16'},B:{ch:'3 3 0 0 5 5 4 4',mel:'7/8 5/8|3/16|4/8 7/8|9/16|9/8 7/8|5/16|8/8 6/8|4/8 1/8'},C:{ch:'0 0 5 5 0 0 5 5'},
+  bass:{i:'ree',p:'0-------5-------',lo:29,v:.5},arp:{i:'bel',p:['0..1..2.....3...','2..1..0.....1...'],lo:68,v:.45},arp2:{i:'plk',p:'0...2...1...2...',e:.3,lo:56,v:.4},spi:['0...0...0...0...','..2.....1.....2.'],dr:{k:'X.......x.......',s:'............o...',h:'....o.......o.o.',b:'X...............',m:'...o....o....o..'}},
+/* asteroids: robots at the disco */
+rock:{b:122,k:52,m:'dor',form:'ABCA',mi:['vxa','led','cl','tp'],pad:'saw',
+  A:{ch:'0 0 0 0 3 3 0 0',mel:'0/2 ./2 0/2 2/2 ./2 4/2 2/4|./4 5/2 4/2 2/4 0/4|0/2 ./2 0/2 2/2 ./2 4/2 7/4|./4 6/2 4/2 2/8|3/2 ./2 3/2 5/2 ./2 7/2 5/4|./4 8/2 7/2 5/8|4/4 2/4 0/8|./16'},B:{ch:'2 2 6 6 3 3 4 4',mel:'9/8 6/8|4/4 6/4 9/8|8/8 6/8|3/4 6/4 8/8|7/8 5/8|3/4 5/4 7/8|8/8 6/8|4/16'},C:{ch:'0 0 0 0 0 0 3 3'},
+  bass:{i:'acd',p:['0..0.0..0.8.0.7.','0..0.0..0.8.5.7.'],lo:33},arp:{i:'bit',p:['....2.3.....2.1.','....2.3...4.....'],lo:64,v:.4},arp2:{i:'plk',p:'3.3...4...2.2...',e:.3,v:.4},spi:['0..0..0.0.0..0..','2...............'],dr:{k:'X...X...X...X..x',s:'....X.......X...',si:'clp',h:'..X...X...X...X.',o:'..............o.',t:'...o..o....o..oo',m:'o..o..o...o.....'},th:{drum:[.18,.4],hat:[.15,.35]}},
+/* the comet and everything that only comes by once */
+comet:{b:102,k:57,m:'lyd',form:'ALBC',mi:['fl','bel','vl','hp'],pad:['cho','saw'],
+  A:{ch:'0 0 4 4 1 1 5 5',mel:'7/4 6/4 4/4 2/4|4/16|8/4 6/4 4/4 1/4|6/16|8/4 7/4 5/4 3/4|5/16|9/4 7/4 5/4 2/4|7/16'},B:{ch:'2 5 1 4 2 5 1 4',mel:'6/8 8/4 9/4|7/12 5/4|3/8 5/4 8/4|6/12 4/4|9/8 11/4 13/4|12/12 9/4|8/8 7/4 5/4|4/16'},C:{ch:'0 0 1 1 0 0 1 1'},
+  bass:{i:'bas',p:'0..0....0..0..5.',v:.6},arp:{i:'plk',p:['6543210123456543','5432101234543210'],lo:57,v:.36},arp2:{i:'bel',p:'5.......4.......',e:.2,v:.35},spi:['0..0..0.0..0..0.','2...1...2...1...'],dr:{k:'X.......x.x.....',s:'....X.......X...',si:'clp',h:'x.x.x.x.x.x.x.x.',m:'.....o....o.....'}},
+/* inside the space stations: a machine hall with plants */
+station:{b:96,k:48,m:'dor',form:'ABCA',mi:['cl','bel','vxi','fl'],pad:['saw'],cut:.7,brs:0,
+  A:{ch:'0 0 3 3 0 0 6 6',mel:'4/4 ./4 7/4 6/4|4/8 2/8|5/4 ./4 7/4 9/4|7/8 5/8|9/4 ./4 7/4 4/4|2/8 4/8|3/4 ./4 6/4 8/4|6/16'},B:{ch:'5 2 3 0 27 6 3 4'.replace('5','3'),mel:'5/8 7/8|6/8 4/8|3/8 5/8|4/16|6/8 9/8|8/8 6/8|5/8 7/8|6/8 4/8'},C:{ch:'0 0 3 3 0 0 3 3'},
+  bass:{i:'bas',p:['0..0......0.5...','0..0......0.7.8.']},arp:{i:'plk',p:['0.3...2...4.....','0.3...4...2.....'],lo:60,v:.5},arp2:{i:'bit',p:'......3.......5.',e:.2,v:.25},spi:['0..0..0...0.....','........2...1...'],dr:{k:'X..x......x.....',s:'....X.......X..o',si:'clp',h:'x.x.x.x.x.x.x.xo',m:'.o....o..o....o.',t:'..........o.....'},th:{drum:[.15,.35],hat:[.1,.3]}},
+/* the museum: strings by night, and a music box that remembers */
+museum:{b:72,k:58,m:'maj',form:'ABLC',mi:['vc','cl','gl','vl'],pad:0,brs:0,
+  A:{ch:'0 4 5 2 3 0 3 4',mel:'4/8 2/4 4/4|8/12 6/4|7/8 5/4 7/4|4/16|5/8 3/4 5/4|4/8 2/8|3/8 5/4 7/4|6/16'},B:{ch:'5 2 3 0 5 2 1 4',mel:'7/4 9/4 7/8|6/4 4/4 2/8|5/4 7/4 5/8|4/4 2/4 0/8|9/4 7/4 5/8|6/4 9/4 6/8|8/8 5/4 3/4|4/16'},C:{ch:'0 0 3 3 0 0 3 3'},
+  bass:{i:'pz',p:'0...............',lo:34,v:.8},arp:{i:'hp',p:['0.2.3.4.5.4.3.2.','0.1.3.4.5.4.3.1.'],lo:46,v:.5},arp2:{i:'bel',p:'....4.....5.....',e:.25,v:.35},dr:{h:'................',m:'................'},spi:['................','................'],th:{arp:[0,.15],bass:[0,.15],str:[.05,.25]}},
+/* looking through the telescopes: almost nothing */
+deep:{b:62,k:49,m:'lyd',form:'ACBC',mi:['gla','vc','bel'],pad:['cho','saw'],cut:.7,brs:0,mix:{saw:.6},
+  A:{ch:'0 07 1 1 5 5 4 4',mel:'4/16|6/16|8/16|5/16|7/16|9/16|8/16|4/16'},B:{ch:'2 2 5 5 1 1 4 4',mel:'6/16|9/16|7/16|5/16|8/8 5/8|3/16|6/16|4/16'},C:{ch:'0 0 0 0 1 1 1 1'},
+  bass:{i:'ree',p:'0---------------',lo:30,v:.34},arp:{i:'gla',p:['....0.......2...','..1.......3.....'],lo:68,v:.45},arp2:{i:'bel',p:'........4.......',e:.1,v:.3},dr:{h:'................'},th:{str:[.1,.35]}},
+/* games against the clock */
+game:{b:138,k:52,m:'min',form:'ABLA',mi:['led','tp','vxa','vl'],pad:'saw',cut:1.3,
+  A:{ch:'0 0 5 5 3 3 4 4',mel:'0/2 2/2 4/2 7/2 ./2 6/2 4/4|7/2 6/2 4/4 2/8|5/2 7/2 9/2 7/2 ./2 5/2 2/4|4/2 5/2 7/4 5/8|3/2 5/2 7/2 10/2 ./2 9/2 7/4|8/2 7/2 5/4 3/8|4/2 6/2 8/2 11/2 ./2 9/2 8/4|6/4 8/4 4/8'},B:{ch:'5 6 0 0 5 6 0 4',mel:'9/4 7/4 5/4 7/4|8/4 6/4 3/8|4/4 7/4 9/4 7/4|4/16|9/4 11/4 12/8|10/4 8/4 6/8|7/8 9/8|8/8 6/8'},
+  bass:{i:'bas',p:'0.00.0.00.00.0.8'},arp:{i:'bit',p:['0.2.3.2.4.2.3.2.','0.2.3.4.5.4.3.2.'],lo:64,v:.34},arp2:{i:'plk',p:'0123012301230123',e:.5,lo:52,v:.35},spi:['0.00.00.0.00.00.','2..2..1.2..2..1.'],dr:{k:'X...X...X...X...',s:'....X.......X..o',h:'x.Xxx.Xxx.Xxx.Xx',o:'..o...o...o...o.',m:'...o.....o...o..'},arc:{A:0,B:.1,L:.1}},
+/* the way home, and the Earth */
+home:{b:104,k:50,m:'maj',form:'LABL',mi:['hn','vl','tp','fl'],pad:['saw','cho'],
+  A:{ch:'0 4 5 5 3 0 3 4',mel:'4/6 5/2 4/4 2/4|8/8 6/8|9/6 8/2 7/4 5/4|7/16|5/6 7/2 10/8|9/8 7/8|5/4 7/4 8/4 10/4|8/16'},B:{ch:'5 3 0 4 5 3 4 4',mel:'9/8 7/4 5/4|10/8 7/8|9/4 7/4 4/8|6/8 8/8|9/8 11/4 12/4|10/8 7/8|8/8 11/8|13/16'},
+  bass:{i:'bas',p:'0...0.0.0...0.5.'},arp:{i:'plk',p:['0.2.3.4.5.4.3.2.','0.2.3.5.6.5.3.2.'],lo:57},arp2:{i:'bel',p:'4.......5...3...',e:.3,v:.35},spi:['0.00.0.00.00.0.0','2...1...2...1...'],dr:{k:'X...x...X...x...',s:'....X.......X...',h:'x.o.x.o.x.o.x.o.',o:'......o.......o.',b:'X...............'},arc:{L:.12,A:0,B:.1}},
+/* close to the Sun */
+sun:{b:96,k:50,m:'lyd',form:'ALBC',mi:['tp','hn','vl','cho'],pad:['cho','saw'],cut:1.6,
+  A:{ch:'0 0 1 1 0 0 4 4',mel:'4/16|7/16|8/16|5/16|9/16|11/8 9/8|8/16|6/16'},B:{ch:'5 1 4 0 5 1 4 4',mel:'9/8 7/8|8/8 5/8|6/8 8/8|7/8 4/8|9/8 12/8|10/8 8/8|11/16|8/16'},C:{ch:'0 0 1 1 0 0 1 1'},
+  bass:{i:'ree',p:'0-------0-------',lo:28,v:.55},arp:{i:'plk',p:['0246420202464202','0135310101353101'],lo:57,v:.36},arp2:{i:'bel',p:'4...5...6...5...',e:.3,v:.3},spi:['0.00.00.0.00.00.','2..1..2.2..1..0.'],dr:{k:'X...x...X...x...',s:'........X.......',h:'..x...x...x...x.',b:'X...............',t:'......x.......xx'}},
+/* the edge of the solar system: nobody else here */
+edge:{b:60,k:47,m:'min',form:'ACBL',mi:['vc','fl','vxw'],pad:['cho'],cut:.6,brs:0,
+  A:{ch:'0 0 5 5 3 3 0 0',mel:'4/16|./8 3/4 2/4|5/16|./16|7/16|./8 5/4 3/4|4/16|./16'},B:{ch:'5 5 2 2 6 6 4 4',mel:'7/16|9/16|6/16|4/16|8/16|6/16|4/16|./16'},C:{ch:'0 0 0 0 5 5 5 5'},
+  bass:{i:'ree',p:'0---------------',lo:28,v:.32},arp:{i:'gla',p:['0...............','........2.......'],lo:66,v:.5},arp2:{i:'blp',p:['................','......4.........'],e:.1,v:.25},dr:{h:'................',m:'................'},th:{str:[.1,.35]}}
+};
+/* ---------- the voice of the machines ----------
+   Machines whistle, chirp, warble and grumble (the user's wish: in the spirit of the droids of old space films; every sound here is our own). One utterance is one oscillator whose
+   pitch runs through a row of syllables, in the key of the music. who: a number that gives every machine a voice of its own. mood: talk, happy, ask, sad, busy, alarm, hello */
+const SYL={up:[.11,1],dn:[.13,1],wb:[.24,1],tr:[.26,1],ow:[.2,1],st:[.06,.8],rs:[.16,.9],gl:[.15,.9],wh:[.34,1],sq:[.05,.9]},
+  MOODS={talk:['st','up','tr','wb','ow','dn','sq','rs','gl','wh'],happy:['up','tr','up','ow','wb'],ask:['st','st','ow','up'],sad:['dn','wh','dn'],busy:['st','sq','st','tr','st','sq'],alarm:['up','up','up','wb','up'],hello:['ow','st','wb','up'],no:['rs','rs','dn'],tick:['sq','st']};
+const voiceOf=w=>{const h=typeof w==='number'?w:hash(String(w)),r=i=>((h>>>(i*4))&15)/15;return{o:72+Math.round(r(0)*3)*4+(r(5)>.8?-12:0),w:['sine','sine','triangle','square'][(h>>>4)&3],fm:[1,1.5,2,2.76,3.5,.5][(h>>>7)%6],id:.15+r(3)*1.3,sp:.75+r(4)*.6,pan:(r(6)-.5)*1.2};};
+/* the key of the moment: n-th step of a pentatonic row that fits under every theme, from note lo up */
+const key=(n,lo)=>{const k=T?T.k:50,M=T?T.M:MODES.dor,P=M[1]===1?[0,2,3,4,6]:[0,1,2,4,6],b=lo+(((k-lo)%12)+12)%12;return b+dg(M,P[((n%5)+5)%5])+12*Math.floor(n/5);};
+/* nearest note of the key, for a pitch the game asks for; only small steps, so that nothing changes its character */
+const tune=f=>{if(!T)return f;const m=69+12*Math.log2(f/440);let b=null;for(let q=Math.floor(m)-2;q<=m+2;q++)if(T.M.includes((((q-T.k)%12)+12)%12)&&(b==null||Math.abs(q-m)<Math.abs(b-m)))b=q;return b==null?f:mh(b);};
+function droid(who,mood,vol,o){if(!C||!ready)return 0;o=o||{};const V=voiceOf(who),t0=(o.t||now())+.01,c=C.createOscillator(),m=C.createOscillator(),mg=C.createGain(),g=C.createGain(),f=C.createBiquadFilter(),F=c.frequency,M=m.frequency,I=mg.gain,G=g.gain;
+  let L=mood==='talk'?Array.from({length:3+(R()*5|0)},()=>pick(MOODS.talk)):(MOODS[mood]||MOODS.busy).slice();if(o.n)L=L.slice(0,o.n);if(mood==='happy'&&R()<.5)L.push('wb');c.type=V.w;f.type='lowpass';f.frequency.value=V.w==='square'?2600:5200;f.Q.value=3;
+  let t=t0,k=R()*4|0;const set=(p,v,tt)=>p.setValueAtTime(v,tt),go=(p,v,tt)=>p.exponentialRampToValueAtTime(Math.max(1,v),tt);set(G,0,0);set(F,800,0);set(I,0,0);
+  L.forEach((s,i)=>{let [d,a]=SYL[s];d*=(.75+R()*.5)/V.sp*(mood==='sad'?1.7:1);k+=(R()*5|0)-2;k=cl(k,-3,8);const b=mh(key(k,V.o));let x=V.id;const on=(z)=>{set(M,b*V.fm,t);set(I,b*z,t);};
+    if(s==='up'){on(x*.4);set(F,b*.8,t);go(F,b*(1.9+R()*.8),t+d);}else if(s==='dn'){on(x*.5);set(F,b*1.9,t);go(F,b*(mood==='sad'?.55:.8),t+d);}else if(s==='st'){on(x*.3);set(F,b,t);}else if(s==='sq'){on(x*.2);set(F,b*2.4,t);go(F,b*2,t+d);}
+    else if(s==='ow'){on(x*.5);set(F,b*.7,t);go(F,b*1.8,t+d*.4);go(F,b*.9,t+d);}else if(s==='wb'){on(x*.5);const n=Math.max(4,d/.026|0);for(let q=0;q<n;q++)set(F,b*(q&1?1.38:1)*(1+q*.018),t+q*d/n);}
+    else if(s==='tr'){on(x*.3);const n=4+(R()*4|0);for(let q=0;q<n;q++)set(F,mh(key(k+pick([0,1,2,3,5]),V.o+(R()<.2?12:0))),t+q*d/n);}else if(s==='wh'){set(M,6.5,t);set(I,b*.05,t);set(F,b*.95,t);go(F,b*1.5,t+d*.3);go(F,b*(mood==='sad'?.7:1.34),t+d);}
+    else if(s==='gl'){on(x*.8);set(F,b*4,t);go(F,b*.45,t+d);}else{/* a rude one */set(M,27+R()*18,t);set(I,b*.28,t);set(F,b*.36,t);go(F,b*.27,t+d);}
+    set(G,0,t);G.linearRampToValueAtTime(a*vol*(s==='rs'?1.3:1),t+.006);set(G,a*vol*(s==='rs'?1.3:1),t+Math.max(.008,d-.014));G.linearRampToValueAtTime(0,t+d);t+=d+(R()<.25?.07:.014)/V.sp;});
+  m.connect(mg);mg.connect(F);c.connect(f);f.connect(g);const y=pan(o.pan==null?V.pan:o.pan,o.to||N.fx);g.connect(y);const w=N.g(.5,N.fr);g.connect(w);c.start(t0);m.start(t0);c.stop(t+.02);m.stop(t+.02);c.onended=()=>{g.disconnect();w.disconnect();};return t-t0;}
+
+/* ---------- the panels ----------
+   Lamps, switches and the computer behind them. The user's wish: distinct electronic beeps, arpeggios and crescendos of them, as from an analog control panel but digital. So every instrument
+   on the panel (POST) has a tone of its own, hard and dry, its own register and its place from left to right. They play in the chord of the music and on its beat.
+   Between events they work to themselves (WORK): runs that answer each other, calls in Morse rhythm, two speeds against each other. cascade() is the crescendo: single beeps, then two posts, then all of them
+   faster and higher, and one clear chord at the end. Lamps (lamp) have a note of their own when they come on; a lamp that keeps blinking gets quieter */
+const POST=[{i:'pu',lo:79,v:.5},{i:'rg',lo:72,v:.52},{i:'pp',lo:84,v:.72},{i:'zi',lo:67,v:.5},{i:'tw',lo:76,v:.5},{i:'dn',lo:84,v:.5},{i:'bo',lo:60,v:.7}],PP=[-.8,-.45,0,.45,.8,.2,-.2];
+const PB={};const ubus=i=>PB[i]||(PB[i]=(()=>{const q=N.g(1);q.connect(pan(PP[i],N.ui));q.connect(N.g(.13,N.din));q.connect(N.g(.09,N.rin));return q;})());
+const grid=(t,q)=>{if(!T)return t;const u=T.sp*(q||.5),b=T.next-Math.ceil((T.next-t)/u)*u;return b<t-.001?b+u:b;};
+/* n-th note of the chord that is playing, from lo up */
+const ck=(n,lo)=>{const c=T&&T.c?T.c.slice(0,3):[0,3,7],k=T?T.k:50,l=c.length,b=lo+((((k+c[0]-lo)%12)+12)%12);return b+c[((n%l)+l)%l]-c[0]+12*Math.floor(n/l);};
+const ublip=(ins,m,t,v,i)=>note(ubus(i==null?2:i),ins,m,t,.2,v,{}),pip=(s,n,t,v)=>{const P=POST[s];note(ubus(s),T&&T.M[4]===6&&INS[P.i+'l']?P.i+'l':P.i,ck(n,P.lo),t,.2,P.v*v,{});};
+const AMB={on:false};const LAMP={},PAN={v:1,last:0,busy:0,next:0,side:1,casc:0,cn:0};
+function lamp(k,on){if(!C||!ready||!on)return;const t=now(),L=LAMP[k]||(LAMP[k]={t:-9,n:0,h:hash(k)}),gap=t-L.t;L.n=Math.max(0,L.n+1-gap/7);L.t=t;if(t-PAN.last<.055||t<PAN.casc)return;let v=Math.pow(.62,L.n)*.85;if(v<.12){if(R()>.3)return;v=.12;}PAN.last=t;const h=L.h,s=h%7;if(AMB.on){note(ubus(s),POST[s].i,key((h>>>4)%6,POST[s].lo),t+.005,.2,POST[s].v*v*.8,{});return;}pip(s,(h>>>4)%6,grid(t+.012),v*PAN.v);if(h&64&&L.n<2)pip(s,(h>>>4)%6+2,grid(t+.012)+(T?T.sp*.5:.06),v*.8*PAN.v);}
+const U=()=>T?T.sp:.125,ARP=[[0,1,2,3,4,5,6,7],[7,6,5,4,3,2,1,0],[0,2,1,3,2,4,3,5],[0,3,1,4,2,5,3,6],[5,3,4,2,3,1,2,0],[0,1,2,3,2,1,2,4],[0,0,3,3,1,1,4,4]];
+const WORK={
+  /* a run, and the answer from the other side */
+  run:(t,s)=>{const q=U()/2,A=pick(ARP),B=pick(ARP),z=(s+3)%7;A.forEach((k,i)=>pip(s,k,t+i*q,.55+.06*i));B.forEach((k,i)=>pip(z,k,t+(10+i)*q,1-.06*i));pip(z,7,t+19*q,.7);return 20*q;},
+  /* three posts throw a run from hand to hand across the panel */
+  relay:(t,s)=>{const q=U()/2,o=[0,1,2,3,4,5];o.forEach((p,j)=>{for(let i=0;i<4;i++)pip((p+s)%7,j+i,t+(j*4+i)*q,.5+.08*j);});return 24*q;},
+  /* one post calls, always the same rhythm, and is heard */
+  call:(t,s)=>{const q=U(),M=pick([[0,1,2,4],[0,2,3,4,6],[0,1,4,5],[0,3,4,7]]),n=R()*4|0,z=(s+2)%7;for(let r=0;r<2;r++)for(const p of M)pip(s,n+(p===M[M.length-1]?2:0),t+(p+r*8)*q,.8);pip(z,3,t+17*q,.9);pip(z,5,t+18*q,.9);return 19*q;},
+  /* three against four */
+  poly:(t,s)=>{const q=U(),z=(s+4)%7;for(let i=0;i<8;i++)pip(s,i%3+(i>5?3:0),t+i*1.5*q,.6+.03*i);for(let i=0;i<6;i++)pip(z,4-i%4,t+i*2*q,.6);return 12*q;},
+  /* a counter: one tone, steady as a clock, and then it jumps */
+  count:(t,s)=>{const q=U();for(let i=0;i<8;i++)pip(s,i===7?4:i===3?1:0,t+i*q,i%4===3?1:.55);return 8*q;},
+  /* a question of three notes, two beats of thought, the answer in double time */
+  ask:(t,s)=>{const q=U(),n=R()*3|0,z=(s+3)%7;[0,1,3].forEach((k,i)=>pip(s,n+k,t+i*q,.8));for(let i=0;i<6;i++)pip(z,n+[3,2,4,3,5,6][i],t+(6+i*.5)*q,.6+.07*i);return 10*q;},
+  /* the sweep of a scanner: glides of single beeps through all the posts */
+  scan:(t,s)=>{const q=U()/2;for(let i=0;i<12;i++)pip([6,3,1,4,0,2][i/2|0],i,t+i*q,.4+.05*i);pip(5,7,t+13*q,1);return 16*q;},
+  /* a burst of data */
+  data:(t,s)=>{const o=C.createOscillator(),g=C.createGain(),n=16+(R()*14|0),a=mh(ck(3,79)),b=mh(ck(5,79));o.type='square';for(let i=0;i<n;i++)o.frequency.setValueAtTime(R()<.5?a:b,t+i*.019);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.004);g.gain.setValueAtTime(.07,t+n*.019);g.gain.linearRampToValueAtTime(0,t+n*.019+.006);o.connect(g);g.connect(ubus(s));o.start(t);o.stop(t+n*.019+.03);o.onended=()=>g.disconnect();pip((s+3)%7,4,t+n*.019+U(),.9);return n*.019+.3;}};
+const WKEY=['run','run','relay','call','poly','count','ask','scan','data','run'];
+/* the crescendo: len seconds to the top, which is at t+len. big: how many posts at the end; at the top a chord of bells */
+function cascade(len,big,at){if(!C||!ready)return;if(AMB.on){rush(len+.6,at);return;}const t0=at||grid(now()+.03,1),q=U()/2,n=Math.max(8,Math.round(len/q)),top=t0+len,r=R()*7|0,A=pick(ARP);if(!at&&t0<PAN.casc)return;PAN.casc=top+.4;PAN.next=Math.max(PAN.next,top+2.5);PAN.cn++;
+  for(let i=0;i<n;i++){const x=i/n,t=top-(n-i)*q,v=.3+.42*x*x;/* eighths, sixteenths, then everything */if(x<.28?i%4===0:x<.55?i%2===0:true)pip((r+(x<.28?0:x<.55?(i>>1)%2:i%4))%7,(i>>(x<.28?2:1))%3+(x*7|0),t,v);if(x>.5&&i%2===0)pip((r+4)%7,A[(i>>1)%8]+(x*3|0),t,v*.75);if(x>.75)pip((r+5)%7,7-(i%4)+((x-.75)*16|0),t,v*.6);}
+  [[5,0],[5,2],[5,4],[2,3],[0,6]].slice(0,big||5).forEach(([s,k])=>pip(s,k,top,.62));[[2,5],[2,7]].forEach(([s,k],i)=>pip(s,k,top+(i+2)*2*q,.55-.2*i));return top-now();}
+/* busy: 0 asleep, .3 strolling, 1 cockpit in full work */
+function panel(busy){if(!C||!ready)return;PAN.busy=busy;const t=now();if(busy<=.02){PAN.next=Math.max(PAN.next,t+1.5);return;}if(t<PAN.next)return;PAN.side=(PAN.side+1+(R()*4|0))%7;const g=grid(t+.03,2);
+  if(busy>.35&&(PAN.k=(PAN.k||0)+1)%9===6){cascade(U()*(busy>.7?32:16),4);PAN.next=t+U()*40+3;return;}
+  let k=pick(WKEY);if(k===PAN.was)k=pick(WKEY);PAN.was=k;const d=WORK[k](g,PAN.side);PAN.next=t+d+(.5+R()*1.6)+(1-busy)*(4+R()*6);}
+/* data on a telephone line, 11 seconds that go round without an end: the phase of a steady carrier jumps, slowly so that one hears every jump, then four phases at 75 and sixteen at 600 a second,
+   the two-tone warble of an old 300 baud modem (1070 and 1270 Hz lie a minor third apart, which suits every key of ours), and the greeting, a high tone whose phase turns over. All parts are equally loud.
+   The carrier is the C at 1046.5 Hz; whoever plays it sets the speed so that it is in tune */
+function modem(seed,sr){const n=11*sr|0,B=C.createBuffer(1,n,sr),a=B.getChannelData(0),W=TAU*1046.5/sr,m3=Math.pow(2,.25);let z=seed;const rn=()=>(z=z*16807%2147483647)/2147483647;
+  const K=[['psk',13.3,2,1.5],['qam',75,4,.8],['fsk',150,0,1],['psk',26.6,4,1.2],['hail',0,0,.55],['fsk',60,0,.9],['qam',600,16,.7],['psk',18,2,1.3],['fsk',300,0,.6],['hail',0,0,.4],['qam',110,8,.9],['psk',40,4,1.15]];let i0=0;const X9=sr*.012|0;
+  K.forEach(([k,bd,N9,len],q)=>{const i1=q===K.length-1?n:Math.min(n,i0+len*sr|0),b=new Float32Array(i1-i0+X9);let p=0,ph=0,to=0,am=1,f=1,nx=0,e=0;for(let i=0;i<b.length;i++){if(k==='hail'){f=2;if(i>=nx){nx=i+sr*.11;to+=Math.PI;}}else if(i>=nx){nx+=sr/bd;if(k==='fsk')f=rn()<.5?1:m3;else{to+=(1+(rn()*(N9-1)|0))*TAU/N9;am=N9>8?.6+rn()*.8:1;}}
+      /* the jump takes a moment, as the line is narrow: this is the gurgle */ph+=(to-ph)*(k==='qam'?.2:.035);p+=W*f;const v=(Math.sin(p+ph)+.3*Math.sin(2*p+2*ph)+.14*Math.sin(3*p+ph))*am;b[i]=v;e+=v*v;}
+    e=.5/Math.sqrt(e/b.length);for(let i=0;i<b.length;i++){const g=Math.min(1,i/X9,(b.length-i)/X9);a[(i0+i)%n]+=b[i]*e*g;}i0=i1;});return B;}
+/* both lines of data and their phaser in one loop of 22 seconds, worked out once and not all the time, as phones have better things to do: six stages turn the phase, a slow wave moves them,
+   and together with the straight sound they cut wandering notches */
+let MD=null,mdAsk=0;async function carrier(){if(mdAsk)return;mdAsk=1;const sr=22050,len=22,c=new OfflineAudioContext(1,len*2*sr,sr),g=(v,to)=>{const q=c.createGain();q.gain.value=v;q.connect(to);return q;},lf=c.createOscillator(),ld=c.createGain();ld.gain.value=1500;lf.frequency.value=5/22;lf.connect(ld);lf.start();const dry=g(.75,c.destination);let ap=g(.9,c.destination);
+  for(let i=0;i<6;i++){const f=c.createBiquadFilter();f.type='allpass';f.frequency.value=1500*(.72+.13*i);f.Q.value=.9;ld.connect(f.detune);f.connect(ap);ap=f;}for(const [seed,v,rate] of [[7,1,1],[99,.45,.5]]){const n=c.createBufferSource(),q=g(v,ap);q.connect(dry);n.buffer=modem(seed,sr);n.loop=true;n.playbackRate.value=rate;n.connect(q);n.start(0);}
+  const b=await c.startRendering(),o=C.createBuffer(1,len*sr,sr);o.copyToChannel(b.getChannelData(0).subarray(len*sr,len*2*sr),0);MD=o;}
+/* the bed under it all, which the user put together by ear: base, a computer that murmurs on one level and never stops: a modem, whose phase shifts can plainly be heard (modem), and a phaser that wanders through it; hum, the current in the cabinet;
+   tick, controls that each beep to themselves at short intervals, all with a beat of their own; scan, the sweep of the radar that turns past now and then. bed(lv, a) every 1/20 s:
+   lv how loud, 0 is silence, a the angle of the beam on the map. It breathes: every layer swells and sinks slowly, and no two together, so that it does not tire anybody */
+const TICKS=[{s:2,n:0,p:4,o:0,v:.3},{s:0,n:3,p:6,o:2,v:.26},{s:4,n:1,p:5,o:1,v:.28},{s:5,n:5,p:12,o:7,v:.5},{s:3,n:2,p:8,o:3,v:.3},{s:6,n:4,p:16,o:11,v:.5}],BL={base:1,hum:1,tick:1,scan:1};let BD=null,bt=0,bk=0,bn=0;
+function bed(lv,a,amb){if(!C||!ready)return;const t=now();if(!BD){if(lv<=.02)return;const g=N.g(0,N.ui),o=(ty,f,to)=>{const n=C.createOscillator();n.type=ty;n.frequency.value=f;n.connect(to);n.start(t);return n;},F=(ty,f,q,to)=>{const n=C.createBiquadFilter();n.type=ty;n.frequency.value=f;n.Q.value=q;n.connect(to);return n;};
+    const mg=N.g(0,pan(.12,g)),mf=F('lowpass',2600,.8,mg),hg=N.g(0,g),hf=F('lowpass',430,1.2,hg),sp=C.createStereoPanner?C.createStereoPanner():N.g(1),sg=N.g(0,sp),sf=F('bandpass',1200,9,sg),sl=N.g(.05,sg);sp.connect(g);sg.connect(N.g(.1,N.rin));
+    const nz=C.createBufferSource(),b=C.createBuffer(1,C.sampleRate*2,C.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;nz.buffer=b;nz.loop=true;nz.connect(sf);nz.start(t);
+    const og=N.g(0,pan(.12,g)),of=F('lowpass',2600,.8,og);BD={g,mg,mf,og,hg,sg,sf,sp,o:[o('triangle',990,of),o('square',990,N.g(.28,of))],m:[],h:[o('sawtooth',55,N.g(.5,hf)),o('sawtooth',55.35,N.g(.5,hf)),o('square',110,N.g(.25,hf)),o('sine',660,N.g(.03,hg))],s:o('sine',700,sl)};bt=0;}
+  if(!BD.m.length&&MD){const n=C.createBufferSource();n.buffer=MD;n.loop=true;n.connect(BD.mf);n.start(t);BD.m=[n];BD.ch=0;}
+  const wv=(p,q)=>.5+.5*Math.sin(t/p*6.283+q);if(a!=null&&!front()&&amb&&lv>.02)turn(a,false);if(ab9(BD.lv,lv)){BD.lv=lv;BD.g.gain.setTargetAtTime(lv,t,lv>.02?.7:.25);}if(lv<=.02){bt=0;return;}
+  BD.og.gain.setTargetAtTime(amb?0:BL.base*(.05+.018*wv(23,0)),t,.4);BD.mg.gain.setTargetAtTime(amb?BL.base*(.085+.02*wv(23,0)):0,t,.4);BD.hg.gain.setTargetAtTime(BL.hum*(.15+.05*wv(31,2)),t,.25);
+  /* the hum stands on the root of the music */const r=mh(33+(((T?T.k:45)-33)%12+12)%12);if(r!==BD.r){BD.r=r;[1,1.0063,2,12].forEach((q,i)=>BD.h[i].frequency.setTargetAtTime(r*q,t,.2));}
+  /* the beam: brighter to the front, from side to side, two turns out of five */if(a!=null){const c=Math.cos(a),y=-Math.sin(a),fr=front(),on=fr?2.6:BL.scan*(BL.scan>1?1:cl(wv(19.6,4)*2.4-1,0,1));BD.on=on;BD.sg.gain.setTargetAtTime(on*(.5+.34*y),t,.06);BD.sf.frequency.setTargetAtTime(520*Math.pow(2,1.1+1.1*y),t,.05);BD.s.frequency.setTargetAtTime(r*12*Math.pow(2,.5+.5*y),t,.05);if(BD.sp.pan)BD.sp.pan.setTargetAtTime(c*.85,t,.05);}
+  /* the cockpit: a place, not a piece of music. The carrier of the modem only drifts, and changes its channel when it likes */if(amb){bt=0;if(t>(BD.ch||0)){BD.ch=t+2.5+R()*6;const f=mh(key(pick([0,0,2,3,4]),78)+(R()-.5)*.2)/1046.5;const gl9=pick([.004,.004,.12]);for(const n of BD.m)n.playbackRate.setTargetAtTime(f,t,gl9);}agents(BL.tick*lv,t);return;}
+  const q=U();if(!bt||bt<t-.5){bt=grid(t+.03);}while(bt<t+.22){/* the murmur: always sounding, only its tone jumps */if(bk%2===0||R()<.45){const m=ck(0,78),f=mh(pick([m,m,m,m-2,ck(1,78),ck(2,78)]));for(const n of BD.o)n.frequency.setValueAtTime(f,bt);}
+    TICKS.forEach((K,i)=>{if((bk+K.o)%K.p===0){const w=BL.tick*lv*cl(wv(17+i*5.3,i*2.1)*1.5-.25,0,1);if(w>.06)pip(K.s,K.n,bt,K.v*w);}});bt+=q;bk++;}}
+/* the machines of the cockpit, each about its own business: no beat, no melody, no bar. every: seconds between two visits, more or less; p from left to right, d how far away (duller, more room); do: what it does.
+   AM.v, how busy the whole place is, wanders up and down by itself (0 to 1); rush(len) is the crescendo: more and more of them find something to do, until the moment when they all have it */
+const at9=(A,t,i,n,v,d)=>note(A.bus,i,n+A.de,t,d||.2,v*A.v,{}),AG=[
+  {p:-.85,d:.15,every:4.2,v:.5,do(A,t){const n=key(1,84),k=1+(R()*3|0);for(let i=0;i<k;i++)at9(A,t+i*.19,'pu',n,.8);return k*.19;}},
+  {p:.8,d:.3,every:6.5,v:.5,do(A,t){at9(A,t,'dn',key(3,86),.9);if(R()<.4)at9(A,t+.31,'dn',key(2,86),.6);return .5;}},
+  {p:-.4,d:.7,every:2.1,v:.5,do(A,t){at9(A,t,'pp',key(0,84),.8);return .1;}},
+  {p:.45,d:.5,every:3.4,v:.45,do(A,t){const n=key(2,76);at9(A,t,'tw',n,.9);if(R()<.3)at9(A,t+.16,'tw',n,.7);return .3;}},
+  {p:.15,d:.1,every:11,v:.55,do(A,t){/* a few notes up or down, and the last one hangs in the air */const n=3+(R()*4|0),q=.055+R()*.05,s=R()<.65?1:-1,o=R()*4|0;for(let i=0;i<n;i++)at9(A,t+i*q*(1+i*.04),'rg',key(o+s*i+(s<0?5:0),74),.55+.07*i);return n*q;}},
+  {p:-.65,d:.45,every:9,v:.5,do(A,t){/* data: quick and uneven */const n=6+(R()*12|0),o=R()*3|0;let x=t;for(let i=0;i<n;i++){at9(A,x,'bit',key(o+pick([0,0,1,2,4]),79),.4+R()*.4);x+=.034+(R()<.2?.06:0);}return x-t;}},
+  {p:.65,d:.8,every:7.5,v:.5,do(A,t){at9(A,t,'bo',key(0,60)+(R()<.5?0:3),.9);return .2;}},
+  {p:-.15,d:.35,every:13,v:.5,do(A,t){/* asks, and is answered from across the room */const o=R()*3|0;at9(A,t,'zi',key(o,69),.8);at9(A,t+.13,'zi',key(o+2,69),.8);const B=AG[1];if(B.bus)at9(B,t+.6+R()*.3,'pp',key(o+4,84),.6);return 1;}},
+  {p:.3,d:.25,every:5.2,v:1,do(A,t){/* relays drop */const n=1+(R()*R()*7|0);let x=t;for(let i=0;i<n;i++){clk(A,'relay',x,.2+R()*.2,.8+R()*.5);x+=.02+R()*.07;}if(n>3)clk(A,'notch',x+.03,.2,.8);return x-t;}},
+  {p:-.75,d:.6,every:17,v:1,do(A,t){/* a strip of paper is printed */const n=14+(R()*16|0);let x=t;for(let i=0;i<n;i++){clk(A,'key',x,.13+R()*.08,1.7+R()*.3);x+=.058+(R()<.12?.16:0);}clk(A,'up',x+.1,.3,.6);return x-t;}},
+  {p:.9,d:.5,every:15,v:1,do(A,t){/* a tape turns to its place */clk(A,'motor',t,.16,.9+R()*.6);if(R()<.5)clk(A,'motor',t+.9,.12,1.3);return 1.2;}},
+  {p:0,d:.9,every:19,v:1,do(A,t){/* something heavy, rooms away */clk(A,'thump',t,.3,.6+R()*.3);clk(A,'steel',t+.01,.13,.5);return .4;}}];
+function clk(A,n,t,v,r){if(!MP.snap)parts();const s=C.createBufferSource(),g=N.g(v,A.bus);s.buffer=MP[n];s.playbackRate.value=r||1;s.connect(g);s.start(t);s.onended=()=>g.disconnect();}
+const AM={v:.3,to:.3,nx:0,t:0,r0:0,top:0};
+function rush(len,at){const t=at||now();if(AM.top>t)return;AM.r0=t;AM.top=t+len;AM.hit=0;}
+function agents(lv,t){const dt=cl(t-AM.t,0,.2);AM.t=t;if(t>AM.nx){AM.nx=t+7+R()*16;AM.to=R()<.25?.05:.15+R()*.85;}AM.v+=(AM.to-AM.v)*dt/4;let m=.3+1.5*AM.v*AM.v,loud=.62+.38*AM.v;const ru=AM.top>t?cl((t-AM.r0)/(AM.top-AM.r0),0,1):0;if(ru){m=m*(1-ru)+.8+13*ru*ru*ru;loud=.5+1*ru;}
+  AG.forEach((A,i)=>{if(!A.bus){const f=C.createBiquadFilter(),q=N.g(1-.6*A.d,pan(A.p,N.ui));f.type='lowpass';f.frequency.value=9000*Math.pow(1-A.d*.82,1.5);f.connect(q);f.connect(N.g(.05+.4*A.d,N.rin));A.bus=f;A.de=(R()-.5)*.24;A.nx=t+R()*A.every*1.2;}
+    if(AM.top&&t>=AM.top-.1&&!AM.hit){if(i===AG.length-1){AM.hit=1;AM.v=.03;AM.to=.1;AM.nx=t+6;clk(AG[8],'clunk',AM.top,.5);for(const [k,n,o] of [[1,'dn',0],[1,'dn',2],[4,'rg',3],[2,'pp',5],[7,'zi',0]])at9(AG[k],AM.top+R()*.05,n,key(o,n==='zi'?62:79),1);for(const B of AG)B.nx=AM.top+1.5+R()*B.every;}return;}
+    if(ru&&A.every<=12&&A.nx>t+1.6*A.every/m)A.nx=t+R()*1.2*A.every/m;if(t<A.nx)return;/* in a rush the long stories stay away */if(ru>.3&&A.every>12){A.nx=AM.top+2+R()*A.every;return;}const v=A.v;A.v=v*loud*Math.sqrt(lv)*(.7+R()*.45);const l=A.do(A,t+.01+R()*.045);A.v=v;A.nx=t+l+A.every*(.25+R()*R()*2.1)/m;});}
+const ab9=(a,b)=>a==null||Math.abs(a-b)>.01;
+/* a mark on the map lights up as the beam goes over it, and every kind has its own voice: found a glassy ding, not found yet a question of two notes, a part a little run upwards, the launch base a low double beep,
+   a film a buzz, he himself a clean pip. x and y: where on the map, -1 to 1. On the large map (FR) it is all in front, on the small dial it belongs to the symphony and rests with the scanner */
+const chk=(n,lo)=>ck(n,lo);const EC={},PK={ok:[[0,'dn',0,1]],new:[[0,'tw',0,.7],[.5,'pu',2,.6]],part:[[0,'pu',0,.6],[.5,'pu',1,.65],[1,'pp',3,.9]],pad:[[0,'bo',-3,1],[1,'bo',-3,.8]],film:[[0,'zi',0,.7],[1,'zi',1,.6]],me:[[0,'pp',4,.9]]};let ecT=-9,FR=-9;const front=()=>now()-FR<.3;
+function ping(k,kind,x,y){if(!C||!ready||!offl&&muted)return;const t=now(),f=front();if(t-(EC[k]||-9)<2||!f&&(t-ecT<.07||!BD||!(BD.lv>.05)||!(BD.on>.15)))return;EC[k]=ecT=t;const v=f?.85:BD.on*.34*Math.sqrt(BD.lv),n=Math.round(2-cl(y||0,-1,1)*3),u=.075,ck=AMB.on?key:chk,bus=ubus(x>.6?4:x>.2?3:x<-.6?0:x<-.2?1:2);for(const [p,i,d,q] of PK[kind]||PK.ok){if(!f&&p)break;note(bus,i,ck(n+d,i==='bo'?62:79),t+.004+p*u,.25,v*q,{});}
+  if(f){/* and its sonar return from the depth */const d=cl(Math.hypot(x,y),0,1);sonar(.17-.09*d,t+.09+.38*d,{d,x,y});}}
+
+/* the sonar (the user's wish): a deep round ping each time the beam comes past the top, which dies away in water: the tone sinks a little, trembles against a twin, and its echoes come back later and darker.
+   The marks answer after it, near ones soon and bright, far ones late and dull (sonar with o.d, 0 near to 1 far). On the small dial a faint one only now and then */
+let SO=null;function sonar(v,at,o){if(!C||!ready)return;const t=at||now()+.005;if(!SO){const i=N.g(1),d=C.createDelay(1.5),e=C.createDelay(1.5),f=C.createBiquadFilter(),b=N.g(.38),L=pan(-.55,N.ui),Q=pan(.55,N.ui);d.delayTime.value=.37;e.delayTime.value=.53;f.type='lowpass';f.frequency.value=800;i.connect(N.ui);i.connect(N.g(.45,N.rin));i.connect(d);d.connect(f);f.connect(N.g(.5,L));f.connect(e);e.connect(N.g(.42,Q));e.connect(b);b.connect(d);
+    /* the water: the echoes waver */const l=C.createOscillator();l.frequency.value=.9;const a=N.g(.0016,d.delayTime);l.connect(a);l.start();SO=i;}
+  const back=!!o,d=back?o.d:0,f=mh(back?key(2-Math.round(o.y*2),74):key(0,67)),len=back?.5+.5*d:1.7,g=N.g(0,back?pan(o.x*.8,SO):SO);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+(back?.008+.02*d:.014));g.gain.setTargetAtTime(0,t+.05,len/4.2);
+  for(const [q,w] of back?[[1,.8],[1.004,.3],[2,.16*(1-d)]]:[[1,.75],[1.0035,.4],[.5,.35],[2,.07]]){const n=C.createOscillator();n.frequency.setValueAtTime(f*q*1.012,t);n.frequency.exponentialRampToValueAtTime(f*q*.985,t+len);n.connect(N.g(w,g));n.start(t);n.stop(t+len*1.25);if(q===1)n.onended=()=>g.disconnect();}}
+let swA=0,swT=0,snN=0;const turn=(a,big)=>{/* past the top */const k=Math.floor((a+Math.PI/2)/TAU);if(k===swT)return;swT=k;if(big)sonar(.27);else if(BD&&BD.on>.3&&++snN%2===0)sonar(.1*Math.sqrt(BD.lv));};
+const sweep=a=>{FR=now();/* the angle may come as it is or within one turn */if(a<swA-Math.PI){swT=-9;}swA=a;turn(a,true);};
+
+/* ---------- switches, buttons and keys ----------
+   The user's wish: everything one flips or presses in the interface sounds as it might in Apollo, but larger than life. Mechanical, beside the electronic beeps of the panel. Each sound is made of parts
+   (MP): a part is a struck piece of metal or plastic, a few tones that die away at their own speed, and the grain of the blow. mech(kind, on) puts them together with tiny differences, so that no press is like another:
+   snap the metal toggle, lock a toggle that is lifted first, push a button with a lamp in it, key the computer key with its relays, tab the detent of a selector, heavy the striped keys, cover and deep the guarded HELP,
+   clack, motor and stop the keys of the tape player, slide the antenna, grip the hand controller (BOOST: all the time, so it is soft). kindOf says which key is which */
+const MP={};function parts(){const sr=C.sampleRate,mk=(n,len,M,nz,fn)=>{const B=C.createBuffer(1,len*sr|0,sr),a=B.getChannelData(0);for(const [f,d,v,p] of M){const w=TAU*f/sr,k=Math.exp(-1/(d*sr));let e=v;for(let i=0;i<a.length;i++){a[i]+=Math.sin(w*i+(p||0))*e*(i<12?i/12:1);e*=k;}}
+    for(const [at,d,v,lo] of nz||[]){const s=at*sr|0,k=Math.exp(-1/(d*sr));let e=v,l=0;for(let i=s;i<a.length&&e>.0004;i++){const q=R()*2-1;l+=(q-l)*lo;a[i]+=(lo<.5?l*1.6:q-l*.3)*e;e*=k;}}if(fn)fn(a,sr);let m=0;for(let i=0;i<a.length;i++){a[i]=Math.tanh(a[i]*1.5);m=Math.max(m,Math.abs(a[i]));}const f=Math.min(a.length,sr*.006|0);for(let i=0;i<a.length;i++)a[i]*=.95/m*(i>a.length-f?(a.length-i)/f:1);MP[n]=B;};
+  /* the blade of a toggle hits its stop, and the plate behind it answers */mk('snap',.16,[[1870,.011,.5],[2760,.013,.55],[4130,.009,.5],[5570,.006,.4],[7350,.004,.3],[318,.028,.75],[196,.034,.6]],[[0,.0016,1.5,.9],[.004,.005,.5,.6]]);
+  mk('snap2',.16,[[2240,.010,.5],[3310,.012,.5],[4870,.008,.45],[6480,.005,.4],[402,.024,.7],[247,.03,.5]],[[0,.0014,1.4,.9],[.0055,.004,.6,.7]]);
+  /* its spring */mk('spring',.3,[],[],(a,s)=>{let p=0;for(let i=0;i<a.length;i++){const t=i/s;p+=TAU*(1180+520*Math.exp(-t*26))/s;a[i]+=(Math.sin(p)+.5*Math.sin(p*2.76))*.5*Math.exp(-t*19)*(.55+.45*Math.sin(TAU*47*t))*Math.min(1,t/.002);}});
+  /* a fat button reaches the bottom */mk('clunk',.24,[[94,.045,.9],[163,.038,.9],[246,.03,.7],[418,.018,.5],[905,.007,.35],[1340,.005,.25]],[[0,.002,1,.75],[.007,.009,.5,.25]]);
+  mk('up',.1,[[610,.008,.5],[1120,.007,.5],[2150,.005,.4],[285,.015,.5]],[[0,.0015,.8,.8]]);
+  /* the lamp in it */mk('tick',.05,[[3250,.005,.5],[5180,.004,.5],[7900,.002,.3]],[[0,.0006,.8,.95]]);
+  /* a computer key */mk('key',.17,[[188,.024,.8],[331,.02,.9],[782,.011,.7],[1255,.008,.5],[2480,.005,.35]],[[0,.0018,1.3,.85],[.011,.004,.7,.5]]);
+  /* one contact of a relay */mk('relay',.05,[[1520,.006,.6],[2630,.005,.6],[3890,.003,.5],[420,.008,.4]],[[0,.0008,1,.9]]);
+  /* one notch of a selector */mk('notch',.09,[[1090,.008,.6],[2310,.007,.6],[3420,.005,.5],[262,.02,.9],[150,.018,.5]],[[0,.0011,1.1,.85]]);
+  /* the striped keys */mk('thump',.5,[[176,.05,.55],[262,.035,.4]],[[0,.012,.6,.12]],(a,s)=>{let p=0;for(let i=0;i<a.length;i++){const t=i/s;p+=TAU*(46+95*Math.exp(-t*34))/s;a[i]+=Math.sin(p)*1.3*Math.exp(-t*9.5)*Math.min(1,t/.0015);}});
+  mk('steel',.4,[[226,.07,.5],[521,.06,.45],[873,.05,.4],[1426,.035,.35],[2210,.02,.3]],[[0,.002,1.2,.8],[.016,.003,.9,.7]]);
+  /* the lid of a guard */mk('lid',.14,[[622,.014,.8],[1184,.012,.7],[1915,.009,.5],[3120,.005,.4]],[[0,.0016,1,.85],[.019,.002,.7,.8]]);
+  /* a key of the tape player */mk('wood',.2,[[418,.018,.9],[643,.014,.8],[1022,.01,.6],[2540,.008,.5],[131,.03,.8]],[[0,.002,1.2,.8],[.014,.003,.9,.8]]);
+  mk('motor',.75,[],[],(a,s)=>{let p=0,l=0;for(let i=0;i<a.length;i++){const t=i/s,r=sm(0,.28,t);p+=TAU*(34+88*r)/s;l+=(R()*2-1-l)*.18;const e=Math.min(1,t/.03)*(1-sm(.42,.75,t));a[i]+=(((p/TAU)%1-.5)*.35+Math.sin(p*7)*.16+Math.sin(p*13.02)*.07+l*(.35+.3*Math.sin(p)))*e;}});
+  /* a tube slides out of a tube */mk('tube',.2,[],[],(a,s)=>{let l=0,b=0;for(let i=0;i<a.length;i++){const t=i/s,f=.16+t*1.5,n=R()*2-1;l+=f*b;b+=f*(n-l-.22*b);a[i]+=b*.5*Math.sin(Math.PI*Math.min(1,t/.19))*(.7+.3*Math.sin(TAU*95*t));}});}
+let MX=null,mcT=-9,mcL=-9;
+function mech(kind,on,at){if(!C||!ready)return;if(!MP.snap)parts();if(!MX){MX=N.g(.72,N.fx);MX.connect(N.g(.16,N.fr));}const t=at||C.currentTime;mcL=t;const q=1+(R()-.5)*.07,h=(n,d,v,r)=>{const s=C.createBufferSource(),g=N.g(v*(.88+R()*.24),MX);s.buffer=MP[n];s.playbackRate.value=q*(r||1)*(1+(R()-.5)*.025);s.connect(g);s.start(t+(d||0));s.onended=()=>g.disconnect();},j=()=>R()*.006;
+  ({snap(){on?h('snap',0,.8):h('snap2',0,.7,.86);h('spring',.006,on?.13:.1,on?1:.8);h('clunk',.003,on?.34:.28,1.25);if(R()<.5)h('relay',.045+j(),.1);},
+    lock(){h('relay',0,.3,.7);h('spring',.01,.09,1.3);h(on?'snap':'snap2',.075,.66,on?1:.86);h('clunk',.078,.4,1.1);h('spring',.084,.12);},
+    push(){h('clunk',0,.58);h('key',.001,.2,1.3);h('tick',.032+j(),.2);},
+    key(){h('key',0,.56);h('clunk',.002,.26,1.3);const n=4+(R()*4|0);let p=.05;for(let i=0;i<n;i++){h('relay',p,.1+R()*.13,.85+R()*.4);p+=.011+R()*.02;}},
+    tab(){const n=2+(R()<.5?1:0);for(let i=0;i<n;i++)h('notch',i*.034+j()*.5,.3+.16*i,1-.05*i);},
+    heavy(){h('steel',0,.55);h('thump',.004,.62);h('snap2',.001,.34,.7);h('clunk',.02,.5,.8);h('relay',.1+j(),.2);h('relay',.13+j(),.16,.9);},
+    cover(){h('lid',0,.5,on===false?.85:1);h('spring',.008,.08,1.5);h('lid',.07,.3,1.2);},deep(){h('thump',0,.7,1.1);h('clunk',0,.6,.8);h('tick',.05,.2);},
+    clack(){h('wood',0,.62);h('snap2',.012,.2,.7);},play(){h('wood',0,.66);h('snap2',.012,.24,.7);h('motor',.05,.2);},stop(){h('wood',0,.7,.85);h('wood',.055,.4,1.15);h('spring',.01,.06,.7);},
+    slide(){h('tube',0,.3,on===false?.8:1);h('snap2',.085,.34,1.2);},grip(){h('clunk',0,.2,1.4);h('up',.001,.1,.8);},up(){h('up',0,.15);}}[kind]||(()=>{}))();}
+const kindOf=b=>{const i=b.id,c=b.classList;if(c.contains('boost')||/^(wdown|ldf|ldl|ldr)$/.test(i))return'grip';if(i==='menu')return'';if(/^(wide|full)$/.test(i)||c.contains('fsk')&&!c.contains('fss'))return'lock';if(c.contains('sw')||c.contains('fss'))return'snap';
+  if(/^(launch|tgo|tokitchen|ldgo|explore|again)$/.test(i))return'heavy';if(i==='kplay')return'play';if(i==='kstop'||i==='kclose')return'stop';if(/^k(rew|pause)$/.test(i))return'clack';if(b.closest('#ltop,#llist,#groups,.tabs')&&i!=='lx')return'tab';if(b.closest('#atlas,#trip,#dtrip')||/^(wuse|wstory|mapgo|mapvr)$/.test(i))return'key';return'push';};
+/* down: at once when the finger or the mouse goes down, and a small sound as it comes up again. With keys and controller there is only the click, and then it is both in one */
+function control(b,down){if(!C||!ready||!X.on||muted||!b||b.disabled)return;const t=C.currentTime,k=kindOf(b);if(!k)return;if(!down&&t-mcT<1.2){mcT=-9;return;}if(down)mcT=t;mech(k,b.getAttribute('aria-pressed')==null?b.classList.contains('no'):b.getAttribute('aria-pressed')!=='true');}
+function pressHooks(){const B=e=>e.target&&e.target.closest&&e.target.closest('button'),o={capture:true,passive:true};addEventListener('pointerdown',e=>{const b=B(e);if(b)control(b,true);},o);addEventListener('click',e=>{const b=B(e);if(b)control(b,false);},o);
+  addEventListener('pointerup',e=>{const b=B(e);if(b&&X.on&&!muted&&C.currentTime-mcL>.07&&!/^(grip|)$/.test(kindOf(b)))mech('up');},o);
+  /* keys that do something without a button of their own */addEventListener('keydown',e=>{if(!e.repeat&&X.on&&!muted&&/^(Key[FVMENGTHRK]|Enter|Escape|Tab)$/.test(e.code)&&C.currentTime-mcL>.05&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName||''))mech(e.code==='Tab'?'tab':'push');},{passive:true});}
+
+/* ---------- the radio looks for its signal ----------
+   The user's wish: before each message more of the sound of tuning in, warm and crackling, as on an old set that hunts for somebody far away. tuning(d) plays for d seconds and is then exactly on the signal:
+   static that the dial sweeps through, crackles, whistles that slide down to nothing (a carrier and the oscillator of the set, as in a real receiver) and scraps of other stations (AIR), every time
+   others. It ends with the whistle falling into place, a click, and a moment of quiet. Everything goes through a small loudspeaker. Gives back a function that stops it */
+const MORSE={A:'.-',C:'-.-.',D:'-..',E:'.',F:'..-.',I:'..',L:'.-..',N:'-.',O:'---',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',Y:'-.--'},AIR={
+  /* a few letters of Morse: FART, VELOCITY, SOS ... */
+  morse(b,t,d){const f=620+R()*260,o=C.createOscillator(),g=N.g(0,b),u=.042+R()*.018;o.frequency.value=f;o.connect(g);let p=t;for(const l of pick(['FART','VELOCITY','DO IT','CAT','FUEL'])){if(l===' '){p+=u*4;continue;}for(const c of MORSE[l]){const q=c==='-'?3*u:u;if(p+q>t+d)break;g.gain.setTargetAtTime(.34,p,.003);g.gain.setTargetAtTime(0,p+q,.003);p+=q+u;}p+=2*u;}o.start(t);o.stop(t+d+.05);},
+  /* somebody is talking, too far away to be understood */
+  voice(b,t,d){const f0=95+R()*95,o=C.createOscillator(),sb=N.g(0,b);o.type='sawtooth';for(const [q,v] of [[1,.9],[2.6,.5]]){const f=C.createBiquadFilter();f.type='bandpass';f.Q.value=7;o.connect(f);f.connect(N.g(v,sb));let p=t;while(p<t+d){f.frequency.setTargetAtTime((380+R()*420)*q,p,.03);p+=.09+R()*.08;}}let p=t;while(p<t+d){const l=.07+R()*.12;o.frequency.setTargetAtTime(f0*(.85+R()*.45),p,.04);sb.gain.setTargetAtTime(.5+R()*.5,p,.012);sb.gain.setTargetAtTime(.04,p+l,.02);p+=l+.03+(R()<.15?.12:0);}o.start(t);o.stop(t+d+.05);},
+  /* an old dance band: our own melody, on a music box and a clarinet */
+  band(b,t,d){const r=52+(R()*7|0),q=.125+R()*.03,L=[0,2,4,5,4,2,7,4,5,2];L.forEach((k,i)=>{const p=t+i*q;if(p>t+d)return;const m=r+12+dg(MODES.maj,k);note(b,INS.cl?'cl':'plk',m,p,q*.9,.5,{});if(i%2===0)note(b,'bas',r-12+(i%4?7:0),p,q,.55,{});else note(b,'plk',r+7,p,q*.5,.35,{});});},
+  /* teletype */
+  tele(b,t,d){const o=C.createOscillator(),g=N.g(.2,b),f=900+R()*500;o.type='square';for(let p=t;p<t+d;p+=.022)o.frequency.setValueAtTime(R()<.5?f:f+170,p);o.connect(g);o.start(t);o.stop(t+d+.02);},
+  /* the beep of a small satellite */
+  sat(b,t,d){const o=C.createOscillator(),g=N.g(0,b),f=900+R()*300;o.type='triangle';o.frequency.value=f;for(let p=t;p<t+d;p+=.3){g.gain.setTargetAtTime(.45,p,.01);g.gain.setTargetAtTime(0,p+.15,.012);}o.connect(g);o.start(t);o.stop(t+d+.05);},
+  /* the wobble of something huge: Jupiter on a short wave */
+  wash(b,t,d){const o=C.createOscillator(),l=C.createOscillator(),lg=N.g(160,o.frequency),f=C.createBiquadFilter();o.type='sawtooth';o.frequency.value=260+R()*120;f.type='bandpass';f.frequency.value=900;f.Q.value=2;l.frequency.value=5+R()*6;l.connect(lg);o.connect(f);f.connect(N.g(.5,b));o.start(t);l.start(t);o.stop(t+d+.05);l.stop(t+d+.05);}};
+let airN=[];
+/* worn grit for an old set: hiss that breathes, crackle in clusters and now and then a pop */
+function grit(s,cr){const n=C.sampleRate*s|0,B=C.createBuffer(1,n,C.sampleRate),a=B.getChannelData(0);let w=.8,l=0,k=0,c=0,cv=0;for(let i=0;i<n;i++){if(i%256===0){w+=(.45+R()*.8-w)*.06;if(R()<.012)k=R()<.3?0:cr*(.3+R());}const h=R()*2-1;l+=(h-l)*.55;if(R()<.0011*k){c=(R()<.5?-1:1)*(1.2+R()*2.6);cv=.35+R()*.6;}c*=cv;a[i]=(h*.55+l*.75)*w+c*1.5;if(R()<.0000035*cr){for(let j=0;j<400&&i+j<n;j++)a[i+j]+=3.2*Math.exp(-j/70)*Math.sin(j*.05);}}return B;}
+/* the hunt, sample 12, which the user calls perfect (do not change it): a digital receiver. Chirps step around the right note, closer and faster, then a tone swings in on it, stands, and it snaps in.
+   d seconds, e the moment of the lock */
+function hunt(o,t,e){const d=e-t,f0=mh(ck(0,96)),n=Math.round(5+d*5),W=[];let p=0;for(let i=0;i<n;i++){const l=1-i/n*.72;W.push(l);p+=l;}const len=d*.66;let x=t;W.forEach((l,i)=>{const q=l/p*len,k=Math.pow(1-i/n,1.3),fr=f0*Math.pow(2,(i%2?-1:1)*1.25*k);o.tone(x,x+q*.72,u=>fr*Math.pow(2,(i%2?1:-1)*.55*k*u)*(1+.3*k*Math.exp(-u*9)),i%3===2?'square':'triangle',(i%3===2?.14:.34));x+=q;});
+    /* swings in */o.tone(x,e-.02,u=>f0*(1+.16*Math.exp(-u*4.2)*Math.cos(u*(e-x)*TAU*17)),'triangle',.4);o.tone(x,e-.02,u=>f0*1.5*(1+.16*Math.exp(-u*4.2)*Math.cos(u*(e-x)*TAU*17+1)),'sine',.16);o.hiss(.22,.12);note(o.all,'pp',Math.round(69+12*Math.log2(f0/440)),e+.005,.2,1.25,{});note(o.all,'pp',Math.round(69+12*Math.log2(f0/440))+(T&&T.M[4]===6?12:7),e+.075,.2,1.35,{});}
+function tuning(d){if(!C||!ready)return null;const t=now()+.01,e=t+d-.16,F=(ty,f,q,to,g)=>{const n=C.createBiquadFilter();n.type=ty;n.frequency.value=f;n.Q.value=q;if(g!=null)n.gain.value=g;n.connect(to);return n;},B=C._gr||(C._gr=grit(3.1,1)),all=N.g(.13,N.fx);
+  /* what is high and clear goes past the small loudspeaker, hiss and stations go through it */const sh=C.createWaveShaper(),hi=N.g(1,sh),spk=F('lowpass',3400,.9,F('peaking',1450,1.4,all,5)),box=F('highpass',320,.9,spk);sh.curve=curve(1.4);sh.connect(F('highpass',420,.7,F('lowpass',7600,.7,all)));
+  const noise=(to,v)=>{const n=C.createBufferSource(),g=N.g(0,to);n.buffer=B;n.loop=true;n.connect(g);g.gain.setTargetAtTime(v,t,.02);g.gain.setTargetAtTime(0,e-.015,.02);n.start(t,R()*.8);n.stop(e+.2);return g;},
+   o={all,hi,noise,hiss:(v,sw)=>{const g=noise(box,v),n=C.createOscillator();n.frequency.value=1.3+R();n.connect(N.g(sw,g.gain));n.start(t);n.stop(e);},
+    /* f: 0 to 1 gives the pitch */tone:(a,b,f,ty,v,to)=>{const n=C.createOscillator(),g=N.g(0,to||hi),l=b-a,c=new Float32Array(Math.max(8,l*260|0));for(let i=0;i<c.length;i++)c[i]=cl(f(i/(c.length-1)),20,12000);n.type=ty;n.frequency.setValueAtTime(c[0],a);n.frequency.setValueCurveAtTime(c,a+.001,l);g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(v,a+Math.min(.02,l*.15));g.gain.setValueAtTime(v,b-Math.min(.02,l*.2));g.gain.linearRampToValueAtTime(0,b);n.connect(g);n.start(a);n.stop(b+.03);n.onended=()=>g.disconnect();},
+    dive:(a,b,f,v)=>o.tone(Math.max(a,t+.01),b,u=>f*Math.pow(1-u,2)+45,'sine',v)};
+  hunt(o,t,e);
+  /* a scrap of another station, far behind */if(d>1.3){const k=pick(Object.keys(AIR)),p=t+.25+R()*(d-1.1),g=N.g(0,box);g.gain.setTargetAtTime(.22,p,.05);g.gain.setTargetAtTime(0,p+.4,.04);AIR[k](g,p,.5);}
+  /* locked: the click, and the room that opens */note(all,'met',40,e,.06,1,{});note(all,'bo',60,e+.004,.2,.5,{});
+  if(!offl)setTimeout(()=>{try{all.disconnect();}catch(x){}},(e-t+1.5)*1000);return()=>{try{all.gain.cancelScheduledValues(0);all.gain.setTargetAtTime(0,C.currentTime,.02);}catch(x){}};}
+/* and under the voice: the same hiss and crackle, thin enough that every word stays clear. Gives back something to stop */
+function underVoice(d,at){if(!C||!ready)return null;const t=at||C.currentTime+.001,g=N.g(0,N.fx),n=C.createBufferSource(),f=C.createBiquadFilter(),h=C.createBiquadFilter();f.type='lowpass';f.frequency.value=3200;h.type='highpass';h.frequency.value=500;n.buffer=C._gr||(C._gr=grit(3.1,1));n.loop=true;n.connect(f);f.connect(h);h.connect(g);g.gain.setValueAtTime(.055,t);g.gain.setTargetAtTime(.024,t+.05,.15);g.gain.setTargetAtTime(.07,t+d,.012);g.gain.setTargetAtTime(0,t+d+.1,.05);n.start(t,R());n.stop(t+d+.45);n.onended=()=>g.disconnect();return n;}
+
+/* ---------- engines ----------
+   A voice that keeps running: eng(name, how much gas 0 to 1, how fast 0 to 1) every frame; who is not asked for any more falls silent by itself.
+   f root, r how far it climbs, l and ld the wobble, n wind, w the whine on top, c how bright */
+const EK={buggy:{f:52,r:1.3,l:11,ld:.12,n:.1,w:7.02,wv:.09,c:520,v:.16},lander:{f:38,r:.5,l:6,ld:.3,n:.6,w:9.5,wv:.05,c:420,v:.2},probe:{f:61,r:.7,l:4.6,ld:.38,n:.22,w:6.01,wv:.12,c:640,v:.13},ship:{f:34,r:.5,l:.7,ld:.35,n:.3,w:12,wv:.025,c:360,v:.17},wing:{f:82,r:1,l:2.3,ld:.3,n:.8,w:4,wv:.03,c:900,v:.11},dock:{f:46,r:.3,l:1.3,ld:.25,n:.2,w:8.02,wv:.05,c:420,v:.1},servo:{f:110,r:1.6,l:23,ld:.2,n:.02,w:5.03,wv:.14,c:900,v:.07}},EN={};
+function eng(k,gas,speed){if(!C||!ready)return;const K=EK[k];if(!K)return;let E=EN[k];const t=now();if(!E){if(gas<.02&&speed<.02)return;const mix=N.g(1),f=C.createBiquadFilter(),g=N.g(0,N.fx),trem=N.g(1-K.ld/2,g),o=[];f.type='lowpass';f.Q.value=4;f.connect(trem);mix.connect(f);N.g(.35,N.fr);
+    const os=(ty,q,v,to)=>{const n=C.createOscillator();n.type=ty;n.frequency.value=K.f*q;n.connect(N.g(v,to));n.start();o.push([n,q]);return n;};os('sawtooth',1,.5,mix);os('sawtooth',1.012,.5,mix);os('square',.5,.25,mix);const wg=N.g(1,trem);os('sine',K.w,K.wv,wg);os('triangle',K.w*1.006,K.wv*.6,wg);
+    const l=C.createOscillator();l.frequency.value=K.l;l.connect(N.g(K.ld/2,trem.gain));l.start();const w=C.createBufferSource(),wf=C.createBiquadFilter(),wn=N.g(0,trem);if(!C._nz){C._nz=C.createBuffer(1,C.sampleRate*2,C.sampleRate);const a=C._nz.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=R()*2-1;}w.buffer=C._nz;w.loop=true;wf.type='bandpass';wf.Q.value=.8;w.connect(wf);wf.connect(wn);w.start();E=EN[k]={o,l,w,wf,wn,f,g,K,x:0,s:0};}
+  E.t=t;E.x=gas;const s=speed,q=1+K.r*(.55*s+.45*gas);for(const [n,m] of E.o)n.frequency.setTargetAtTime(K.f*m*q,t,.14);E.l.frequency.setTargetAtTime(K.l*(.7+.9*s),t,.2);E.f.frequency.setTargetAtTime(K.c*(1+2.6*gas+1.4*s),t,.12);E.wf.frequency.setTargetAtTime(500+2600*s+900*gas,t,.15);E.wn.gain.setTargetAtTime(K.n*(.25+.75*Math.max(s,gas)),t,.15);E.g.gain.setTargetAtTime(K.v*(.28+.5*gas+.3*s),t,.09);}
+function engines(){const t=now();for(const k in EN){const E=EN[k];if(t-E.t>.12&&!E.off){E.g.gain.setTargetAtTime(0,t,.18);E.off=t;}else if(t-E.t<=.12&&E.off)E.off=0;if(E.off&&t-E.off>1.4){for(const [n] of E.o)n.stop(t);E.l.stop(t);E.w.stop(t);if(!offl)E.g.disconnect();delete EN[k];}}}
+/* ====================== in the game ======================
+   on: everything is ready. tick() runs 20 times a second (and once every picture) and looks at the game: where() says which theme belongs to the moment and how much is going on,
+   sight() whether something fantastic is near, busy() how hard the panels work */
+THEMES.menu=THEMES.station;/* sample 5: the same clock and chords, but only the panel is to be heard */THEMES.five=Object.assign({},THEMES.station,{g:.0001});
+const W2T={moon:['moon'],mars:['mars'],venus:['venus'],mercury:['mercury'],jupiter:['jupiter'],saturn:['saturn'],uranus:['uranus'],neptune:['neptune'],titan:['titan'],io:['io'],europa:['ice'],enceladus:['ice',3],triton:['ice',-3],phobos:['pebble'],deimos:['pebble',3],mimas:['pebble',-3],
+  ganymede:['giant'],callisto:['giant',-2],iapetus:['giant',3],miranda:['odd'],charon:['odd',-3],psyche:['rock'],vesta:['rock',2],ceres:['rock',-2],bennu:['rock',3],dimorphos:['rock',-4],eros:['rock',5],itokawa:['rock',4],ryugu:['rock',-1],p67:['comet'],earth:['home'],sun:['sun'],edge:['edge']};
+/* the truly great sights, and what one feels there. Few on purpose: it has to stay something special. A new world brings its own here */
+const GREAT={awe:['rise','tycho','huyg','mars-oly','mars-val','merc-cal','merc-sun','ven-max','jup-spot','jup-aur','sat-hex','sat-ring','sat-ice','ura-mir','nep-tri','titan-sat','io-jup','enceladus-alx','enceladus-sat','europa-jup','triton-nep','phobos-mar','deimos-mar','miranda-ver','miranda-ura','mimas-sat','ganymede-jup','callisto-val','callisto-jup','iapetus-sat','iapetus-rid','charon-hea','charon-arg','vesta-rhe','ceres-occ','dimorphos-dar','orb-hst','orb-webb2'],
+  mystery:['hut','pit','moscow','mars-eye','mars-face','mars-noc','ven-phos','merc-ice','jup-pole','nep-eye','ura-dark','titan-kra','titan-life','europa-vos','europa-ven','enceladus-ocean','triton-unk','phobos-mon','mimas-oce','ganymede-aur','charon-unk','charon-mor','psyche-cor','p67-sig'],
+  danger:['orien','mars-dev','ven-balt','ven-deep','jup-bolt','sat-storm','nep-wind','io-pele','io-tva','io-loki','miranda-rac','p67-jet','psyche-fer','bennu-par'],joy:['a11','picnic','mars-jez','sat-tub','titan-fly','enceladus-ski','phobos-jmp','miranda-jum','iapetus-sli','deimos-thr','eros-val','ryugu-omu']};
+const FEEL={};for(const f in GREAT)for(const k of GREAT[f])FEEL[k]=f;
+/* what one feels when a world first fills the window */
+const FACE={venus:'danger',io:'danger',neptune:'mystery',uranus:'mystery',titan:'mystery',triton:'mystery',charon:'mystery',p67:'mystery',miranda:'danger',phobos:'danger',eros:'joy',moon:'awe',earth:'joy'};
+const X={on:false,load:0,raw:0,who:null,film:null,e:.3,done:{},rv:-999,w:null,vm:3,vf:3,src:new Map()},STEP=[0,.38,.68,1,1.35],FXG=1.7;
+const ab=Math.abs,hid=id=>{const e=document.getElementById(id);return!e||e.classList.contains('hide');},spd=()=>Math.hypot(WK.v[0]||0,WK.v[1]||0,WK.v[2]||0);
+function where(){const w=(id,e,o)=>Object.assign({id,e},o),T9=WK.trip,wt=(k,e,o)=>{const q=W2T[k]||['rock'];return w(q[0],e,Object.assign({tr:q[1]||0},o));};
+  /* the first screen, MENU, HELP and WHERE NEXT? have the music that the user chose for them (sample 6: the panel playing in time, with its old base) */if(LGB.on||WK.map===true||G.state==='pick')return w('menu',.5);
+  /* films, shows and mini games: sample 5, all the time they are open (also the user's choice) */if(WK.show||WK.pg||WK.race||WK.golf||otOn()&&inSt()&&(ST.g||ST.pg))return w('five',.1);
+  if(SCO.on)return w('deep',.34);if(!hid('mus'))return w('museum',.42);if(!hid('vis'))return w('comet',.4);if(typeof VR!=='undefined'&&VR.on)return w('museum',.3);
+  if(G.state==='kitchen')return w('kitchen',.55+(typeof EAT!=='undefined'&&EAT.chew>.02?.2:0));
+  if(LD.on){const L=LD;return w('landing',L.ph==='fly'?cl(.46+.4*sm(70,6,L.y||70),0,.9):.3);}
+  if(T9){const s=T9.sc;if(T9.ph==='count')return w('launch',.35+.5*sm(0,T9.n||3,T9.t));if(T9.ph==='up')return w('launch',.95);if(T9.ph==='space'){if(homing(s))return w('home',s==='entry'?.9:s==='party'?.85:.62);if(s==='star'||s==='laps')return w('sun',.7);if(s==='far')return w('edge',.3);if(s==='see'||s==='cap'||s==='orb2'||s==='drop')return wt(T9.to,s==='see'?.34:.5);if(rdv(s)||s==='orb1')return w('orbit',.42);return w('trip',s==='esc'?.85:.66);}
+    if(T9.ph==='down')return wt(T9.to,.55);return w('trip',.5);}
+  if(otOn())return inSt()?w('station',.4+(ST.g||ST.pg?.3:0),{tr:-3}):w('orbit',.3+.35*cl(spd()/9,0,1));
+  if(FL.ph==='count'||FL.ph==='up'||FL.ph==='escape')return w('launch',FL.ph==='count'?.4+.5*sm(0,3,FL.t):.92);if(nearing())return w('trip',.45+.35*sm(18,SHOW,FL.t));if(FL.ph==='orbit')return w('orbit',.5);
+  if(onMoonNow()){const k=WD?WD.id:'moon',v=cl(spd()/6,0,1),P=WK.pg;if(WK.sky)return w('deep',.3);let e=.3+.2*v;if(WK.air)e=Math.max(e,.46+.16*v);if(WK.ride)e=Math.max(e,.52+.25*v);if(WK.jet>.1||boostHeld())e+=.1;if(WK.still>14)e-=.12;return wt(k,e,{map:WK.map});}
+  return w(G.state==='result'?'orbit':'launch',.3);}
+/* the nearest great sight on the ground: how close, 0 to 1 */
+function sight(){const t=now(),S={p:0,f:'awe',id:null};const T9=WK.trip,once=(k,f)=>{if(!X.done[k]){X.done[k]=1;X.rv=t;reveal(f);}};
+  if(WK.show||G.state==='kitchen'||G.state==='pick'||LGB.on||paused)return S;
+  if(T9&&T9.ph==='space'){if(T9.sc==='see'){const f=FACE[T9.to]||'awe';S.f=f;S.p=sm(0,3.6,T9.s);if(T9.s>3.8)once('see'+T9.to+(T9.plan&&T9.plan.t|0),f);}else if(T9.sc==='coast'){S.p=sm(0,4,T9.s);if(T9.s>4.2)once('coast'+T9.plan.t,'awe');}else if(T9.sc==='party')once('party'+T9.plan.t,'joy');return T&&T.rv?Object.assign(S,{p:0}):S;}
+  if(nearing()){const a=NT.find(q=>q[1]==='orbit');if(a){S.p=sm(a[0]-5,a[0],FL.t);if(FL.t>=a[0]){S.p=0;if(FL.t<a[0]+2&&X.w!==FL.res){X.w=FL.res;X.rv=t;reveal('awe');}}}return S;}
+  const orb=otOn()&&!inSt(),foot=walking()&&!WK.pg&&!WK.race&&!WK.golf;if(!orb&&!foot)return S;const u=upNow();let L=PLACES;if(orb)L=UPS;let b=99;for(const p of L){if(!p.d)continue;const f=FEEL[p.id]||orb&&STNS.some(s=>s.ups===p.id)&&'awe';if(!f)continue;const d=Math.hypot(arc(u,p.d),orb&&p.r?WK.r-p.r:0)-(p.f||5)*.4;if(d<b){b=d;S.id=p.id;S.f=f;}}
+  if(S.id){const k=(WD?WD.id:'')+S.id;S.p=X.done[k]||t-X.rv<40?0:sm(orb?30:27,6,b);if(b<6.5&&!X.done[k]){if(t-X.rv>70&&!rdBusy()){once(k,S.f);S.p=0;}else if(t-X.rv<=70)X.done[k]=1;}}return S;}
+/* how hard the computers work where he is */
+function busy(){if(WK.show||paused)return 0;if(WK.map)return .8;if(LD.on)return LD.ph==='fly'?.75:.5;if(WK.trip||nearing()||FL.ph==='up'||FL.ph==='count')return .9;if(SCO.on||!hid('vis'))return .6;if(!hid('mus'))return .12;if(G.state==='kitchen')return .15;if(otOn())return inSt()?.7:.55;return WK.pg||WK.race?.25:.4;}
+function motors(){const W=WK,v=cl(spd()/10,0,1);if(W.show||paused||LGB.on)return;if(LD.on){const L=LD;if(L.ph==='fly')eng('lander',L.j||0,cl(Math.hypot(L.vx||0,L.vy||0)/12,0,1));return;}
+  const T9=W.trip;if(T9){if(T9.ph==='up')eng('ship',.9,.6);else if(T9.ph==='space'&&!homing(T9.sc))eng(rdv(T9.sc)?'dock':'ship',T9.burn>0?.85:.08,T9.sc==='fly'?.7:.2);return;}
+  if(FL.ph==='up'||FL.ph==='count'){const q=engineOn()||0;if(q>.02)eng('ship',q,.5);return;}if(nearing()){eng('dock',.15,.3);return;}
+  if(W.ride){eng(W.ride.k==='lander'?'lander':'buggy',W.ride.j||0,W.ride.k==='buggy'?cl(Math.hypot(W.v[0],W.v[2])/5,0,1):v);return;}if(walking()&&WD&&WD.gas)eng('probe',cl(W.jet||0,0,1)*.7,v);else if(walking()&&WD&&WD.flap&&W.air)eng('wing',.05,v);else if(otOn()&&!inSt()&&spd()>.4)eng('dock',.1,v);}
+/* crescendos of the panel for what happens: the countdown runs up to the moment of liftoff, the map wakes up, a card comes up with what the computer has found out */
+function moments(w){if(WK.show)return;const T9=WK.trip,left=FL.ph==='count'&&!T9?3-FL.t:T9&&T9.ph==='count'?(T9.n||3)-T9.t:0;if(left>.8&&left<2.9){if(!X.cd){X.cd=1;cascade(left-.04,5,now()+.04);}}else if(left<=0)X.cd=0;
+  if(!!WK.map!==X.mp){X.mp=!!WK.map;if(X.mp&&WK.map!==true&&!rdBusy())cascade(1.1,3);}const c=!!CARD&&!WK.show;if(c!==X.cdn){X.cdn=c;if(c&&!rdBusy()&&now()>PAN.casc&&now()-(X.ct||-9)>5){X.ct=now();AG[4].bus&&AG[4].do(AG[4],now()+.05);AG[5].bus&&AG[5].do(AG[5],now()+.45);}}}
+let tl=-9;
+function tick(){if(!X.on)return;const t=now();if(muted||document.hidden){if(!X.mu){X.mu=1;N.out.gain.setTargetAtTime(0,t,.03);}return;}if(X.mu){X.mu=0;if(T)T.next=t-1;N.out.gain.setTargetAtTime(1,t,.05);}
+  if(t-tl>.045){const dt=Math.min(.5,t-tl);tl=t;try{const w=where(),vm=STEP[X.vm],menu=w.id==='menu',five=w.id==='five',beat=menu||five,wait=paused&&!beat,tk=!!RD.cur;
+      if(w.id!==X.id||(w.tr||0)!==X.tr){/* a moment of patience, so that nothing flickers between two themes */X.ch=(X.ch||0)+dt;if(X.ch>.12){X.id=w.id;X.tr=w.tr||0;X.ch=0;X.e=w.e;theme(w.id,{tr:X.tr,e:w.e,fade:w.id?2.4:1.1});}}else X.ch=0;
+      X.e+=(w.e-X.e)*Math.min(1,dt/(w.e>X.e?1.6:5));if(T){T.e=wait?Math.min(X.e,.3):X.e;T.hush=tk;}
+      const q=sight();SWL.f=q.f;SWL.p+=(q.p-SWL.p)*Math.min(1,dt*3);
+      AMB.on=!beat;if(five){const u=t-(X.f5||(X.f5=t));BL.hum=sm(.5,2,u);BL.tick=sm(2,3.5,u);BL.scan=sm(4,6,u);}else if(X.f5){X.f5=0;BL.hum=BL.tick=BL.scan=1;}const muf=w.map&&!menu||wait?1400:19000;if(muf!==X.mf){X.mf=muf;N.muf.frequency.setTargetAtTime(muf,t,.25);}const dk=(tk?.45:1)*(wait?.7:1)*(menu?.55:1);if(dk!==X.dk){X.dk=dk;N.duck.gain.setTargetAtTime(dk,t,tk?.12:.5);}
+      /* the panel steps back for a voice, for the score of a film and, less, for a game that is running */const S9=WK.show,ud=(tk?.25:1)*(S9&&S9.p==='on'&&!S9.hold&&SCORE[S9.f.id]?.5:five&&!S9?.7:1);if(ud!==X.ud){X.ud=ud;N.ui.gain.setTargetAtTime(ud*.42,t,ud<1?.15:.7);}
+      if(vm!==X.gm){X.gm=vm;N.mus.gain.setTargetAtTime(.44*vm,t,.06);}const vf=STEP[X.vf];if(vf!==X.gf){X.gf=vf;N.fx.gain.setTargetAtTime(FXG*vf,t,.06);}
+      if(!wait)motors();engines();const bz=wait?0:beat?1:busy();if(menu||five&&t-X.f5>5)panel(1);moments(w);bed(bz*(rdBusy()?.6:.85),front()?swA:typeof SWP!=='undefined'?G.t*SWP:null,!beat);}catch(e){if(!X.err){X.err=1;console.warn('sound',e);}}}
+  if(X.vm)run(.24);}
+/* the two old tools of the game, beep and noise, in new clothes: same moment, same pitch (pulled into the key), same length. Farts and thumps stay as they were */
+function beep2(f,d,type,vol,slide,delay){const t=C.currentTime+(delay||0);vol=vol||.05;if(X.film)return filmNote(f,d,type,vol,slide,t);const plain=f<=135||type==='sawtooth'&&X.who==null,sl=slide||0;
+  if(!plain&&!sl&&d<=.16&&f>280){const m=69+12*Math.log2(tune(f)/440);note(ubf(f),X.who!=null?'bit':type==='square'||!type?(d<.07?'blp':'bit'):type==='sine'?'gla':'blp',m,t,d,Math.min(.9,vol*3.1));return;}
+  const o=C.createOscillator(),g=C.createGain(),e=t+d;let last=g;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,e);
+  if(plain){o.type=type||'square';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),e);o.connect(g);}
+  else{/* a whistle, a servo, a chime: a round tone that a second one sets trembling */const V=voiceOf(X.who!=null?X.who:Math.round(f/50)),fq=sl?f:tune(f),m=C.createOscillator(),mg=C.createGain(),l=C.createBiquadFilter();o.type=type==='sine'?'sine':'triangle';l.type='lowpass';l.frequency.value=Math.min(9000,fq*6+600);o.frequency.setValueAtTime(fq,t);m.frequency.setValueAtTime(sl?fq*V.fm:5.5,t);mg.gain.setValueAtTime(sl?fq*.45*V.id:fq*.008,t);
+    if(slide){const z=Math.max(30,f+slide);o.frequency.exponentialRampToValueAtTime(z,e);m.frequency.exponentialRampToValueAtTime(z*V.fm,e);}mg.gain.linearRampToValueAtTime(sl?fq*.1:fq*.012,e);m.connect(mg);mg.connect(o.frequency);o.connect(l);l.connect(g);m.start(t);m.stop(e+.02);last=g;const h=N.g(.5,N.fr);g.connect(h);g.gain.setValueAtTime(vol*1.35,t);g.gain.exponentialRampToValueAtTime(.001,e);}
+  last.connect(N.fx);o.start(t);o.stop(e+.02);o.onended=()=>g.disconnect();}
+const ubf=f=>ubus(Math.round(f)%5);
+/* the scores of the films (scoreTick): the same notes at the same moments, but played by the orchestra */
+const FI={waltz:{lo:'pz',mid:'pz',hi:'fl'},march:{lo:'cs',mid:'hs',hi:'ts'},dread:{lo:'cs',mid:'vt',hi:'vs'},eerie:{lo:'cho',mid:'cho',hi:'gla'},awe:{lo:'vc',mid:'vl',hi:'hp'},lonely:{lo:'vc',mid:'cl',hi:'ob'}};
+function filmNote(f,d,type,vol,slide,t){const F=FI[X.film]||FI.awe,m=69+12*Math.log2(f/440),b=X.fb||(X.fb=N.g(1,N.muf)),h=X.fh||(X.fh=(()=>{const q=N.g(.5,N.rin);b.connect(q);return q;})());if(f<75&&slide){note(b,'bd',60,t,1,Math.min(1,vol*6));return;}
+  const long=d>1.2,low=m<(X.film==='waltz'?53:50);let i=low?F.lo:type==='sine'&&!long||type==='square'?F.hi:F.mid;if(long&&(i==='pz'||i==='cs'||i==='hs'||i==='hp'))i=low?'vc':'vl';const k=i==='gla'?m:i==='fl'?inR(m,70,90):i==='ts'?inR(m,58,77):m;note(b,i,k,t,Math.max(d,.12),Math.min(.95,vol*(low?9:11)),{a:long?.25:undefined,r:long?.5:undefined,bend:slide&&slide>0?-1:0});}
+const SND2={start(ac){if(X.load)return;X.load=1;X.vm=SAVE.vm==null?3:SAVE.vm;X.vf=SAVE.vf==null?3:SAVE.vf;const sml=matchMedia('(pointer:coarse)').matches;MAXV=sml?40:60;build(ac);N.mus.gain.value=.44*STEP[X.vm];N.fx.gain.value=FXG*STEP[X.vf];N.ui.gain.value=.42;
+    (async()=>{const S=synths();await render(S[0]);await render(S[1]);ready=true;X.on=true;SND.on=true;gameSfx();parts();pressHooks();carrier();setInterval(tick,50);await render(S[2]);const go=()=>orchestra(ac);if(window.ORCH)await go();else fileNeed('orchestra',go,()=>{});})().catch(e=>{console.warn('sound',e);});},
+  tick,beep:beep2,noiseOut:()=>{if(!X.no){X.no=N.g(1,N.fx);X.no.connect(N.g(.22,N.fr));}return X.no;},level(k,v){X[k]=SAVE[k]=v;save();},get vm(){return X.vm;},get vf(){return X.vf;},
+  lampOn:k=>{if(X.on&&!muted&&!WK.show)lamp(k,true);},
+  /* a living machine makes its own noise (ALIVE: snd), in its own voice, and now and then it has something to say */
+  machine(id,n,f,L){if(!X.on||muted){f(n,L);return;}let q=X.src.get(id);if(q==null){q=/square/.test(f.toString());X.src.set(id,q);}X.who=q?id:null;try{f(n,L);}finally{X.who=null;}if(q&&R()<.5&&!rdBusy())droid(id,pick(['talk','talk','ask','happy','busy','hello']),.06*n,{t:now()+.2});},
+  servo(n,v){if(X.on&&!muted&&n>.02&&v>.05){eng('servo',.1,cl(v,0,1));if(EN.servo)EN.servo.g.gain.setTargetAtTime(EK.servo.v*.5*n,now(),.1);}},
+  film(m,fn){if(!X.on){fn();return;}X.film=m;try{fn();}finally{X.film=null;}},say:(w,m,v)=>{if(X.on&&!muted)droid(w,m,v||.07);},state:X};
+/* the sounds of the game that everybody hears all the time (SFX), except the fart, which is sacred */
+function gameSfx(){const o=(n,f)=>{const was=SFX[n];SFX[n]=(...a)=>{if(!X.on||muted||QUIET)return;f(...a);};SFX[n].was=was;},c=(i,k,lo,t,v,p)=>note(ubus(p==null?2:p),i,key(k,lo),t,.3,v,{}),sp=()=>T?cl(T.sp*.5,.05,.075):.06;
+  o('mast',(i,out)=>{mech('slide',out);if(out&&i>=4)note(ubus(3),'dn',key(3,84),now()+.11,.3,.4,{});});
+  o('blip',()=>{const t=now()+.004,k=pick([0,2,3]);c('blp',k,84,t+.008,.62);c('blp',k+2,84,t+.05,.3,3);});
+  o('coin',n=>{const t=now()+.004,k=Math.min(n||0,24)%10;c('gla',k,79,t,.55,1);c('blp',k+2,84,t+.05,.5,3);});
+  o('good',()=>{const t=now()+.004,s=sp();[0,2,3,5].forEach((k,i)=>c(i<3?'blp':'gla',k,79,t+i*s,.6,i+1));droid(5,'happy',.05,{t:t+.3});});
+  o('bad',()=>{const t=now();droid(6,'sad',.13);note(ubus(2),'met',40,t,.2,.5,{});});
+  o('nope',()=>{const t=now()+.004;note(ubus(2),'bit',52,t,.1,.7,{});note(ubus(2),'bit',46,t+.085,.1,.7,{});if(R()<.3)droid(7,'no',.07,{t:t+.2,n:2});});
+  o('hit',()=>{const t=now();note(ubus(2),'met',38,t,.2,.8,{});note(ubus(2),'zap',52,t,.2,.5,{});});o('smash',()=>{const t=now();note(ubus(2),'met',45,t,.2,.7,{});note(ubus(2),'kik',60,t,.3,.6,{});});
+  o('jump',n=>{const t=now();note(ubus(2),'zap',n?50:46,t,.15,.22,{});beep2(n?520:380,.13,'sine',.035,320);});
+  o('clear',()=>fanfare(1));o('unlock',()=>fanfare(0));o('die',()=>{const t=now();[4,3,2,0].forEach((k,i)=>note(N.fx,'cl',key(k,55),t+i*.16,.17,.32,{}));droid(8,'sad',.1,{t:t+.7});});}
+/* something found: harp and bells up the scale, a short word of the brass, and the machines are pleased */
+function fanfare(big){const t=now()+.01,s=sp9(),b=N.g(.5,N.fx);b.connect(N.g(.6,N.fr));[0,1,2,3,4,5,7].forEach((k,i)=>{note(b,'hp',key(k,67),t+i*s*.5,1,.55);if(i%2===0)note(b,'gl',key(k,79),t+i*s*.5,1,.5);});const r=key(0,55),q=T?T.M:MODES.maj;[[0,0,1.4],[1.5,0,1.2],[3,4,6]].forEach(([p,d,l])=>{for(const z of [0,4])note(b,l>3?'tp':'ts',inR(r+dg(q,d+z),60,80),t+p*s,l*s,.42);});note(b,'hn',inR(r,48,60),t+3*s,6*s,.5);if(big){note(b,'cy',60,t+3*s,2,.5);note(b,'ti',inR(r,43,54),t+3*s,1,.7);}droid(5,'happy',.06,{t:t+7*s});}
+const sp9=()=>T?cl(T.sp,.085,.13):.11;
+const SND={build,get C(){return C;},N:()=>N,INS,T:()=>T,THEMES,theme,run,reveal,SWL,droid,lamp,panel,mech,MP,ping,sweep,tuning,underVoice,AIR,bed,BL,AMB,AM,rush,cascade,ck,pip,eng,engines,key,tune,ublip,WORK,PAN,MODES,mel,chord,LM,LMC,RVL,
+  async init(ctx,o){build(ctx);offl=!!(o&&o.off);await carrier();const S=synths();await render(S[0]);await render(S[1]);ready=true;await render(S[2]);await orchestra(ctx);},
+  sim:t=>{sim=t;},live:()=>live,max:n=>{MAXV=n;},note,synths};
+window.SND=Object.assign(SND,{on:false});for(const k of Object.keys(SND2))if(!(k in SND))Object.defineProperty(SND,k,Object.getOwnPropertyDescriptor(SND2,k));if(typeof AC!=='undefined'&&AC)SND.start(AC);
+})();
