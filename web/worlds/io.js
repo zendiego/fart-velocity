@@ -177,7 +177,7 @@ const post=(w,a,b,c)=>{bar([0,0,0],[0,1.6,0],.05,'#6b3a1c');box(0,b?1.1:1.3,0,w,
 const world={seed:21,T:SUL,nt:7,st:[-22,-93],look:[0,0],map:true,mt:.29,m0:-.2,rough:.05,stars:true,hello:'THE WILDEST WORLD OF ALL. STEP INTO A FOUNTAIN AND IT CARRIES YOU UP!',trip:'VOYAGER 1 NEEDED 18 MONTHS TO IO',places,
   v:(d,h,v)=>{const q=arc(d,pl('pele'));if(h<LAVA+.16)return 0;if(q>8.3&&q<13.4)return q>9.4&&q<12?7:8;if(q<5)return h<-.2?0:2;if(arc(d,pl('pil'))<4.6)return q>7?1:null;const t=arc(d,pl('tup'));if(t<5.6&&t>3)return t>4.6?9:7;const p=arc(d,pl('pro'));if(p>4.6&&p<7)return 6;if(h>1.7)return h>3.4?5:4;if(ab(d[1])>.86&&v>1.6&&v<4.6)return v<2.9?1:8;return null;},
   sky(){sky(rgb('#030206'),rgb('#140c0c'),-1,0,0,0);},
-  far(){sky3(34,-150,5,()=>sunDisc({w:.9,c:.9,l:.3}));moons9();},
+  far(){daySun(5,null,{w:.9,c:.9,l:.3});moons9();},
   solids(){solid(near(pl('lin'),0,-.7),1.2,1.4);solid(near(pl('rom'),.9,-.5),.5,2.6);solid(near(pl('piz'),0,-1),1.4,2);solid(near(pl('knead'),0,-.4),1.2,1);solid(near(pl('wire'),0,-.6),1.1,2);solid(near(pl('snow'),0,-.4),.8,2);solid(near(pl('cow'),0,-.3),.9,1.5);},
   furnish(){
     onMoon(near(pl('pro'),-3.6,1.8),()=>post(2.2,'LIFT','PLEASE STAND IN THE MIDDLE'),FC(pl('pro')));onMoon(near(pl('pele'),-5,3.2),()=>post(1.9,'PELE','ALOHA'),FC(pl('pele')));

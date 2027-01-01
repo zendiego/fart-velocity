@@ -233,7 +233,7 @@ const tell9=(k,dx,dz,w,a,b)=>onMoon(near(pl(k),dx,dz),()=>post(w,a,b),FC(pl(k)))
 const world={seed:61,T:TN,nt:8,st:[2,-84],look:[0,0],map:true,mt:.35,m0:.1,rough:.06,stars:true,pull:.9,run:4.2,hello:'THERE IS PLUTO, AND IT STAYS THERE. SOMEBODY HAS TIED A ROPE TO IT!',trip:'ONLY NEW HORIZONS EVER CAME HERE, FOR ONE DAY',places,away:()=>RO?Math.max(1,RO.s/LL*KMT*1000):0,peek:()=>RO,tilt:()=>RO?RO.pl?.03:PORT?.08:.13:0,tgt:{LL,BB,SOFT9},
   v:(d,h)=>{const[la,lo]=ll9(d),n=sn(lo*.11)*2+sn(lo*.31+la)*1.3;if(la<-42+n*.4)return(Math.floor(la/8)+Math.floor((lo+180)/12))&1?11:12;if(la>70+n)return la>80+n?8:la>75+n?9:10;return null;},
   sky(){if(RO&&RO.pl)sky(rgb('#04060f'),rgb('#3a5a8a'),-1,0,0,0);else sky(rgb('#010207'),rgb('#10101a'),-1,0,0,0);},
-  far(){if(RO)return;sky3(48,-118,3,()=>sunDisc({w:.42,c:.7,l:.5}));moons9();},
+  far(){if(RO)return;daySun(3,null,{w:.42,c:.7,l:.5});moons9();},
   solids(){for(const[k,z,r,h]of[['dor',-.9,1.4,2],['arg',-1,1.2,1],['cla',-.9,1.2,3],['nem',-.9,1.6,1.6],['bal',-.8,1.2,1],['chr',-.9,1.3,1.6],['ecl',-.9,1.2,1.4],['nho',-.8,1,1],['jws',-.8,1.2,1],['nix',-.8,1,1],['kis',-.8,1,1],['but',-.9,1.2,1]])solid(near(pl(k),0,z),r,h);solid(near(pl('rop'),0,0),.3,40);},
   furnish(){
     onMoon(pl('rop'),()=>{cyl(0,0,0,.8,.5,'#8a5a34',.8);for(let i=0;i<4;i++)sol('hoop',0,.5+i*.12,0,.42,1.6,.42,i%2?'#e9b93a':'#f4d77a');sol('disc',0,.03,0,2.3,.04,2.3,'#5a5862');for(let i=0;i<12;i++)box(cs(i*.5236)*2.1,.06,sn(i*.5236)*2.1,.3,.03,.3,i%2?'#ffd23f':'#14161f');},0);tell9('rop',3.6,1.3,2.4,'TO PLUTO','17,800 KM. HOLD TIGHT');

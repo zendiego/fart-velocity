@@ -28,7 +28,7 @@ world:{seed:31,sole:true,pull:.12,run:4.2,rough:.22,nt:6,nc:16,deep:.16,T:['#2c2
   CR:[[[-8.8,-90.9],7.5,1.7,.5,0]],HI:[[[-23.5,25.4],5.4,1.9]],
   add:d=>{const y=ab(d[1]+.02*sn(d[0]*9));return 3.2*Math.exp(-Math.pow(y/.2,1.3))-.4+.16*sn(d[0]*47+d[1]*31)*sn(d[2]*43-d[1]*37);},
   v:(d,h)=>arc(d,P('nig'))<2.2?0:null,
-  sky(){sky(rgb('#020308'),rgb('#070912'),-1,0,0,0);},far(){sky3(38,-40,10,()=>sunDisc({w:.9,c:.9,l:.3}));},
+  sky(){sky(rgb('#020308'),rgb('#070912'),-1,0,0,0);},far(){daySun(10,null,{w:.9,c:.9,l:.3});},
   solids(){this.ST=stones(this,210,8);solid(P('ben'),1.9,6.4);solid(P('roc'),3.3,3.6);solid(near(P('jar'),1.3,0),.9,1.3);solid(near(P('imp'),0,-.4),.8,2);for(let i=0;i<5;i++){const a=i*1.26;solid(near(P('tla'),cs(a)*3.4,sn(a)*3.2),1,1.7);}for(const q of this.ST)if(q[1]>.85)solid(q[0],q[1]*.95,q[1]*1.15);},
   furnish(){this.ST.forEach((q,i)=>onMoon(q[0],()=>stone(q[1],i),i*1.3));
     onMoon(P('ben'),()=>{ball(0,2.3,0,2,'#54565c',{y:1.5});ball(.5,4.6,.2,1.3,'#5c5e65',{y:1.35});ball(-.9,1,.7,1.3,'#45474d');ball(1.1,.8,-.6,1.2,'#4a4c52');ball(.3,6,.1,.6,'#6a6c73');});

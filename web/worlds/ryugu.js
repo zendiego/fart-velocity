@@ -36,7 +36,7 @@ world:{seed:57,sole:true,pull:.13,run:4.6,rough:.2,nt:6,nc:16,deep:.16,T:['#2926
   /* a spinning top: sharp at the belt, drawn out at the poles */
   add:d=>{const y=ab(d[1]+.014*sn(d[0]*7));return 3.6*Math.exp(-y/.17)+2.2*Math.pow(y,5)-.7+.16*sn(d[0]*47+d[1]*31)*sn(d[2]*43-d[1]*37);},
   v:(d,h)=>ab(d[1])<.03?4:arc(d,P('omu'))<2.6||arc(d,P('tam'))<1.5?0:null,
-  sky(){sky(rgb('#020308'),rgb('#070912'),-1,0,0,0);},far(){sky3(34,40,10,()=>sunDisc({w:.9,c:.9,l:.3}));},
+  sky(){sky(rgb('#020308'),rgb('#070912'),-1,0,0,0);},far(){daySun(10,null,{w:.9,c:.9,l:.3});},
   solids(){this.ST=stones(this,210,19);solid(P('oto'),3,4.4);solid(near(P('kin'),-1.7,-1),1.5,2.2);solid(near(P('cat'),0,-1.4),1.6,2.2);solid(near(P('cen'),1.5,-.4),1.3,2);solid(near(P('mom'),0,-.4),1.3,2);for(const q of this.ST)if(q[1]>.85)solid(q[0],q[1]*.95,q[1]*1.05);},
   furnish(){this.ST.forEach((q,i)=>onMoon(q[0],()=>stone(q[1],i),i*1.3));
     onMoon(P('oto'),()=>{ball(0,1.2,-.3,2.9,'#3d3834',{x:1.25,y:.95});ball(-2.3,.7,.6,1.5,'#332f2b');ball(2.2,.9,-.5,1.8,'#46413b');ball(.4,3,-.5,1.5,'#4c4741');});onMoon(near(P('oto'),0,4.1),torii,0);

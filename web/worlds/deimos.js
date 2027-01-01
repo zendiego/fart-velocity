@@ -231,7 +231,7 @@ const desk9=()=>{cyl(0,0,0,.45,.9,'#5a5f6a',.7);};
 const marsF=()=>at(0,0,0,()=>globe('mars',{sun:unit(toView(dirOf(38,-128)))}));
 const world={seed:53,T:TN,nt:8,st:[2,-85],look:[0,0],map:true,mt:.35,m0:.15,rough:.05,stars:true,pull:.7,run:3.9,hello:'SMOOTH AND QUIET HERE, AND NOBODY TO PLAY WITH. BUT A THROWN BALL COMES BACK BY ITSELF!',trip:'THE PROBE HOPE CAME WITHIN 100 KM',places,away:()=>0,peek:()=>TH,tgt:bagAt,
   v:()=>null,sky(){sky(rgb('#020204'),rgb('#1c1614'),-1,0,0,0);},
-  far(){sky3(38,-128,7,()=>sunDisc({w:.75,c:.7,l:.5}));moons9();},
+  far(){daySun(7,null,{w:.75,c:.7,l:.5});moons9();},
   solids(){for(const[k,z,r,h]of[['hal',-1.2,1,2.4],['slo',-.8,1,1.6],['red',-1,2,2],['smo',-.8,1,.9],['lea',-.8,1,1],['par',-.8,1,1],['tra',-.9,1.1,1.2],['hop',-.8,1,1],['kep',-.8,1,1],['her',-.8,1,1],['vik',-.8,1,1],['siz',-.9,1.3,1.5],['mmx',-.8,1,1],['nig',-.8,.8,2]])solid(near(pl(k),0,z),r,h);},
   furnish(){
     onMoon(near(pl('thr'),3.3,1.5),()=>post(2.3,'CATCH','ONE PLAYER. NO FRIENDS NEEDED'),FC(pl('thr')));onMoon(near(pl('thr'),0,.2),()=>{sol('disc',0,.05,0,1.1,.05,1.1,'#e0d2c0');for(let i=0;i<3;i++)sol('hoop',0,.09,0,1.15+i*.5,.5,1.15+i*.5,i%2?'#ffd23f':'#e8303a');},0);onMoon(near(pl('thr'),-2.9,.6),()=>{/* a crate of spare bags */box(0,0,0,1.3,.6,.9,'#8a5a34');for(let i=0;i<5;i++)at(-.42+i*.21,.72,.12*sn(i*4),()=>bag9(BAGC[i],0),i);},FC(pl('thr')));

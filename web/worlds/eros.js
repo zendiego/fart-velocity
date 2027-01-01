@@ -36,7 +36,7 @@ world:{seed:14,sole:true,pull:.14,run:5,rough:.2,nt:6,nc:16,deep:.16,T:['#4e3a28
   /* a shoe in truth, 34 by 11 by 11 km: here only the two ends are raised */
   add:d=>4.4*d[2]*d[2]-1.5+.22*sn(d[0]*41+d[1]*37)*sn(d[2]*39-d[1]*33),
   v:(d,h)=>arc(d,P('pon'))<2.6?5:arc(d,P('psy'))<4||arc(d,P('him'))<4?4:null,
-  sky(){sky(rgb('#020308'),rgb('#070912'),-1,0,0,0);},far(){sky3(36,-60,10,()=>sunDisc({w:.9,c:.9,l:.3}));},
+  sky(){sky(rgb('#020308'),rgb('#070912'),-1,0,0,0);},far(){daySun(10,null,{w:.9,c:.9,l:.3});},
   solids(){this.ST=stones(this,190,61);solid(near(P('don'),0,-1.6),1.4,4);solid(near(P('taj'),0,-1),2.2,2.6);solid(near(P('sho'),-1.6,-1.2),1.9,2.6);for(const q of this.ST)if(q[1]>.85)solid(q[0],q[1]*.95,q[1]*1.1);},
   furnish(){this.ST.forEach((q,i)=>onMoon(q[0],()=>stone(q[1],i),i*1.3));
     onMoon(near(P('him'),0,-.4),()=>{/* a saddle for the saddle */cyl(0,0,0,.3,.9,'#7a5028',.2);at(0,1.25,0,()=>{for(let i=-3;i<4;i++)ball(0,.12*i*i*.35-.05,i*.3,.42-.02*ab(i),'#8a3a20',{y:.45});cap([0,.2,-1],[0,.55,-1.1],.18,.14,'#8a3a20');cap([0,.2,1],[0,.5,1.05],.1,.1,GOLD);for(const s of [-1,1]){bar([s*.35,0,0],[s*.45,-.7,0],.03,'#5a2a10');sol('hoop',s*.45,-.85,0,.14,.3,.14,STEEL);}});},.9);

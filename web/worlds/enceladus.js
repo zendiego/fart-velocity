@@ -197,7 +197,7 @@ const stripeAt=d=>{/* how near a crack, 0 on its middle line */if(d[1]>-.75)retu
 const world={seed:31,T:ICE,nt:7,st:[-50,-97],look:[0,0],map:true,mt:.5,m0:.12,rough:.05,stars:true,pull:.7,run:3.8,hello:'THE WHITEST WORLD OF ALL. GO SOUTH, FIND A GEYSER AND RIDE IT!',trip:'CASSINI CAME PAST HERE 23 TIMES',places,
   v:(d,h)=>{const s=stripeAt(d);if(s<.8)return 7;if(s<1.5)return 0;if(s<2.1)return 8;if(s<3.4)return 6;const l=arc(d,pl('lab'));if(l<16&&h<-1.5)return 1;if(l<16&&h<-.9)return 2;const a=Math.min(arc(d,pl('ali')),arc(d,pl('snow')));if(a<9&&h<-.5)return 2;return null;},
   sky(){sky(rgb('#02030a'),rgb('#0a1222'),-1,0,0,0);},
-  far(){sky3(30,-140,4,()=>sunDisc({w:.9,c:.9,l:.3}));moons9();},
+  far(){daySun(4,null,{w:.9,c:.9,l:.3});moons9();},
   solids(){solid(near(pl('mag'),0,-.5),1.5,2);solid(near(pl('her'),0,-1.5),2.3,2);solid(near(pl('snow'),0,-.4),.9,2);solid(near(pl('candy'),0,-.8),1.5,1.4);solid(near(pl('webb'),0,-.8),1.3,3);solid(near(pl('orb'),0,-.6),1.3,2);solid(near(pl('giant'),0,-.6),1.7,1.6);solid(near(pl('ali'),0,-.4),.9,1);solid(near(pl('white'),0,-.5),.8,2.4);},
   furnish(){
     onMoon(near(pl('dam'),-3.9,1.5),()=>post(2.2,'LIFT','PLEASE STAND IN THE SPRAY'),FC(pl('dam')));onMoon(near(pl('bag'),-4.1,2.4),()=>post(2.1,'TOP FLOOR','RINGS, VIEWS, SNOW'),FC(pl('bag')));onMoon(near(pl('cai'),4,-1.6),()=>post(1.9,'CAIRO','MIND THE GAP'),FC(pl('cai')));

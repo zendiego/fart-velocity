@@ -213,7 +213,7 @@ const col9=(h)=>{cyl(0,0,0,.34,.2,'#e8e4da');cyl(0,.2,0,.24,h,'#f4f0e6',.9);cyl(
 const world={seed:19,T:TN,nt:7,st:[-21,-82],look:[0,0],map:true,mt:.42,m0:.12,rough:.07,stars:true,pull:.55,run:3.9,hello:'SOMEWHERE EAST OF HERE IS THE HIGHEST CLIFF OF ALL. IT HAS A DIVING BOARD!',peek:()=>FALL,away:()=>FALL?Math.max(1,FALL.h):0,trip:'ONLY VOYAGER 2 EVER CAME HERE',places,
   v:(d,h,v,b)=>{const [la,lo]=ll9(d),e=edgeAt(lo);if(la>e+1.2)return (Math.floor(la/9)+Math.floor((lo+180)/12))&1?7:8;if(la>e-1)return 9;if(arc(d,dirOf(-18,-16))<15){if(h<-3.6)return 11;}return null;},
   sky(){sky(rgb('#010208'),rgb('#0c1420'),-1,0,0,0);},
-  far(){sky3(74,140,4,()=>sunDisc({w:.45,c:.7,l:.35}));moons9();},
+  far(){daySun(4,null,{w:.45,c:.7,l:.35});moons9();},
   solids(){solid(near(pl('kui'),0,-1.3),1.5,2.2);solid(near(pl('voy'),0,-.7),1.2,1.2);solid(near(pl('oce'),0,-.7),1.5,1);solid(near(pl('fra'),0,-.7),1.2,1);solid(near(pl('sca'),0,-.7),1.3,1.6);solid(near(pl('pro'),0,-.8),1.3,1);solid(near(pl('unt'),0,-.6),1,1);solid(near(pl('bou'),0,-.6),1.6,.5);solid(near(pl('rif'),0,-.8),1.6,2.4);solid(near(pl('til'),0,-.6),1,1);solid(near(pl('els'),0,-1),1.6,2.6);solid(near(pl('nei'),0,-.7),1.3,1);solid(near(pl('ard'),0,-.9),1,2.4);},
   furnish(){const a0=FACE(LIP,TIP);
     onMoon(LIP,()=>{/* the board */for(const s of [-1,1])bar([s*.45,-.9,1.2],[s*.45,.1,1.2],.07,'#8a90a4');box(0,.06,1.9,1,.1,4.2,'#e8f0f6');for(let i=0;i<5;i++)box(0,.17,.3+i*.8,.9,.02,.14,'#3fa8d8');for(const s of [-1,1]){bar([s*.6,.3,.1],[s*.6,1.2,.1],.03,'#c3cad8');bar([s*.6,.3,1.4],[s*.6,1.2,1.4],.03,'#c3cad8');bar([s*.6,1.2,.1],[s*.6,1.2,1.4],.03,'#c3cad8');}},a0);

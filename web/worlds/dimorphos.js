@@ -41,7 +41,7 @@ world:{seed:37,sole:true,pull:.12,run:5,rough:.34,nt:6,nc:14,deep:.16,T:['#4f4a4
   CR:[[[-8,-62],8.5,1.9,.6,0],[[-12,34],4.2,.8,.4,0],[[22,44],3.6,.7,.4,0],[[-46,20],4,.7,.4,0],[[50,40],4.2,.8,.4,0],[[-28,74],4.6,.9,.4,0],[[8,86],4.2,.8,.4,0]],HI:[],
   add:d=>1.3*Math.exp(-Math.pow(arc(d,P('dar'))/2.4,2))+.22*sn(d[0]*43+d[1]*37)*sn(d[2]*39-d[1]*35),
   v:(d,h)=>arc(d,P('dar'))<6?6:null,
-  sky(){sky(rgb('#020308'),rgb('#070912'),-1,0,0,0);},far(){sky3(26,-60,10,()=>sunDisc({w:.9,c:.9,l:.3}));const k=G.t-S.w,w=k<14?sn(k*2.2)*Math.exp(-k*.22)*5:0;sky3(40+w*.6,20+w,46,()=>at(0,0,0,didy,G.t*.09));},
+  sky(){sky(rgb('#020308'),rgb('#070912'),-1,0,0,0);},far(){daySun(10,null,{w:.9,c:.9,l:.3});const k=G.t-S.w,w=k<14?sn(k*2.2)*Math.exp(-k*.22)*5:0;sky3(40+w*.6,20+w,46,()=>at(0,0,0,didy,G.t*.09));},
   solids(){this.ST=stones(this,300,83);solid(near(P('ata'),2.3,-1.8),1.4,2);for(const q of this.ST)if(q[1]>.85)solid(q[0],q[1]*.95,q[1]*1.1);},
   furnish(){this.ST.forEach((q,i)=>onMoon(q[0],()=>stone(q[1],i),i*1.3));
     for(const k of DR)onMoon(near(P(k),1.7,-.3),()=>doll(WHO[k][0],{skin:WHO[k][1],dir:-1,dress:k==='pun'||k==='bod'||k==='mso',hat:k==='mar'||k==='bon'?'#e8cf8a':0,hair:k==='bod'?'#c95a2a':BLK,long:k==='bod'||k==='pun'}),-.35);

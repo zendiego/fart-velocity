@@ -190,7 +190,7 @@ const upright=fn=>{const o=M,r=Math.hypot(o[0],o[1],o[2]),A=[[1,0,0],[0,1,0],[0,
   edgeSat=()=>upright(()=>{globe('saturn');for(const s of [-1,1]){cap([s*1.24,0,0],[s*1.95,0,0],.006,.006,'#f0dcb0',1,.9);cap([s*2.03,0,0],[s*2.27,0,0],.005,.003,'#d8c8a8',1,.8);}cap([-1.24,0,1.02],[1.24,0,1.02],.007,.007,'#8a7048',1,.3);});
 const world={seed:23,T:TN,nt:8,st:[2,-79],look:[0,0],map:true,mt:.5,m0:.1,rough:.07,stars:true,pull:.8,run:4,hello:'THAT IS NO SPACE STATION. THAT IS A MOON! THE GREAT CRATER IS JUST WEST OF HERE',trip:'CASSINI CAME WITHIN 9,500 KM',places,away:()=>0,peek:()=>GUN,tgt:i=>SHIELDS[i].d,
   v:()=>null,sky(){sky(rgb('#010208'),rgb('#0e1420'),-1,0,0,0);},
-  far(){sky3(18,-80,4,()=>sunDisc({w:.6,c:.7,l:.35}));moons9();},
+  far(){daySun(4,null,{w:.6,c:.7,l:.35});moons9();},
   solids(){solid(near(pl('sta'),0,-.8),1.3,1);solid(near(pl('pac'),0,-.8),1.2,1);solid(near(pl('oce'),0,-.7),1.2,1);solid(near(pl('art'),0,-.3),1.7,.92);solid(near(pl('mer'),0,-.7),1.1,1);solid(near(pl('gal'),0,-.5),.8,1);solid(near(pl('mor'),0,-.6),1,1);solid(near(pl('cam'),0,-.9),3.2,3);solid(near(pl('hsc'),0,-3.2),2.6,4);solid(near(pl('gap'),0,-.7),1,1);solid(near(pl('ice'),0,-.7),1.6,.8);solid(near(pl('rou'),0,-.6),.8,1);solid(near(pl('voy'),0,-.7),1.1,1);solid(near(pl('cas'),0,-.7),1.1,1);solid(near(pl('ava'),0,-.8),1,2);},
   furnish(){
     onMoon(near(pl('her'),2.9,1.5),()=>post(2.3,'HERSCHEL','MIND THE STEP: 10 KM'),FC(pl('her')));

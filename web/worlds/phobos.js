@@ -216,7 +216,7 @@ const post=(w,a,b,c)=>{bar([0,0,-.07],[0,1.6,-.07],.05,'#6b3a1c');box(0,b?1.1:1.
 const world={seed:41,T:TN,nt:7,st:[9,-91],look:[0,0],map:true,mt:.3,m0:.2,rough:.1,stars:true,pull:.6,run:3.7,hello:'LEAP, HOLD BOOST, STEER FORWARD: HERE ONE CAN JUMP INTO ORBIT!',trip:'JAPAN\'S PROBE MMX IS ON ITS WAY HERE RIGHT NOW',places,
   v:(d,h)=>{const a=arc(d,pl('sti'));if(a>14&&a<25){const [la,lo]=ll9(d),s=sn(lo*.9+la*.4)+.6*sn(la*1.3);if(h>.55&&s>-.5)return s>.5?8:7;if(a<19&&s>.9)return 7;}return null;},
   sky(){sky(rgb('#020204'),rgb('#241a1c'),-1,0,0,0);},
-  far(){sky3(38,-128,7,()=>sunDisc({w:.75,c:.7,l:.5}));moons9();},
+  far(){daySun(7,null,{w:.75,c:.7,l:.5});moons9();},
   solids(){solid(near(pl('mon'),0,-1),1.7,5.9);solid(near(pl('ele'),0,-1),1.3,1);solid(near(pl('hom'),0,-1),2.1,1.9);solid(near(pl('sht'),0,-.7),1.3,1);solid(near(pl('god'),0,-.8),1.5,.5);solid(near(pl('nam'),0,-.7),1.1,1.6);solid(near(pl('kai'),0,-.7),1,1.2);solid(near(pl('pho'),0,-.7),.9,1);solid(near(pl('end'),0,-.7),1.2,1);solid(near(pl('ang'),0,-1.2),.9,2.4);solid(near(pl('ph2'),0,-1),.8,1);solid(near(pl('mmx'),0,-1),1.1,2);solid(near(pl('lap'),2.6,1.2),.3,1);},
   furnish(){
     onMoon(near(pl('sti'),-4.2,1.6),()=>post(2.2,'STICKNEY','POOL CLOSED. NO WATER'),FC(pl('sti')));onMoon(near(pl('lim'),-3,1.4),()=>post(1.9,'SLIDE','PLEASE WAIT. AND WAIT'),FC(pl('lim')));

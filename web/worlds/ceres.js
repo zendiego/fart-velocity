@@ -34,7 +34,7 @@ world:{seed:21,sole:true,pull:.3,run:5.4,rough:.14,nt:7,nc:22,deep:.18,T:['#2e2e
   CR:[[[19.8,-120.7],7.6,1.7,.5,0],[[-10.8,124],7.4,.9,.3,0],[[5.8,10.8],5,1.1,.5,0],[[24.3,138],5.4,1,.4,0],[[52.9,45.5],4.6,.8,.35,0],[[-35.9,160],5.4,1.4,.45,0],[[42.2,-.4],4,.9,.4,0],[[-45.9,-110.8],6.4,1.1,.35,0],[[-42.6,-67.5],6.8,1,.3,0],[[43.2,-164.3],4.6,.8,.35,0],[[3.2,-15],4.4,.7,.3,0]],HI:[],
   add:d=>{const a=arc(d,P('ahu')),b=arc(d,P('occ'));return 4.6*Math.exp(-Math.pow(a/3.3,4))+1*Math.exp(-Math.pow(b/1.5,2));},
   v:(d,h)=>{const o=arc(d,P('occ'));if(o<2.2||arc(d,near(P('occ'),3.3,.8))<1.1||arc(d,near(P('occ'),3.9,-1.2))<.8)return 6;const A=P('ahu'),a=arc(d,A);if(a<4.6&&a>1.5&&sn(Math.atan2(d[1]-A[1],d[0]*A[2]-d[2]*A[0])*9)>.15)return 6;if(arc(d,P('hau'))<5)return 7;return null;},
-  sky(){sky(rgb('#020308'),rgb('#070912'),-1,0,0,0);},far(){sky3(32,-50,8,()=>sunDisc({w:.9,c:.9,l:.3}));},
+  sky(){sky(rgb('#020308'),rgb('#070912'),-1,0,0,0);},far(){daySun(8,null,{w:.9,c:.9,l:.3});},
   solids(){this.ST=stones(this,170,77);solid(P('cea'),1.6,1.5);solid(near(P('jul'),0,-2.6),1.6,3);for(const q of this.ST)if(q[1]>.8)solid(q[0],q[1]*.95,q[1]*1.1);},
   furnish(){this.ST.forEach((q,i)=>onMoon(q[0],()=>stone(q[1],i),i*1.3));
     onMoon(P('occ'),()=>{for(let i=0;i<22;i++){const a=i*2.4,r=.35*Math.sqrt(i);at(r*cs(a),-.05,r*sn(a),()=>cyl(0,0,0,.2-.004*i,.3+.5*((i*.37)%1)*(1-i/30),i%4?WHITE:ICE,.06,.35),i);}});onMoon(near(P('occ'),2.6,1.9),()=>{/* the salt cellar */cyl(0,0,0,.34,.8,'#dff0ff',.26,.1);dome(0,.8,0,.28,.24,STEEL);sign3('SALT',0,.3,.36,.045,'#2b4f9c');for(const s of [-1,0,1])ball(s*.1,1.02,.06,.02,BLK);},-.3,1.3);

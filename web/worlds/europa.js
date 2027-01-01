@@ -260,7 +260,7 @@ const world={seed:23,T:TN,nt:7,st:[-7,89],look:[0,0],map:true,mt:.27,m0:.15,roug
   v:(d,h,v,b)=>{const a=arc(d,pl('pwy'));if(a<2.2)return 1;if(a<5.2)return 10;if(a<21){const A=axes(pl('pwy')),q=Math.atan2(dot3(d,A),dot3(d,A.slice(6)));if(Math.pow(ab(cs(q*4.5+.7*sn(q*2))),7)*smooth(21,7,a)>.3)return 5;}
     const c=arc(d,pl('con'));if(c<9.6&&h<-.35)return c<8.9&&h<-.5?8:1;if(arc(d,pl('the'))<5.6)return h<-.4?7:0;const t=arc(d,pl('tyr'));if(t<10&&h>.22)return 8;if(t<3)return 1;const l=lineAt(d);if(l!=null&&a>6&&c>9)return l;return null;},
   sky(){if(SEA)sky(rgb('#1a5f88'),rgb('#062030'),-1,0,0,0);else sky(rgb('#02030a'),rgb('#0e1120'),-1,0,0,0);},
-  far(){if(SEA)return;sky3(32,-150,4,()=>sunDisc({w:1.1,c:1,l:.35}));moons9();},
+  far(){if(SEA)return;daySun(4,null,{w:1.1,c:1,l:.35});moons9();},
   solids(){if(SEA){solid(near(pl('ven'),0,-1.2),1,3);solid(near(pl('ven'),2.6,-2.2),.9,4);solid(near(pl('sch'),0,-1.4),1.2,1.8);solid(near(pl('swi'),0,-.9),1,1.4);return;}
     solid(near(pl('con'),0,-.5),1.3,1.2);solid(near(pl('ray'),0,-.6),1,2.6);solid(near(pl('bul'),0,-.7),1.5,1.8);solid(near(pl('mar'),-1.5,-.8),.5,1.2);solid(near(pl('mar'),1.5,-.8),.5,1.2);solid(near(pl('msg'),0,-.6),1.1,2);solid(near(pl('vos'),0,-.8),1.4,2);},
   furnish(){if(SEA){seaFurn();return;}

@@ -35,7 +35,7 @@ world:{seed:44,sole:true,pull:.24,run:5.4,rough:.16,nt:7,nc:22,deep:.18,T:['#4f4
   CR:[[[4,-25],4.6,1.2,.45,0],[[16,-13],3.6,.9,.4,0],[[25,-3],2.5,.7,.35,0],[[-39.9,-13.2],5,1,.35,0],[[-60,179],5.2,1,.35,0],[[-34,148],4.6,.8,.35,0],[[33.8,33.8],6.4,1,.3,0],[[-45,-150],5,.9,.35,0],[[20,-160],4.4,.8,.35,0],[[-48,-54],7,1.2,.35,0]],HI:[],
   add:d=>{const a=arc(d,P('rhe')),b=arc(d,P('ari')),l=d[1];return 5.2*Math.exp(-Math.pow(a/5.2,2.6))-1.3*Math.exp(-Math.pow((a-11)/3.4,2))+.9*Math.exp(-Math.pow((a-17)/2.2,2))+1.6*Math.exp(-Math.pow(b/3.4,2.4))-(ab(l+.1)<.16&&a>17&&arc(d,P('ter'))>7&&arc(d,P('cla'))>5&&arc(d,P('sno'))>9?.55*Math.max(0,sn((l+.1)*78)):0);},
   v:(d,h)=>arc(d,P('ari'))<4.4?6:null,
-  sky(){sky(rgb('#020308'),rgb('#070912'),-1,0,0,0);},far(){sky3(30,-70,8.6,()=>sunDisc({w:.9,c:.9,l:.3}));},
+  sky(){sky(rgb('#020308'),rgb('#070912'),-1,0,0,0);},far(){daySun(8.6,null,{w:.9,c:.9,l:.3});},
   solids(){this.ST=stones(this,150,31);solid(near(P('cak'),0,-.3),1.6,2);solid(near(P('bar'),-.6,-.8),2,2.4);for(const q of this.ST)if(q[1]>.8)solid(q[0],q[1]*.95,q[1]*1.1);},
   furnish(){this.ST.forEach((q,i)=>onMoon(q[0],()=>stone(q[1],i),i*1.3));
     onMoon(near(P('rhe'),-1.2,-.6),()=>{/* the cross of the summit, and a box for the book of names */bar([0,0,0],[0,2.2,0],.06,STEEL);box(0,1.5,0,1.1,.3,.05,GOLD);sign3('22 KM',0,1.57,.05,.042,BLK);box(0,.1,.2,.5,.3,.3,BROWN);});onMoon(near(P('rhe'),1.2,.3),()=>{for(let i=0;i<9;i++)at(.35*cs(i*2.4)*Math.sqrt(i)*.5,0,.35*sn(i*2.4)*Math.sqrt(i)*.5,()=>stone(.17,i));});

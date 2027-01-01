@@ -208,7 +208,7 @@ const desk9=()=>{cyl(0,0,0,.45,.9,'#5a5f6a',.7);};
 const upright=fn=>{const o=M,r=Math.hypot(o[0],o[1],o[2]),A=[[1,0,0],[0,1,0],[0,0,1]].flatMap(a=>toView(a).map(v=>v*r));M=[...A,o[9],o[10],o[11]];fn();M=o;};
 const world={seed:61,T:TN,nt:8,st:[3.5,-90],look:[0,0],map:true,mt:.5,m0:.1,rough:.06,stars:true,pull:.8,run:4.1,hello:'ONE HALF OF THIS MOON IS BLACK, THE OTHER WHITE. YOU ARE ON THE BLACK ONE. IT IS WARMER HERE',trip:'CASSINI CAME WITHIN 1,227 KM',places,away:()=>VP?Math.max(.1,WK.r-MR):0,peek:()=>VP,tgt:TRAP,tilt(){return VP&&VP.ph==="fly"?-.06-.012*clamp(WK.r-MR,0,10):0;},
   v:()=>null,sky(){sky(rgb('#010208'),rgb('#0e1018'),-1,0,0,0);},
-  far(){sky3(30,-150,4,()=>sunDisc({w:1,c:.9,l:.35}));moons9();},
+  far(){daySun(4,null,{w:1,c:.9,l:.35});moons9();},
   solids(){for(const[k,z,r,h]of[['cas',-1.2,1,2.4],['cha',-.8,.9,2],['sha',-.8,1,1],['day',-.8,1,1],['mix',-.8,1.2,1],['clk',-.8,1,2],['cos',-.8,1,1],['voy',-.8,1,1],['rol',-.9,1.1,1.4],['rnc',-1,1.2,2],['two',-.8,1,1],['far',-.8,1,1.4]])solid(near(pl(k),0,z),r,h);},
   furnish(){
     onMoon(near(pl('vap'),3.2,1.4),()=>post(2.3,'HOT FEET','144 BELOW ZERO. MIND THE HEAT'),FC(pl('vap')));onMoon(pl('vap'),()=>{for(let i=0;i<3;i++)sol('hoop',0,.05,0,.8+i*.7,.4,.8+i*.7,i%2?'#ffd23f':'#e8503a');for(const a of [0,2.09,4.19])cap([cs(a)*.4,.05,sn(a)*.4],[cs(a)*.7,.05,sn(a)*.7],.06,.02,'#e8503a',.4);},0);

@@ -219,7 +219,7 @@ const world={seed:37,T:TN,nt:7,st:[-36,-80],look:[0,0],map:true,mt:.5,m0:.1,roug
     const z=arc(d,pl('zin'));if(z<4.3)return 10;if(z<6.4)return 6;if(la>-22&&lo>45&&lo<82&&arc(d,dirOf(-17,74))<4.2)return arc(d,dirOf(-17,74))<2.7?10:6;if(arc(d,dirOf(-31,56))<4)return arc(d,dirOf(-31,56))<2.7?10:6;
     const lim=-14+6*sn(lo*RAD*3+1)+2.5*sn(lo*RAD*11);if(la>lim+3)return h<-.7?0:lo>-20&&lo<85?11:null;if(la>lim-1.5)return 9;return null;},
   sky(){sky(rgb('#01020a'),rgb('#151a3a'),-1,0,0,0);},
-  far(){sky3(-32,140,4,()=>sunDisc({w:.3,c:.6,l:.35}));moons9();},
+  far(){daySun(4,null,{w:.3,c:.6,l:.35});moons9();},
   solids(){solid(near(pl('las'),0,-1.4),1.7,2.4);solid(near(pl('sof'),0,-1),2.6,1.6);solid(near(pl('hop'),0,-.6),1.2,2);solid(near(pl('pin'),0,-.6),1.3,2.4);solid(near(pl('boo'),0,-.6),1.3,2.4);solid(near(pl('voy'),0,-.8),1.5,2.4);solid(near(pl('con'),0,-.8),1.1,2);solid(near(pl('col'),0,-.6),1.3,2);solid(near(pl('sun'),0,-.6),1,2);solid(near(pl('bwd'),0,-.6),1.2,1);solid(near(pl('end'),0,-.6),1.2,1);},
   furnish(){
     onMoon(near(pl('hil'),-4.2,1.6),()=>post(2.1,'HILI','LIFT. EXIT WEST'),FC(pl('hil')));onMoon(near(pl('mah'),-4,1.8),()=>post(2.4,'MAHILANI','SMOKING ALLOWED'),FC(pl('mah')));

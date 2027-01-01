@@ -220,7 +220,7 @@ const post=(w,a,b,c)=>{bar([0,0,-.06],[0,1.6,-.06],.05,'#6b3a1c');box(0,b?1.1:1.
 const desk9=()=>{cyl(0,0,0,.45,.9,'#5a5f6a',.7);};
 const world={seed:47,T:TN,nt:8,st:[-13,85],look:[0,0],map:true,mt:.5,m0:.1,rough:.05,stars:true,run:4.3,hello:'CRATERS FROM TOP TO TOE. AND THE LARGEST BULL\'S-EYE OF THEM ALL',trip:'FAR ENOUGH FROM JUPITER TO BE HEALTHY',places,away:()=>SF?Math.max(.1,WK.r-MR):0,peek:()=>({SF,WV}),gt:GT,tilt(){return SF&&SF.ph==='on'?-.05:0;},
   v:()=>null,sky(){sky(rgb('#010208'),rgb('#10131f'),-1,0,0,0);},
-  far(){sky3(28,-140,4,()=>sunDisc({w:1,c:.9,l:.35}));moons9();},
+  far(){daySun(4,null,{w:1,c:.9,l:.35});moons9();},
   solids(){for(const[k,z,r,h]of[['ant',-.8,1,1],['bea',-.8,1.1,1.4],['oce',-.8,1.1,1],['mix',-.8,1.2,1],['dan',-.8,1,1],['voy',-.8,1,1],['gal',-.8,1,1],['hop',-1.3,1.7,2.4],['tia',-1,1.5,1.4],['lof',-.8,.9,1],['bra',-.8,1.2,1.2],['old',-.8,.8,1],['asg',-.8,1,1.2]])solid(near(pl(k),0,z),r,h);},
   furnish(){
     onMoon(near(pl('val'),3.4,1.4),()=>post(2.3,'STOMP HERE','THEN HOLD ON TO YOUR HAT'),FC(pl('val')));onMoon(pl('val'),()=>{for(let i=0;i<4;i++)sol('hoop',0,.05,0,.7+i*.75,.35,.7+i*.75,i%2?'#e8503a':'#f6f2e8');for(const s of [-1,1])cap([-.35,.05,-.35*s],[.35,.05,.35*s],.07,.07,'#e8503a',.4);},0);

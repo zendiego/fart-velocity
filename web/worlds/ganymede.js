@@ -198,7 +198,7 @@ const desk9=()=>{cyl(0,0,0,.45,.9,'#5a5f6a',.7);},rock2=(r,c)=>{for(let i=0;i<7;
 const lights=(a)=>{for(let i=0;i<3;i++)aurora(MR+5,{la:.66+.05*i,h:17-3*i,a:(1.15-.2*i)*a,p:i*2.1,c:['#ff5a7a','#4dff9a','#9a6aff']});};
 const world={seed:31,T:TN,nt:8,st:[3,83],look:[0,0],map:true,mt:.5,m0:.1,rough:.06,stars:true,run:4.3,hello:'THE LARGEST MOON OF ALL. AND THE ONLY ONE WITH MAGNETIC LINES TO RIDE ON',trip:'GALILEO CAME PAST HERE SIX TIMES',places,away:()=>RD?Math.max(.1,WK.r-MR):0,peek:()=>RD,tilt(){if(!RD)return 0;const u=RD.u,a=line9(RD.i,RD.s,Math.min(1,u+.05),0,0)[1],b=line9(RD.i,RD.s,Math.max(0,u-.02),0,0)[1];return Math.max(-.34,Math.min(.2,Math.atan2(a-b,7.8)*.5-.17));},spk:SPK,
   v:()=>null,sky(){sky(rgb('#010208'),rgb('#10131f'),-1,0,0,0);},
-  far(){sky3(28,-140,4,()=>sunDisc({w:1,c:.9,l:.35}));moons9();},
+  far(){daySun(4,null,{w:1,c:.9,l:.35});moons9();},
   solids(){for(const[k,z,r,h]of[['big',-.8,1,1],['cor',-.9,1,1],['oce',-.8,1.1,1],['kiv',-.8,1,1],['jun',-.8,1,1],['jui',-.9,1,1],['gde',-.7,1,1],['boy',-.8,.9,1],['dan',-.8,.8,1],['gal',-.8,1,1.6],['mel',-.9,1.6,.8]])solid(near(pl(k),0,z),r,h);},
   furnish(){
     onMoon(near(pl('lin'),2.9,1),()=>post(2.3,'PLEASE HOLD ON','NEXT STOP: THE OTHER POLE'),FC(pl('lin')));
