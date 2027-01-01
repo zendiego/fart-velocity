@@ -10917,7 +10917,7 @@ function radWave(x,y,w,h){const g=ctx,c=RD.cur,l=RD.last,N=Math.max(24,Math.min(
    Who speaks and the mission share a line; once he has finished it says how old the signal is */
 function radSmall(c,walk,res,tr){const g=ctx,l=c.l,z=PORT?6.2:5.4,lh=z*1.2,sm=PORT?4.7:4.3,e=RD.k*RD.k*(3-2*RD.k),H1=wrap.clientHeight/FH,foot=walk&&!LD.on&&!tr&&!res,P=$('wpad'),pad=foot&&!P.classList.contains('hide')&&P.offsetWidth>0,M=miniAt(),up=WK.hang&&WK.hang.on&&walk&&!LD.on;
   let sw=15,x=4,w=PORT?VW-8:130,bot=VH-4;
-  if(DASH.on){const D=dashGeo();bot=D.y-4;if(!DECK.k&&(!WK.moved&&walking()||otOn()&&OT.t<9))bot-=40;if(PORT)w=VW-8;else{x=DECK.k==='land'?4:D.m[0]+D.m[2]+5;w=170;}/* the words under the countdown clock stay free, for as long as that line lasts */if(c.cnt==null)c.cnt=DECK.k==='fly'&&FL.ph==='count';if(!PORT&&c.cnt){x=4;w=116;bot-=9;}}
+  if(DASH.on){const D=dashGeo();bot=D.y-4;if(!DECK.k&&(!WK.moved&&walking()||otOn()&&OT.t<9))bot-=40;if(PORT)w=VW-8;else{x=DECK.k==='land'?4:D.m[0]+D.m[2]+5;w=170;}/* the countdown and LIFTOFF! in the middle stay free: in flight it stands at the left edge, above the ball */if(!PORT&&DECK.k==='fly'){x=4;w=116;bot-=12;}}
   else if(foot&&!up){if(PORT){bot=(pad?Math.min(M[1]-M[2],P.offsetTop/H1):M[1]-M[2])-5;/* the first hints stand there */if(!WK.moved&&walking())bot=Math.min(bot,VH-122);let r=VW,hi=bot;for(const id of ['wuse','wstory']){const b=$(id);if(pad&&b.offsetWidth){r=Math.min(r,(P.offsetLeft+b.offsetLeft)/H1);hi=Math.min(hi,(b.offsetTop+P.offsetTop)/H1-6);}}w=Math.min(w,r-8);if(w<100){w=VW-8;bot=hi;}}
     else{x=M[0]+M[2]+5;const R=Math.min(pad?P.offsetLeft/H1:VW,$('corner').offsetLeft/H1)-5;w=Math.min(170,R-x);if(w<92){x=4;w=130;bot=M[1]-M[2]-4;}}}
   else if(PORT&&res)bot=VH*DOCK.y-4;
@@ -10936,7 +10936,7 @@ function radDraw(){{/* MENU, FULL and RADIO fit beside what stands at the upper 
   if(SMALL()){radSmall(c,walk,res,tr);return;}
   const W=[''];for(const q of l.s.toUpperCase().split(' ')){const p=W[W.length-1];if(p&&txw(p+' '+q,z)>tw)W.push(q);else W[W.length-1]=p?p+' '+q:q;}
   const sm=PORT?5.1:4.2,old=c.old,rows=old?3:2,wv=9,h=Math.max(30,W.length*lh+rows*(sm+1.3)+8.5)+wv+1,e=RD.k*RD.k*(3-2*RD.k);let x=4,y=VH-h-5,dx=-(w+12)*(1-e),dy=0;
-  if(DASH.on)y=dashY()-h-12;else if(walk&&!tr&&!res)y=33;else if(walk&&!tr){x=VW*DOCK.x/2-w/2;dx=0;dy=(h+12)*(1-e);}
+  if(DASH.on)y=dashY()-h-(DECK.k==='land'?7:19);/* clear of the round instrument, which stands out above the panel except in a landing (the user saw them touch) */else if(walk&&!tr&&!res)y=33;else if(walk&&!tr){x=VW*DOCK.x/2-w/2;dx=0;dy=(h+12)*(1-e);}
   if(WK.hang&&WK.hang.on&&walk&&!LD.on){/* out of the view */y=VH-h-5;}
   const v=RD.cur?RD.lv:0,j=CALM?0:v*.5;x+=dx+(rnd()-.5)*j;y+=dy+(rnd()-.5)*j;RD.box=[x,y,w,h];
   /* the aerial */if(!PORT||!RD.h){g.strokeStyle='#c3cbc0';g.lineWidth=.8;g.lineCap='round';g.beginPath();g.moveTo(x+w-9,y+1);g.lineTo(x+w-3+(CALM?0:Math.sin(G.t*31)*v*1.4),y-11);g.stroke();g.fillStyle=v>.15?'#ff6a5e':'#8d948c';g.beginPath();g.arc(x+w-3+(CALM?0:Math.sin(G.t*31)*v*1.4),y-11.500,1.3,0,TAU);g.fill();}
