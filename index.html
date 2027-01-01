@@ -9707,7 +9707,8 @@ const ST={on:false},STX={},STNS=[{id:'iss',ups:'orb-iss',n:'INTERNATIONAL SPACE 
   {id:'mir',ups:'orb-mir',n:'MIR',short:'MIR',when:'1997-01-01',N:22,T:3},
   {id:'sky',ups:'orb-sky',n:'SKYLAB',short:'SKYLAB',when:'1973-08-20',N:23,T:3},
   {id:'sal7',ups:'orb-sal7',n:'SALYUT 7',short:'SALYUT 7',when:'1985-06-08',N:18,T:3},
-  {id:'sts',ups:'orb-sts',n:'SPACE SHUTTLE',short:'SHUTTLE',when:'1993-12-09',N:20,T:4}];
+  {id:'sts',ups:'orb-sts',n:'SPACE SHUTTLE',short:'SHUTTLE',when:'1993-12-09',N:20,T:4},
+  {id:'tian',ups:'orb-tian',n:'TIANGONG',short:'TIANGONG',N:24,T:3}];
 const inSt=()=>ST.on&&otOn(),stOf=p=>p&&STNS.find(s=>s.ups===p.id);
 function stDock(p){const s=stOf(p);if(!s||ST.on)return;closeCard();WK.alt=null;keyLook($('wstory'),WK.altL='');tell('DOCKING','WITH '+(s.short||s.n)+'...',3);fileNeed('stations/engine',()=>{if(otOn()&&!ST.on)STX.dock(p);});}
 /* from him to a thing, in the picture */
