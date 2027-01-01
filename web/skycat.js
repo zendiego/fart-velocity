@@ -1,4 +1,4 @@
-/* The catalogue of the sky: who found what, when and with what, a hint for everything still missing, and the telescope of the museum (MT). Fetched when somebody looks up for the first time, by the museum and by THE SKY under STATS. Shares the names of the main script.
+/* The catalogue of the sky: who found what, when and with what, a hint for everything still missing, and the telescope of the museum (MT). Fetched when somebody looks up for the first time, by the museum and by THE SKY in QUESTS. Shares the names of the main script.
    L: one line for each name of SKYA (index.html): NAME|persons, with ";" between|year|instrument|a = found by an amateur|what they did, one true sentence|hint. No person and no year: known since antiquity.
    A hint may say where to look or what it is like, but never a name, a discoverer or a story. Sources: FACTS.md, "Who found what in the sky". The discoverers join the credits by themselves (people()) */
 (()=>{
