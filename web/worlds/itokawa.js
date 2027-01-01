@@ -11,7 +11,7 @@ const tin=()=>{cyl(0,-.16,0,.3,.32,'#e9b93a');for(let i=0;i<12;i++){const a=i*.5
 const otter=(t,joy)=>{const b=.06*sn(t*1.3),k=joy?8:2.2;at(0,.55+b,0,()=>{cap([-1.1,0,0],[.75,.05,0],.52,.44,'#7a5230');cap([-.95,.2,0],[.7,.26,0],.42,.36,'#b08a5c');cap([-1.2,0,0],[-2.3,.1,0],.3,.1,'#6a4526');for(const s of [-1,1]){cap([-1.1,.15,s*.3],[-1.5,.5,s*.42],.13,.17,'#6a4526');const a=ab(sn(t*k+s));cap([.45,.35,s*.38],[.1,.72+.16*a,s*.12],.12,.1,'#7a5230');}ball(1.25,.28,0,.42,'#c9a47a');ball(1.18,.2,0,.43,'#7a5230');for(const s of [-1,1]){ball(1.2,.5,s*.33,.1,'#7a5230');ball(1.5,.5,s*.17,.055,BLK);for(const q of [-.1,.05])bar([1.62,.38,s*.12],[1.68,.36+q,s*.5],.01,'#ffffff');}ball(1.66,.42,0,.085,BLK);ball(1.56,.3,.1,.13,'#e8d4b0');ball(1.56,.3,-.1,.13,'#e8d4b0');ball(.05,.72,0,.2,'#f0a0a0',{y:.5});ball(.05,.86+.16*ab(sn(t*k)),0,.13,'#8a8d94');});};
 const man=(c,o)=>{o=o||{};cyl(0,0,0,.3,.85,c,.17);for(const s of [-1,1])cap([s*.17,.78,0],[s*.38,o.up?1.15:.5,.12],.085,.07,c);ball(0,1.05,0,.22,SKIN);ball(0,1.14,-.04,.22,o.hair||BLK,{y:.85});for(const s of [-1,1])ball(s*.08,1.05,.2,.028,BLK);};
 const rocket=(h,c)=>{cyl(0,.1,0,.16*h,h*1.3,c);cyl(0,.1+h*1.3,0,.16*h,h*.5,RED,.01);for(let i=0;i<4;i++)at(0,.1,0,()=>box(.24*h,0,0,.2*h,.34*h,.04,RED),i*1.571);};
-worldAdd({id:'itokawa',
+worldAdd({id:'itokawa',/* the pole of its own sky; the Sun where far() draws it */night:{pole:[90.5,-66.3],sun:[36,-30]},
 world:{seed:83,sole:true,pull:.12,run:5,rough:.24,nt:6,nc:16,deep:.16,T:['#4a4238','#62584a','#7a6e5b','#918470','#a89a82','#bfb198','#ddd2bb','#4f9adf'],st:[-14,18],
   hello:'YOU WEIGH HALF A GRAM. THE WHOLE THING LOOKS LIKE A SEA OTTER. DO NOT WAKE IT.',trip:'THE PROBE HAYABUSA NEEDED TWO YEARS AND FOUR MONTHS',
   places:[{id:'ito-mus',n:'MUSES SEA',l:'THE SMOOTH NECK OF THE OTTER. HERE A PROBE LANDED, AND NOBODY NOTICED.',la:-70,lo:60,f:7.5,c:10,t:3.4},
@@ -31,7 +31,7 @@ world:{seed:83,sole:true,pull:.12,run:5,rough:.24,nt:6,nc:16,deep:.16,T:['#4a423
   /* two lumps that lean on each other: long in one direction, and a smooth neck between head and body */
   add:d=>{const n=Math.exp(-Math.pow(arc(d,P('mus'))/15,2)),m=Math.exp(-Math.pow(arc(d,P('sag'))/11,2)),x=d[2];return 4.2*x*x-1.4-2*n-m+(1-n)*(1-m)*.22*sn(d[0]*41+d[1]*37)*sn(d[2]*39-d[1]*33);},
   v:(d,h)=>arc(d,P('mus'))<13||arc(d,P('sag'))<8?4:null,
-  sky(){sky(rgb('#020308'),rgb('#070912'),-1,0,0,0);},far(){sky3(36,-30,10,()=>sunDisc({w:.9,c:.9,l:.3}));sky3(22,140,1.9,()=>ball(0,0,0,1,'#8fc0ff',{k:'orb',e:.9}));},
+  sky(){sky(rgb('#020308'),rgb('#070912'),-1,0,0,0);},far(){sky3(36,-30,10,()=>sunDisc({w:.9,c:.9,l:.3}));},
   solids(){this.ST=stones(this,260,29);solid(P('yos'),3.2,5);solid(near(P('sma'),0,-.5),1.6,1.5);for(const q of this.ST)if(q[1]>.85)solid(q[0],q[1]*.95,q[1]*1.1);},
   furnish(){this.ST.forEach((q,i)=>onMoon(q[0],()=>stone(q[1],i),i*1.3));
     onMoon(P('yos'),()=>{ball(0,1.6,0,2.7,'#8d8069',{x:1.3,y:1.05});ball(-2.2,.9,.5,1.6,'#75695a');ball(2.1,1,-.4,1.8,'#7e725e');ball(.5,3.7,-.2,1.3,'#a3957b');ball(-.9,3.4,.5,.9,'#8d8069');});onMoon(near(P('yos'),3.6,2.8),()=>{bar([0,0,0],[0,1.5,0],.04,STEEL);box(0,1.1,.05,1.5,.42,.05,'#ffffff');sign3('50 M',-.02,1.2,.09,.055,RED);},.3);

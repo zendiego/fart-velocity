@@ -28,7 +28,7 @@ world:{seed:31,sole:true,pull:.12,run:4.2,rough:.22,nt:6,nc:16,deep:.16,T:['#2c2
   CR:[[[-8.8,-90.9],7.5,1.7,.5,0]],HI:[[[-23.5,25.4],5.4,1.9]],
   add:d=>{const y=ab(d[1]+.02*sn(d[0]*9));return 3.2*Math.exp(-Math.pow(y/.2,1.3))-.4+.16*sn(d[0]*47+d[1]*31)*sn(d[2]*43-d[1]*37);},
   v:(d,h)=>arc(d,P('nig'))<2.2?0:null,
-  sky(){sky(rgb('#020308'),rgb('#070912'),-1,0,0,0);},far(){sky3(38,-40,10,()=>sunDisc({w:.9,c:.9,l:.3}));sky3(24,120,1.9,()=>ball(0,0,0,1,'#8fc0ff',{k:'orb',e:.9}));},
+  sky(){sky(rgb('#020308'),rgb('#070912'),-1,0,0,0);},far(){sky3(38,-40,10,()=>sunDisc({w:.9,c:.9,l:.3}));},
   solids(){this.ST=stones(this,210,8);solid(P('ben'),1.9,6.4);solid(P('roc'),3.3,3.6);solid(near(P('jar'),1.3,0),.9,1.3);solid(near(P('imp'),0,-.4),.8,2);for(let i=0;i<5;i++){const a=i*1.26;solid(near(P('tla'),cs(a)*3.4,sn(a)*3.2),1,1.7);}for(const q of this.ST)if(q[1]>.85)solid(q[0],q[1]*.95,q[1]*1.15);},
   furnish(){this.ST.forEach((q,i)=>onMoon(q[0],()=>stone(q[1],i),i*1.3));
     onMoon(P('ben'),()=>{ball(0,2.3,0,2,'#54565c',{y:1.5});ball(.5,4.6,.2,1.3,'#5c5e65',{y:1.35});ball(-.9,1,.7,1.3,'#45474d');ball(1.1,.8,-.6,1.2,'#4a4c52');ball(.3,6,.1,.6,'#6a6c73');});
@@ -55,6 +55,7 @@ more:[{id:'ben-life',n:'THE COOKBOOK OF LIFE',l:'IN THE DUST OF BENNU ARE 14 OF 
   {id:'ben-void',n:'THE HEAP OF NOTHING',l:'NEARLY HALF OF BENNU IS EMPTY. IT IS STONES THAT LEAN ON EACH OTHER.',la:-62,lo:-150,f:6,c:8,t:3.8},
   {id:'ben-crack',n:'CRACK!',l:'HOT, COLD, HOT, COLD, TWICE IN A MORNING. AFTER A WHILE EVEN ROCK SPLITS.',la:63,lo:-112,f:6,c:8,t:3.4},
   {id:'ben-name',n:'THE BOY WHO NAMED IT',l:'MICHAEL PUZIO WAS NINE. HE THOUGHT THE PROBE LOOKED LIKE AN EGYPTIAN BIRD.',la:9,lo:-2,f:6.5,c:8,t:4.4}],
+/* the pole of its own sky; the Sun where far() draws it */night:{pole:[85.65,-60.17],sun:[38,-40]},
 sci:{T:-14,p:'NO AIR',g:.000006,temp:[16,-112,'14 DEGREES BELOW ZERO ON AVERAGE. THE DAY LASTS TWO HOURS.',['Between day and night it swings a lot, and there is a sunrise every 4.3 hours.','Bennu is darker than coal, so it soaks up the Sun. It gives the warmth off again a little later, and that pushes it along like a very weak fart.']],
   air:[-32,76,'NOT A BREATH. ANY AIR WOULD LEAVE FASTER THAN YOU.',['To leave Bennu for ever 20 cm a second are enough. That is a slow stroll. Air atoms are a thousand times faster.']],
   grav:[40,-12,'AN APPLE WEIGHS LESS HERE THAN A MOSQUITO DOES AT HOME.',['Bennu has 73 million tonnes. It sounds a lot, but the Earth has 80 million million times more.']]},

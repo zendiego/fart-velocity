@@ -13,7 +13,7 @@ const doll=(c,o)=>{o=o||{};cyl(0,0,0,.34,.85,c,.17);for(const s of [-1,1])cap([s
 const turtle=(t,joy)=>{const b=.05*sn(t*1.4),w=joy?.7*sn(t*8):.12*sn(t*1.6);for(const s of [-1,1])for(const z of [-1,1])at(s*.62,.3+b,z*.5,()=>ball(s*.3,0,0,.34,'#5fae5a',{y:.3,z:.55}),0,0,s*w*z);at(0,.3+b,0,()=>{sol('dome',0,0,0,.95,.72,1.1,'#7a5a2e');for(let i=0;i<6;i++){const a=i*1.05;ball(cs(a)*.55,.42,sn(a)*.66,.2,i%2?'#a8803c':'#94702f',{y:.5});}ball(0,.68,0,.26,'#b88c44',{y:.4});cyl(0,-.06,0,.92,.1,'#e8cf8a');});
   cap([0,.42+b,.95],[0,.8+b,1.4],.17,.15,'#6fbe66');ball(0,.92+b,1.5,.27,'#6fbe66',{z:1.15});for(const s of [-1,1]){ball(s*.14,1.02+b,1.68,.07,'#ffffff');ball(s*.14,1.02+b,1.74,.035,BLK);}cap([-.1,.82+b,1.76],[.1,.82+b,1.76],.02,.02,'#2a5a2a');at(0,1.14+b,1.46,()=>{cyl(0,0,0,.26,.05,RED);cyl(0,.05,0,.16,.14,RED);},0,-.15);};
 const torii=()=>{for(const s of [-1,1])cap([s*.95,0,0],[s*.85,2.1,0],.12,.1,RED);box(0,1.65,0,2.1,.14,.14,RED);box(0,2.05,0,2.7,.16,.24,RED);box(0,2.2,0,2.9,.1,.3,BLK);};
-worldAdd({id:'ryugu',
+worldAdd({id:'ryugu',/* the pole of its own sky; the Sun where far() draws it */night:{pole:[96.4,-66.4],sun:[34,40]},
 world:{seed:57,sole:true,pull:.13,run:4.6,rough:.2,nt:6,nc:16,deep:.16,T:['#292623','#38332f','#48433e','#5b554f','#726b64','#8b847c','#c4bcb2','#4f9adf'],st:[24,22],
   hello:'YOU WEIGH LESS THAN A GRAM. THE NAME MEANS DRAGON PALACE, SO MIND YOUR MANNERS.',trip:'HAYABUSA2 NEEDED THREE AND A HALF YEARS',
   places:[{id:'ryu-oto',n:'OTOHIME',l:'THE LARGEST BOULDER, 160 METRES LONG. A PRINCESS OF THE SEA LIVES HERE.',la:-69.8,lo:-85.6,f:8.5,c:10,t:5.4},
@@ -36,7 +36,7 @@ world:{seed:57,sole:true,pull:.13,run:4.6,rough:.2,nt:6,nc:16,deep:.16,T:['#2926
   /* a spinning top: sharp at the belt, drawn out at the poles */
   add:d=>{const y=ab(d[1]+.014*sn(d[0]*7));return 3.6*Math.exp(-y/.17)+2.2*Math.pow(y,5)-.7+.16*sn(d[0]*47+d[1]*31)*sn(d[2]*43-d[1]*37);},
   v:(d,h)=>ab(d[1])<.03?4:arc(d,P('omu'))<2.6||arc(d,P('tam'))<1.5?0:null,
-  sky(){sky(rgb('#020308'),rgb('#070912'),-1,0,0,0);},far(){sky3(34,40,10,()=>sunDisc({w:.9,c:.9,l:.3}));sky3(20,-110,1.9,()=>ball(0,0,0,1,'#8fc0ff',{k:'orb',e:.9}));},
+  sky(){sky(rgb('#020308'),rgb('#070912'),-1,0,0,0);},far(){sky3(34,40,10,()=>sunDisc({w:.9,c:.9,l:.3}));},
   solids(){this.ST=stones(this,210,19);solid(P('oto'),3,4.4);solid(near(P('kin'),-1.7,-1),1.5,2.2);solid(near(P('cat'),0,-1.4),1.6,2.2);solid(near(P('cen'),1.5,-.4),1.3,2);solid(near(P('mom'),0,-.4),1.3,2);for(const q of this.ST)if(q[1]>.85)solid(q[0],q[1]*.95,q[1]*1.05);},
   furnish(){this.ST.forEach((q,i)=>onMoon(q[0],()=>stone(q[1],i),i*1.3));
     onMoon(P('oto'),()=>{ball(0,1.2,-.3,2.9,'#3d3834',{x:1.25,y:.95});ball(-2.3,.7,.6,1.5,'#332f2b');ball(2.2,.9,-.5,1.8,'#46413b');ball(.4,3,-.5,1.5,'#4c4741');});onMoon(near(P('oto'),0,4.1),torii,0);
