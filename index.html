@@ -10313,8 +10313,173 @@ j_nep:{"s":"Four hours for a signal. He farted before breakfast and we just hear
 j_sun:{"s":"Mind your eyebrows, partner.","w":"PAD 39A, CAPE GASNAVERAL","m":"","d":1.64,"o":1248624,"n":3456},
 j_edge:{"s":"He is so far out, even his mother stopped calling.","w":"FLIGHT DIRECTOR, GASA","m":"","d":2.85,"o":1252080,"n":5904},
 j_moon:{"s":"Did you wipe your feet?","w":"PAD 39A, CAPE GASNAVERAL","m":"","d":1.23,"o":1257984,"n":2664},
-j_hill:{"s":"He is on the ground. The ground is complaining.","w":"THE SMELL DESK, GASA","m":"","d":3.26,"o":1260648,"n":6696}}/*RDL*/;
-const RD={on:SAVE.radio!==false,q:[],cur:null,last:null,t:0,k:0,h:0,gap:0,key:null,seen:new WeakMap(),turn:{},out:null,bytes:null,lv:0,trip:null,heard:false};window.__RD=RD;
+j_hill:{"s":"He is on the ground. The ground is complaining.","w":"THE SMELL DESK, GASA","m":"","d":3.26,"o":1260648,"n":6696},
+ma_calm:{"s":"Rationally confident, emotionally terrified.","w":"ADAM STELTZNER, JPL","m":"CURIOSITY, 2012","d":2.89,"f":"mars","o":0,"n":5976},
+ma_slept:{"s":"I slept better last night than I have slept in a couple of years, because she's kind of on her own now.","w":"ADAM STELTZNER, JPL","m":"CURIOSITY, 2012","d":4.92,"f":"mars","o":5976,"n":10008},
+ma_rover:{"s":"Everybody in the morning should be sticking their chests out, saying: that's my rover on Mars.","w":"CHARLES BOLDEN, NASA","m":"CURIOSITY, 2012","d":4.77,"f":"mars","o":15984,"n":9720},
+ma_img:{"s":"Odyssey is nice and high in the sky. At this time we're standing by for images.","w":"ALLEN CHEN, JPL","m":"CURIOSITY, 2012","d":4.69,"f":"mars","o":25704,"n":9576},
+ma_thumb:{"s":"We've got thumbnails!","w":"A CONTROLLER, JPL","m":"CURIOSITY, 2012","d":1.11,"f":"mars","o":35280,"n":2376},
+ma_wheel:{"s":"We are wheels down on Mars!","w":"ALLEN CHEN, JPL","m":"CURIOSITY, 2012","d":2.37,"f":"mars","o":37656,"n":4896},
+ma_alti:{"s":"Altimeter data confirms that Ingenuity has performed its first flight, the first flight of a powered aircraft on another planet.","w":"HAVARD GRIP, JPL","m":"INGENUITY, 2021","d":7.04,"f":"mars","o":42552,"n":14256},
+ma_rotor:{"s":"We can now say human beings have flown a rotorcraft on another planet.","w":"MIMI AUNG, JPL","m":"INGENUITY, 2021","d":3.38,"f":"mars","o":56808,"n":6984},
+ma_work:{"s":"Take that moment, and then after that let's get back to work, and more flights!","w":"MIMI AUNG, JPL","m":"INGENUITY, 2021","d":4.14,"f":"mars","o":63792,"n":8496},
+ma_sky:{"s":"Look at that sky! Light blue sky, reddish hue.","w":"TIM MUTCH, CAMERA TEAM","m":"VIKING 1, 1976","d":3.67,"f":"mars","o":72288,"n":7560},
+ma_neat:{"s":"The neat thing about pictures is that everyone can do their own analysis. We're really quite superfluous here.","w":"TIM MUTCH, CAMERA TEAM","m":"VIKING 1, 1976","d":6.56,"f":"mars","o":79848,"n":13320},
+ma_place:{"s":"Mars had become a place. It went from a word, an abstract thought, to a real place.","w":"GERRY SOFFEN, VIKING SCIENCE","m":"VIKING 1, 1976","d":5.92,"f":"mars","o":93168,"n":12024},
+ma_photo:{"s":"Mars has demonstrated that it is photogenic!","w":"TOM YOUNG, MISSION DIRECTOR","m":"VIKING 1, 1976","d":2.73,"f":"mars","o":105192,"n":5616},
+ma_ride:{"s":"Sit back and enjoy, it's going to be an E-ticket ride.","w":"WAYNE LEE, JPL","m":"OPPORTUNITY, 2004","d":3.28,"f":"mars","o":110808,"n":6768},
+ma_on:{"s":"We're on Mars!","w":"ROB MANNING, JPL","m":"OPPORTUNITY, 2004","d":1.28,"f":"mars","o":117576,"n":2736},
+ma_flab:{"s":"I am flabbergasted, astonished, blown away!","w":"STEVE SQUYRES","m":"OPPORTUNITY, 2004","d":3.54,"f":"mars","o":120312,"n":7272},
+ma_alien:{"s":"I still can't find words to describe this beautiful, alien place.","w":"STEVE SQUYRES","m":"OPPORTUNITY, 2004","d":3.77,"f":"mars","o":127584,"n":7704},
+ma_party:{"s":"We've got the best party in town, which is saying something for Los Angeles.","w":"MATT WALLACE, JPL","m":"OPPORTUNITY, 2004","d":4.11,"f":"mars","o":135288,"n":8424},
+ma_idea:{"s":"You have no idea how this feels.","w":"PETE THEISINGER, JPL","m":"SPIRIT, 2004","d":1.74,"f":"mars","o":143712,"n":3672},
+ma_sleep:{"s":"I'm not sleeping tonight!","w":"STEVE SQUYRES","m":"SPIRIT, 2004","d":1.5,"f":"mars","o":147384,"n":3168},
+ma_car:{"s":"It's like you fall in love with a car you've been driving since high school. It's sad to have to let go of that machine.","w":"ABIGAIL FRAEMAN, JPL","m":"END OF OPPORTUNITY, 2019","d":5.42,"f":"mars","o":150552,"n":11016},
+ma_mara:{"s":"Not only did we complete the first Mars marathon, we've gone a couple of kilometers beyond that.","w":"BILL NELSON, JPL","m":"END OF OPPORTUNITY, 2019","d":5.77,"f":"mars","o":161568,"n":11736},
+ma_lot:{"s":"I know it looks a little like a parking lot, but that's a safe place to land.","w":"PETER SMITH, PHOENIX","m":"PHOENIX, 2008","d":3.81,"f":"mars","o":173304,"n":7776},
+ma_water:{"s":"We have water.","w":"WILLIAM BOYNTON","m":"PHOENIX, 2008","d":0.9,"f":"mars","o":181080,"n":1944},
+ma_surp:{"s":"Mars is giving us some surprises.","w":"PETER SMITH, PHOENIX","m":"PHOENIX, 2008","d":2.2,"f":"mars","o":183024,"n":4536},
+j_ma1:{"s":"He is standing still. On this planet even the rovers overtake him.","w":"FLIGHT DIRECTOR, GASA","m":"","d":3.91,"f":"mars","o":187560,"n":7992},
+j_ma2:{"s":"Flight, we have methane on Mars! Correction. It was him.","w":"THE SMELL DESK, GASA","m":"","d":3.79,"f":"mars","o":195552,"n":7776},
+j_ma3:{"s":"Partner, while you're just standing there, go dust a solar panel.","w":"PAD 39A, CAPE GASNAVERAL","m":"","d":3.91,"f":"mars","o":203328,"n":7992},
+ve_forge:{"s":"It's so hot that the rocky surface of Venus is visibly glowing, like a piece of iron pulled from a forge.","w":"BRIAN WOOD, NAVAL RESEARCH LAB","m":"PARKER AT VENUS, 2022","d":6.0,"f":"venus","o":0,"n":12168},
+ve_third:{"s":"Venus is the third brightest thing in the sky.","w":"BRIAN WOOD, NAVAL RESEARCH LAB","m":"PARKER AT VENUS, 2022","d":2.48,"f":"venus","o":12168,"n":5112},
+ve_blew:{"s":"The images and video just blew me away.","w":"BRIAN WOOD, NAVAL RESEARCH LAB","m":"PARKER AT VENUS, 2022","d":2.24,"f":"venus","o":17280,"n":4680},
+ve_activ:{"s":"We don't just think it's an active planet. We know it's an active planet, right now.","w":"ROBERT HERRICK","m":"MAGELLAN PICTURES, 2023","d":4.58,"f":"venus","o":21960,"n":9360},
+ve_needl:{"s":"It's a needle in a haystack search without any guarantee that there's a needle.","w":"ROBERT HERRICK","m":"MAGELLAN PICTURES, 2023","d":3.82,"f":"venus","o":31320,"n":7848},
+ve_zoom:{"s":"I had lots of Zoom meetings where I didn't need to be fully engaged.","w":"ROBERT HERRICK","m":"MAGELLAN PICTURES, 2023","d":3.45,"f":"venus","o":39168,"n":7056},
+ve_shape:{"s":"We can definitely say it changed shape.","w":"ROBERT HERRICK","m":"MAGELLAN PICTURES, 2023","d":2.31,"f":"venus","o":46224,"n":4824},
+ve_heart:{"s":"What is the day-to-day volcanic heartbeat of the planet doing?","w":"PAUL BYRNE","m":"MAGELLAN PICTURES, 2023","d":3.12,"f":"venus","o":51048,"n":6408},
+ve_toast:{"s":"It may get toasted and flutter down. It won't go in like a meteorite.","w":"DOUG GRIFFITH, JPL","m":"END OF MAGELLAN, 1994","d":3.96,"f":"venus","o":57456,"n":8064},
+ve_sad:{"s":"Sure, it seems kind of sad to us to do it, but we're ending the mission on a very positive note.","w":"MIKE STEWART, JPL","m":"END OF MAGELLAN, 1994","d":4.89,"f":"venus","o":65520,"n":9936},
+ve_curio:{"s":"This was an experiment made out of pure curiosity, really.","w":"JANE GREAVES","m":"PHOSPHINE ON VENUS, 2020","d":3.17,"f":"venus","o":75456,"n":6552},
+ve_stun:{"s":"I was stunned.","w":"JANE GREAVES","m":"PHOSPHINE ON VENUS, 2020","d":0.92,"f":"venus","o":82008,"n":2016},
+ve_spec1:{"s":"It's very speculative to say that there is life on Venus.","w":"MICHAEL WONG","m":"PHOSPHINE ON VENUS, 2020","d":3.05,"f":"venus","o":84024,"n":6264},
+ve_spec2:{"s":"But it's also speculative to say there definitely can't be life on Venus.","w":"MICHAEL WONG","m":"PHOSPHINE ON VENUS, 2020","d":3.93,"f":"venus","o":90288,"n":8064},
+ve_dont:{"s":"The bottom line is we don't know what's going on.","w":"SANJAY LIMAYE","m":"PHOSPHINE ON VENUS, 2020","d":2.58,"f":"venus","o":98352,"n":5328},
+ve_alone:{"s":"We want to not be alone, but we also want to not be wrong.","w":"CLARA SOUSA-SILVA","m":"PHOSPHINE ON VENUS, 2020","d":3.7,"f":"venus","o":103680,"n":7560},
+j_ve1:{"s":"Keep moving, partner. Stand there too long and you'll stick to the pan.","w":"PAD 39A, CAPE GASNAVERAL","m":"","d":4.06,"f":"venus","o":111240,"n":8280},
+j_ve2:{"s":"A day there is longer than a year. And he is wasting it.","w":"FLIGHT DIRECTOR, GASA","m":"","d":3.43,"f":"venus","o":119520,"n":7056},
+j_ve3:{"s":"Flight, the rain is pure acid. It improves the smell.","w":"THE SMELL DESK, GASA","m":"","d":3.97,"f":"venus","o":126576,"n":8136},
+me_best:{"s":"I want to emphasize that the best is yet to come. What we're seeing here is just the tip of the iceberg.","w":"ROBERT STROM","m":"MESSENGER FLYBY, 2008","d":6.05,"f":"mercury","o":0,"n":12312},
+me_new:{"s":"This is a whole new planet we're looking at.","w":"ROBERT STROM","m":"MESSENGER FLYBY, 2008","d":2.3,"f":"mercury","o":12312,"n":4752},
+me_not:{"s":"It was not the planet we expected.","w":"SEAN SOLOMON","m":"MESSENGER FLYBY, 2008","d":1.88,"f":"mercury","o":17064,"n":3960},
+me_dyn:{"s":"It's a very dynamic planet with an awful lot going on.","w":"SEAN SOLOMON","m":"MESSENGER FLYBY, 2008","d":2.8,"f":"mercury","o":21024,"n":5760},
+me_spid:{"s":"The Spider feature is unlike anything we've seen anywhere in the solar system.","w":"SEAN SOLOMON","m":"MESSENGER FLYBY, 2008","d":3.73,"f":"mercury","o":26784,"n":7632},
+me_bye:{"s":"Today we bid a fond farewell to one of the most resilient and accomplished spacecraft ever to have explored our neighboring planets.","w":"SEAN SOLOMON","m":"END OF MESSENGER, 2015","d":7.13,"f":"mercury","o":34416,"n":14472},
+me_last:{"s":"It was strange to think that for those last three minutes, Messenger had already impacted onto Mercury.","w":"ANDY CALLOWAY, MISSION OPERATIONS","m":"END OF MESSENGER, 2015","d":5.73,"f":"mercury","o":48888,"n":11664},
+me_world:{"s":"There aren't very many new worlds to be found. Mercury really is that.","w":"CLARK CHAPMAN","m":"MESSENGER FLYBY, 2008","d":3.82,"f":"mercury","o":60552,"n":7848},
+me_ice:{"s":"If Mercury can have ice, why doesn't the Moon? And where does the water come from?","w":"CLARK CHAPMAN","m":"MESSENGER FLYBY, 2008","d":4.93,"f":"mercury","o":68400,"n":10008},
+me_theo:{"s":"We have theories. But the real answer? It's anyone's guess.","w":"LOUISE PROCKTER","m":"MESSENGER FLYBY, 2008","d":3.69,"f":"mercury","o":78408,"n":7560},
+me_holl:{"s":"They were completely unexpected. A new landform, and one that appears to form by loss of rock to space.","w":"STEVE HAUCK","m":"MESSENGER, 2015","d":6.96,"f":"mercury","o":85968,"n":14112},
+me_flaw:{"s":"The flyby was flawless from the spacecraft point of view, and it's incredible to finally see our target planet.","w":"ELSA MONTAGNON, ESA","m":"BEPICOLOMBO, 2021","d":6.55,"f":"mercury","o":100080,"n":13320},
+me_child:{"s":"It is a world of extremes and contradictions, so I dubbed it the problem child of the solar system.","w":"JACK WRIGHT, ESA","m":"BEPICOLOMBO, 2024","d":6.03,"f":"mercury","o":113400,"n":12240},
+me_moon:{"s":"Mercury is a unique planet, like the Moon on the outside but like the Earth on the inside.","w":"BRUCE MURRAY","m":"MARINER 10, 1974","d":6.01,"f":"mercury","o":125640,"n":12240},
+j_me1:{"s":"That side's done, partner. Turn him over.","w":"PAD 39A, CAPE GASNAVERAL","m":"","d":2.68,"f":"mercury","o":137880,"n":5544},
+j_me2:{"s":"One day there lasts a hundred and seventy-six of ours. And he still says he is busy.","w":"FLIGHT DIRECTOR, GASA","m":"","d":5.06,"f":"mercury","o":143424,"n":10296},
+j_me3:{"s":"No air on Mercury, Flight. For once nobody can smell it. I miss it a little.","w":"THE SMELL DESK, GASA","m":"","d":4.59,"f":"mercury","o":153720,"n":9360},
+ju_sang:{"s":"Tonight, through tones, Juno sang to us, and it was a song of perfection.","w":"RICK NYBAKKEN, JPL","m":"JUNO, 2016","d":4.63,"f":"jupiter","o":0,"n":9432},
+ju_conq:{"s":"We're there. We're in orbit. We conquered Jupiter.","w":"SCOTT BOLTON","m":"JUNO, 2016","d":3.22,"f":"jupiter","o":9432,"n":6624},
+ju_curve:{"s":"We knew, going in, that Jupiter would throw us some curves.","w":"SCOTT BOLTON","m":"JUNO, 2017","d":3.52,"f":"jupiter","o":16056,"n":7200},
+ju_heat:{"s":"Jupiter can throw the heat, as well as knuckleballs and sliders.","w":"SCOTT BOLTON","m":"JUNO, 2017","d":3.74,"f":"jupiter","o":23256,"n":7632},
+ju_bore:{"s":"We thought it was uniform inside and relatively boring.","w":"SCOTT BOLTON","m":"JUNO, 2017","d":3.17,"f":"jupiter","o":30888,"n":6480},
+ju_hose:{"s":"Every 53 days, we go screaming by Jupiter, get doused by a fire hose of Jovian science, and there is always something new.","w":"SCOTT BOLTON","m":"JUNO, 2017","d":8.17,"f":"jupiter","o":37368,"n":16488},
+ju_small:{"s":"It's an awe-inspiring reminder of how small we are and how much there is left to explore.","w":"HEIDI BECKER, JPL","m":"JUNO, 2021","d":5.24,"f":"jupiter","o":53856,"n":10656},
+ju_galax:{"s":"Perhaps you have discovered a galaxy with a hole in it.","w":"TOM DUXBURY, JPL","m":"VOYAGER 1, 1979","d":2.64,"f":"jupiter","o":64512,"n":5472},
+ju_one:{"s":"You can't base a find on one picture in astronomy.","w":"FRED PETERS, JPL","m":"VOYAGER 1, 1979","d":2.88,"f":"jupiter","o":69984,"n":5976},
+ju_corr:{"s":"Yes, but we have correlation with something on the surface.","w":"LINDA MORABITO, JPL","m":"VOYAGER 1, 1979","d":3.1,"f":"jupiter","o":75960,"n":6408},
+ju_surf:{"s":"On the surface!","w":"FRED PETERS, JPL","m":"VOYAGER 1, 1979","d":1.02,"f":"jupiter","o":82368,"n":2232},
+ju_real:{"s":"The more you work with it, the more you think it's real.","w":"PETER KUPFERMAN, JPL","m":"VOYAGER 1, 1979","d":2.78,"f":"jupiter","o":84600,"n":5760},
+ju_verif:{"s":"If it's verified, it will be a marvelous discovery.","w":"ED STONE, VOYAGER","m":"VOYAGER 1, 1979","d":3.08,"f":"jupiter","o":90360,"n":6336},
+ju_yes:{"s":"It's verified!","w":"LINDA MORABITO, JPL","m":"VOYAGER 1, 1979","d":0.98,"f":"jupiter","o":96696,"n":2160},
+ju_town:{"s":"Don't leave town.","w":"LARRY SODERBLOM","m":"VOYAGER 1, 1979","d":1.29,"f":"jupiter","o":98856,"n":2736},
+ju_july:{"s":"We spent the month of July with no way to get Galileo to Jupiter.","w":"BILL O'NEIL, GALILEO","m":"GALILEO, 2003","d":4.12,"f":"jupiter","o":101592,"n":8424},
+ju_twice:{"s":"Roger had this brainwave to come by the Earth twice.","w":"BILL O'NEIL, GALILEO","m":"GALILEO, 2003","d":2.87,"f":"jupiter","o":110016,"n":5904},
+ju_gold:{"s":"We learned mind-boggling things. This mission was worth its weight in gold.","w":"CLAUDIA ALEXANDER, GALILEO","m":"END OF GALILEO, 2003","d":4.55,"f":"jupiter","o":115920,"n":9288},
+ju_euro:{"s":"We had never thought of Europa as a place that could possibly harbour life, so that was a really major discovery.","w":"ROSALY LOPES, GALILEO","m":"END OF GALILEO, 2003","d":5.88,"f":"jupiter","o":125208,"n":11952},
+ju_look:{"s":"Look! Look! Oh, wow. Look at that.","w":"HUBBLE TEAM","m":"COMET ON JUPITER, 1994","d":2.73,"f":"jupiter","o":137160,"n":5616},
+ju_comet:{"s":"The comet delivered. It delivered big-time.","w":"HEIDI HAMMEL","m":"COMET ON JUPITER, 1994","d":3.2,"f":"jupiter","o":142776,"n":6552},
+j_ju1:{"s":"There is no ground on Jupiter. Nobody tell him.","w":"FLIGHT DIRECTOR, GASA","m":"","d":2.87,"f":"jupiter","o":149328,"n":5904},
+j_ju2:{"s":"Flight, that planet is nearly all hydrogen. No sparks, and no beans!","w":"THE SMELL DESK, GASA","m":"","d":5.29,"f":"jupiter","o":155232,"n":10800},
+j_ju3:{"s":"That storm's been blowing for centuries. Somebody had seconds.","w":"PAD 39A, CAPE GASNAVERAL","m":"","d":4.16,"f":"jupiter","o":166032,"n":8496},
+sa_surp:{"s":"I'm surprised at how surprised I am at the beauty and the clarity of these images.","w":"CAROLYN PORCO, CAMERA TEAM","m":"CASSINI, 2004","d":4.48,"f":"saturn","o":0,"n":9144},
+sa_omg:{"s":"Oh my God! This is, oh, this is really exciting!","w":"CAROLYN PORCO, CAMERA TEAM","m":"CASSINI, 2004","d":3.49,"f":"saturn","o":9144,"n":7128},
+sa_books:{"s":"These density waves are like books, just waiting to be read.","w":"CAROLYN PORCO, CAMERA TEAM","m":"CASSINI, 2004","d":3.34,"f":"saturn","o":16272,"n":6840},
+sa_mind:{"s":"There goes another one, which is mind blowing, absolutely mind blowing.","w":"CAROLYN PORCO, CAMERA TEAM","m":"CASSINI, 2004","d":4.69,"f":"saturn","o":23112,"n":9576},
+sa_trick:{"s":"They were so shocking I thought that my team was playing tricks on me.","w":"CAROLYN PORCO, CAMERA TEAM","m":"CASSINI, 2004","d":3.26,"f":"saturn","o":32688,"n":6696},
+sa_real:{"s":"This isn't animation, this isn't PowerPoint, this is real.","w":"ED WEILER, NASA","m":"CASSINI, 2004","d":3.64,"f":"saturn","o":39384,"n":7488},
+sa_did:{"s":"This isn't science fiction. We actually did this.","w":"ED WEILER, NASA","m":"CASSINI, 2004","d":2.66,"f":"saturn","o":46872,"n":5472},
+sa_snow:{"s":"We had thought these moons might be only dull gray snowballs.","w":"LARRY SODERBLOM","m":"VOYAGER 1 AT SATURN, 1980","d":3.6,"f":"saturn","o":52344,"n":7344},
+sa_baby:{"s":"It looks like we heard the baby crying. The probe is alive.","w":"JEAN-PIERRE LEBRETON, ESA","m":"HUYGENS ON TITAN, 2005","d":3.59,"f":"saturn","o":59688,"n":7344},
+sa_wait:{"s":"They have waited seven years. They can wait a few more minutes.","w":"JEAN-PIERRE LEBRETON, ESA","m":"HUYGENS ON TITAN, 2005","d":3.83,"f":"saturn","o":67032,"n":7848},
+sa_sand:{"s":"The closest analogs I can give you are wet sand or clay.","w":"JOHN ZARNECKI","m":"HUYGENS ON TITAN, 2005","d":3.18,"f":"saturn","o":74880,"n":6552},
+sa_roll:{"s":"We've got rolling stones!","w":"LARRY SODERBLOM","m":"HUYGENS ON TITAN, 2005","d":1.82,"f":"saturn","o":81432,"n":3816},
+sa_words:{"s":"I almost have no words.","w":"JULIE WEBSTER, JPL","m":"END OF CASSINI, 2017","d":1.56,"f":"saturn","o":85248,"n":3312},
+sa_again:{"s":"Don't ask me tomorrow if I'm ready to build another one.","w":"JULIE WEBSTER, JPL","m":"END OF CASSINI, 2017","d":2.69,"f":"saturn","o":88560,"n":5544},
+sa_gone:{"s":"The spacecraft is gone. Thanks and farewell, faithful explorer.","w":"EARL MAIZE, JPL","m":"CASSINI, 2017","d":5.17,"f":"saturn","o":94104,"n":10512},
+sa_phd:{"s":"Those last few seconds might be a number of Ph.D. theses for students to come.","w":"MIKE WATKINS, JPL","m":"END OF CASSINI, 2017","d":4.46,"f":"saturn","o":104616,"n":9072},
+sa_drag:{"s":"We're absolutely thrilled and ready to jump on it and get going to go to Titan.","w":"ZIBI TURTLE","m":"DRAGONFLY, 2019","d":4.05,"f":"saturn","o":113688,"n":8280},
+j_sa1:{"s":"Nice rings. No, you may not keep one.","w":"FLIGHT DIRECTOR, GASA","m":"","d":2.87,"f":"saturn","o":121968,"n":5904},
+j_sa2:{"s":"Flight, Saturn would float in a bathtub. But it would leave a ring.","w":"THE SMELL DESK, GASA","m":"","d":3.81,"f":"saturn","o":127872,"n":7776},
+j_sa3:{"s":"A day there is ten and a half hours, partner. You've been gawping for most of it.","w":"PAD 39A, CAPE GASNAVERAL","m":"","d":4.56,"f":"saturn","o":135648,"n":9288},
+ur_secr:{"s":"Uranus is not going to give up its secrets easily.","w":"BRAD SMITH, CAMERA TEAM","m":"VOYAGER 2 AT URANUS, 1986","d":3.34,"f":"uranus","o":0,"n":6840},
+ur_smog:{"s":"The sort of thing that hangs over L.A. from time to time.","w":"BRAD SMITH, CAMERA TEAM","m":"VOYAGER 2 AT URANUS, 1986","d":3.29,"f":"uranus","o":6840,"n":6768},
+ur_side:{"s":"We knew Uranus would be different because it's tipped on its side, and we expected surprises.","w":"ED STONE, VOYAGER","m":"VOYAGER 2 AT URANUS, 1986","d":5.32,"f":"uranus","o":13608,"n":10800},
+ur_every:{"s":"Every day it just gets better.","w":"ED STONE, VOYAGER","m":"VOYAGER 2 AT URANUS, 1986","d":2.13,"f":"uranus","o":24408,"n":4464},
+ur_all:{"s":"You took all the bizarre features in the solar system and put them on one object.","w":"LARRY SODERBLOM","m":"VOYAGER 2 AT URANUS, 1986","d":5.28,"f":"uranus","o":28872,"n":10728},
+ur_why:{"s":"Why? It's a good question. We don't know why.","w":"LARRY SODERBLOM","m":"VOYAGER 2 AT URANUS, 1986","d":3.38,"f":"uranus","o":39600,"n":6984},
+ur_breat:{"s":"It takes your breath away. We must be looking at the side of a grooved valley.","w":"GARRY HUNT","m":"VOYAGER 2 AT URANUS, 1986","d":4.55,"f":"uranus","o":46584,"n":9288},
+ur_held:{"s":"Once more, Uranus has held back its mysteries to the last minute.","w":"GARRY HUNT","m":"VOYAGER 2 AT URANUS, 1986","d":3.93,"f":"uranus","o":55872,"n":8064},
+ur_smell:{"s":"If an unfortunate human were ever to descend through Uranus's clouds, they would be met with very unpleasant and odiferous conditions.","w":"PATRICK IRWIN, OXFORD","m":"URANUS CLOUDS, 2018","d":7.54,"f":"uranus","o":63936,"n":15264},
+ur_georg:{"s":"It would have been a lot easier if Herschel had his way and it was called George.","w":"JONTI HORNER","m":"ON URANUS, 2022","d":4.23,"f":"uranus","o":79200,"n":8640},
+ur_weird:{"s":"It's a really very weird, very different place.","w":"JONTI HORNER","m":"ON URANUS, 2022","d":3.02,"f":"uranus","o":87840,"n":6192},
+ur_shirt:{"s":"There's a joking T-shirt that conveyed a fact about the planet!","w":"MARK HOFSTADTER, JPL","m":"ON URANUS JOKES","d":3.63,"f":"uranus","o":94032,"n":7416},
+ur_relax:{"s":"63 Earths can fit inside Uranus. 64 if you relax.","w":"MARK HOFSTADTER, JPL","m":"ON URANUS JOKES","d":4.66,"f":"uranus","o":101448,"n":9504},
+ur_serio:{"s":"We're doing serious stuff here.","w":"CHRIS ARRIDGE","m":"ON URANUS JOKES","d":1.8,"f":"uranus","o":110952,"n":3744},
+ur_nept:{"s":"Maybe we'll just go to Neptune so we don't have to worry about the whole thing.","w":"HEIDI HAMMEL","m":"ON URANUS JOKES","d":3.41,"f":"uranus","o":114696,"n":6984},
+ur_dot:{"s":"It's the real pale blue dot.","w":"AMY SIMON, NASA","m":"GRAVITY ASSIST, 2018","d":2.01,"f":"uranus","o":121680,"n":4176},
+ur_poor:{"s":"I think poor Uranus is misunderstood, actually.","w":"AMY SIMON, NASA","m":"GRAVITY ASSIST, 2018","d":2.58,"f":"uranus","o":125856,"n":5328},
+ur_shoul:{"s":"We always have people looking over our shoulders, trying to see something that hasn't been seen before.","w":"ELLIS MINER, VOYAGER","m":"VOYAGER 2 AT URANUS, 1986","d":4.84,"f":"uranus","o":131184,"n":9864},
+j_ur1:{"s":"This is a serious planet. Whoever is giggling in row three, leave the room.","w":"FLIGHT DIRECTOR, GASA","m":"","d":4.88,"f":"uranus","o":141048,"n":9936},
+j_ur2:{"s":"Flight, those clouds smell of rotten eggs. He has found his people.","w":"THE SMELL DESK, GASA","m":"","d":3.95,"f":"uranus","o":150984,"n":8064},
+j_ur3:{"s":"He stood there so long, the whole planet lay down.","w":"PAD 39A, CAPE GASNAVERAL","m":"","d":3.11,"f":"uranus","o":159048,"n":6408},
+ne_wait:{"s":"This is the 24 hours we've been waiting for.","w":"ED STONE, VOYAGER","m":"VOYAGER 2 AT NEPTUNE, 1989","d":2.45,"f":"neptune","o":0,"n":5040},
+ne_wind:{"s":"The planet also had the highest speed winds of any that we had seen in the solar system.","w":"ED STONE, VOYAGER","m":"VOYAGER 2 AT NEPTUNE, 1989","d":4.45,"f":"neptune","o":5040,"n":9072},
+ne_far:{"s":"We were surprised to find such an active atmosphere so far from the Sun.","w":"ED STONE, VOYAGER","m":"VOYAGER 2 AT NEPTUNE, 1989","d":3.99,"f":"neptune","o":14112,"n":8136},
+ne_learn:{"s":"Every day we learned something new.","w":"ED STONE, VOYAGER","m":"VOYAGER 2 AT NEPTUNE, 1989","d":1.85,"f":"neptune","o":22248,"n":3888},
+ne_alive:{"s":"Even at the most remote edges, we have an active, alive surface on this cold little moon.","w":"ED STONE, VOYAGER","m":"VOYAGER 2 AT NEPTUNE, 1989","d":4.8,"f":"neptune","o":26136,"n":9792},
+ne_ring:{"s":"We have found that there is indeed a complete ring around Neptune.","w":"ED STONE, VOYAGER","m":"VOYAGER 2 AT NEPTUNE, 1989","d":3.32,"f":"neptune","o":35928,"n":6840},
+ne_shrin:{"s":"Triton has been shrinking as we approached, until we feared that by the time we arrived, it might be gone!","w":"BRAD SMITH, CAMERA TEAM","m":"VOYAGER 2 AT NEPTUNE, 1989","d":6.2,"f":"neptune","o":42768,"n":12600},
+ne_birth:{"s":"I think in many ways, an encounter is almost like giving birth.","w":"BONNIE BURATTI, JPL","m":"ON VOYAGER AT NEPTUNE, 2014","d":3.0,"f":"neptune","o":55368,"n":6192},
+ne_plume:{"s":"The biggest surprise at Neptune was the plumes on Triton.","w":"BONNIE BURATTI, JPL","m":"ON VOYAGER AT NEPTUNE, 2014","d":3.09,"f":"neptune","o":61560,"n":6336},
+ne_cook:{"s":"I got this overwhelming feeling inside, as if I was standing in the bow of Captain Cook's expedition.","w":"TOM SPILKER, VOYAGER","m":"ON VOYAGER AT NEPTUNE, 2014","d":6.42,"f":"neptune","o":67896,"n":13032},
+ne_mach:{"s":"It's an efficient weather machine compared to Earth. It seems to run on almost no energy.","w":"LARRY SROMOVSKY","m":"HUBBLE AT NEPTUNE, 1998","d":5.09,"f":"neptune","o":80928,"n":10368},
+ne_diff:{"s":"The planet seems stable, yet different.","w":"LARRY SROMOVSKY","m":"HUBBLE AT NEPTUNE, 1998","d":2.18,"f":"neptune","o":91296,"n":4536},
+ne_party:{"s":"I will never forget the Voyager encounter party at JPL.","w":"GARRY HUNT","m":"ON VOYAGER AT NEPTUNE, 2019","d":3.26,"f":"neptune","o":95832,"n":6696},
+ne_infra:{"s":"It has been three decades since we last saw these faint, dusty rings, and this is the first time we've seen them in the infrared.","w":"HEIDI HAMMEL","m":"WEBB AT NEPTUNE, 2022","d":6.52,"f":"neptune","o":102528,"n":13248},
+j_ne1:{"s":"He has stopped. By the time we ask him why, it will be lunch.","w":"FLIGHT DIRECTOR, GASA","m":"","d":3.99,"f":"neptune","o":115776,"n":8136},
+j_ne2:{"s":"Fastest winds in the solar system, Flight. And not one of them is his.","w":"THE SMELL DESK, GASA","m":"","d":3.9,"f":"neptune","o":123912,"n":7992},
+j_ne3:{"s":"Put a scarf on, partner. Put all the scarves on.","w":"PAD 39A, CAPE GASNAVERAL","m":"","d":3.24,"f":"neptune","o":131904,"n":6624},
+mo_foot:{"s":"Fantastic! Oh, that first foot on the lunar surface is super.","w":"CHARLIE DUKE","m":"APOLLO 16, 1972","d":3.75,"f":"moon","o":0,"n":7704},
+mo_shut:{"s":"The country needs that Shuttle mighty bad. You'll see.","w":"JOHN YOUNG","m":"APOLLO 16, 1972","d":3.34,"f":"moon","o":7704,"n":6840},
+mo_nomi:{"s":"No such thing as a nominal station any more.","w":"JACK SCHMITT","m":"APOLLO 17, 1972","d":2.7,"f":"moon","o":14544,"n":5616},
+mo_surv:{"s":"This is starting to look like a Geological Survey expedition.","w":"JACK SCHMITT","m":"APOLLO 17, 1972","d":3.36,"f":"moon","o":20160,"n":6912},
+mo_bag:{"s":"Oh, Jiminy Christmas. I can't even pick up that big bag to close the gate!","w":"GENE CERNAN","m":"APOLLO 17, 1972","d":4.0,"f":"moon","o":27072,"n":8208},
+mo_oran1:{"s":"There is orange soil!","w":"JACK SCHMITT","m":"APOLLO 17, 1972","d":1.67,"f":"moon","o":35280,"n":3528},
+mo_oran2:{"s":"Well, don't move it until I see it.","w":"GENE CERNAN","m":"APOLLO 17, 1972","d":1.92,"f":"moon","o":38808,"n":4032},
+mo_oran3:{"s":"It's all over! Orange! Fantastic, sports fans!","w":"JACK SCHMITT","m":"APOLLO 17, 1972","d":3.75,"f":"moon","o":42840,"n":7704},
+j_mo1:{"s":"He is admiring the view. At our hourly rate.","w":"FLIGHT DIRECTOR, GASA","m":"","d":2.99,"f":"moon","o":50544,"n":6192},
+j_mo2:{"s":"No air on the Moon, so no smell. Flight, this is my day off.","w":"THE SMELL DESK, GASA","m":"","d":4.14,"f":"moon","o":56736,"n":8496},
+j_mo3:{"s":"One small step, partner. Take another one any time you like.","w":"PAD 39A, CAPE GASNAVERAL","m":"","d":3.32,"f":"moon","o":65232,"n":6840},
+j_i1:{"s":"Is he asleep? Somebody poke him.","w":"FLIGHT DIRECTOR, GASA","m":"","d":2.24,"o":1267344,"n":4680},
+j_i2:{"s":"Flight, he has stopped. Either he is thinking, or the pressure is building.","w":"THE SMELL DESK, GASA","m":"","d":5.0,"o":1272024,"n":10152},
+j_i3:{"s":"No hurry, partner. We get paid by the hour.","w":"PAD 39A, CAPE GASNAVERAL","m":"","d":3.02,"o":1282176,"n":6192},
+j_i4:{"s":"Nobody move. He isn't.","w":"FLIGHT DIRECTOR, GASA","m":"","d":1.97,"o":1288368,"n":4104},
+j_f1:{"s":"Good find. Do not touch it. You touched it.","w":"FLIGHT DIRECTOR, GASA","m":"","d":3.16,"o":1292472,"n":6480},
+j_f2:{"s":"Well, look at that! He found something, and it wasn't food.","w":"PAD 39A, CAPE GASNAVERAL","m":"","d":3.58,"o":1298952,"n":7344},
+j_f3:{"s":"New find logged, Flight. Smell: medium.","w":"THE SMELL DESK, GASA","m":"","d":3.46,"o":1306296,"n":7128},
+j_f4:{"s":"Write that down before he sits on it.","w":"FLIGHT DIRECTOR, GASA","m":"","d":1.92,"o":1313424,"n":4032}}/*RDL*/;
+const RD={on:SAVE.radio!==false,q:[],cur:null,last:null,t:0,k:0,h:0,gap:0,key:null,seen:new WeakMap(),turn:{},out:null,bytes:{},ask:{},here:'',st:0,lv:0,trip:null,heard:false};window.__RD=RD;
 const rdOnce=(o,k)=>{let s=RD.seen.get(o);if(!s)RD.seen.set(o,s=new Set());return!s.has(k)&&!!s.add(k);};
 /* one after the other, so that every flight sounds different */
 const rdTurn=(n,L)=>L[(RD.turn[n]=RD.turn[n]==null?(rnd()*L.length)|0:RD.turn[n]+1)%L.length];
@@ -10328,21 +10493,25 @@ function radStop(all){const c=RD.cur;if(c&&c.node)try{c.node.stop();}catch(e){}i
 function radHold(){const c=RD.cur;radStop();if(c)RD.cont={ids:[c.id,...c.rest],rank:c.rank};}
 /* the voices come by themselves, later than the game and only if somebody may hear them: on the first food or launch, never at the start. A script and not a fetch, so that it also
    works from a double click on the file. Until they are here (or if they never come) the radio shows its words */
-const RDVER=/*RDV*/'1d6869f0';
-function rdLoad(){if(RD.ask||!RD.on||muted||G.state==='pick')return;RD.ask=true;const e=document.createElement('script');e.async=true;e.src='web/radio.js?v='+RDVER;e.onerror=()=>{e.remove();RD.wait=RD.t+20;};document.head.appendChild(e);}
-function rdBytes(){if(RD.bytes)return RD.bytes;if(!window.RDX)return null;const b=atob(window.RDX),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);window.RDX=null;return RD.bytes=a;}
+const RDVER=/*RDV*/{"":"f7a94de7","mars":"2c100ebb","venus":"65666399","mercury":"7bde6581","jupiter":"8d0f2dcf","saturn":"82c8f1cc","uranus":"4febe717","neptune":"09557210","moon":"5204a3c7"}/*RDV*/;
+/* one file for the flights and one for every world (RDL: f), which comes only when he is there or on his way; of the worlds one at a time is kept */
+function rdLoad(){if(!RD.on||muted||G.state==='pick')return;const T=WK.trip,w=T&&RDVER[T.to]&&T.ph!=='count'?T.to:WD?WD.id:!T&&(onMoonNow()||FL.ph==='moon'&&nearing())?'moon':'',go=f=>{const K=RD.ask;if(K[f]&&!(K[f]>1&&RD.t>K[f]))return;K[f]=1;const e=document.createElement('script');e.async=true;e.src='web/radio'+(f&&'-'+f)+'.js?v='+RDVER[f];e.onerror=()=>{e.remove();K[f]=RD.t+20;};document.head.appendChild(e);};
+  go('');if(w&&RDVER[w]&&RD.here!==w&&!(RD.cur&&RD.cur.l.f)){for(const k in RD.bytes)if(k)delete RD.bytes[k];for(const k in RD.ask)if(k)delete RD.ask[k];if(window.RDX)for(const k in window.RDX)if(k)delete window.RDX[k];RD.here=w;}if(RD.here)go(RD.here);}
+function rdBytes(f){if(RD.bytes[f])return RD.bytes[f];const X=window.RDX;if(!X||!X[f])return null;const b=atob(X[f]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);delete X[f];return RD.bytes[f]=a;}
+/* may a line of that file be said now: its voice is here, or nobody would hear it, or it is not to be had and only the words are shown */
+const rdHave=f=>!AC||muted||!RDVER[f]||!!rdBytes(f)||RD.ask[f]>1;
 /* the crackle of the line, and the two beeps that Houston's lines really had: 2525 Hz to open, 2475 Hz to close */
 function rdHiss(d){if(!AC||muted)return;const t=AC.currentTime,o=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();if(!NB)noise(.02,200,.001,.01);if(!NB)return;o.buffer=NB;o.loop=true;f.type='bandpass';f.frequency.value=1900;f.Q.value=.7;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.012,t+.14);g.gain.setValueAtTime(.012,t+d);g.gain.linearRampToValueAtTime(.045,t+d+.03);g.gain.exponentialRampToValueAtTime(.001,t+d+.16);o.connect(f);f.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.2);return o;}
-function radPlay(ids,rank){const id=ids[0],l=RDL[id],c={id:id,l:l,rest:ids.slice(1),rank:rank,t:0,dur:l.d+.12,over:false,buf:null,node:null,who:l.w+(l.m?', '+l.m:'')};RD.cur=c;c.old=rdDelay();
+function radPlay(ids,rank){const id=ids[0],l=RDL[id],c={id:id,l:l,rest:ids.slice(1),rank:rank,t:0,dur:l.d+.12,over:false,buf:null,node:null,who:l.w+(l.m?', '+l.m:'')};RD.cur=c;c.b0=RD.t;c.old=rdDelay();
   const q=l.m&&/APOLLO/.test(l.m);if(q)beep(2525,.25,'sine',.012);
-  if(!AC||muted||!l.n)return;const B=rdBytes();if(!B)return;const go=b=>{if(c.over||RD.cur!==c||c.t>.6)return;if(!RD.out){RD.out=AC.createGain();RD.out.connect(AC.destination);}RD.out.gain.value=muted?0:.5;c.buf=b;c.dur=b.duration+.08;c.t=0;c.node=AC.createBufferSource();c.node.buffer=b;c.node.connect(RD.out);c.node.start();const h=rdHiss(b.duration);if(h){const s=c.node.stop.bind(c.node);c.node.stop=()=>{s();try{h.stop();}catch(e){}};}};
+  if(!AC||muted||!l.n)return;const B=rdBytes(l.f||'');if(!B)return;const go=b=>{if(c.over||RD.cur!==c||c.t>.6)return;if(!RD.out){RD.out=AC.createGain();RD.out.connect(AC.destination);}RD.out.gain.value=muted?0:.5;c.buf=b;c.dur=b.duration+.08;c.t=0;c.node=AC.createBufferSource();c.node.buffer=b;c.node.connect(RD.out);c.node.start();c.t0=AC.currentTime;const h=rdHiss(b.duration);if(h){const s=c.node.stop.bind(c.node);c.node.stop=()=>{s();try{h.stop();}catch(e){}};}};
   try{const p=AC.decodeAudioData(B.slice(l.o,l.o+l.n).buffer,go,()=>{});if(p&&p.catch)p.catch(()=>{});}catch(e){}}
 /* how old the signal is when it gets to the Earth: the true distance on the day of the journey */
 function rdDelay(){const T=WK.trip,far=a=>a<90?a.toFixed(1)+' S':a<5400?Math.round(a/60)+' MIN':(a/3600).toFixed(1)+' H',P=T&&T.plan;let id=null,t=nowT();
   if(T&&T.ph!=='count'&&T.ph!=='up'&&T.ph!=='hop'&&P){if(homing(T.sc))return'';if(T.sc==='star'||T.sc==='laps')return far(499);if(T.sc==='far')return far(121*499);if(T.star)return'';const a=T.sc==='low'||T.sc==='dock'||T.sc==='fit'||T.sc==='orb1'||T.sc==='esc';if(T.sc==='fly')return'';id=T.z<3||a?T.from:T.to;t=a?P.t:P.t+(P.tof||0);RD.at={id:id,t:t};}
   else if(WD){id=WD.id;if(RD.at&&RD.at.id===id)t=RD.at.t;}else if(T||LD.on||onMoonNow()||FL.ph==='moon'&&(!nearing()||FL.t>16))id='moon';
   if(!id)return'';if(id==='moon')return far(1.3);const a=helio('earth',t),b=helio(id,t);return far(Math.hypot(a.x-b.x,a.y-b.y)*499);}
-function radTick(dt){if(paused)return;RD.t+=dt;rdLoad();if(RD.wait&&RD.t>RD.wait){RD.wait=0;RD.ask=false;}const T=WK.trip,go=(G.state==='play'||G.state==='result')&&!WK.show&&!LUNCH;
+function radTick(dt){if(paused)return;RD.t+=dt;rdLoad();const T=WK.trip,go=(G.state==='play'||G.state==='result')&&!WK.show&&!LUNCH;
   if(!RD.on){if(RD.cur||RD.cont||RD.q.length||RD.last)radStop(true);RD.k=0;RD.h=0;RD.key=null;RD.trip=null;return;}
   const key=LD.on?LD.o:T||FL.res;RD.due=1e9;
   /* eating, choosing, at the movies: nothing new, and the set is not seen, but who is talking may finish; at the movies only his sentence */
@@ -10358,15 +10527,41 @@ const RDTALK={
   any:[['tax1','tax2','tax3','tax4'],['loo1','loo2','loo3','loo4'],['dog1','dog2'],['turd1','turd2','turd3','turd4'],['anyone','sayag'],['corn1','corn2','corn3','corn4'],['heart1','heart2'],['saus1','saus2','saus3'],['bags1','bags2'],['stink1','stink2','stink3'],['tax5','tax6'],['loo5','loo6'],'bored'],
   fly:[['drive1','drive2'],['rabb1','rabb2'],'sviol','choose'],
   orb:[['hel1','hel2','hel3','hel4'],'leap',['back1','back2'],['sad1','sad2'],['ufo1','ufo2','ufo3'],'flor',['lamp1','lamp2'],'satel','tumb'],
-  moon:['ground','embar','asmuch','rocks','strong',['cats','care'],'sixthg'],
-  land:['ground','embar','asmuch','strong']};
-/* what was said at the landing places themselves, for whoever stands there */
-const RDHERE={a11:['smiles','twoof','forget'],a12:'whoop',a14:['dirt1','dirt2','slice','miles'],a15:'gali',a16:['descar','image'],a17:['strol1','strol2','strol3','strol4']};
-/* a place of its own and what fits anywhere, by turns */
-function rdTalk(own,room){const k=rdTurn('mix',[own,'any']),q=rdFit(k,RDTALK[k],room||99);if(q)radSay(q,1,-1);}
+  land:['embar','asmuch','strong'],
+  /* each world sounds like itself (the user's wish): what was said about it by those who were there, with a machine or with a telescope. '@id' = belongs to that place of the world: only once it is
+     found (it would give the secret away), and first of all when he stands there */
+  moon:['ground','embar','asmuch','rocks','strong',['cats','care'],'sixthg',['smiles','twoof','forget','@a11'],['whoop','@a12'],['dirt1','dirt2','slice','miles','@a14'],['gali','@a15'],['descar','image','@a16'],['strol1','strol2','strol3','strol4','@a17'],
+    ['mo_oran1','mo_oran2','mo_oran3','@a17'],['mo_foot','@a16'],'mo_shut','mo_nomi','mo_surv','mo_bag','j_mo2'],
+  mars:['ma_calm','ma_slept','ma_rover',['ma_img','ma_thumb','ma_wheel','@gale'],['ma_alti','ma_rotor','@jez'],'ma_work',['ma_sky','@vik'],'ma_neat','ma_place','ma_photo',['ma_ride','ma_on','ma_flab'],'ma_alien','ma_party',['ma_idea','ma_sleep'],['ma_car','@opp'],['ma_mara','@opp'],
+    'ma_lot',['ma_water','ma_surp','@phx'],'j_ma2'],
+  venus:['ve_forge','ve_third','ve_blew','ve_activ','ve_needl',['ve_zoom','ve_shape'],'ve_heart',['ve_toast','ve_sad','@mag'],['ve_curio','ve_stun','@phos'],['ve_spec1','ve_spec2','@phos'],'ve_dont',['ve_alone','@phos'],['j_ve3','@rain']],
+  mercury:['me_best','me_new',['me_not','me_dyn'],['me_spid','@spid'],['me_bye','@mes'],['me_last','@mes'],'me_world',['me_ice','@ice'],'me_theo',['me_holl','@hol'],['me_flaw','@bepi'],'me_child','me_moon','j_me3'],
+  jupiter:['ju_sang','ju_conq',['ju_curve','ju_heat'],'ju_bore','ju_hose','ju_small',['ju_galax','@io'],['ju_one','ju_corr','ju_surf','@io'],['ju_real','ju_verif','ju_yes','ju_town','@io'],['ju_july','ju_twice'],['ju_gold','@gal'],['ju_euro','@eur'],['ju_look','ju_comet','@sl9'],'j_ju2',['j_ju3','@spot']],
+  saturn:['sa_surp','sa_omg','sa_books','sa_mind','sa_trick','sa_real','sa_did','sa_snow',['sa_baby','sa_wait','@tit'],['sa_sand','sa_roll','@tit'],['sa_gone','sa_words','sa_again','@cas'],['sa_phd','@cas'],['sa_drag','@fly'],['j_sa2','@tub']],
+  uranus:['ur_secr','ur_smog','ur_side','ur_every',['ur_all','ur_why','@mir'],['ur_breat','@mir'],'ur_held',['ur_smell','@egg'],['ur_georg','@geo'],'ur_weird',['ur_shirt','ur_relax'],['ur_serio','ur_nept'],'ur_dot','ur_poor','ur_shoul',['j_ur2','@egg']],
+  neptune:['ne_wait','ne_wind','ne_far','ne_learn',['ne_alive','@tri'],['ne_ring','@arc'],['ne_shrin','@tri'],'ne_birth',['ne_plume','@tri'],'ne_cook','ne_mach','ne_diff','ne_party',['ne_infra','@webb'],'j_ne2']};
+/* for whoever only stands about, and for whoever has just found something: jokes */
+const RDIDLE={all:['j_i1','j_i2','j_i3','j_i4'],moon:['j_mo1','j_mo3'],mars:['j_ma1','j_ma3'],venus:['j_ve1','j_ve2'],mercury:['j_me1','j_me2'],jupiter:['j_ju1'],saturn:['j_sa1','j_sa3'],uranus:['j_ur1','j_ur3'],neptune:['j_ne1','j_ne3']},RDFIND=['j_f1','j_f2','j_f3','j_f4'];
+/* the next talk of a row that nobody has heard yet, by lot, and nothing twice before all of it was said: kept in SAVE.rd over visits. near: only what belongs to the place he stands at */
+const rdAt=q=>Array.isArray(q)&&q[q.length-1][0]==='@'?q[q.length-1].slice(1):'',rdSpot=q=>{const a=rdAt(q);return a?PLACES.find(p=>(WD?p.id.slice(p.id.indexOf('-')+1):p.id)===a):null;},rdIds=q=>(Array.isArray(q)?q:[q]).filter(i=>i[0]!=='@');
+function rdNext(name,L,room,near){const R=SAVE.rd=SAVE.rd||{};let H=Array.isArray(R[name])?R[name]:[];const id=q=>rdIds(q)[0],ok=L.filter(q=>{const a=rdAt(q),p=a&&rdSpot(q);return near?p&&known(p)&&arc(upNow(),p.d)<11:!a||p&&known(p);});let N=ok.filter(q=>!H.includes(id(q)));if(!N.length){if(near||!ok.length)return null;const last=H[H.length-1];H=ok.length>1?[last]:[];N=ok.filter(q=>id(q)!==last);}
+  N=N.filter(q=>rdLen(rdIds(q))<=(room||99)&&rdIds(q).every(i=>rdHave(RDL[i].f||'')));if(!N.length)return null;const q=N[rnd()*N.length|0];R[name]=H.filter(i=>i!==id(q)).concat(id(q));return rdIds(q);}
+/* a talk of its own and what fits anywhere, by turns */
+function rdTalk(own,room){const k=rdTurn('mix',[own,'any']),q=RDTALK[k]?rdNext(k,RDTALK[k],room):rdNext('any',RDTALK.any,room);if(q)radSay(q,1,-1);}
 const rdBusy=()=>!!(RD.cur||RD.cont||RD.q.length);
 /* after a while in which nobody spoke; first and later: how long */
 function rdQuiet(key,first,later,own,room){if(RD.qk!==key){RD.qk=key;RD.qt=first;}if(rdBusy()||CARD||WK.map||WK.sky)return;RD.qt-=DT;if(RD.qt<=0){RD.qt=later;rdTalk(own,room);}}
+/* on foot, riding or hanging in the probe (the user's wish: chatter that suits the world, on the way and when he just stands there). Pauses matter more than talk: nothing while a card, a map or the sky is open, 4 seconds of peace
+   after it, then a talk every 45 to 75 seconds. A find is answered, a found place has its own talk, and who stands still for 20 seconds is teased, once until he moves on and then only now and then */
+/* a world without lines of its own (moons, rocks) has the talk that fits everywhere */
+function rdWalk(){const W=WK,w=WD?WD.id:'moon',own=RDTALK[w]||[],still=!(W.go>0)&&!(W.jet>.1)&&(WD&&WD.gas||Math.hypot(W.v[0],W.v[1],W.v[2])<1);if(RD.qk!=='walk'+w){RD.qk='walk'+w;RD.qt=14;RD.st=0;RD.fn=SAVE.found.length;RD.news=false;RD.tease=0;RD.sil=0;RD.hush=3;RD.nt=1;}
+  if(SAVE.found.length!==RD.fn){RD.news=SAVE.found.length>RD.fn;RD.fn=SAVE.found.length;}if(still)RD.st+=DT;else{RD.st=0;RD.tease=0;}
+  if(rdBusy()){RD.qt=Math.max(RD.qt,12);RD.sil=0;return;}if(CARD||W.map||W.sky){RD.hush=4;return;}RD.qt-=DT;RD.sil+=DT;if((RD.hush-=DT)>0)return;
+  const say=q=>{if(!q)return false;radSay(q,1,-1);RD.qt=45+rnd()*30;RD.news=false;return true;};
+  /* something just found, or he comes to a place that has something to tell: soon, but not at once */
+  if(RD.sil>(RD.news?6:20)&&(RD.nt-=DT)<=0){RD.nt=1;if(say(rdNext(w,own,0,true)))return;if(RD.news){RD.news=false;if(rnd()<.6&&say(rdNext('find',RDFIND)))return;}}
+  if(RD.st>20&&(!RD.tease&&RD.sil>20||RD.tease>3&&RD.qt<=0)){RD.tease=1;if(say(rdNext('idle-'+w,(RDIDLE[w]||[]).concat(RDIDLE.all))))return;}
+  if(RD.qt<=0){if(RD.tease)RD.tease++;const u=rnd();if(!(u<.8&&own.length?say(rdNext(w,own)):!WD||u>.86?say(rdNext('any',RDTALK.any)):say(rdNext('land',RDTALK.land))))RD.qt=6;}}
 /* what there is to say, and when */
 function radWatch(T){const r=FL.res,L=LD,once=(k,o)=>rdOnce(o||RD.key,k),ph=FL.ph,t=FL.t;
   if(L.on){const moon=!WD,o=L.o,h=L.y-ldH(L.x),v=-L.vy,fly=L.ph==='fly',mars=WD&&WD.id==='mars';
@@ -10407,9 +10602,8 @@ function radWatch(T){const r=FL.res,L=LD,once=(k,o)=>rdOnce(o||RD.key,k),ph=FL.p
   if(!r)return;
   if(walking()){if(!RD.heard&&WK.jet>.5&&!WK.pg&&!rdBusy()){RD.heard=true;radSay(['farts','hot','howlong'],2,2);}if(WD&&WK.jet>.5&&!WK.pg&&!rdBusy()&&once('vent',RD))radSay(['vent1','vent2','vent3'],2,1);
     const g=WK.golf;if(g){/* at golf the gallery in Houston has its say */if(g.ph==='roll'&&g.off!=null&&ab(g.off)>FAIR&&rdOnce(g,'s'+g.h+'-'+g.sum+'-'+g.n))radSay('slice',1);if(g.ph==='rest'&&rdOnce(g,'r'+g.h+'-'+g.sum+'-'+g.n)){if(g.last>SHEP)radSay('miles',2);else if(g.last<6&&rdOnce(g,'dirt'))radSay(['dirt1','dirt2'],2);}return;}
-    if(WK.pg||WK.race||WK.sit||WK.ride||WK.hang&&WK.hang.on)return;
-    if(!WD&&!CARD&&!rdBusy())for(const p of PLACES)if(RDHERE[p.id]&&known(p)&&arc(upNow(),p.d)<11&&once('at-'+p.id))radSay(RDHERE[p.id],3,1);
-    rdQuiet('walk'+(WD?WD.id:''),26,62,WD?'land':'moon');return;}
+    if(WK.pg||WK.race||WK.sit||WK.hang&&WK.hang.on)return;
+    rdWalk();return;}
   const set=RD.set;
   if(ph==='count'){if(once('new'))RD.set=rdTurn('set',['king','glenn','powers','schir','gaga']);
     RD.due=r.kind==='dud'?1e9:RD.t+3-t;if(t<-2.2&&once('int'))radSay(r.upset>.2?'j_smell':RD.turn.set%3===1?'j_lid':'internal',.4);
@@ -10446,20 +10640,28 @@ function radWatch(T){const r=FL.res,L=LD,once=(k,o)=>rdOnce(o||RD.key,k),ph=FL.p
       case'pitch':say('pitch',['earthw','contpd','cats'],38.5,3);break;}
     if(s==='undock'&&m<2&&t>28.2&&once('wing'))say('wing',[['wings0','wings'],['care','later'],'snoop','there1'],32);}
     else if(!r.land){if(!FL.hit&&t>.3&&once('imp')){const q=rdFit('imp',['impact'],2.6-t);if(q)radSay(q,.5,3);}if(FL.hit&&once('hit'))radSay(rdTurn('hit',[['problem','saya'],'j_eye']),3,4);}}}
+/* the wave of the voice (the user's wish): a small oscilloscope. It shows the very sound that is heard, 20 ms of it, read from the recording at the place where the loudspeaker is, and holds still on a rise as a real one does, so it
+   needs no analyser and costs nothing but a line. Without sound a made-up voice goes with the words. The Quindar beeps of Houston are a burst at both ends, the squelch is a crackle; in silence there is only a little noise */
+const RW=new Float32Array(72);
+function radWave(x,y,w,h){const g=ctx,c=RD.cur,l=RD.last,N=Math.max(24,Math.min(72,w*1.5|0)),q=CALM?Math.floor(G.t*5)/5:G.t,ap=c=>/APOLLO/.test(c.l.m),beep=c?c.l.m&&ap(c)&&RD.t-c.b0<.25:l&&l.l.m&&ap(l)&&RD.t-l.done<.25,tail=!c&&l&&RD.t-l.done<.16;
+  for(let i=0;i<N;i++)RW[i]=(rnd()-.5)*(tail?.9:.07);
+  if(c){if(c.buf&&AC&&!muted){const B=c.buf.getChannelData(0),sr=c.buf.sampleRate,t=CALM?Math.floor(c.t*5)/5:AC.currentTime-c.t0-(AC.outputLatency||AC.baseLatency||0),st=sr*.02/N;let o=Math.max(0,t*sr|0);for(let k=0,e=sr*.012|0;k<e;k++)if(B[o+k]<=0&&B[o+k+1]>0){o+=k;break;}for(let i=0;i<N;i++)RW[i]+=(B[o+i*st|0]||0)*1.7;}
+    else{/* syllables and pitch of a voice that nobody hears */const t=CALM?Math.floor(c.t*5)/5:c.t,a=Math.pow(ab(sn(t*11+sn(t*3.7)*1.3)),.7)*(c.t<c.dur-.15?.75:0)*(.55+.45*sn(t*2.3)),f=2.2+sn(t*4.1)*.7;for(let i=0;i<N;i++){const u=i/N*TAU*f;RW[i]+=a*(sn(u)*.6+sn(u*3+t*9)*.28+sn(u*7+t*23)*.16);}}}
+  if(beep)for(let i=0;i<N;i++)RW[i]+=sn(i/N*TAU*9+q*40)*.6;
+  g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.fillStyle='#04120c';g.fillRect(x,y,w,h);g.strokeStyle='rgba(110,255,170,.13)';g.lineWidth=.35;g.beginPath();for(let k=1;k<Math.round(w/5);k++){const X=x+w*k/Math.round(w/5);g.moveTo(X,y);g.lineTo(X,y+h);}g.moveTo(x,y+h/2);g.lineTo(x+w,y+h/2);g.stroke();
+  g.beginPath();for(let i=0;i<N;i++){const X=x+w*i/(N-1),Y=y+h/2-clamp(RW[i],-1,1)*h*.46;if(i)g.lineTo(X,Y);else g.moveTo(X,Y);}g.lineJoin='round';g.strokeStyle='rgba(90,255,150,.28)';g.lineWidth=2;g.stroke();g.strokeStyle='#8dffb5';g.lineWidth=.65;g.stroke();g.restore();}
 /* the set on a phone (the user's wish: it took too much of the view): only a strip, as low as the words allow, down between or right above the keys.
    Who speaks and the mission share a line; once he has finished it says how old the signal is */
-function radSmall(c,walk,res,tr){const g=ctx,l=c.l,z=PORT?6.2:5.4,lh=z*1.2,sm=PORT?4.7:4.3,sw=15,e=RD.k*RD.k*(3-2*RD.k),H1=wrap.clientHeight/FH,foot=walk&&!LD.on&&!tr&&!res,P=$('wpad'),pad=foot&&!P.classList.contains('hide')&&P.offsetWidth>0,M=miniAt(),up=WK.hang&&WK.hang.on&&walk&&!LD.on;
-  let x=4,w=PORT?VW-8:130,bot=VH-4;
-  if(DASH.on){const D=dashGeo();bot=D.y-4;if(!DECK.k&&(!WK.moved&&walking()||otOn()&&OT.t<9))bot-=40;if(PORT)w=VW-8;else{x=DECK.k==='land'?4:D.m[0]+D.m[2]+5;w=170;}}
+function radSmall(c,walk,res,tr){const g=ctx,l=c.l,z=PORT?6.2:5.4,lh=z*1.2,sm=PORT?4.7:4.3,e=RD.k*RD.k*(3-2*RD.k),H1=wrap.clientHeight/FH,foot=walk&&!LD.on&&!tr&&!res,P=$('wpad'),pad=foot&&!P.classList.contains('hide')&&P.offsetWidth>0,M=miniAt(),up=WK.hang&&WK.hang.on&&walk&&!LD.on;
+  let sw=15,x=4,w=PORT?VW-8:130,bot=VH-4;
+  if(DASH.on){const D=dashGeo();bot=D.y-4;if(!DECK.k&&(!WK.moved&&walking()||otOn()&&OT.t<9))bot-=40;if(PORT)w=VW-8;else{x=DECK.k==='land'?4:D.m[0]+D.m[2]+5;w=170;}/* the words under the countdown clock stay free, for as long as that line lasts */if(c.cnt==null)c.cnt=DECK.k==='fly'&&FL.ph==='count';if(!PORT&&c.cnt){x=4;w=116;bot-=9;}}
   else if(foot&&!up){if(PORT){bot=(pad?Math.min(M[1]-M[2],P.offsetTop/H1):M[1]-M[2])-5;/* the first hints stand there */if(!WK.moved&&walking())bot=Math.min(bot,VH-122);let r=VW,hi=bot;for(const id of ['wuse','wstory']){const b=$(id);if(pad&&b.offsetWidth){r=Math.min(r,(P.offsetLeft+b.offsetLeft)/H1);hi=Math.min(hi,(b.offsetTop+P.offsetTop)/H1-6);}}w=Math.min(w,r-8);if(w<100){w=VW-8;bot=hi;}}
     else{x=M[0]+M[2]+5;const R=Math.min(pad?P.offsetLeft/H1:VW,$('corner').offsetLeft/H1)-5;w=Math.min(170,R-x);if(w<92){x=4;w=130;bot=M[1]-M[2]-4;}}}
   else if(PORT&&res)bot=VH*DOCK.y-4;
-  const tw=w-sw-9,L=[''];for(const q of l.s.toUpperCase().split(' ')){const p=L[L.length-1];if(p&&txw(p+' '+q,z)>tw)L.push(q);else L[L.length-1]=p?p+' '+q:q;}
+  const lay=tw=>{const L=[''];for(const q of l.s.toUpperCase().split(' ')){const p=L[L.length-1];if(p&&txw(p+' '+q,z)>tw)L.push(q);else L[L.length-1]=p?p+' '+q:q;}return L;};let L=lay(w-sw-9);/* the oscilloscope is as wide as it can be without one more line of words */for(const k of [34,27,21])if(w-k-9>=90&&lay(w-k-9).length===L.length){sw=k;L=lay(w-k-9);break;}const tw=w-sw-9;
   const two=!PORT&&w<150,h=Math.ceil(L.length*lh+(two?2:1)*(sm+1)+6);let y=bot-h;if(foot&&PORT&&!up)y=Math.max(y,60);if(!PORT&&!LD.on&&!foot)x-=(w+12)*(1-e);else g.globalAlpha=e;
   if(PORT&&!LD.on&&!res&&!tr&&!walk){RD.h=(h+3)*e;y+=(h+8)*(1-e);}RD.box=[x,y,w,h];const v=RD.cur?RD.lv:0;
-  glass(x,y,w,h,5);const X=x+sw/2+1,Y=y+h/2-(h>24?3:0);g.fillStyle='#050807';g.beginPath();g.arc(X,Y,6,0,TAU);g.fill();
-  for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const d=Math.hypot(a,b);if(d>2.3)continue;g.fillStyle=blend('#2a312f','#ffd23f',v*(1-d/4));g.beginPath();g.arc(X+a*2.2,Y+b*2.2,.65+v*.35,0,TAU);g.fill();}
-  if(h>24){g.fillStyle=RD.cur?'#ff6a5e':'#4a2a28';g.beginPath();g.arc(X,Y+9,1.5,0,TAU);g.fill();}
+  glass(x,y,w,h,5);radWave(x+3,y+3,sw-2,h-6);if(RD.cur){g.fillStyle='#ff6a5e';g.beginPath();g.arc(x+5,y+5,1,0,TAU);g.fill();}
   const lx=x+sw+2,ly=y+2.5;lcd(lx,ly,w-sw-5,h-5);let n=c.over&&c!==RD.cur?999:Math.ceil(l.s.length*Math.min(1,c.t/(c.dur*.9))+1);L.forEach((s,i)=>{tx(s.slice(0,Math.max(0,n)),lx+2,ly+z*1.02+i*lh,z,l.m?'#fff':'#ffb7d2');n-=s.length+1;});
   let b=ly+L.length*lh+sm;const old=c.old&&!RD.cur,m=l.m?l.m+' - RE-VOICED':'JUST A JOKE. NOBODY SAID THIS.';
   if(old)tx('THIS SIGNAL IS '+c.old+' OLD ON EARTH',lx+2,b+(two?sm*.5:0),sm,'#8fe8ff',{max:tw});
@@ -10470,7 +10672,7 @@ function radSmall(c,walk,res,tr){const g=ctx,l=c.l,z=PORT?6.2:5.4,lh=z*1.2,sm=PO
 function radDraw(){{/* MENU, FULL and RADIO fit beside what stands at the upper left of an upright phone; MENU has all the others */const f=PORT&&G.state!=='pick';if(f!==RD.few)$('corner').classList.toggle('few',RD.few=f);}RD.h=0;const c=RD.cur||RD.last;if(!c||RD.k<=0||!gl)return;const g=ctx,l=c.l,walk=onMoonNow()||otOn(),res=G.state==='result'&&!((walk||WK.trip)&&WK.fold),tr=!!WK.trip&&!LD.on,z=PORT?6.6:5.6,lh=z*1.24,w=walk&&res?142:112,sw=23,tw=w-sw-14;
   if(SMALL()){radSmall(c,walk,res,tr);return;}
   const W=[''];for(const q of l.s.toUpperCase().split(' ')){const p=W[W.length-1];if(p&&txw(p+' '+q,z)>tw)W.push(q);else W[W.length-1]=p?p+' '+q:q;}
-  const sm=PORT?5.1:4.2,old=c.old,rows=old?3:2,h=Math.max(30,W.length*lh+rows*(sm+1.3)+8.5),e=RD.k*RD.k*(3-2*RD.k);let x=4,y=VH-h-5,dx=-(w+12)*(1-e),dy=0;
+  const sm=PORT?5.1:4.2,old=c.old,rows=old?3:2,wv=9,h=Math.max(30,W.length*lh+rows*(sm+1.3)+8.5)+wv+1,e=RD.k*RD.k*(3-2*RD.k);let x=4,y=VH-h-5,dx=-(w+12)*(1-e),dy=0;
   if(DASH.on)y=dashY()-h-12;else if(walk&&!tr&&!res)y=33;else if(walk&&!tr){x=VW*DOCK.x/2-w/2;dx=0;dy=(h+12)*(1-e);}
   if(WK.hang&&WK.hang.on&&walk&&!LD.on){/* out of the view */y=VH-h-5;}
   const v=RD.cur?RD.lv:0,j=CALM?0:v*.5;x+=dx+(rnd()-.5)*j;y+=dy+(rnd()-.5)*j;RD.box=[x,y,w,h];
@@ -10478,7 +10680,7 @@ function radDraw(){{/* MENU, FULL and RADIO fit beside what stands at the upper 
   glass(x,y,w,h,5);const X=x+sw/2+3,Y=y+h/2-4,R=9;g.fillStyle='#050807';g.beginPath();g.arc(X,Y,R+1,0,TAU);g.fill();g.fillStyle='#232a28';g.beginPath();g.arc(X,Y,R,0,TAU);g.fill();
   for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++){const d=Math.hypot(a,b);if(d>3.3)continue;const k=1+v*.13*(3.4-d)/3.4*(1+.4*Math.sin(G.t*60+d));g.fillStyle=blend('#0a0e0d','#ffd23f',v*(1-d/5));g.beginPath();g.arc(X+a*2.45*k,Y+b*2.45*k,.72+v*.35,0,TAU);g.fill();}
   annun(X-8,y+h-10.500,16,6,'ON AIR','#ff6a5e',!!RD.cur);
-  const lx=x+sw+5,ly=y+4;lcd(lx-1,ly-.5,w-sw-8,h-7);let n=c.over&&c!==RD.cur?999:Math.ceil(l.s.length*Math.min(1,c.t/(c.dur*.9))+1);W.forEach((s,i)=>{tx(s.slice(0,Math.max(0,n)),lx+2,ly+z*1.08+i*lh,z,l.m?'#fff':'#ffb7d2');n-=s.length+1;});
+  const lx=x+sw+5,ly=y+5+wv;radWave(lx-1,y+3.500,w-sw-8,wv);lcd(lx-1,ly-.5,w-sw-8,h-8-wv);let n=c.over&&c!==RD.cur?999:Math.ceil(l.s.length*Math.min(1,c.t/(c.dur*.9))+1);W.forEach((s,i)=>{tx(s.slice(0,Math.max(0,n)),lx+2,ly+z*1.08+i*lh,z,l.m?'#fff':'#ffb7d2');n-=s.length+1;});
   let b=ly+W.length*lh+sm+1.2;tx(l.w,lx+2,b,sm,'#ffd23f',{max:tw});b+=sm+1.3;tx(l.m?l.m+' - RE-VOICED':'JUST A JOKE. NOBODY SAID THIS.',lx+2,b,sm*.92,l.m?'#74e893':'#f3ee5c',{max:tw});if(old)tx('THIS SIGNAL IS '+old+' OLD ON EARTH',lx+2,b+sm+1.3,sm*.92,'#8fe8ff',{max:tw});g.globalAlpha=1;}
 /* a phone puts the sound to sleep after a call or while it is locked, and lets it wake up only when the screen is touched */
 for(const n of ['pointerup','touchend','keydown'])addEventListener(n,()=>{if(AC&&AC.state!=='running')audioInit();},{passive:true});
