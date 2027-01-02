@@ -201,7 +201,7 @@ const quiz=[
   ['tgat','WHAT IS THE TITLE GATTACA MADE OF?',['THE LETTERS OF DNA','A MOON\'S OLD NAME','THE HERO\'S NAME BACKWARDS'],'G, A, T and C.'],
   ['tinv','HOW DID THE DOCTOR BLOW UP THE BASE ON TITAN?',['WITH OXYGEN','WITH A BOMB','WITH A SNEEZE'],'The methane was there already.'],
   ['tavg','WHERE WAS THANOS AT HOME IN THE COMICS?',['ON SATURN\'S MOON TITAN','ON THE TITANIC','ON MARS'],'In the film it is a planet of its own.']];
-const world={seed:12,T:ORG,st:[-24,150],map:true,mt:.24,m0:-.5,rough:.05,stars:false,hello:'ONE SEVENTH OF THE PULL AND AIR AS THICK AS SOUP. JUMP, THEN FLAP!',trip:'CASSINI AND HUYGENS NEEDED SEVEN YEARS TO SATURN',flap:{up:1.75,on:1.1,top:8.5,sink:1.5,c:['#fff6e2','#f0d8b0']},places,
+const world={wet:SEA,seed:12,T:ORG,st:[-24,150],map:true,mt:.24,m0:-.5,rough:.05,stars:false,hello:'ONE SEVENTH OF THE PULL AND AIR AS THICK AS SOUP. JUMP, THEN FLAP!',trip:'CASSINI AND HUYGENS NEEDED SEVEN YEARS TO SATURN',flap:{up:1.75,on:1.1,top:8.5,sink:1.5,c:['#fff6e2','#f0d8b0']},places,
   v:(d,h)=>{if(h<SEA+.35&&ab(d[1])>.75)return h<SEA?7:0;return arc(d,pl('mit'))<9&&h>3.6||arc(d,pl('doom'))<9&&h>4.3?6:null;},
   sky(){const k=clearK();sky(rgb(blend('#6e3f12','#0c0a26',k)),rgb(blend('#e0963a','#e8a85a',k)),CAM.hy+.03*k,.95*k,0,0);},
   far(){},

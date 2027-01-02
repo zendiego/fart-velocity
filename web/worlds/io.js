@@ -180,7 +180,7 @@ const quiz=[
 let HOT=0,SAID=0,IN=null;
 const FC=(d)=>FACE(d,WORLDS.io.start);
 const post=(w,a,b,c)=>{bar([0,0,0],[0,1.6,0],.05,'#6b3a1c');brd(0,b?1.1:1.3,0,w,b?.72:.5,.07,c||'#f4ead2',b?[[a,.085,'#3a2414'],[b,.052,'#8a2a12']]:[[a,.085,'#3a2414']]);};
-const world={seed:21,T:SUL,nt:7,st:[-22,-93],look:[0,0],map:true,mt:.29,m0:-.2,rough:.05,stars:true,hello:'THE WILDEST WORLD OF ALL. STEP INTO A FOUNTAIN AND IT CARRIES YOU UP!',trip:'VOYAGER 1 NEEDED 18 MONTHS TO IO',places,
+const world={wet:LAVA,seed:21,T:SUL,nt:7,st:[-22,-93],look:[0,0],map:true,mt:.29,m0:-.2,rough:.05,stars:true,hello:'THE WILDEST WORLD OF ALL. STEP INTO A FOUNTAIN AND IT CARRIES YOU UP!',trip:'VOYAGER 1 NEEDED 18 MONTHS TO IO',places,
   v:(d,h,v)=>{const q=arc(d,pl('pele'));if(h<LAVA+.16)return 0;if(q>8.3&&q<13.4)return q>9.4&&q<12?7:8;if(q<5)return h<-.2?0:2;if(arc(d,pl('pil'))<4.6)return q>7?1:null;const t=arc(d,pl('tup'));if(t<5.6&&t>3)return t>4.6?9:7;const p=arc(d,pl('pro'));if(p>4.6&&p<7)return 6;if(h>1.7)return h>3.4?5:4;if(ab(d[1])>.86&&v>1.6&&v<4.6)return v<2.9?1:8;return null;},
   sky(){sky(rgb('#030206'),rgb('#140c0c'),-1,0,0,0);},
   far(){daySun(5,null,{w:.9,c:.9,l:.3});moons9();},

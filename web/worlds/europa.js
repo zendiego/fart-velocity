@@ -273,7 +273,7 @@ function drawDive(){const D=DR,K=3.1,y0=D.km*K,f=D.km/KM,wall=blend('#f4f0e6','#
     /* the probe under his feet, its light, and the melt water */at(0,-2.62,0,()=>probe9(G.t,D.hot));for(let i=0;i<14;i++){const u=(G.t*(.7+.8*D.hot)+i*.618)%1,a=i*i*.7;ball(cs(a)*(.3+.5*u),-2.7+4*u,sn(a)*.3+.35,.07+.07*u,i%3?'#dff3ff':'#8fd0f0',{e:.4});}clear(.3+.3*D.hot,()=>ball(0,-2.75,0,.75+.3*D.hot+.06*sn(G.t*23),'#ff9a4a',{e:1}));});}
 
 const ST0=dirOf(-7,89);
-const world={seed:23,T:TN,nt:7,st:[-7,89],look:[0,0],map:true,mt:.27,m0:.15,rough:.04,stars:true,pull:1.31,run:4.4,hello:'AN OCEAN LIES UNDER YOUR FEET. FIND THE DRILL AND GO DOWN!',trip:'GALILEO CAME PAST HERE 12 TIMES',places,
+const world={noBug:()=>!!(SEA||DR),seed:23,T:TN,nt:7,st:[-7,89],look:[0,0],map:true,mt:.27,m0:.15,rough:.04,stars:true,pull:1.31,run:4.4,hello:'AN OCEAN LIES UNDER YOUR FEET. FIND THE DRILL AND GO DOWN!',trip:'GALILEO CAME PAST HERE 12 TIMES',places,
   v:(d,h,v,b)=>{const a=arc(d,pl('pwy'));if(a<2.2)return 1;if(a<5.2)return 10;if(a<21){const A=axes(pl('pwy')),q=Math.atan2(dot3(d,A),dot3(d,A.slice(6)));if(Math.pow(ab(cs(q*4.5+.7*sn(q*2))),7)*smooth(21,7,a)>.3)return 5;}
     const c=arc(d,pl('con'));if(c<9.6&&h<-.35)return c<8.9&&h<-.5?8:1;if(arc(d,pl('the'))<5.6)return h<-.4?7:0;const t=arc(d,pl('tyr'));if(t<10&&h>.22)return 8;if(t<3)return 1;const l=lineAt(d);if(l!=null&&a>6&&c>9)return l;return null;},
   sky(){if(SEA)sky(rgb('#1a5f88'),rgb('#062030'),-1,0,0,0);else sky(rgb('#02030a'),rgb('#0e1120'),-1,0,0,0);},
@@ -312,7 +312,7 @@ const world={seed:23,T:TN,nt:7,st:[-7,89],look:[0,0],map:true,mt:.27,m0:.15,roug
     if(see(pl('vos'),45)&&!onStage(pl('vos')))onMoon(near(pl('vos'),1.9,.8),()=>{person(parka('#e8603a'),0,0,{t:G.t,hand:{1:[.16,1.15,.35]}});at(.16,1.1,.42,()=>{cyl(0,0,0,.08,.14,'#ffffff');for(let i=0;i<3;i++){const u=(G.t*.6+i/3)%1;clear(.5*(1-u),()=>ball(.04*sn(i*2+G.t),.2+.5*u,0,.05+.06*u,'#ffffff'));}});},FC(pl('vos')));},
   step(dt){const W=WK;SAID-=dt;if(W.show){if(SEA&&!DR&&!(W.show.f.id||'').endsWith('ven'))surface(1);return;}if(W.trip){if(SEA){const q=W.q.slice();surface(1);freeHeld(1);roofFree();W.q=q;W.r=W.rc=W.g=MR+moonH(upNow());W.air=false;LOOK.cut=1;if(W.trip.ph==='count')W.v=[0,0,0];}return;}
     if(DR){diveTick(dt);return;}const u=upNow();
-    if(!SEA){if(!W.pg&&!W.sit&&arc(u,DOWN)<1.05&&W.r-MR-moonH(u)<1.5)dive();return;}
+    if(!SEA){if(!W.pg&&!W.sit&&!W.ride&&arc(u,DOWN)<1.05&&W.r-MR-moonH(u)<1.5)dive();return;}
     /* in the water: everything slow, he sinks gently, the tank fills by itself; under the ice the swim ends */
     const k=Math.min(1,dt*2.2);if(W.air){if(W.v[1]<-1.3)W.v[1]+=(-1.3-W.v[1])*k;if(W.v[1]>4.2)W.v[1]+=(4.2-W.v[1])*k;const h=Math.hypot(W.v[0],W.v[2]);if(h>5){const q=1-Math.min(1,dt)*(1-5/h);W.v[0]*=q;W.v[2]*=q;}if(!W.go){W.v[0]*=1-k*.4;W.v[2]*=1-k*.4;}}
     W.gas=Math.min(1,W.gas+dt*.3);const top=arc(u,DOWN)<1.9?TOPR+2.5:TOPR;if(W.r>top){W.r=top;if(W.v[1]>0)W.v[1]=0;if(SAID<0&&top===TOPR){SAID=14;tell('THE CEILING',any(['REAL: FROM HERE IT IS SOME 20 KM OF ICE','REAL: LIFE ON EARTH LIKES THE UNDERSIDE OF ICE']),3);}}
