@@ -8286,7 +8286,7 @@ const lane=(o,s,x)=>{const c=cs(s/MR),k=sn(s/MR);return{d:unit(o.d.map((v,i)=>(v
   dots=L=>{const [x,y,R1]=miniAt(),r=dialR(R1);for(const [d,c,q] of L){const p=chartXY(d);ctx.fillStyle=c;ctx.strokeStyle='#0d112a';ctx.lineWidth=.8;ctx.beginPath();ctx.arc(x+p[0]*r,y+p[1]*r,q||1.8,0,TAU);ctx.fill();ctx.stroke();}};
 /* the bar that goes up and down while the button is held; gives the share back once let go */
 function powerBar(P,dt){if(!P.up){if(!P.hold)P.free=true;if(P.hold&&P.free){P.up=true;P.k=0;P.free=false;}P.p=0;return null;}P.k+=dt*.8;P.p=P.k<1?P.k:Math.max(0,2-P.k);if(P.k>=2){P.up=false;return null;}if(!P.hold){P.up=false;return P.p>.04?P.p:null;}return null;}
-const GP={
+const SUNUP=.66,SUNUP2=.015,SPLEAD=.25,GP={
 /* the helicopter Ingenuity, bringing sample tubes to the rover */
 mars:{at:'mars-jez',btn:'FLY THE HELICOPTER',jump:'RISE',med:[100,80,50],fmt:v=>v+' POINTS',how:[['BRING THE 8 SAMPLE TUBES TO THE ROVER, 3 AT A TIME','#fff'],['HOLD % TO GO OVER THE DUST DEVILS, LET GO TO SINK','#c9e86a'],['RISING TAKES TWICE THE BATTERY','#b9bcc2']],
   start(P){const b=PL['mars-jez'].d;putAt(near(b,1.5,4.5));WK.cam=0;WK.r=WK.rc=WK.g+1.6;Object.assign(P,{b:b,hide:true,h:1.6,bat:1,has:[],home:0,cool:0,tubes:[],kick:0});const r=rng(1+(rnd()*999|0));for(let i=0;i<8;i++){const a=i*.785+r()*.5,q=11+(i%4)*5+r()*3;P.tubes.push({d:near(b,cs(a)*q,sn(a)*q),s:0});}},
@@ -8303,16 +8303,21 @@ mars:{at:'mars-jez',btn:'FLY THE HELICOPTER',jump:'RISE',med:[100,80,50],fmt:v=>
     const u=upNow();under([...W.q,...u.map(v=>v*W.r)],()=>at(0,0,0,()=>{copter();P.has.forEach((t,i)=>at((i-1)*.24,-.55,0,()=>{cyl(0,-.2,0,.07,.4,'#dfe5f0');cyl(0,.2,0,.08,.08,'#e9b93a');}));},W.cam+.0,clamp(-Math.hypot(W.v[0],W.v[2])*.03,-.3,0),0,1.25));},
   words(P){hudBox([['TUBES',P.home+' OF 8','#ffd23f'],['CARRYING',P.has.length+' OF 3'],['BATTERY',Math.ceil(P.bat*100)+'%',P.bat<.25?'#ff7a7a':'#c9e86a']]);dots([[P.b,'#c9e86a',2.4],...P.tubes.filter(t=>!t.s).map(t=>[t.d,'#ffd23f'])]);},
   end:P=>P.home>=8?'ALL 8 HOME, WITH '+Math.round((P.score-80)/.6)+'% BATTERY LEFT':P.home+' OF 8 TUBES. BATTERY EMPTY'},
-/* running ahead of the sunrise */
-mercury:{at:'merc-day',btn:'OUTRUN THE SUNRISE',jump:'JUMP',med:[500,330,180],fmt:v=>v+' M',how:[['THE SUN IS COMING UP BEHIND YOU. RUN!','#fff'],['STEER ROUND THE ROCKS, % TO CLEAR THE CRACKS','#c9e86a'],['ICE GIVES YOU A LEAD','#b9bcc2']],
-  start(P){trackOn(dirOf(-10.3,-151.3),5,8.5);Object.assign(P,{o:beltOf(-10.3,-151.3),s:0,x:0,vx:0,y:0,vy:0,v:5.4,gap:16,trip:0,rows:[],next:16,seen:0});this.put(P);},
+/* running ahead of the sunrise. Forward sprints as long as the breath (P.br) lasts, back goes easy and gets it back sooner; what he runs faster than the trot is a true lead on the sunrise. view keeps the camera near the middle of the track, so that he is seen to go left and right, and a little behind when he sprints */
+mercury:{at:'merc-day',btn:'OUTRUN THE SUNRISE',jump:'JUMP',med:[500,330,180],fmt:v=>v+' M',how:[['THE SUN IS COMING UP BEHIND YOU. RUN!','#fff'],['STEER ROUND THE ROCKS, % TO CLEAR THE CRACKS','#c9e86a'],['^ TO SPRINT. LET GO TO GET YOUR BREATH BACK','#ffd23f'],['ICE GIVES YOU A LEAD AND A BREATH','#b9bcc2']],
+  start(P){trackOn(dirOf(-10.3,-151.3),5,8.5);Object.assign(P,{o:beltOf(-10.3,-151.3),s:0,x:0,vx:0,y:0,vy:0,v:5.4,gap:16,trip:0,rows:[],next:16,seen:0,br:1,sp:0,out:false,told:0});this.put(P);},
+  view:P=>[-P.x*(PORT?.5:.72),-P.y*.5],
+  go(P,dt){P.vx+=(P.in[0]*5.4-P.vx)*Math.min(1,dt*9);P.x=clamp(P.x+P.vx*dt,-3.3,3.3);if(ab(P.x)>=3.3)P.vx=0;},
+  /* he can go left and right during the countdown already */wait(P,dt){this.go(P,dt);WK.v=[P.vx,0,0];WK.run=Math.min(1,ab(P.vx)/3);WK.ph+=ab(P.vx)*dt*2;this.put(P);},
   put(P){const W=WK,l=lane(P.o,P.s,P.x),g=MR+moonH(l.d);standOn(l,g+P.y);W.g=g;W.cam=0;W.hd=3.1416-clamp(P.vx*.13,-.6,.6);if(P.ph==='ready')W.rc=W.r;},
-  tick(P,dt){const W=WK,ix=P.in[0];P.trip-=dt;const v=(5.4+Math.min(4,P.t*.05))*(P.trip>0?.45:1);P.vx+=(ix*5.4-P.vx)*Math.min(1,dt*9);P.x=clamp(P.x+P.vx*dt,-3.3,3.3);P.s+=v*dt;W.v=[P.vx,0,-v];
+  tick(P,dt){const W=WK,iy=P.in[1];P.trip-=dt;/* out of breath: a third of it has to be back first */if(P.br<=0&&!P.out){P.out=true;pgSay('PUFFED OUT!','#ff9a9a',.9);beep(190,.3,'sine',.09,-70);}if(P.br>.33)P.out=false;const on=iy>.25&&!P.out&&P.trip<=0;if(on&&!P.told){P.told=1;SFX.fart(false);}P.sp+=((on?iy*2.6:iy<-.25?iy*1.8:0)-P.sp)*Math.min(1,dt*6);P.br=clamp(P.br+dt*(on?-.27*iy:iy<-.25?.26:.14),0,1);
+    if(P.sp>.8&&(P.pf=(P.pf||0)-dt)<0){P.pf=.07;moonBit([(rnd()-.5)*.3,.9,.35],[(rnd()-.5)*.6,.2,3+rnd()*1.5],.1,.5,any(GAS),{gr:.7,g:0});}
+    const v=(5.4+Math.min(4,P.t*.05)+P.sp)*(P.trip>0?.45:1);this.go(P,dt);P.s+=v*dt;P.v=v;if(P.trip<=0)P.gap=Math.min(20,P.gap+P.sp*SPLEAD*dt);W.v=[P.vx,0,-v];
     if(P.y<=0&&P.tap&&P.trip<=0){P.vy=2.75;P.y=.01;W.at=0;SFX.jump(false);dust(8,.9);}if(P.y>0){P.y+=P.vy*dt;P.vy-=3.7*dt;if(P.y<=0){P.y=0;dust(7,.8);W.sq=.18;}}W.air=P.y>0;W.run+=((W.air?0:1)-W.run)*Math.min(1,dt*10);W.ph+=(3+v*1.15)*dt;
     while(P.next<P.s+70){const s=P.next,k=rnd(),q=5.4+Math.min(4,(s/7)*.05);if(k<.36&&s>30)P.rows.push({k:'c',s:s});else{const f=rnd()*3|0;for(let i=0;i<3;i++)if(i!==f&&(s>90||i===(f+1)%3))P.rows.push({k:'r',s:s+rnd()*.8,x:(i-1)*2.3+(rnd()-.5)*.4,r:.62+rnd()*.25});}if(rnd()<.62)P.rows.push({k:'i',s:s+q*.95,x:(rnd()-.5)*5.6,y:rnd()<.3?.9:0});P.next+=q*1.95+rnd()*2;}
-    P.rows=P.rows.filter(r=>r.s>P.s-14&&!r.got);for(const r of P.rows){const ds=ab(r.s-P.s);if(r.hit||ds>1)continue;if(r.k==='i'){if(ab(r.x-P.x)<1&&ab(P.y-r.y)<1.1){r.got=true;P.gap=Math.min(20,P.gap+2.3);beep(980,.09,'square',.05);beep(1400,.1,'square',.04,0,.06);if(P.mt<=0)pgSay('ICE! +2 M','#a8dcf8',.7);}}
+    P.rows=P.rows.filter(r=>r.s>P.s-14&&!r.got);for(const r of P.rows){const ds=ab(r.s-P.s);if(r.hit||ds>1)continue;if(r.k==='i'){if(ab(r.x-P.x)<1&&ab(P.y-r.y)<1.1){r.got=true;P.gap=Math.min(20,P.gap+2.3);P.br=Math.min(1,P.br+.25);beep(980,.09,'square',.05);beep(1400,.1,'square',.04,0,.06);if(P.mt<=0)pgSay('ICE! +2 M','#a8dcf8',.7);}}
       else if(r.k==='r'?ds<.7&&ab(r.x-P.x)<r.r+.3&&P.y<.6:ds<.55&&P.y<.12){r.hit=true;P.trip=.9;P.gap-=3.4;SFX.hit();G.shake=.35;W.ow=1;pgSay(r.k==='r'?'OUCH!':'MIND THE GAP!','#ff9a9a',.9);}}
-    P.gap-=(.5+P.t*.011)*dt;P.score=Math.floor(P.s);if(P.gap<=0){P.gap=0;SFX.fart(true);noise(.8,900,.12,.02);pgDone();}this.put(P);},
+    P.gap-=(SUNUP+P.t*SUNUP2)*dt;P.score=Math.floor(P.s);if(P.gap<=0){P.gap=0;SFX.fart(true);noise(.8,900,.12,.02);pgDone();}this.put(P);},
   draw(P,see){const L=(s,x,fn,up)=>onFr(lane(P.o,s,x),fn,up);for(const r of P.rows){if(r.s>P.s+60)continue;if(r.k==='r')L(r.s,r.x,()=>boulderAt(r));else if(r.k==='c')for(let i=-4;i<=4;i++)L(r.s+.18*sn(i*2+r.s),i*.95,()=>{box(0,-.3,0,1,.335,1.05,'#0b0c16');box(0,-.3,.6,1,.36,.12,'#dbd2c3');box(0,-.3,-.6,1,.36,.12,'#dbd2c3');});else L(r.s,r.x,()=>at(0,.55+r.y,0,()=>{box(0,-.3,0,.6,.6,.6,'#a8dcf8',1,.35);box(-.1,.02,.2,.3,.3,.3,'#eafcff',1,.4);},G.t*2,.4,.3));}
     for(const x of [-1,1])for(let i=-1;i<9;i++){const s=(Math.floor(P.s/6)+i)*6;L(s,x*4.1,()=>ball(0,.1,0,.2,'#dbd2c3'));}
     /* the edge of the daylight */const g=P.s-P.gap,h=.5+.5*sn(G.t*9);for(let i=-5;i<=5;i++)L(g,i*1.3,()=>{sol('disc',0,.05,-2.2,1.5,.05,3,'#ffb03b',1);clear(.35,()=>ball(0,.3,0,.7+.2*h*sn(i*3+G.t*5),'#ffe08a',{e:1}));});},
@@ -8417,8 +8422,8 @@ const boulderAt=r=>{ball(0,r.r*.45,0,r.r,'#6f675f',{y:.9});ball(r.r*.4,r.r*.8,.1
 const PGC={
 mars:{n:'INGENUITY',c:'#ff9a6a',b:'CARGO',k:'rotor',g(P){const u=upNow();return{l:P.has.length>=3?'FULL. BACK TO THE ROVER':P.cool>0?'OUT OF THE WIND!':WK.r-WK.g<2.4?'LOW ENOUGH TO GRAB':'LET GO TO SINK',N:8,n:P.home,cc:'#ffd23f'};},
   u(q,P){const v=WK.r-WK.g,g=ctx,A=cut9(q,0,.52);altS(A,{id:'mah',mx:8.5,nm:2,n:'HEIGHT',v:v/8.5,z:[[0,2.4/8.5,cGrn],[2.4/8.5,5/8.5,'#c8404e'],[5/8.5,1,'#3f7fd8']],t:v.toFixed(1)+' M',a:.36});const B=cut9(q,.54,1),z=cZ();lab9(B,'TUBES');const s=(q[3]-z-8)/3;for(let i=0;i<3;i++){const X=B[0]+2,Y=q[1]+z+4+i*s,on=i<P.has.length;recess(X,Y,B[2]*.52,s-2,1);if(on){g.fillStyle='#dfe5f0';rr(X+1,Y+1,B[2]*.52-2,s-4,1.2);g.fill();g.fillStyle='#c8503c';g.fillRect(X+B[2]*.2,Y+1,B[2]*.12,s-4);}}tank9([B[0]+B[2]*.64,q[1]+z+1.5,B[2]*.3,q[3]-z-1],P.bat,P.bat<.25?cRed:cGrn);}},
-mercury:{n:'SUNRISE',c:'#ffc04a',b:'RUN',k:'jump',g:P=>P.gap<6?['FASTER! IT IS WARM','#ff6a55']:P.trip>0?['UP AGAIN, QUICKLY','#ff6a55']:'JUMP THE CRACKS, FIND ICE',
-  /* three lanes ahead, and the daylight that comes up from below */u(q,P){const g=ctx,[x,y,w,h]=q,B=y+h*.66,X=v=>x+w/2+v*(w*.42/3.6),Y=s=>B-s*(h*.62/34);g.fillStyle='#0b0c14';g.fillRect(x,y,w,h);for(const a of [-3.6,3.6])path9([[X(a),y],[X(a),y+h]],'#dbd2c3',.5,.6);for(const r of P.rows){const s=r.s-P.s;if(s<-4||s>36||r.hit)continue;if(r.k==='c')path9([[X(-3.3),Y(s)],[X(3.3),Y(s)]],'#8fb4ff',1.4);else dot9s(X(r.x),Y(s),r.k==='i'?1.2:1.9,r.k==='i'?'#8fe8ff':'#c9b9a4');}
+mercury:{n:'SUNRISE',c:'#ffc04a',b:'RUN',k:'jump',g:P=>P.trip>0?['UP AGAIN, QUICKLY','#ff6a55']:P.out?['OUT OF BREATH. JUST TROT','#ff6a55']:P.sp>.8?['SPRINTING!','#ffffff']:P.gap<6?[pgHow('^: FASTER!'),'#ff6a55']:!P.told&&P.ph==='go'?pgHow('^: SPRINT'):'JUMP THE CRACKS, FIND ICE',
+  /* three lanes ahead, and the daylight that comes up from below; beside them his breath */u(q,P){const g=ctx,[x,y,w,h]=cut9(q,0,.83);tank9(cut9(q,.85,1),P.br,P.out?cRed:P.br<.33?cAmb:cGrn,'AIR');const B=y+h*.66,X=v=>x+w/2+v*(w*.42/3.6),Y=s=>B-s*(h*.62/34);g.fillStyle='#0b0c14';g.fillRect(x,y,w,h);for(const a of [-3.6,3.6])path9([[X(a),y],[X(a),y+h]],'#dbd2c3',.5,.6);for(const r of P.rows){const s=r.s-P.s;if(s<-4||s>36||r.hit)continue;if(r.k==='c')path9([[X(-3.3),Y(s)],[X(3.3),Y(s)]],'#8fb4ff',1.4);else dot9s(X(r.x),Y(s),r.k==='i'?1.2:1.9,r.k==='i'?'#8fe8ff':'#c9b9a4');}
     const e=Y(-P.gap*.55),G0=g.createLinearGradient(0,e,0,y+h+4);G0.addColorStop(0,'rgba(255,170,50,.95)');G0.addColorStop(1,'rgba(255,240,180,1)');g.fillStyle=G0;g.fillRect(x,e,w,y+h-e);path9([[x,e],[x+w,e]],'#ffffff',.6);me9(X(P.x),B,PORT?3.2:2.5,clamp(P.vx*.1,-.5,.5));tx(P.gap.toFixed(0)+' M',x+w-3,y+h-2.400,cZ()+.6,'#3a1c00',{al:'right',w:700});}},
 venus:{n:'BREAKFAST',c:'#ffd23f',b:'PLATE',g:P=>P.fly.some(p=>p.k==='g')?['A GOLDEN ONE!','#ffd23f']:P.left<8?['LAST ORDERS','#ff6a55']:'YELLOW YES, RED NO',
   u(q,P){const [X,Y,R]=planIn(q);plan9(X,Y,R,P.fly.map(p=>{const l=loc9(p.d),f=clamp(p.t/p.T,0,1),c=p.k==='l'?'#ff5a3a':p.k==='g'?'#fff2a8':'#ffd23f';return[l[0],l[1],c,.6+1.2*f,1.25];}),{r:8.5,u(a,b,k){const l=loc9(P.c);ring9c(a+l[0]*k,b-l[1]*k,2*k,'#b98a5a',.8);}});}},
@@ -8452,10 +8457,12 @@ function pgTick(dt){const W=WK,P=W.pg,K=P.K,key=(...k)=>k.some(c=>KEYS[c])?1:0,w
   return !!K.walk;}
 function pgDone(){const P=WK.pg,K=P.K,S=SAVE.pg[P.id]||(SAVE.pg[P.id]={n:0,best:0}),v=P.score,b=(a,c)=>K.low?a<=c:a>=c;P.ph='done';P.t2=0;P.mt=0;P.old=S.n?S.best:null;P.rec=!S.n||(K.low?v<S.best:v>S.best);S.n++;if(P.rec)S.best=v;P.med=K.med.findIndex(q=>b(v,q));runLog('g',K.btn+', '+wName(P.id),K.fmt(v),P.med<0?0:3-P.med,K.end(P));WK.run=0;WK.v=[0,0,0];WK.jb=0;SFX.clear();if(P.med>=0)party(40);}
 const MEDN=[['GOLD','#ffd23f'],['SILVER','#dfe5f0'],['BRONZE','#e9a05a']];
+/* the keys in the words of a game: % is its own key, $ BOOST, & what steers, ^ forward */
+const pgHow=(s,k)=>s.replace('%',k||'').replace('$',TOUCHY?'BOOST':kn('SPACE')).replace('&',TOUCHY?'DRAG':kn('ARROWS')).replace('^',TOUCHY?'DRAG UP':GMP.on?'STICK UP':'UP ARROW');
 function pgWords(){const P=WK.pg,K=P.K,y=PORT?74:27,s=PORT?26:28,f=K.fmt;
   if(P.ph==='done'){const m=P.med,L=[[f(P.score)+(P.rec?P.old==null?'. YOUR FIRST GO':'. YOUR BEST YET! BEFORE: '+f(P.old):'. YOUR BEST: '+f(SAVE.pg[P.id].best)),'#fff'],[K.end(P),'#c9e86a']],n=m<0?2:m-1;if(n>=0)L.push(['NEXT MEDAL: '+MEDN[n][0]+' AT '+f(K.med[n]),'#ffd23f']);head(m<0?'FINISHED!':MEDN[m][0]+' MEDAL!',PORT?70:22,PORT?17:19,m<0?'#ffffff':MEDN[m][1],L);return;}
   K.words(P);const k=TOUCHY?K.jump==='JUMP'?'JUMP':K.jump:kn('SPACE');
-  if(P.ph==='ready'){const c=4-Math.floor(P.t*.9);head(c>3?'READY?':String(Math.max(1,c)),y,s,'#ffd23f',K.how.map(l=>[l[0].replace('%',k).replace('$',TOUCHY?'BOOST':kn('SPACE')),l[1]]));}
+  if(P.ph==='ready'){const c=4-Math.floor(P.t*.9);head(c>3?'READY?':String(Math.max(1,c)),y,s,'#ffd23f',K.how.map(l=>[pgHow(l[0],k),l[1]]));}
   else if(P.t<.8&&!K.turn)head('GO!',y,s,'#c9e86a');else if(P.mt>0)head(P.msg,y,PORT?13:14,P.mc);}
 for(const w in QHOST)GAMES[QHOST[w].p]=()=>['PLAY THE QUIZ',quizStart];
 for(const id in GP)GAMES[GP[id].at]=()=>[GP[id].btn,()=>pgStart(id)];
@@ -12179,7 +12186,7 @@ const KL={
     KB.at=null;if(LGB.tab==='who'||d!=='d'||!F[0])return false;cues();if(SCR.find(o=>o.id==='ldet').dn)return false;kbTo(F[0]);return true;}}};
 function kbFood(fn){const e=KB.at&&KB.at.closest('.fd');if(!e)return;KB.food=KB.at;const f=FOODS.find(f=>f.id===e.dataset.id);if(f)fn(f);}
 function kbLayer(){if(VR.on)return null;if(SCO.on)return GMP.on&&SCO.layer?SCO.layer():null;if(LGB.on)return KL.log;if(VIS.on)return VIS.sc||!VIS.layer?null:VIS.layer();if(WK.map)return WK.map==='atlas'?KL.atlas:KL.map;if(WK.show)return null;if(CARD)return KL.card;
-  if(G.state==='kitchen')return KL.kit;if(G.state==='pick')return KL.pick;if(WK.trip&&walking()&&!LD.on&&!/^(star|entry)$/.test(WK.trip.sc))return KL.trip;return G.state==='result'&&!walking()&&!otOn()&&kbSee($('panel'))?KL.res:null;}
+  if(G.state==='kitchen')return KL.kit;if(G.state==='pick')return KL.pick;if(WK.trip&&walking()&&!LD.on&&!/^(star|entry|far)$/.test(WK.trip.sc))return KL.trip;return G.state==='result'&&!walking()&&!otOn()&&kbSee($('panel'))?KL.res:null;}
 /* every frame: is the light still where it belongs, and do the little key names on the buttons fit */
 function kbTick(){pcTick();kbCaps();const L=KB.on?kbLayer():null,k=L?L.k:'',o=L&&L.o?L.o():null;if(k!==KB.k||o!==KB.o){KB.k=k;KB.o=o;KB.at=KB.mem=KB.food=null;}
   if(KB.at&&!kbSee(KB.at)){const m=!L.fresh&&KB.mem,b=m&&m[0].isConnected?m[0].children[m[1]]:null;KB.at=b&&b.tagName==='BUTTON'&&kbSee(b)?b:null;}
@@ -12261,7 +12268,7 @@ function gpTab(d,trig){const L=kbLayer(),nx=(B,at)=>{const b=B[(at+d+B.length)%B
   if(trig)return false;if(L===KL.pick)return grp();if(VIS.on)return!!VIS.lr&&!!VIS.lr(d);if(L===KL.map){const N=navIds();KB.at=null;SFX.blip();mapSee(N[(mapI+d+N.length)%N.length],false);return true;}
   if(L===KL.atlas){if(AROW.length){pickRow(secNext(AROW.map(a=>a.b),ASEL,d),true);/* with its heading */const h=AROW[ASEL].b.parentNode.previousElementSibling;if(h)$('alist').scrollTop+=(rectOf(h).top-rectOf($('alist')).top);}return true;}return false;}
 /* the D-pad while he goes about, flies or watches (the user's wish): up the stars, right the radio, left the next goal on the strip, down the help. The map is on View. Not where it chooses or steers step by step: menus, cards, games, docking, trips and the landing. VIS.dp is the museum's own */
-function gpQuick(){if(SCO.on||LGB.on||VR.on||LD.on||WK.map)return false;if(VIS.on)return!!VIS.dp&&VIS.dp();return !WK.trip&&!WK.golf&&!WK.race&&!WK.pg&&!(otOn()&&(ST.dk||ST.g||ST.do))&&!kbLayer()&&(walking()||otOn()||!!WK.show||G.state==='play');}
+function gpQuick(){if(SCO.on||LGB.on||VR.on||LD.on||WK.map)return false;if(VIS.on)return!!VIS.dp&&VIS.dp();return !WK.trip&&!WK.golf&&!WK.race&&!WK.pg&&!WK.sit&&!(otOn()&&(ST.dk||ST.g||ST.do))&&!kbLayer()&&(walking()||otOn()||!!WK.show||G.state==='play');}
 /* D-pad left: the camera turns to a mark on the strip at the top (part, goal, launch base, next "?"), the most useful one first, one further with every press. What he looks at already is left out */
 function gpLook(){const Q=ab(G.t-TAPE.t)<.3&&TAPE.Q;if(!Q||!Q.length||!canAim())return;const now=performance.now(),B=Q.slice().sort((a,b)=>a.i-b.i),n=B.length;let i=now-(GMP.lk||-1e9)<5000?(GMP.li+1)%n:0;GMP.lk=now;
   const q0=B[i].q,v=q0.see&&q0.see();if(n>1&&v&&Math.hypot(v[0],v[2])>1.5&&ab(wrapA(Math.atan2(-v[0],-v[2])-who().cam))<.06)i=(i+1)%n;GMP.li=i;const q=B[i].q;look(q);gpSay((q.n||'').toUpperCase(),1300);}
