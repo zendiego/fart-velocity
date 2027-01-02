@@ -1538,6 +1538,14 @@ function finish(){if(G.state!=='play')return;/* the ending goes on behind the pa
    Everything is put together from a few unit shapes (GEO) with ball, cap, cyl, box ... inside at();
    what never moves is baked once (bake) and shown again (showB). Metres, y up, the camera looks along -z. */
 const gc=$('gl'),gl=gc.getContext('webgl2',{antialias:true,alpha:true});
+/* ---------- as light as it has to be ----------
+   Phones carry less than a PC, and whoever still cannot keep up carries less again, by himself (pace, BEAT). LITE.n says how much is left out:
+     0 a PC: everything
+     1 a phone (PHONE): the ground is painted by a cheaper formula of the same look (L9 in the shader), clouds of smoke and figures at some distance have fewer faces, small rods of the scenery too
+     2 fewer faces again and simpler figures from nearer by  3 no shadows but his own soft patch  4 the picture itself a good deal coarser
+   Between the steps the picture gets coarser a little at a time (FINE). liteTo(n) goes there. SAVE.lite remembers what this device needed, and the next visit begins one step better than that, in case it was only hot or busy.
+   Measure: node tools/phone.js */
+const PHONE=!!gl&&(gl.getParameter(gl.MAX_TEXTURE_SIZE)<4096||matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<820),LITE={n:PHONE?1:0,min:PHONE?1:0};
 const SUN=(()=>{const v=[.42,.74,.55],n=Math.hypot(...v);return v.map(a=>a/n);})();
 const RGB={};
 function rgb(c){let a=RGB[c];if(a)return a;let h=c.slice(1);if(h.length===3)h=h.replace(/./g,'$&$&');const n=parseInt(h,16);return RGB[c]=[(n>>16)/255,((n>>8)&255)/255,(n&255)/255];}
@@ -1607,18 +1615,18 @@ const BEV={rec:false};/* see "the best view" */let FLESH=0;/* 1 while a body is 
 /* bodies farther than about 15 m are made of simpler shapes, hands and shoes too (HANDS.coarse), but not what is thicker than 20 cm, such as a full belly; never in what is baked, as one may walk up to that */let FAR6=false,BAKE6=0;const FARK6={cap:'cap6',ball:'ball6',orb:'puf',puf:'ball'};
 /* Balls that are small in the picture get fewer faces (the user's wish: smooth on a phone too; 110 stars behind a scene were 280,000 triangles): orb has 1280, orb2 320, ball 80, ball6 20. How small is counted in dots of the real picture, so nothing can be seen of it.
    What shines has no shades, only its outline, so it may change earlier. e: its glow. orb2 is puf under a name of its own, as hands take hold of an orb but not of a puff of smoke */
-const THIN={orb:1,puf:1,ball:1},THINK={on:true};
+const THIN={orb:1,puf:1,ball:1,cap:LITE.n>0},THINK={on:true};
 function thin(k,xx,xy,xz,yx,yy,yz,zx,zy,zz,px,py,pz,e){const m=M,c=CAM,w=-((m[0]*px+m[3]*py+m[6]*pz+m[9]-c.e[0])*c.b[0]+(m[1]*px+m[4]*py+m[7]*pz+m[10]-c.e[1])*c.b[1]+(m[2]*px+m[5]*py+m[8]*pz+m[11]-c.e[2])*c.b[2]);if(w<.3||!THINK.on)return k;
   const r=Math.sqrt(Math.max(xx*xx+xy*xy+xz*xz,yx*yx+yy*yy+yz*yz,zx*zx+zy*zy+zz*zz)*(m[0]*m[0]+m[1]*m[1]+m[2]*m[2]))*c.f/w*gc.height*.5,g=AL===1&&e>.95;
-  if(k==='orb')return r<(g?6:3)?'ball':r<(g?40:10)?'orb2':k;if(k==='puf')return r<(g?6:3)?'ball':k;return r<1.2?'ball6':k;}
+  const l=LITE.n;if(l){/* on phones, where a dot is a third of a millimetre */if(k==='cap')return Math.sqrt((xx*xx+xy*xy+xz*xz)*(m[0]*m[0]+m[1]*m[1]+m[2]*m[2]))*c.f/w*gc.height*.5<(l>1?9:4)?'cap6':k;if(k==='orb')return r<8?'ball':r<(l>1?120:60)?'orb2':k;if(k==='puf')return r<(l>1?130:80)?'ball':k;return r<(l>1?3:1.8)?'ball6':k;}if(k==='cap')return k;if(k==='orb')return r<(g?6:3)?'ball':r<(g?40:10)?'orb2':k;if(k==='puf')return r<(g?6:3)?'ball':k;return r<1.2?'ball6':k;}
 /* The other way round: what is large in the picture is truly round (the user's wish, 2027-01-02: creatures and things in the worlds "with little to no detail", a ball with flat faces at the end of every pole). ball, cap, cyl and dome become ballS, capS, disc and domeS
    as soon as they are more than a few dots across, so it costs next to nothing and everything drawn with them has it by itself. Rocks and heaps of ground keep their flat faces: whatever is a ball (or a spike) in a colour of the ground of this world (TONE). People have shapes of their own (FLESH).
    round9(fn) makes round whatever fn draws, its colour does not matter; facet9(fn) leaves it with its faces, for crystals, ice and boulders of other colours. In what is baked it goes by the true size */
-/* the colours of the ground he is on, lowest first */let TONE=['#71768b','#8d92a5','#adb1c0','#ccd0dc','#dee1e9','#f1f3f7','#f6ead0','#ffd45a','#f0b93a','#c4ecff'];
+/* on a phone only what is three times as large in the picture (LITE) *//* the colours of the ground he is on, lowest first */let TONE=['#71768b','#8d92a5','#adb1c0','#ccd0dc','#dee1e9','#f1f3f7','#f6ead0','#ffd45a','#f0b93a','#c4ecff'];
 const ROUND={ball:'ballS',cap:'capS',cyl:'disc',dome:'domeS',on:true,c:{},T:null};let RND9=0;const round9=fn=>{const o=RND9;RND9=1;fn();RND9=o;},facet9=fn=>{const o=RND9;RND9=-1;fn();RND9=o;};
 function rocky(col){if(ROUND.T!==TONE){ROUND.T=TONE;ROUND.c={};}let q=ROUND.c[col];if(q==null){const a=rgb(col);q=ROUND.c[col]=TONE.some(t=>{const b=rgb(t);return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])<.085;});}return q;}
 function rounder(k,r,px,py,pz,col,tp){if(RND9<0)return k;const m=M,K=Math.sqrt(m[0]*m[0]+m[1]*m[1]+m[2]*m[2]);r*=K;
-  if(BAKE6){if(r<(k==='cyl'?.28:k==='cap'?.05:.09))return k;}else{const c=CAM;if(!c)return k;const w=-((m[0]*px+m[3]*py+m[6]*pz+m[9]-c.e[0])*c.b[0]+(m[1]*px+m[4]*py+m[7]*pz+m[10]-c.e[1])*c.b[1]+(m[2]*px+m[5]*py+m[8]*pz+m[11]-c.e[2])*c.b[2]);if(w>.3&&r*c.f/w*gc.height*.5<(k==='cap'?4.5:k==='ball'?7:10))return k;}
+  if(BAKE6){if(LITE.n&&!LYING)return k;/* the Cape and its clouds are far away */if(r<(k==='cyl'?.28:k==='cap'?.05:.09)*(LITE.n?2.5:1))return k;}else{const c=CAM;if(!c)return k;const w=-((m[0]*px+m[3]*py+m[6]*pz+m[9]-c.e[0])*c.b[0]+(m[1]*px+m[4]*py+m[7]*pz+m[10]-c.e[1])*c.b[1]+(m[2]*px+m[5]*py+m[8]*pz+m[11]-c.e[2])*c.b[2]);if(w>.3&&r*c.f/w*gc.height*.5<(k==='cap'?4.5:k==='ball'?7:10)*(LITE.n>1?8:LITE.n?3:1))return k;}
   return RND9<=0&&(k==='ball'||k==='cap'&&tp<.4)&&rocky(col)?k:ROUND[k];}
 /* ---------- skins ----------
    What a thing is made of (the user's wish: nothing in the world is a bare box). Boxes, drums, discs and bowls get their surface in the shader, at no cost in shapes: seams between the plates, rivets, vents, hatches,
@@ -1636,7 +1644,7 @@ function skinFor(k,col,c,X,Y,Z,hollow){if(k==='cap')return HULL&&Math.min(X,Z)>.
 /* what the shader gets: the surface, and behind the point a number of its own (0 to 47) from which the pattern is drawn by lot. It is made here from the shape as it was put down, in coarse steps: worked out in the shader from the turned axes it
    changed in the last digit with every turn, and the whole pattern of seams and hatches jumped (the user: "a lot of objects have flashing textures") */
 function skinA(k,col,c,X,Y,Z,hollow){const id=SKIN<0?skinFor(k,col,c,X,Y,Z,hollow):SKIN;if(!id)return 0;const q=v=>Math.round(Math.log2(v+1e-6)*2)+40;return-id-(q(X)*7+q(Y)*13+q(Z)*29+k.length*5)%48/100;}
-function put(k,xx,xy,xz,yx,yy,yz,zx,zy,zz,px,py,pz,col,e,tp){if(BEV.rec){eyeNote(k,M,xx,xy,xz,yx,yy,yz,zx,zy,zz,px,py,pz);if(BEV.mute)return;}if(BMR){bmNote(k,M,[xx,xy,xz,yx,yy,yz,zx,zy,zz,px,py,pz],col,e);if(BMR.mute)return;}const k0=k;if(FAR6&&FLESH&&!PANE&&xx*xx+xy*xy+xz*xz<.04)k=FARK6[k]||k;else if(!PANE){if(THIN[k]&&CAM&&!BAKE6)k=thin(k,xx,xy,xz,yx,yy,yz,zx,zy,zz,px,py,pz,e);if(ROUND[k]&&!FLESH&&ROUND.on)k=rounder(k,Math.sqrt(Math.max(xx*xx+xy*xy+xz*xz,k==='ball'?yx*yx+yy*yy+yz*yz:0,zx*zx+zy*zy+zz*zz)),px,py,pz,col,tp);}k+=PANE;const D=AL<1?LS.b:LS.s;let q=D[k];if(!q)q=D[k]={a:new Float32Array(STR*32),n:0,o:new Uint8Array(32)};if((q.n+1)*STR>q.a.length){const b=new Float32Array(q.a.length*2);b.set(q.a);q.a=b;const o=new Uint8Array(q.o.length*2);o.set(q.o);q.o=o;}q.o[q.n]=FLESH;
+function put(k,xx,xy,xz,yx,yy,yz,zx,zy,zz,px,py,pz,col,e,tp){if(BEV.rec){eyeNote(k,M,xx,xy,xz,yx,yy,yz,zx,zy,zz,px,py,pz);if(BEV.mute)return;}if(BMR){bmNote(k,M,[xx,xy,xz,yx,yy,yz,zx,zy,zz,px,py,pz],col,e);if(BMR.mute)return;}const k0=k;if(FAR6&&FLESH&&!PANE&&xx*xx+xy*xy+xz*xz<.04)k=FARK6[k]||k;else if(!PANE){if(THIN[k]&&CAM&&!BAKE6)k=thin(k,xx,xy,xz,yx,yy,yz,zx,zy,zz,px,py,pz,e);else if(BAKE6&&LITE.n){/* scenery on a phone: thin rods, small discs and balls */const R=xx*xx+xy*xy+xz*xz;if(k==='orb')k='orb2';else if(k==='cap'){if(R<.01)k='cap6';}else if(k==='disc'){if(R<.3)k='cyl';}else if(k==='ball'&&R<.0025)k='ball6';}if(ROUND[k]&&!FLESH&&ROUND.on&&(!LITE.n||k===k0))k=rounder(k,Math.sqrt(Math.max(xx*xx+xy*xy+xz*xz,k==='ball'?yx*yx+yy*yy+yz*yz:0,zx*zx+zy*zy+zz*zz)),px,py,pz,col,tp);}k+=PANE;const D=AL<1?LS.b:LS.s;let q=D[k];if(!q)q=D[k]={a:new Float32Array(STR*32),n:0,o:new Uint8Array(32)};if((q.n+1)*STR>q.a.length){const b=new Float32Array(q.a.length*2);b.set(q.a);q.a=b;const o=new Uint8Array(q.o.length*2);o.set(q.o);q.o=o;}q.o[q.n]=FLESH;
   const a=q.a,c=rgb(col),m=M;let i=q.n++*STR;const v=(x,y,z,w)=>{a[i++]=m[0]*x+m[3]*y+m[6]*z+w*m[9];a[i++]=m[1]*x+m[4]*y+m[7]*z+w*m[10];a[i++]=m[2]*x+m[5]*y+m[8]*z+w*m[11];};
   v(xx,xy,xz,0);v(yx,yy,yz,0);v(zx,zy,zz,0);v(px,py,pz,1);a[i++]=c[0];a[i++]=c[1];a[i++]=c[2];a[i++]=AL<1?AL:e||(SKIN?skinA(k0,col,c,Math.hypot(xx,xy,xz),Math.hypot(yx,yy,yz),Math.hypot(zx,zy,zz),yy<0):0);a[i]=tp==null?1:tp;}
 /* fn draws at (x,y,z), turned (ry), then tipped forward (rx), then rolled (rz), at scale s */
@@ -1707,16 +1715,35 @@ function shadeMap(L){/* (never ask the card for anything in here, such as its vi
    LC: size of the picture, seed, how fine (0 on phones); LD: the colours of the landing by hand, where the tone comes with the corners (SF9.x), kind + 10; for clouds LD[0] is the colour of the depths, for crust how dark its seams are */
 /* how much relief the whole Moon has (mball): none as long as it is a face */let MBK=0;const LIES={mball:21,sball:26,sbal1:26,stone:27,ston1:27},LANDW=768,LANDH=384,GRND={moon:1,mercury:1,mimas:1,callisto:1,ganymede:1,phobos:1,deimos:7,iapetus:1,miranda:1,charon:1,mars:2,titan:2,europa:3,enceladus:3,triton:3,io:4,venus:4,bennu:5,ryugu:5,itokawa:5,dimorphos:5,eros:5,vesta:1,ceres:1,psyche:5,p67:5,jupiter:6,saturn:6,uranus:6,neptune:6};
 const LANDGL=`
+#ifdef L9
+#define CR9 3
+#else
+#define CR9 5
+#endif
 /* four lots for a cell */vec4 lh4(vec3 j){vec4 p=fract(j.xyzx*vec4(.1031,.1030,.0973,.1099));p+=dot(p,p.wzxy+33.33);return fract((p.xxyz+p.yzzw)*p.zywx);}
 /* noise with its slope, from the block noi9 has worked out */vec4 nd(vec3 x){return texture(LN,x/16.)*vec4(4.,4.,4.,1.)-vec4(2.,2.,2.,.5);}
 float lpx;float lse(float f){return smoothstep(.6,.22,lpx*f);}
-/* bowls (s=1) or stones (s=-1) strewn about, x in cells: slope and height, tint of each in t */void strew(vec3 x,float few,float s,float a,inout vec3 g,inout float h,inout float t){vec3 i=floor(x-.5);for(int k=0;k<8;k++){vec3 j=i+vec3(k&1,(k>>1)&1,k>>2);vec4 z=lh4(j),y=fract(z*vec4(17.3,31.7,23.1,41.9));if(y.x<few)continue;vec3 q=x-j-.25-.5*z.xyz;float R=.12+.26*z.w*y.y,d=length(q),e=d/R;if(e>1.5)continue;
+/* bowls (s=1) or stones (s=-1) strewn about, x in cells: slope and height, tint of each in t */void strew(vec3 x,float few,float s,float a,inout vec3 g,inout float h,inout float t){
+#ifdef L9
+  /* phones: each stays within a cell of its own, so one look is enough where the others take eight */x*=.72;{vec3 j=floor(x);vec4 z=lh4(j),y=fract(z*vec4(17.3,31.7,23.1,41.9));if(y.x<few*.6)return;vec3 q=x-j-.3-.4*z.xyz;float R=.09+.11*z.w,d=length(q),e=d/R;if(e>1.5)return;
+#else
+  vec3 i=floor(x-.5);for(int k=0;k<8;k++){vec3 j=i+vec3(k&1,(k>>1)&1,k>>2);vec4 z=lh4(j),y=fract(z*vec4(17.3,31.7,23.1,41.9));if(y.x<few)continue;vec3 q=x-j-.25-.5*z.xyz;float R=.12+.26*z.w*y.y,d=length(q),e=d/R;if(e>1.5)continue;
+#endif
+ 
   if(s>0.){float u=max(0.,(1.5-e)/.5);g+=a*(e<1.?2.6*e:-1.2*u)*q/max(d,1e-3);h+=a*(e<1.?1.3*e*e-1.:.3*u*u);}else if(e<1.){float m=sqrt(1.001-e*e);vec3 v=normalize(q+R*.45*lh4(floor(q/R*1.6)+j).xyz-R*.22);g-=a*min(e/m,1.7)*v*.75;h+=a*m;t+=(y.z-.5)*smoothstep(1.,.85,e);}else t-=.35*smoothstep(1.5,1.,e);}}
-/* the picture of the colours, read through a soft curve over 3 x 3 dots, or its steps would show in every slanting edge; then each place goes over to the kind it is nearest to, so that the edge is round and still clear */vec3 lcol(vec2 z){ivec2 W=ivec2(LC.xy),i=ivec2(floor(z+.5));vec2 f=z-vec2(i);vec3 X=vec3(.5*(.5-f.x)*(.5-f.x),.75-f.x*f.x,.5*(.5+f.x)*(.5+f.x)),Y=vec3(.5*(.5-f.y)*(.5-f.y),.75-f.y*f.y,.5*(.5+f.y)*(.5+f.y)),T[9],m=vec3(0.),r=m;float s=1e-5;
+/* the picture of the colours, read through a soft curve over 3 x 3 dots, or its steps would show in every slanting edge; then each place goes over to the kind it is nearest to, so that the edge is round and still clear */vec3 lcol(vec2 z){
+#ifdef L9
+  /* phones: one look at the picture, with the steps drawn together so that the edge stays clear */vec2 i9=floor(z);return texture(LT,(i9+.5+smoothstep(.12,.88,z-i9))/LC.xy).rgb;
+#endif
+  ivec2 W=ivec2(LC.xy),i=ivec2(floor(z+.5));vec2 f=z-vec2(i);vec3 X=vec3(.5*(.5-f.x)*(.5-f.x),.75-f.x*f.x,.5*(.5+f.x)*(.5+f.x)),Y=vec3(.5*(.5-f.y)*(.5-f.y),.75-f.y*f.y,.5*(.5+f.y)*(.5+f.y)),T[9],m=vec3(0.),r=m;float s=1e-5;
   for(int k=0;k<9;k++){ivec2 j=ivec2(k%3,k/3);T[k]=texelFetch(LT,ivec2((i.x+j.x-1+W.x)%W.x,clamp(i.y+j.y-1,0,W.y-1)),0).rgb;m+=T[k]*X[j.x]*Y[j.y];}
   for(int k=0;k<9;k++){vec3 d=T[k]-m;float w=X[k%3]*Y[k/3]*exp(-150.*dot(d,d));r+=T[k]*w;s+=w;}return(r+m*1e-5)/s;}
 vec3 land(inout vec3 n,vec3 C){bool st=LX>19,hd=LX>10&&!st;int K=st?LX-20:hd?LX-10:LX;/* a thing that lies about: measured in itself */float z0=!st?1.:K==6?1.3:K==1?22./length(q0):1.7;vec3 q=q0*z0,u=st?n:normalize(q),g=vec3(0.);if(hd)u=vec3(0.,1.,0.);q+=LC.z;lpx=max(length(dFdx(q0)),length(dFdy(q0)))*z0;float h=0.,t=0.,fine=LC.w;
-  vec4 a=nd(q*.55),b=nd(q*1.9+7.),c=vec4(0.),e=vec4(0.);float s3=lse(7.);if(s3>0.)c=nd(q*6.3+3.)*s3;float s4=lse(23.);if(s4>0.)e=nd(q*21.+11.)*s4;
+  vec4 a=nd(q*.55),b=nd(q*1.9+7.),c=vec4(0.),e=vec4(0.);float s3=lse(7.);if(s3>0.)c=nd(q*6.3+3.)*s3;float s4=lse(23.);
+#ifndef L9
+  if(s4>0.)e=nd(q*21.+11.)*s4;
+#endif
+
   /* the colour */vec3 wv=a.xyz*.14+b.xyz*.1+c.xyz*.055+e.xyz*.02;
   if(st){}else if(hd){float v=clamp(SF9.x+a.w*.5+b.w*.35+c.w*.25,0.,4.999);int i=int(v);C=mix(LD[i],LD[i+1],smoothstep(.25,.75,fract(v)));}
   else{vec3 p=normalize(q0+(K==6?wv*.6:wv));vec2 z=vec2(atan(p.x,p.z)/6.2831853+.5,.5-asin(clamp(p.y,-1.,1.))/3.14159265);C=lcol(z*LC.xy-.5);}
@@ -1726,7 +1753,7 @@ vec3 land(inout vec3 n,vec3 C){bool st=LX>19,hd=LX>10&&!st;int K=st?LX-20:hd?LX-
   if(K==1||K==7){float w=K==7?.8:.35;strew(q*.42+2.,w,1.,.2,g,h,t);if(lse(5.)>0.)strew(q*1.15,w-.05,1.,.2*lse(5.),g,h,t);if(fine>.5&&lse(14.)>0.)strew(q*3.1,w-.1,1.,.17*lse(14.),g,h,t);m+=h*.3;if(st&&K==1){g*=LC.x;m*=LC.x;}}
   if(K==2){/* ripples where the sand lies deep */float d=smoothstep(-.02,.16,a.w),f=dot(q,vec3(4.1,2.6,3.3))+a.w*9.+b.w*2.5;float r=sin(f)*.7+sin(f*2.+.8)*.2;g+=vec3(4.1,2.6,3.3)/5.9*cos(f)*.16*d*lse(3.);m+=r*.045*d*lse(3.);}
   if(K==2||K==5){float w=K==5?1.:.75;if(lse(6.)>0.)strew(q*(K==5?1.5:2.1)+4.,K==5?.45:.76,-1.,w*lse(6.)*.8,g,h,t);if(fine>.5&&lse(14.)>0.)strew(q*4.2,K==5?.25:.7,-1.,w*lse(14.)*.8,g,h,t);m+=t*.28;}
-  if(K==3){/* cracks, one across the other, blue in the deep; the ice between them is smooth */g*=.45;m*=.55;vec3 w=q+a.xyz*.5+b.xyz*.1;float cr=0.;for(int i=0;i<5;i++){float f=float(i);vec3 d=normalize(vec3(sin(f*2.4+1.),cos(f*3.9+2.),sin(f*5.7+.5)));float k=.55+f*.23,x=sin(dot(w,d)*k+f*2.),z=.009+.014*fract(f*.618+.3);x*=min(4.,lpx/max(length(vec2(dFdx(x),dFdy(x))),1e-5));x=clamp(x,-1.,1.);float y=(1.-smoothstep(z,z+max(.008,lpx),abs(x)))*smoothstep(-.1,.16,nd(q*.33+f*9.).w);cr=max(cr,y*min(1.,z*1.6/max(lpx,1e-4)));g+=d*x/z*y*.18;}C=mix(C,C*vec3(.45,.68,.88),cr*.75);m+=nd(q*vec3(.9)+31.).w*.08;}
+  if(K==3){/* cracks, one across the other, blue in the deep; the ice between them is smooth */g*=.45;m*=.55;vec3 w=q+a.xyz*.5+b.xyz*.1;float cr=0.;for(int i=0;i<CR9;i++){float f=float(i);vec3 d=normalize(vec3(sin(f*2.4+1.),cos(f*3.9+2.),sin(f*5.7+.5)));float k=.55+f*.23,x=sin(dot(w,d)*k+f*2.),z=.009+.014*fract(f*.618+.3);x*=min(4.,lpx/max(length(vec2(dFdx(x),dFdy(x))),1e-5));x=clamp(x,-1.,1.);float y=(1.-smoothstep(z,z+max(.008,lpx),abs(x)))*smoothstep(-.1,.16,nd(q*.33+f*9.).w);cr=max(cr,y*min(1.,z*1.6/max(lpx,1e-4)));g+=d*x/z*y*.18;}C=mix(C,C*vec3(.45,.68,.88),cr*.75);m+=nd(q*vec3(.9)+31.).w*.08;}
   if(K==4){/* crust: plates with dark seams */vec3 w=q*.8+b.xyz*.12,i=floor(w-.5);float d1=9.,d2=9.;for(int k=0;k<8;k++){vec3 j=i+vec3(k&1,(k>>1)&1,k>>2);float d=length(w-j-.25-.5*lh4(j).xyz);if(d<d1){d2=d1;d1=d;}else d2=min(d2,d);}float y=smoothstep(.09+lpx,.015,d2-d1)*lse(1.5);m-=y*(hd?.1:LD[0].x);}
   C*=clamp(1.+m*1.35*(1.15-.35*lum),.55,1.45);n=normalize(n-(g-u*dot(g,u))*1.1);return C;}
 `;
@@ -1805,14 +1832,20 @@ if(gl){const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,'#version 3
 #endif
     }`;
   /* the same shapes seen from the Sun, for the shadows */PD=prog('#define DP 1\n'+VP,'void main(){}',UD,['V','O','E','K','S','GX','GI','GO','GD','GM','SG','SR','LX']);
-  HSRC.p=prog;HSRC.v=VP;PG=prog(VP,HSRC.f=
+  HSRC.p=prog;HSRC.v=VP;HSRC.g=
     `in vec3 N,W,LP,q0;flat in vec3 n0,z0;flat in vec4 c;flat in float J;in vec2 SF9;uniform vec3 S,G,E,FU;uniform float F,B,TM;uniform int KD;uniform vec3 NC;uniform highp sampler2DShadow SH;uniform vec2 SK;uniform vec4 FO;uniform float FR;uniform highp int LX;uniform vec4 LC;uniform vec3 LD[6];uniform sampler2D LT;uniform highp sampler3D LN;out vec4 o;
 `+SKINGL+LANDGL+`
     /* PAL, the shades of hands and shoes */vec3 pal(vec3 b){return J<0.?mix(b,vec3(1.,.95,.92),-J):J<1.5?b*(1.-J):J<2.5?vec3(.36,.50,.70):J<3.5?vec3(.68,.72,.78):J<4.5?vec3(.15,.16,.19):J<5.5?vec3(.93,.91,.86):J<6.5?vec3(.94,.62,.64):vec3(.36,.08,.13);}
-    /* how much of the Sun reaches this spot */float lit(){vec2 a=abs(LP.xy-.5)*2.;float e=max(a.x,a.y);if(e>=1.||LP.z>=1.||LP.z<=0.)return 1.;float t=SK.y,s=texture(SH,LP)*.2;s+=.2*(texture(SH,LP+vec3(t,t*.4,0.))+texture(SH,LP+vec3(-t*.4,t,0.))+texture(SH,LP+vec3(-t,-t*.4,0.))+texture(SH,LP+vec3(t*.4,-t,0.)));return 1.-SK.x*(1.-s)*(1.-smoothstep(.82,1.,e));}
+    /* how much of the Sun reaches this spot */float lit(){vec2 a=abs(LP.xy-.5)*2.;float e=max(a.x,a.y);if(e>=1.||LP.z>=1.||LP.z<=0.)return 1.;float t=SK.y;
+#ifdef L9
+      float s9=(texture(SH,LP+vec3(t,t*.4,0.))+texture(SH,LP+vec3(-t*.8,t*.5,0.))+texture(SH,LP+vec3(-t*.1,-t,0.)))/3.;return 1.-SK.x*(1.-s9)*(1.-smoothstep(.82,1.,e));
+#endif
+      float s=texture(SH,LP)*.2;s+=.2*(texture(SH,LP+vec3(t,t*.4,0.))+texture(SH,LP+vec3(-t*.4,t,0.))+texture(SH,LP+vec3(-t,-t*.4,0.))+texture(SH,LP+vec3(t*.4,-t,0.)));return 1.-SK.x*(1.-s)*(1.-smoothstep(.82,1.,e));}
     void main(){vec3 C=J==0.?c.rgb*(1.+.55*SF9.y)*mix(vec3(1.),vec3(1.06,.62,.55),SF9.x):pal(c.rgb),n=normalize(N);if(!gl_FrontFacing)n=-n;if(LX>0)C=land(n,C);float l=max(0.,dot(n,S)),d=length(W)*F,f=1.-exp(-d*d);if(SK.x>0.&&l>0.){SF=lit();l*=SF;}vec3 k=mix(vec3(.60,.64,.76),vec3(1.06,1.04,1.),l)+.07*max(0.,n.y);k*=NC;
       /* right below him */if(FO.w>0.){vec3 q=W+E-FO.xyz;float h=dot(q,FU);if(h<1.5)k*=mix(vec3(1.),vec3(.25,.3,.5),FO.w*(1.-smoothstep(.2*FR,FR,length(q-FU*h))));}
-      if(B>.5){o=vec4(mix(C,G,f)*c.a,c.a);return;}if(c.a<-.5){o=vec4(mix(dress(int(.5-c.a),n,k),G,f),1.);return;}vec3 q=mix(C*k,C,max(0.,c.a));o=vec4(mix(q,G,f),1.);}`,UL,HSRC.u=['TM','KD','V','O','E','K','S','G','F','B','GX','GI','GO','GD','GM','SG','SR','NC','LM','SH','SK','FO','FU','FR','LX','LC','LD','LT','LN']);
+      if(B>.5){o=vec4(mix(C,G,f)*c.a,c.a);return;}if(c.a<-.5){o=vec4(mix(dress(int(.5-c.a),n,k),G,f),1.);return;}vec3 q=mix(C*k,C,max(0.,c.a));o=vec4(mix(q,G,f),1.);}`;HSRC.u=['TM','KD','V','O','E','K','S','G','F','B','GX','GI','GO','GD','GM','SG','SR','NC','LM','SH','SK','FO','FU','FR','LX','LC','LD','LT','LN'];
+  /* the painter for LITE; done again when it changes from or to 0, with everything it had been told before */LITE.make=()=>{const l=LITE.n>0,o=PG;if(o&&LITE.at===l)return;LITE.at=l;const V=o?HSRC.u.map(n=>[n,UL[n]&&gl.getUniform(o,UL[n])]):[];PG=prog(VP,HSRC.f=(l?'#define L9 1\n':'')+HSRC.g,UL,HSRC.u);gl.useProgram(PG);gl.uniform1i(UL.SH,7);gl.uniform1i(UL.LT,6);gl.uniform1i(UL.LN,5);
+    for(const [n,v] of V){const u=UL[n];if(!u||v==null)continue;if(typeof v==='number')gl[/^(SH|LT|LN|KD|LX)$/.test(n)?'uniform1i':'uniform1f'](u,v);else if(n==='LD')continue;else if(v.length===16)gl.uniformMatrix4fv(u,false,v);else if(v.length===9)gl.uniformMatrix3fv(u,false,v);else gl['uniform'+v.length+'fv'](u,v);}if(o)gl.deleteProgram(o);};LITE.make();
   PS=prog(`layout(location=0)in vec2 p;out vec2 u;void main(){u=p;gl_Position=vec4(p,.9999,1.);}`,
     `in vec2 u;uniform vec3 A,G;uniform vec4 Q;uniform vec3 R;out vec4 o;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
     void main(){float t=clamp((u.y-Q.x)/max(.2,1.-Q.x),0.,1.);vec3 c=mix(G,A,pow(t,.62));vec2 s=vec2(u.x*Q.y,u.y);
@@ -1823,9 +1856,11 @@ if(gl){const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,'#version 3
       o=vec4(c,1.);}`,US,['A','G','Q','R']);
   for(const k in GEO){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(GEO[k]),gl.STATIC_DRAW);GB[k]={b:b,n:GEO[k].length/7,v:gl.createVertexArray()};}
   DB=gl.createBuffer();QV=gl.createVertexArray();gl.bindVertexArray(QV);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-  shadeTex(1);gl.useProgram(PG);gl.uniform1i(UL.SH,7);gl.uniform1i(UL.LT,6);gl.uniform1i(UL.LN,5);noi9();
+  shadeTex(1);gl.useProgram(PG);noi9();
   gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-  gc.addEventListener('webglcontextlost',e=>e.preventDefault());gc.addEventListener('webglcontextrestored',()=>location.reload());}
+  /* A phone may take the graphics away: too little memory, or another app came first. The game notes where he is, and starts again by itself as soon as it gets them back, or after some seconds; what it carries is a step lighter then. Never more than three times within ten minutes, or it would go round in circles */
+  const again=()=>{let L=[];try{L=JSON.parse(sessionStorage.getItem('fvLost')||'[]').filter(t=>Date.now()-t<6e5);if(L.length>2)return;L.push(Date.now());sessionStorage.setItem('fvLost',JSON.stringify(L));}catch(e){}location.reload();};
+  gc.addEventListener('webglcontextlost',e=>{e.preventDefault();if(LITE.lost)return;LITE.lost=true;try{const L=SAVE.lite||[LITE.n,1,1];if(PHONE)/* the next start takes one off again */SAVE.lite=[Math.min(4,L[0]+2),L[1],L[2]];save();}catch(e){}const t=()=>{if(document.hidden)setTimeout(t,1000);else if(gl.isContextLost())setTimeout(again,3000);};setTimeout(t,1500);});gc.addEventListener('webglcontextrestored',again);}
 /* Behind glass: what fn draws stays inside a glass that stands in the axes of whatever is being drawn, however fat it is. g: {r: how far out from the middle, y: up to
    which height the wall is straight, h: how high the dome is above that, next to nothing for a flat ceiling}; m: how far out he would reach without a glass (reach); az: the side where the tube runs, there the belly gives way a little. The shapes get the number
    of their glass behind their name ('orb|0'), and drawKind hands its figures to the shader */
@@ -1995,7 +2030,7 @@ function globePaint(){if(!PSG){const sh=(t,q)=>{const o=gl.createShader(t);gl.sh
   gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);
   for(const {m,g,id,al,o} of GLOQ){const R=Math.hypot(m[0],m[1],m[2]),d=Math.hypot(m[9]-CAM.e[0],m[10]-CAM.e[1],m[11]-CAM.e[2]),S=o.sun||SUN,/* radius in dots of the screen */big=R/Math.max(d-R*.9,.05*R)*gc.height*.9;
     gl.useProgram(PSG);gl.bindVertexArray(QV);gl.uniformMatrix4fv(USG.V,false,CAM.m);gl.uniform1f(USG.T,G.t%5000);gl.uniform3f(USG.E,...CAM.e);gl.uniform3f(USG.S,...S);for(const [k,i] of [['O',9],['X',0],['Y',3],['Z',6]])gl.uniform3f(USG[k],m[i],m[i+1],m[i+2]);const c4=(q,w)=>q?[...rgb(q[0]),w==null?q[1]:w]:[0,0,0,0],s=g.s;gl.uniform3fv(USG.C,g.c.flatMap(rgb));gl.uniform4f(USG.A,...c4(g.a));gl.uniform4f(USG.F,s?s[0]:0,s?s[1]:0,s?s[2]:0,0);gl.uniform4f(USG.P,...c4(g.p));gl.uniform4f(USG.H,...(s?rgb(s[3]):[0,0,0]),g.x||0);
-    gl.uniform4f(USG.D,g.k,g.b,g.n,o.cut==null?-10:o.cut);gl.uniform1f(USG.U,g.w||0);gl.uniform3f(USG.Q,...seed9(id));if(big>26)GLB.want(id);const B=big>20&&GLB.T[id],J=!B&&g.map&&MAPON?mapTex(g.map):null;gl.uniform2f(USG.W,B?B.w:0,B&&B.rel?.95:0);gl.uniform1f(USG.J,J?clamp(R/d*gc.height/TAU,8,400):0);if(B||J){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,B?B.t:J);gl.uniform1i(USG.K,0);}gl.uniform1f(USG.L,al);
+    gl.uniform4f(USG.D,g.k,g.b,g.n,o.cut==null?-10:o.cut);gl.uniform1f(USG.U,g.w||0);gl.uniform3f(USG.Q,...seed9(id));/* a phone fetches a map only for a world that is large in the picture, never for the small pictures on the cards */if(big>(PHONE?90:26)&&!(PHONE&&SNAPF))GLB.want(id);const B=big>20&&GLB.T[id],J=!B&&g.map&&MAPON?mapTex(g.map):null;gl.uniform2f(USG.W,B?B.w:0,B&&B.rel?.95:0);gl.uniform1f(USG.J,J?clamp(R/d*gc.height/TAU,8,400):0);if(B||J){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,B?B.t:J);gl.uniform1i(USG.K,0);}gl.uniform1f(USG.L,al);
     /* as many corners as its outline needs to be round */const n=big>260?128:big>90?80:big>30?48:28,h=n*.625|0;gl.uniform2i(USG.G,n,h);gl.depthMask(al>=1);gl.drawArrays(gl.TRIANGLES,0,n*h*6);
     if(g.a&&g.a[1]>=.15&&o.cut==null&&big>14)halo9({O:[m[9],m[10],m[11]],R:R,c:g.a[0],a:Math.min(.75,g.a[1]*1.25)*al,h:g.k<2?.016:.011,s:S});}
   GLOQ.length=0;gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.CULL_FACE);gl.useProgram(PG);}
@@ -2264,7 +2299,7 @@ const DONE={};
 function mesh(name,s,make){const k=name+(s>0?'L':'R');if(DONE[k])return k;let L=make();if(s>0)for(let i=0;i<L.length;i+=21)for(let j=0;j<7;j++){const q=L[i+7+j];L[i+7+j]=L[i+14+j];L[i+14+j]=q;}
   if(gl){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(L),gl.STATIC_DRAW);GB[k]={b:b,n:L.length/7,v:gl.createVertexArray()};}return DONE[k]=k;}
 /* how far away, in sizes of the thing that is being drawn */
-const far=()=>{if(!CAM)return 0;const e=CAM.e,s=Math.hypot(M[0],M[1],M[2])||1;return Math.hypot(M[9]-e[0],M[10]-e[1],M[11]-e[2])/s/CAM.f;},coarse=()=>!BAKE6&&far()>(SMALL()?5:7);/* 7 is 14 to 15 m with the camera of walking; on phones a little sooner */
+const far=()=>{if(!CAM)return 0;const e=CAM.e,s=Math.hypot(M[0],M[1],M[2])||1;return Math.hypot(M[9]-e[0],M[10]-e[1],M[11]-e[2])/s/CAM.f;},coarse=()=>!BAKE6&&far()>(LITE.n>1?2.4:LITE.n?4:SMALL()?5:7);/* 7 is 14 to 15 m with the camera of walking; on phones a little sooner */
 /* ---------- what a hand holds ---------- */
 const KIND={cap:1,capS:1,cyl:1,box:1,disc:1,dome:1,domeS:1,ball:2,ballS:2,orb:2,orb2:2,globe:2,sball:2,sbal1:2,mball:2,stone:2,ston1:2,ring:3,hoop:3};
 /* the thing nearest to the place w (in the world), no further than rch. Gives {d: how far its skin is, t: rod | slab | ball | big, c: its middle near the hand, a: its axis or the way out of its face, R: how thick} in the axes of the figure */
@@ -4371,7 +4406,7 @@ function mast(x,z,h){at(x,LOW,z,()=>{const w=.5,t=k=>w*(1-k*.75),n=9;for(let i=0
     cyl(0,h,0,.16,2.6,'#ffffff',.7);ball(0,h+2.7,0,.13,'#ff5f3b',{e:.7});});}
 /* a launch pad further down the coast, with somebody else's rocket on it */
 function pad3(x,z,s,c){at(x,LOW,z,()=>{box(0,0,0,9,1.2,6,'#c3c7d0',.8);for(const a of [-.6,.6])for(const b of [-.6,.6])box(2.4+a,1.2,b,.2,11,.2,'#c0483f');for(let i=0;i<8;i++){box(2.4,2.2+i*1.3,0,1.5,.14,1.5,'#a03a34');for(const a of [-.6,.6])for(const q of [-1,1])bar([2.4-.6*q,1.3+i*1.3,a],[2.4+.6*q,2.2+i*1.3,a],.05,'#c0483f');}box(2.4,12.2,0,1.3,.6,1.3,'#dfe5f0');bar([2.4,12.8,0],[2.4,15.4,0],.06,'#dfe4ee');for(const y of [4.4,9.6]){bar([1.8,y,0],[.7,y,0],.13,'#dfe5f0');}box(1.2,1.2,2.4,3,.5,.8,'#8a90a4');box(1.2,7.4,0,2,.25,.4,'#c0483f');for(const a of [-4,4.8])bar([a,0,-2],[a,15,-2],.1,'#dfe4ee',.04);at(0,0,0,()=>rocket3(0,0,11,.75,'#ffffff',c),0);},0,0,0,s);}
-const HOME=bake(()=>{const r=rng(12);
+const AX0=[1,0,0,0,1,0,0,0,1,0,0,0],HOME=bake(()=>{const r=rng(12);
   /* ocean, beach, the flat cape and its lagoon */
   sol('globe',0,-2.36,0,2400,.3,2400,'#2378cf');sol('disc',0,-2.2,-8,225,.3,190,'#2f93dc');sol('disc',0,-2.0,-8,190,.3,162,'#45b9dd');sol('disc',0,-1.85,-8,172,.35,146,'#8ee0e4');sol('disc',0,-1.75,-8,164,.42,138,'#f2dfae');sol('disc',0,-1.5,-8,154,.3,128,'#86bf58');
   const pond=(x,z,w,d)=>{sol('disc',x,LOW,z,w+.9,.02,d+.6,'#c9c48a');sol('disc',x,LOW,z,w,.035,d,'#4aa9d8');sol('disc',x+w*.1,LOW,z-d*.08,w*.7,.045,d*.62,'#3b97cf');};
@@ -4432,7 +4467,7 @@ const HOME=bake(()=>{const r=rng(12);
     tier(0,7.4,3.4);tier(3.4,6,3.2);tier(6.6,4.7,h*.44);const y=6.6+h*.44;tier(y,3.7,2.2);tier(y+2.2,2.6,1.5);cyl(0,y+3.7,0,.75,1.8,'#c9d2e0',.8);cyl(0,y+5.5,0,.6,.5,'#aeb9cc',.5);bar([0,y+6,0],[0,h,0],.14,'#aeb9cc',.03);});
   /* the Burj Khalifa */
   at(15.5,0,-80,()=>{const h=topOf(828);shade(0,0,8);for(let w=0;w<3;w++)at(0,0,0,()=>{for(let i=0;i<5;i++){const q=h*(.78-i*.135-w*.035);cyl(0,0,1.0+i*.72,.72-i*.02,q,i&1?'#b9d3ea':'#d3e4f3',.92);for(let y=1.5;y<q-.5;y+=1.6)cyl(0,y,1.0+i*.72,.75-i*.02,.12,'#7fa3c6');}},w*2.094);cyl(0,0,0,.95,h*.84,'#e3eef8',.6);cyl(0,h*.84,0,.4,h*.08,'#c3d6e8',.6);bar([0,h*.9,0],[0,h,0],.2,'#aebfd2',.03);});
-});
+},/* in sixteen parts, as seen from the pad: an upright phone shows only a few of them */[...Array(16)].map((_,i)=>[Math.sin(i/16*TAU),0,Math.cos(i/16*TAU)]));
 function tree3(x,y,z,s){at(x,y,z,()=>{cap([0,0,0],[0,1.4,0],.2,.14,'#8a6242');ball(0,2.1,0,1.1,'#5cab3c');ball(.7,1.8,.2,.75,'#70c048');},x,0,0,s);}
 /* ---------- the Earth ----------
    LAND holds the real coastlines (Natural Earth, public domain, in quarter degrees); earthMaps paints them once into two maps of
@@ -4444,7 +4479,7 @@ let EM=null,EMZ=[0,0,0,0,0,0],EMS=0,PE,UE={};
    EMZ: how much finer than 2048 dots round the globe each one is (1 = twice), EMS: 1 once the real ones are in */
 function earthTex(src,w,h,one){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);if(w)gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,w,h,0,gl.RED,gl.UNSIGNED_BYTE,src);else if(one)gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,gl.RED,gl.UNSIGNED_BYTE,src);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
   gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);const a=gl.getExtension('EXT_texture_filter_anisotropic');if(a)gl.texParameterf(gl.TEXTURE_2D,a.TEXTURE_MAX_ANISOTROPY_EXT,EARTHL()?2:window.ANI||4);return t;}
-let EARTHLQ=null;const EARTHL=()=>EARTHLQ==null?EARTHLQ=gl.getParameter(gl.MAX_TEXTURE_SIZE)<4096||matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<820:EARTHLQ,EMOK=()=>EMS>0;
+const EARTHL=()=>PHONE,EMOK=()=>EMS>0;
 function earthFetch(){if(EMS||!gl)return;fileNeed(EARTHL()?'earth/lite':'earth/full',null,()=>epicPaint());}
 /* they are unpacked beside the game and put in one after another, so that no picture has to wait for them */
 async function earthAdd(o){try{const T=[],Z=[];for(const n of ['land','coast','deep','cloud','high','light']){const b=atob(o[n].split(',').pop()),u=new Uint8Array(b.length);for(let i=0;i<u.length;i++)u[i]=b.charCodeAt(i);o[n]='';const im=await createImageBitmap(new Blob([u],{type:'image/webp'}),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
@@ -4463,7 +4498,7 @@ const EARTHU=['T0','T1','T2','T3','T4','T5','ZA','ZB','N','B','W'],EARTHG=`unifo
       /* near the poles the map runs together: never coarser than the picture asks for */float mx=exp2(lod)*.0035+1e-5;a.x=clamp(a.x,-mx*4.,mx*4.);b.x=clamp(b.x,-mx*4.,mx*4.);
       float l=dot(n,s),z=max(0.,dot(n,v)),la=abs(q.y),near=smoothstep(.6,-1.6,lod)*(1.-N.z);
       /* small things no map shows: torn edges of clouds, a ragged coast, waves */
-      float f1=0.,f2=0.;if(near>.01&&N.z>.1){vec3 qs=q*vec3(1.,1.5,1.);f1=ns(qs*120.)*.62+ns(qs*300.+7.)*.38-.5;}else if(near>.01){vec3 qs=q*vec3(1.,1.5,1.);f1=ns(qs*120.)*.5+ns(qs*260.+7.)*.3+ns(qs*560.+3.)*.2-.5;f2=ns(q*420.+11.)*.6+ns(q*900.)*.4-.5;f2*=smoothstep(.2,-2.2,lod);}
+      float f1=0.,f2=0.;if(near>.01&&N.z>.1){vec3 qs=q*vec3(1.,1.5,1.);f1=ns(qs*170.)-.5;}else if(near>.01){vec3 qs=q*vec3(1.,1.5,1.);f1=ns(qs*120.)*.5+ns(qs*260.+7.)*.3+ns(qs*560.+3.)*.2-.5;f2=ns(q*420.+11.)*.6+ns(q*900.)*.4-.5;f2*=smoothstep(.2,-2.2,lod);}
       /* land and sea */
       float cz=tx(T1,u,a,b,1.).r,cl=lod+ZA.y,e=clamp(.5*exp2(cl)/24.,.012,.34);if(ZB.z<.5)e=clamp(.35*exp2(lod),.10,.5);cz+=f2*near*.10;float land=smoothstep(.5-e,.5+e,cz),sea=1.-land;
       /* what is soft anyway is read the cheap way */float lo=lod-.6*log2(max(z,.12)),d=textureLod(T2,u,lo+min(0.,ZA.z)).r,warm=smoothstep(.72,.35,la);
@@ -4472,7 +4507,7 @@ const EARTHU=['T0','T1','T2','T3','T4','T5','ZA','ZB','N','B','W'],EARTHG=`unifo
       /* where the Sun stands on the map: clouds throw their shadow away from it, and their own far side is darker */
       float cl2=max(.12,sqrt(1.-la*la));vec3 E=vec3(q.z,0.,-q.x)/cl2,NN=cross(q,E);vec2 su=vec2(dot(sq,E)/(6.2832*cl2),-dot(sq,NN)/3.1416);su/=max(.45,l+.25);
       float t=W.x;vec2 cu=u+vec2(t*.00042,0.);cu+=vec2(sin(q.y*17.+t*.031+2.*sin(q.x*9.)),sin(q.x*15.+t*.027+2.*sin(q.z*11.)))*.0007;
-      float k=tx(T3,cu,a,b,1.).r,h=textureLod(T4,cu,lo+ZB.x).r,k1=textureLod(T3,cu+su*.0055,lo+ZA.z+.35).r,hq=textureLod(T4,cu+su*.0062,lo+ZB.x+.35).r,sh=textureLod(T3,cu+su*(.0042+.006*h),lo+ZA.z+.6).r;
+      float k=tx(T3,cu,a,b,1.).r,h=textureLod(T4,cu,lo+ZB.x).r,k1=textureLod(T3,cu+su*.0055,lo+ZA.z+.35).r,hq=${PHONE?'h':'textureLod(T4,cu+su*.0062,lo+ZB.x+.35).r'},sh=textureLod(T3,cu+su*(.0042+.006*h),lo+ZA.z+.6).r;
       if(near>.01){float y=near*k*(1.-k)*4.;k=clamp(k+f1*y*.62+f2*y*.25,0.,1.);}
       k*=W.y;h*=W.y;float ka=smoothstep(.0,.74,k);ka=mix(ka,pow(k,.75),.35);
       vec3 c=mix(w,g,land);c*=1.-.62*smoothstep(.06,.75,sh*W.y)*(1.-.35*sea);
@@ -4859,7 +4894,7 @@ function drawScene(){const F=FL.F,h=FL.h,ch=cur(),r=FL.res,play=G.state==='play'
     if(T>21)/* and on the other side of the Moon it comes up over the edge, as Apollo 8 saw it */earthDisc(VW*(PORT?.8:.79),VH*(1.02-.5*smooth(22.2,27.5,T)-.75*smooth(26,37,T)),VH*(PORT?.045:.075),.999,-.9+G.t*.02,.3,.05);
     else earthDisc(px*DOCK.x,py*DOCK.y,rr,.999,-.16+t*.75,-.5+.85*smooth(.1,.75,t),.012+.03*t);gl.clear(gl.DEPTH_BUFFER_BIT);}
   const haze=1/(430-320*smooth(8,54,y));fog(hor,haze);
-  if(y<58)showB(HOME,0,0,0);if(y<24){crowd(ch);tower3();clock3();wildlife();padGlow();}
+  if(y<58)showB(HOME,0,0,0,AX0);if(y<24){crowd(ch);tower3();clock3();wildlife();padGlow();}
   /* clouds, high ones and low ones */
   cloudsV.forEach((c,i)=>{const cy=fH(c.h)*KY;if(Math.abs(cy-ey)<22)showS(CLOUDS[i&3],c.x,cy,c.z,c.w);});
   for(const k in THINGS){const ky=topOf(+k);if(Math.abs(ky-ey)<17&&play)THINGS[k](ky);}
@@ -13781,16 +13816,26 @@ function fit(){const aw=fit.w=innerWidth,ah=fit.h=innerHeight,B=document.body.cl
   else{const s=Math.min(aw/(H*asp),ah/H);ww=Math.floor(H*asp*s);hh=Math.floor(H*s);wrap.style.setProperty('--u',s+'px');}
   wrap.style.width=ww+'px';wrap.style.height=hh+'px';
   /* both canvases as fine as the screen, within reason; the display counts in units of its own */
-  const w=wrap.clientWidth,h=wrap.clientHeight,d=Math.min(devicePixelRatio||1,2,Math.sqrt(4.2e6/(w*h||1)));VW=PORT?200:FLAT?330*asp*H/W:W;PLATES={};PLN=0;FH=VH=VW*h/(w||1);DASH.sab=$('sab').offsetHeight*FH/(h||1);DASH.sat=$('sat').offsetHeight*FH/(h||1);DASH.k='';DECK.re=1;LOOK.cut=1;LGB.fit=true;if(CARD)cardFit();cv.width=Math.max(1,Math.round(w*d));cv.height=Math.max(1,Math.round(h*d));DECK.d=d;DECK.q=d*FINE[place()];stage();
+  const w=wrap.clientWidth,h=wrap.clientHeight,d=Math.min(devicePixelRatio||1,2,Math.sqrt(4.2e6/(w*h||1)));VW=PORT?200:FLAT?330*asp*H/W:W;PLATES={};PLN=0;FH=VH=VW*h/(w||1);DASH.sab=$('sab').offsetHeight*FH/(h||1);DASH.sat=$('sat').offsetHeight*FH/(h||1);DASH.k='';DECK.re=1;LOOK.cut=1;LGB.fit=true;if(CARD)cardFit();cv.width=Math.max(1,Math.round(w*d));cv.height=Math.max(1,Math.round(h*d));DECK.d=d;DECK.q=d*FINE[place()]*liteFine();stage();
   const k=PORT?'p':FLAT?'f':'w';if(k!==SHAPE){const t=SHAPE;SHAPE=k;if(t)turned();FSC.turn();}}
 /* the 3D picture is as high as VH says: shorter while a panel stands below it, so that nothing of a scene is ever covered */
 function stage(){const k=VH/FH;gc.style.height=k*100+'%';gc.width=Math.max(1,Math.round(wrap.clientWidth*DECK.q));gc.height=Math.max(1,Math.round(wrap.clientHeight*DECK.q*k));}
 /* a device that cannot keep up gets a coarser picture, the words stay sharp. The first screen and the kitchen count for themselves: a slow planet must not leave them
    blurred, and they show somebody close up and hardly move, so there 30 pictures a second are good enough. One long hitch counts little */
 const FINE={room:1,out:1},place=()=>G.state==='pick'||G.state==='kitchen'?'room':'out';let slow=0,slowAt='';
-function pace(ms){if(ms>400||WK.map===true)return;const k=place();if(k!==slowAt){slowAt=k;slow=16;}slow+=(Math.min(ms,100)-slow)*.04;if(slow>(k==='room'?42:27)&&FINE[k]>.45){FINE[k]*=.8;slow=16;}else if(k==='out'&&slow>36&&!SHD.off){/* too slow even so: no shadows but his own patch */SHD.off=true;slow=16;}}
+/* A phone first takes simpler shapes and a simpler ground (LITE), which one hardly sees, and only then a coarser picture; a PC the other way round, so that it looks as it always did for as long as it can. ms over 400 is a hitch, unless it happens again and again */
+let hitch=0;
+function liteTo(n){n=clamp(n,LITE.min,4);if(n===LITE.n)return;LITE.n=n;THIN.cap=n>0;SHD.off=n>2;if(gl&&!gl.isContextLost())LITE.make();DECK.q=0;liteNote();}
+const liteFine=()=>LITE.n>3?.7:1;
+/* what this device needed: [step, sharpness outside, sharpness of the first screen] */
+function liteNote(){SAVE.lite=[LITE.n,+FINE.out.toFixed(2),+FINE.room.toFixed(2)];}
+/* one step lighter; hard: fewer than about 28 pictures a second */
+function lighter(k,hard){if(PHONE&&LITE.n<2)liteTo(LITE.n+1);else if(FINE[k]>(hard?.5:.66)){FINE[k]=Math.max(.45,FINE[k]*.82);liteNote();}else if(hard&&LITE.n<(k==='room'?2:4))liteTo(LITE.n+1);else return false;return true;}
+function pace(ms){if(WK.map===true||document.hidden)return;if(ms>400){if(++hitch<4)return;}else hitch=0;const k=place();if(k!==slowAt){slowAt=k;slow=16;}slow+=(Math.min(ms,100)-slow)*(ms>400?.3:.04);if(slow>(k==='room'?42:27)){if(lighter(k,slow>36))slow=16;}}
+/* the last visit: one step better than it ended, in case the phone was only hot or busy then */
+{const L=SAVE.lite;if(gl&&Array.isArray(L)){let [n,a,b]=L.map(Number);if(n>=0&&n<5&&a>.4&&a<=1&&b>.4&&b<=1){if(n>2)n--;else if(a<1||b<1){a=Math.min(1,a/.82);b=Math.min(1,b/.82);}else n--;FINE.out=a>.95?1:a;FINE.room=b>.95?1:b;liteTo(n);liteNote();}}}
 /* before every picture: is the canvas as large as it has to be here? snap() borrows it for the small pictures, and place() changes */
-function crisp(){shadeEnd();const q=WK.map===true&&SMALL()?/* the map covers all of a phone and the game rests: the holograms may be sharp, also on a slow one */Math.max(DECK.d*FINE[place()],440/Math.max(1,wrap.clientWidth),330/Math.max(1,wrap.clientHeight)):DECK.d*FINE[place()];if(SNAPPED||q!==DECK.q){SNAPPED=false;DECK.q=q;stage();}}
+function crisp(){shadeEnd();const q=WK.map===true&&SMALL()?/* the map covers all of a phone and the game rests: the holograms may be sharp, also on a slow one */Math.max(DECK.d*FINE[place()],440/Math.max(1,wrap.clientWidth),330/Math.max(1,wrap.clientHeight)):DECK.d*FINE[place()]*liteFine();if(SNAPPED||q!==DECK.q){SNAPPED=false;DECK.q=q;stage();}}
 /* some phones tell the new size a moment after they have been turned */addEventListener('orientationchange',()=>{for(const t of [120,500])setTimeout(()=>{scrollTo(0,0);if(innerWidth!==fit.w||innerHeight!==fit.h)fit();},t);});
 addEventListener('resize',fit);renderPick();fit();if(document.fonts&&document.fonts.load){for(const w of [400,500,600])document.fonts.load(w+' 10px Jost');document.fonts.ready.then(()=>{PLATES={};PLN=0;});};
 let last=performance.now();
@@ -13809,7 +13854,7 @@ function beatT(B){const L=B.iv.slice().sort((a,b)=>a-b),q=L[L.length*.04|0]*1.3,
 function beatGo(now){const B=BEAT,r=now-B.raw;B.raw=now;if(r>1&&r<60){B.iv[B.i++%240]=r;if(B.i>=60&&B.i%60===0)beatT(B);}const q=now-B.at;if(B.n>1&&q<(B.n-.5)*B.T)return false;B.at=now;
   if(!B.T||q>250||document.hidden){B.c=B.l=B.bad=0;B.w.length=0;return true;}B.c++;if(q>(B.n+.25)*B.T)B.l++;if(B.c*B.n*B.T<1500)return true;
   const late=B.l/B.c,W=B.w.sort((a,b)=>a-b),busy=W.length?W[W.length*.9|0]:99;B.c=B.l=0;B.w=[];
-  if(late>.1){B.calm=0;if(++B.bad>=2){B.bad=0;const nx=(B.n+1)*B.T;if(nx<=PACEMAX||B.ease>2&&nx<=PACECALM){B.n++;if(now-B.tried<30000)B.wait*=4;}else if(B.ease<3){B.ease++;if(B.ease>1)FINE[place()]=Math.max(.45,FINE[place()]*.87);}SAVE.beat=[+B.T.toFixed(2),B.n];}}
+  if(late>.1){B.calm=0;if(++B.bad>=2){B.bad=0;const nx=(B.n+1)*B.T;if(nx<=PACEMAX||B.ease>2&&nx<=PACECALM){B.n++;if(now-B.tried<30000)B.wait*=4;}else if(B.ease<3){B.ease++;if(PHONE&&LITE.n<2)liteTo(LITE.n+1);else if(B.ease>1){FINE[place()]=Math.max(.45,FINE[place()]*.87);liteNote();}}SAVE.beat=[+B.T.toFixed(2),B.n];}}
   else{B.bad=0;if(B.n>1&&busy<.45*(B.n-1)*B.T){B.calm+=1.5;if(B.calm>=B.wait){B.n--;B.calm=0;B.tried=now;SAVE.beat=[+B.T.toFixed(2),B.n];}}else B.calm=0;}return true;}
 const beatDt=ms=>{const T=BEAT.T,k=T?Math.round(ms/T):0;return k>0&&k<5&&ab(ms/T-k)<.3?k*T:ms;};
 /* ---------- the radio ----------
