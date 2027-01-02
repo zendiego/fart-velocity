@@ -131,6 +131,8 @@ const SRC=[
  ['NASA/SPHEREx, Caltech/IPAC','The Milky Way, the nebulae and galaxies of the night sky, from the all-sky maps of SPHEREx'],
  ['JAXA and its missions','Hayabusa, Hayabusa2, Akatsuki, SLIM: what is known from them'],
  ['Natural Earth','The coasts of the Earth. Public domain'],
+ ['NASA Earth Observatory, Blue Marble and Black Marble','The land, the sea and the city lights of the Earth, by way of NASA\'s GIBS and FreeTiler. Free to use'],
+ ['NOAA, Global Mosaic of Geostationary Satellite Imagery','The clouds of the Earth: the true weather of 30 August 2023. Public domain'],
  ['d3-celestial, Olaf Frohn','Stars, constellations and the Milky Way. Licence below'],
  ['International Astronomical Union, USGS Gazetteer','The names of craters, mountains and seas']]],
 ['WORDS AND FACTS',[
