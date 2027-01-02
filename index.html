@@ -1216,6 +1216,7 @@ const SFX={
   fart:m=>{SAVE.log.farts++;const d=m?1.1:.4;beep(95+rnd()*30,d,'sawtooth',.12,-50);beep(70+rnd()*20,d*.9,'square',.06,-30,.03);if(m)beep(60,.5,'sawtooth',.1,-25,.6);},
   clear:()=>[523,659,784,1047,784,1047].forEach((f,i)=>beep(f,.12,'square',.05,0,i*.1)),
   die:()=>[392,330,262,196].forEach((f,i)=>beep(f,.18,'triangle',.08,0,i*.15)),
+  /* the club meets the ball: how hard, how far off the line (0 to 1), which club */strike:(p,o,k)=>{if(window.SND&&SND.on&&SND.strike){if(!QUIET)SND.strike(p,o,k);return;}beep(2400-900*o,.02,'square',.08,-900);beep(1500-700*o,.06,'triangle',.12,-800,.004);},
   blip:()=>beep(660,.04,'square',.03),
   unlock:()=>[392,523,659,784,1047].forEach((f,i)=>beep(f,.09,'square',.05,0,i*.07))
 };
@@ -8733,7 +8734,7 @@ const GCON={
 sit:{n:'CHEESE SNAPPING',c:'#ffd23f',b:'SNACKS',kk:1,k:'cheese',g:S=>S.toss&&!S.toss.lost?ab(S.toss.t-S.toss.T)<.13+.05*S.toss.T?['SNAP!','#ffffff']:'HERE IT COMES':'OPEN WIDE',
   /* the snack closes in on the mouth, as the rings in the picture do */m(X,Y,R,S){const T=S.toss,g=ctx,live=T&&!T.lost,f=live?clamp(T.t/T.T,0,1.2):0,on=live&&ab(T.t-T.T)<.13+.05*T.T;ring9c(X,Y,R*.3,on?cGrn:'#ffffff',R*.07);for(const q of [.55,.8])ring9c(X,Y,R*q,'#ffd23f',.3,.3);
     const o=live?on?.5:.16+.3*f:.1;g.fillStyle='#c8404e';g.beginPath();g.ellipse(X,Y,R*.2,R*.24*o*2,0,0,TAU);g.fill();if(live){const d=R*(1.02-.98*Math.min(1,f));ring9c(X,Y,Math.max(R*.3,R*.3+d*.68),'#ffd23f',.9,.9);const a=-.9;g.fillStyle='#ffd23f';g.beginPath();const px=X+cs(a)*d,py=Y+sn(a)*d,s=R*.17;g.moveTo(px-s,py+s*.6);g.lineTo(px+s*.9,py-s*.7);g.lineTo(px+s,py+s*.6);g.fill();}tx(live?'':'WAIT',X,Y+R*.66,R*.22,'#d4d6d8',{al:'center',w:600});}},
-golf:{n:'MOON GOLF',c:'#a4d62f',b:'SCORE',kk:1,k:'club',s:[33,31],g(g){const H=HOLES[g.h],m=arc(upNow(),H.d);return g.ph==='fly'?'IT FLIES AND FLIES':g.ph==='roll'?'ROLLING...':g.ph==='card'?'THE ROUND IS OVER':g.ph==='in'?'IN THE HOLE!':g.ph==='up'?['PRESS AT THE FLAG: POWER','#ffffff']:g.ph==='back'||g.ph==='swing'?['PRESS ON THE YELLOW LINE','#ffd23f']:m<5?'GENTLY NOW':'AIM AT THE RED BEAM';},
+golf:{n:'MOON GOLF',c:'#a4d62f',b:'SCORE',kk:1,k:'club',/* the press that hits is heard as the strike alone */ks:g=>/^(swing|fly)$/.test(g.ph)?'':'heavy',s:[33,31],g(g){const H=HOLES[g.h],m=arc(upNow(),H.d);return g.ph==='fly'?'IT FLIES AND FLIES':g.ph==='roll'?'ROLLING...':g.ph==='card'?'THE ROUND IS OVER':g.ph==='in'?'IN THE HOLE!':g.ph==='up'?['PRESS AT THE FLAG: POWER','#ffffff']:g.ph==='back'||g.ph==='swing'?['PRESS ON THE YELLOW LINE','#ffd23f']:m<5?'GENTLY NOW':'AIM AT THE RED BEAM';},
   u(q,g){const W=WK,c=CLUBS[g.club],[x,y,w,h]=q,z=cZ(),fl=g.ph==='fly',hh=Math.max(0,W.r-MR-moonH(upNow()));if(g.ph==='fly'||g.ph==='roll'||g.ph==='in'){for(const [i,n,v] of [[0,'FAR',Math.round(arc(g.from||upNow(),upNow()))+' M'],[1,'HIGH',(hh<10?hh.toFixed(1):Math.round(hh))+' M'],[2,'TIME',fl&&g.fast>1.5?'X '+Math.round(g.fast):'X 1']]){const Y=y+h*(i+.5)/3;tx(n,x+4,Y+z*.36,z,'#d4d6d8',{w:600});tx(v,x+w-4,Y+z*.5,z*1.35,i?'#9fe8b0':'#ffd23f',{al:'right',w:700,max:w*.6});}}
     else{tx(c.n,x+w/2,y+z+2,z+.6,'#ffffff',{al:'center',w:700});clubPic(x+w*.5,y+h*.62,h*.42,c);}},
   f(q,g){golfStrip(q,g);}},
@@ -10253,15 +10254,15 @@ function golfTick(dt){const W=WK,g=W.golf,c=CLUBS[g.club],H=HOLES[g.h],push=W.jb
   g.sw=Math.min(1,g.sw+dt*5);
   if(g.ph==='fly'){g.fast=g.t>2.2?Math.min(3,g.fast+dt*2):1;for(let i=0,n=Math.ceil(g.fast*2);i<n&&g.ph==='fly';i++)golfFly(dt*g.fast/n);}
   else if(g.ph==='roll')for(let i=0;i<2&&g.ph==='roll';i++)golfRoll(dt/2);
-  else if(g.ph==='gone'){W.r+=dt*26;const v=forw();roll3(v[0]*dt*9,v[2]*dt*9,0);if(g.t>4){g.n++;golfTee(g.from,true);golfSay('ONE MORE STROKE');}}
+  else if(g.ph==='gone'){if(!g.b&&g.t>.35){/* after the strike */g.b=1;SFX.fart(true);}W.r+=dt*26;const v=forw();roll3(v[0]*dt*9,v[2]*dt*9,0);if(g.t>4){g.n++;golfTee(g.from,true);golfSay('ONE MORE STROKE');}}
   else if(g.ph==='rest'){if(g.t>2.4){if(g.n>=MAXS)golfNext(true);else{const d=upNow();golfTee(d,true);}}}
   else if(g.ph==='in'){if(g.t>3)golfNext(false);}
   else if(g.ph==='card'&&g.t>.8&&(g.t>14||push))golfEnd();
   if(g.ph==='fly'||g.ph==='roll'||g.ph==='gone'){const p=upNow().map(v=>v*W.r),l=g.tr[g.tr.length-1];if(!l||Math.hypot(...p.map((v,i)=>v-l[i]))>.7){g.tr.push(p);if(g.tr.length>70)g.tr.shift();}}}
 /* the third press: off the line, to the right of it when early, to the left when late */
-function golfOff(k){const g=WK.golf;g.off=k;g.ph='swing';g.t=0;noise(.2,1500,.06,.08);}
-function golfHit(c){const W=WK,g=W.golf,f=forw(),a=c.a*TAU/360;golfer();const o=g.off||0,q=Math.max(0,ab(o)-SWEET);g.how=!q?['PERFECT!','#ffd23f']:ab(o)<=FAIR?['NICE SHOT','#c9e86a']:o>0?['SLICE!','#ff9a9a']:['HOOK!','#ff9a9a'];if(!q)[784,1047,1319].forEach((n,i)=>beep(n,.09,'square',.045,0,.04+i*.05));g.last0=g.p;g.lc=g.club;g.n++;g.t=0;g.sw=0;g.msg='';g.tr=[];g.fast=1;g.b=0;g.told--;/* the flight is watched from behind, unless he turns the camera again */g.vw.home=true;beep(1150,.05,'square',.07,-500);beep(260,.12,'triangle',.12,-120);dust(7,1);
-  if(c.red&&g.p>c.red){g.ph='gone';golfSay('THERE IT GOES',['TOO HARD. THAT ONE IS NOT COMING DOWN AGAIN.','ONE STROKE ON TOP FOR LITTERING IN SPACE.'],'#ff9a9a');SFX.fart(true);return;}
+function golfOff(k){const g=WK.golf;g.off=k;g.ph='swing';g.t=0;noise(.09,1500,.05,.06);/* the swoosh is over when the ball is hit */}
+function golfHit(c){const W=WK,g=W.golf,f=forw(),a=c.a*TAU/360;golfer();const o=g.off||0,q=Math.max(0,ab(o)-SWEET);g.how=!q?['PERFECT!','#ffd23f']:ab(o)<=FAIR?['NICE SHOT','#c9e86a']:o>0?['SLICE!','#ff9a9a']:['HOOK!','#ff9a9a'];if(!q)[784,1047,1319].forEach((n,i)=>beep(n,.09,'square',.045,0,.22+i*.05));g.last0=g.p;g.lc=g.club;g.n++;g.t=0;g.sw=0;g.msg='';g.tr=[];g.fast=1;g.b=0;g.told--;/* the flight is watched from behind, unless he turns the camera again */g.vw.home=true;SFX.strike(g.p,clamp(q/(MISS-SWEET),0,1),g.club);dust(7,1);
+  if(c.red&&g.p>c.red){g.ph='gone';golfSay('THERE IT GOES',['TOO HARD. THAT ONE IS NOT COMING DOWN AGAIN.','ONE STROKE ON TOP FOR LITTERING IN SPACE.'],'#ff9a9a');return;}
   const v=c.v*g.p*(1-q*.7),t=Math.sign(o)*q*1.9,x=f[0]*cs(t)-f[2]*sn(t),z=f[2]*cs(t)+f[0]*sn(t);W.v=[x*v*cs(a),v*sn(a),z*v*cs(a)];g.ph='fly';
   if(!q)for(let i=0;i<16;i++)moonBit([(rnd()-.5)*.3,.1,(rnd()-.5)*.3],[(rnd()-.5)*3,.6+rnd()*2,(rnd()-.5)*3],.04+rnd()*.03,1.4,any(['#ffd23f','#ffffff']));}
 const FLAGC='#ff4a3a';
@@ -14688,7 +14689,7 @@ $('mute').addEventListener('click',()=>{muted=!muted;if(muted)hush();SAVE.muted=
 function pfft(b,n){if(CALM)return;const w=rectOf(wrap),r=rectOf(b),up=b.id==='wfart'||b.id==='ldf'||b.classList.contains('boost');for(let i=0;i<n;i++){const e=document.createElement('i'),s=i%2?1:-1,q=.3+.7*Math.random();e.className='pf';e.style.left=r.left-w.left+r.width*(up?.5:.5+s*.42*q)+'px';e.style.top=r.top-w.top+(up?-r.height*.12:r.height*.9)+'px';
     for(const [k,v] of [['--s',2.5+3*Math.random()],['--x',s*(up?5:4+7*q)],['--y',up?-9-7*q:2+4*q]])e.style.setProperty(k,v);wrap.appendChild(e);setTimeout(()=>e.remove(),600);}}
 let puffT=0;
-$('wrap').addEventListener('pointerdown',()=>{if(VR.on)vrSkip();});$('wrap').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.closest('.fd')||b.classList.contains('off'))return;audioInit();clearInterval(puffT);const fart=b.id==='wfart'||b.id==='ldf'||b.classList.contains('boost');if(fart)pfft(b,3);const sw=b.classList.contains('sw');beep(sw?1500:2300,.012,'square',.03,-900);beep(sw?190:240,.035,'square',.04,-120,.008);if(fart&&!CALM)puffT=setInterval(()=>b.matches(':active')||b.classList.contains('on')?pfft(b,1):clearInterval(puffT),110);},true);
+$('wrap').addEventListener('pointerdown',()=>{if(VR.on)vrSkip();});$('wrap').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.closest('.fd')||b.classList.contains('off'))return;audioInit();clearInterval(puffT);const fart=b.id==='wfart'||b.id==='ldf'||b.classList.contains('boost');if(fart)pfft(b,3);const sw=b.classList.contains('sw');if(!(b.id==='wjump'&&WK.golf&&WK.golf.ph==='back')/* there one hears the ball */){beep(sw?1500:2300,.012,'square',.03,-900);beep(sw?190:240,.035,'square',.04,-120,.008);}if(fart&&!CALM)puffT=setInterval(()=>b.matches(':active')||b.classList.contains('on')?pfft(b,1):clearInterval(puffT),110);},true);
 for(const n of ['pointerup','pointercancel','blur'])addEventListener(n,()=>clearInterval(puffT));
 
 /* ---------- the logbook: logs, quests and how to play ----------
