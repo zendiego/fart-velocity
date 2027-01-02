@@ -1383,7 +1383,7 @@ const BEV={rec:false};/* see "the best view" */let FLESH=0;/* 1 while a body is 
    solar cells, crinkled gold foil, glass, planks. They go by the colour and the size (skinOf), so old and new things have it by themselves; all measures are in metres and every line fades out when it gets finer than a dot of the picture.
    1 plates of metal or paint, 2 solar cells, 3 gold foil, 4 tyre, 5 a board of little lamps and screens, 6 glass, 7 rim of a wheel, 8 wood, 9 radiator ribs, 10 quilted blanket, 11 the bowl of a dish (a dome upside down). skin(n,fn) forces one on all that fn draws, skin(0,fn) means none at all: people, food, plants.
    In the lists of shapes a skin is a negative glow */
-let SKIN=-1;const SKC={},/* the blues of sun panels; others need skin 2 */SUNC={'#2f5a9a':1,'#2f5fc4':1,'#26407a':1,'#24509e':1};
+let SKIN=-1;const SKC={},/* the blues of sun panels; others need skin 2 */SUNC={'#2f5a9a':1,'#2f5fc4':1,'#26407a':1,'#24509e':1,'#2b4f9c':1,'#24408a':1,'#24407a':1};
 let HULL=0;const hull=fn=>{const o=HULL;HULL=1;fn();HULL=o;};/* capsules (cap) are arms, tails and hot dogs nearly everywhere, so they stay bare; only within hull(fn) the thick ones are rooms of a station, with plates */
 const skin=(n,fn)=>{const o=SKIN;SKIN=n;fn();SKIN=o;},bare=f=>function(...a){const o=SKIN;SKIN=0;try{return f.apply(this,a);}finally{SKIN=o;}};
 /* m: metal or paint, f: foil, s: solar, d: dark, w: wood, '': nothing of the kind */
