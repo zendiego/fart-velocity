@@ -145,9 +145,9 @@ STX.use=()=>{if(CARD)closeCard(1);else if(ST.use)ST.use[1]();};
 function stAct(t){closeCard();const a=t.act[1];if(typeof a==='function'){a(t);return;}ST.v=[0,0,0];ST.do={a:a,t:0,o:t,c:{}};if(a.say)ST.say=[a.say,a.T];if(a.start)a.start(ST.do);}
 const once=(t,fn)=>{const D=ST.do||WK.show;if(D&&D.t>=t&&!D.c[t]){D.c[t]=1;fn();}};
 /* ----- the true stories: in the very room. A story: {id,n,y,dur,cap,cam(t): {e,to,f}, draw(t), hide: things that are not there then} ----- */
-function stStory(id){const q=ST.S.stories[id],W=WK,f={id:'in-'+ST.S.id+'-'+id,n:q.n,y:q.y,dur:q.dur,cap:q.cap,re:1};closeCard();W.newsT=0;stClear();ST.say=null;W.show={f:f,q:q,t:0,p:'in',c:{},real:0};tapeKeys();$('dkeys').classList.remove('wind');QUIET=false;holdShow(0);SFX.blip();noise(.5,700,.06,.1);}
+function stStory(id){const q=ST.S.stories[id],W=WK,f={id:'in-'+ST.S.id+'-'+id,n:q.n,y:q.y,dur:q.dur,cap:q.cap,re:1};closeCard();W.newsT=0;stClear();ST.say=null;W.show={f:f,q:q,t:0,p:'in',c:{},real:0};sawIt('seen',f.id);tapeKeys();$('dkeys').classList.remove('wind');QUIET=false;holdShow(0);SFX.blip();noise(.5,700,.06,.1);}
 function stShowTick(dt){const W=WK,s=W.show;stKeys(null,null);if(s.wind){windTick(s,dt);return;}s.t+=dt;s.real=(s.real||0)+dt;if(s.p==='in'&&s.t>=DARK){s.p='on';s.t=0;ST.bits=[];LOOK.cut=1;}else if(s.p==='on'){if(s.q.tick)s.q.tick(s.t,dt);if(s.t>=s.f.dur){s.done=true;endShow();}}
-  else if(s.p==='out'&&s.t>=DARK/2&&!s.off){if(s.f.tour){s.f.tour(s);return;}s.off=true;ST.bits=[];LOOK.cut=1;}if(s.p==='out'&&s.t>=DARK){W.show=null;hush();if(s.done&&!(SAVE.seen||(SAVE.seen=[])).includes(s.f.id)){SAVE.seen.push(s.f.id);save();}if(s.done)tell('THAT IS HOW IT WAS',s.f.n+', '+s.f.y,4);}}
+  else if(s.p==='out'&&s.t>=DARK/2&&!s.off){if(s.f.tour){s.f.tour(s);return;}s.off=true;ST.bits=[];LOOK.cut=1;}if(s.p==='out'&&s.t>=DARK){W.show=null;hush();if(s.done)tell('THAT IS HOW IT WAS',s.f.n+', '+s.f.y,4);}}
 /* games: K: {n, btn, start(g), tick(dt,g), draw(g), words(g), cam(g), end(g), still: he cannot move}; best results in SAVE.pg['in-'+station] = {n, best, m: medal} */
 function stGame(K){closeCard();stClear();ST.say=null;melt();ST.g={K:K,t:0,c:{}};LOOK.cut=1;WK.news=null;WK.newsT=0;K.start(ST.g);}
 function stGameEnd(){const g=ST.g;if(!g)return;melt();ST.g=null;LOOK.cut=1;if(g.K.end)g.K.end(g);stClear();}

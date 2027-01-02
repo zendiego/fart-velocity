@@ -235,7 +235,7 @@ const seen=()=>SAVE.vis||(SAVE.vis=[]),ROWS=[];
 {const L=$('vlist'),grp=[['ON THEIR WAY',p=>['encke','apo','kam'].includes(p.id)],['GREAT COMETS',p=>p.k==='COMET'&&p.id!=='encke'],['FROM ANOTHER STAR',p=>p.k==='FROM ANOTHER STAR'],['SHOOTING STARS',p=>p.k==='SHOOTING STARS'],['THEY HIT',p=>p.k==='IMPACT'||p.k==='CRASH'],['ASTEROIDS',p=>p.id==='tor']],O=[];
  for(const [h,fn] of grp){const e=document.createElement('h5');e.textContent=h;L.appendChild(e);for(const p of P.filter(fn)){const b=document.createElement('button');b.tabIndex=-1;b.style.setProperty('--k',p.c);b.innerHTML='<i></i><span>'+esc(p.n)+'</span><em></em>';b.addEventListener('click',()=>{audioInit();SFX.blip();pick(O.indexOf(p));b.blur();});L.appendChild(b);ROWS.push(b);O.push(p);}}P.splice(0,P.length,...O);}
 const dayOf=p=>p.at||JD(Date.now());
-function pick(i){S.i=(i+P.length)%P.length;const p=P[S.i],d=dayOf(p);ROWS.forEach((b,k)=>{b.classList.toggle('sel',k===S.i);b.lastChild.textContent=seen().includes(P[k].id)?'SEEN':'';});ROWS[S.i].scrollIntoView({block:'nearest',inline:'nearest'});
+function pick(i){S.i=(i+P.length)%P.length;const p=P[S.i],d=dayOf(p);if(!seen().includes(p.id))sawIt('vis',p.id);ROWS.forEach((b,k)=>{b.classList.toggle('sel',k===S.i);b.lastChild.textContent=seen().includes(P[k].id)?'SEEN':'';});ROWS[S.i].scrollIntoView({block:'nearest',inline:'nearest'});
   $('vnm').textContent=p.n;$('vsub').textContent=p.sub;const now=JD(Date.now()),nx=p.id==='encke'?NOWS.map(n=>({n:n,j:n.j})).filter(o=>o.j>now&&o.n.p!=='encke').sort((a,b)=>a.j-b.j).slice(0,3):[];
   $('vfact').innerHTML=p.f.map(([k,s])=>'<div class="fr">'+tag(k)+'<span>'+esc(s)+'</span></div>').join('')+nx.map(o=>'<div class="fr">'+tag('NEXT')+'<span>'+dTxt(o.j)+', IN '+comma(Math.ceil(o.j-now))+' DAYS: '+esc(o.n.n)+', '+o.n.l+'</span></div>').join('');$('vfact').scrollTop=0;
   /* time begins some weeks before the great day and runs up to it */const sp=p.span||(p.at?60:0);S.j=p.atl==='66 MILLION YEARS AGO'?now:d-sp;S.to=p.at&&sp?d:null;S.v=S.to?Math.max(6,sp/7):0;S.z=1;S.fig='';$('vev').classList.toggle('hide',!p.at);keys();}
@@ -279,7 +279,7 @@ const DESK9={k:'desk',r:()=>box9,no:'#vlist button',def:()=>$('vwatch'),nav(d){i
 VIS.desk=(back,hub)=>{was={};for(const k of Object.keys(DESKF).concat(Object.keys(NONE)))was[k]=VIS[k];Object.assign(VIS,NONE,DESKF);VIS.back9=back;if($('mus'))$('mus').classList.add('hide');$('vout').textContent=hub?'BACK':'LEAVE';open9();};
 function open9(){VIS.on=true;VIS.sc=false;box9.classList.remove('hide');$('wrap').classList.add('vdesk');hush();S.fig='';pick(S.i);S.ya=.7;S.pi=-.55;DECK.re=1;LOOK.cut=1;SFX.unlock();}
 const DESKF={
- tick(dt){if(VIS.sc){const s=WK.show,p=VIS.sc;if(!s||s.p==='out'){back9();return;}if(s.wind){windTick(s,dt);return;}s.t+=dt;s.real=(s.real||0)+dt;if(s.t>=p.dur){if(!seen().includes(p.id)){SAVE.vis.push(p.id);save();SFX.unlock();}back9();}return;}
+ tick(dt){if(VIS.sc){const s=WK.show,p=VIS.sc;if(!s||s.p==='out'){back9();return;}if(s.wind){windTick(s,dt);return;}s.t+=dt;s.real=(s.real||0)+dt;if(s.t>=p.dur)back9();return;}
   S.t+=dt;S.idle=(S.idle||0)+dt;if(!S.drag&&S.idle>2.5)S.ya+=dt*.05;if(S.v){S.j+=S.v*dt;if(S.to&&S.j>=S.to){S.j=S.to;S.to=null;S.v=0;keys();SFX.blip();}S.j=clamp(S.j,day(1800,1,1),day(2200,1,1));}else if(ab(S.j-JD(Date.now()))<.01)S.j=JD(Date.now());figs();},
  draw(){free(()=>{if(VIS.sc){SUN[0]=.45;SUN[1]=.62;SUN[2]=.64;shot(VIS.sc.cam,WK.show.t);VIS.sc.draw(WK.show.t);flush();}else desk();});},
  words(){if(VIS.sc){showWords();return;}tags9();},
