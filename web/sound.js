@@ -19,7 +19,9 @@ let C=null,N=null,T=null,INS={},live=0,MAXV=56,ready=false,offl=false;
 const LV={mus:1,fx:1};
 function curve(k){const a=new Float32Array(1025);for(let i=0;i<1025;i++){const x=i/512-1;a[i]=Math.tanh(x*k)/Math.tanh(k);}return a;}
 function build(ctx){C=ctx;const g=(v,to)=>{const q=C.createGain();q.gain.value=v;if(to)q.connect(to);return q;};
-  const lim=C.createDynamicsCompressor();lim.threshold.value=-6;lim.knee.value=5;lim.ratio.value=8;lim.attack.value=.004;lim.release.value=.16;lim.connect(C.destination);
+  const lim=C.createDynamicsCompressor();lim.threshold.value=-6;lim.knee.value=5;lim.ratio.value=8;lim.attack.value=.004;lim.release.value=.16;
+  /* the last thing before the loudspeaker: up to .8 nothing changes, above that it gives way softly, so that music, machines and the radio together (RD.out comes in here) never break up */
+  const pre=g(.5),end=C.createWaveShaper(),cv9=new Float32Array(4097);for(let i=0;i<4097;i++){const x=(i/2048-1)*2,a=Math.abs(x);cv9[i]=a<=.8?x:Math.sign(x)*(.8+.19*Math.tanh((a-.8)/.19));}end.curve=cv9;pre.connect(end);end.connect(C.destination);lim.connect(pre);
   const out=g(1,lim),mus=g(.44,out),air=C.createBiquadFilter();air.type='highshelf';air.frequency.value=3600;air.gain.value=7;air.connect(mus);const duck=g(1,air),muf=C.createBiquadFilter();muf.type='lowpass';muf.frequency.value=19000;muf.Q.value=.3;muf.connect(duck);
   const fx=g(1,out),ui=g(.72,fx);
   /* a hall: made of noise that gets darker as it dies away */
@@ -29,7 +31,7 @@ function build(ctx){C=ctx;const g=(v,to)=>{const q=C.createGain();q.gain.value=v
   const dly=C.createDelay(1.5),dl2=C.createDelay(1.5),fb=g(.42),pl=C.createStereoPanner?C.createStereoPanner():g(1),pr=C.createStereoPanner?C.createStereoPanner():g(1),din=g(1),dlp=C.createBiquadFilter();dlp.type='lowpass';dlp.frequency.value=3800;if(pl.pan){pl.pan.value=-.7;pr.pan.value=.7;}
   din.connect(dly);dly.connect(pl);dly.connect(dl2);dl2.connect(pr);dl2.connect(dlp);dlp.connect(fb);fb.connect(dly);const dout=g(.5,muf);pl.connect(dout);pr.connect(dout);dly.delayTime.value=dl2.delayTime.value=.3;
   const fr=g(.5,rin);/* hall for the machines */
-  N={lim,out,mus,duck,muf,fx,ui,rin,din,dly,dl2,fr,g};}
+  N={lim,end:pre,out,mus,duck,muf,fx,ui,rin,din,dly,dl2,fr,g};}
 /* a filter that is moved all the time works its sums out anew for every single sample; 340 times a second is enough, and saves a phone most of the work */
 const lazy=f=>{for(const p of [f.frequency,f.Q,f.gain,f.detune])try{p.automationRate='k-rate';}catch(e){}return f;};
 const pan=(v,to)=>{if(!C.createStereoPanner)return to;const p=C.createStereoPanner();p.pan.value=v;p.connect(to);return p;};
