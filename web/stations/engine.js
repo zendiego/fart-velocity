@@ -151,7 +151,7 @@ function stShowTick(dt){const W=WK,s=W.show;stKeys(null,null);if(s.wind){windTic
 /* games: K: {n, btn, start(g), tick(dt,g), draw(g), words(g), cam(g), end(g), still: he cannot move}; best results in SAVE.pg['in-'+station] = {n, best, m: medal} */
 function stGame(K){closeCard();stClear();ST.say=null;melt();ST.g={K:K,t:0,c:{}};LOOK.cut=1;WK.news=null;WK.newsT=0;K.start(ST.g);}
 function stGameEnd(){const g=ST.g;if(!g)return;melt();ST.g=null;LOOK.cut=1;if(g.K.end)g.K.end(g);stClear();}
-function stBook(score,med,low){const k='in-'+ST.S.id,o=SAVE.pg[k]||(SAVE.pg[k]={n:0,best:null,m:0}),rec=o.best==null||(low?score<o.best:score>o.best);o.n++;if(rec)o.best=score;o.m=Math.max(o.m||0,med);save();return rec;}
+function stBook(score,med,low){const k='in-'+ST.S.id,o=SAVE.pg[k]||(SAVE.pg[k]={n:0,best:null,m:0}),rec=o.best==null||(low?score<o.best:score>o.best);o.n++;if(rec)o.best=score;o.m=Math.max(o.m||0,med);save();/* for the LOGS: the card of the result opens right after this, and its title says it best */const n=ST.g&&ST.g.K&&ST.g.K.n||'GAME',w=ST.S.short||ST.S.n;setTimeout(()=>runLog('g',n+', '+w,CARD&&CARD.n&&/\d/.test(CARD.n)?CARD.n:String(score),med,''),60);return rec;}
 
 /* ----- the picture ----- */
 const look3=(e,to,f,near)=>{const d=to.map((c,i)=>c-e[i]),h=Math.hypot(d[0],d[2]);camera(e[0],e[1],e[2],Math.atan2(-d[0],-d[2]),Math.atan2(d[1],h),f||1,.5,.5,near||.08,400);};
