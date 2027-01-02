@@ -104,7 +104,7 @@ Object.assign(EC,{
       if(!SAVE.ecam){SAVE.ecam=1;save();tell('EARTH CAMERA',TOUCHY?'DRAG THE EARTH, PINCH TO ZOOM, TAP CLICK':kn('ARROWS TO AIM, WHEEL OR Z AND X TO ZOOM, SPACE TO CLICK'),6);}});},
   quit(){if(!EC.on)return;if(CARD)closeCard(1);EC.on=false;EC.sh=null;WK.useL='?';WK.altL='?';WK.alt=null;$('wstory').classList.remove('hour');jumpDown=false;STICK.id=null;SFX.blip();},
   sw(){if(CARD)closeCard(1);EC.n=!EC.n;EC.sw9=G.t;EC.say=[EC.n?'HALF A LAP LATER: NIGHT':'HALF A LAP LATER: DAY',2.2];SFX.blip();},
-  key(k){if(k==='Escape'||k==='KeyB'){if(CARD)closeCard(1);else EC.quit();}else if(k==='KeyV'){if(CARD&&CARD.btn)cardGo();else EC.sw();}else if(k==='KeyF'&&CARD)closeCard(1);else if(k==='KeyM'){EC.quit();otLog();}},
+  key(k){if(k==='Escape'||k==='KeyB'){if(CARD)closeCard(1);else EC.quit();}else if(k==='KeyV'){if(CARD&&CARD.btn)cardGo();else EC.sw();}else if(k==='KeyF'&&CARD)closeCard(1);else if(k==='KeyM'){EC.quit();if(!VIS.use)otLog();}},
   /* which light belongs to the place: as most are seen by day or by night, the Sun goes round to the other side in two and a half seconds */
   tick(dt){const W=WK;EC.t+=dt;ACT.e=null;ACT.line='';W.newsT-=dt;OT.still=0;snapTick(EC,dt);if(EC.say&&(EC.say[1]-=dt)<0)EC.say=null;
     {const s=EC.at,to=EC.n?s&&s.sun?s.sun:172:-38;EC.so+=clamp(to-EC.so,-dt*(ab(to-EC.so)>70?95:55),dt*(ab(to-EC.so)>70?95:55));EC.ok=ab(to-EC.so)<30;}

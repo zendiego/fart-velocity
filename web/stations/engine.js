@@ -140,10 +140,10 @@ function stIn(o){const S=ST.S,W=WK;stBake(S);if(!DECK.busy)melt();const i=S.mi[S
   if(o&&o.p&&o.p.length===3&&o.p.every(isFinite)){const k=S.mods.findIndex(m=>inMod(m,o.p,SB*.5));if(k>=0){ST.m=k;ST.p=o.p.slice();ST.cam=o.cam||0;ST.hd=o.hd||0;}}
   /* the strip along the top reads WK.q: forward is east, as it flies */W.q=[0,-1,0,0,0,1,-1,0,0];W.goal=null;W.cam=ST.cam;W.useL=W.altL='?';LOOK.cut=1;stClear();if(S.enter)S.enter();
   const me=S.home&&S.home[SAVE.sel];if(!o)tell(S.n,(me||S.hello)+(S.date?' IT IS '+S.date+'.':''),6);save();}
-STX.out=function(){const W=WK,B=ST.back,S=ST.S;if(ST.g)stGameEnd();if(!ST.on)return;closeCard();W.show=null;hush();melt();Object.assign(ST,{on:false,dk:null,sc:null,g:null,S:null});if(B)Object.assign(W,{q:B.q,r:B.r,hd:B.hd,cam:B.cam});ST.back=null;Object.assign(W,{v:[0,0,0],bits:[],goal:null,useL:'?',alt:null,altL:'?',news:null,newsT:0});if(W.map)closeMap();keyLook($('wstory'),'');LOOK.cut=1;ACT.e=null;ACT.line='';stClear();SFX.fart(false);tell('BACK IN FREE FLIGHT',S&&S.date?'AND BACK IN '+NOWY+'.':'RIGHT WHERE YOU LEFT OFF.',4);save();};
+STX.out=function(){/* only here from the exhibit in the Visitor Centre */if(VIS.use){if(ST.g)stGameEnd();VIS.use.end();return;}const W=WK,B=ST.back,S=ST.S;if(ST.g)stGameEnd();if(!ST.on)return;closeCard();W.show=null;hush();melt();Object.assign(ST,{on:false,dk:null,sc:null,g:null,S:null});if(B)Object.assign(W,{q:B.q,r:B.r,hd:B.hd,cam:B.cam});ST.back=null;Object.assign(W,{v:[0,0,0],bits:[],goal:null,useL:'?',alt:null,altL:'?',news:null,newsT:0});if(W.map)closeMap();keyLook($('wstory'),'');LOOK.cut=1;ACT.e=null;ACT.line='';stClear();SFX.fart(false);tell('BACK IN FREE FLIGHT',S&&S.date?'AND BACK IN '+NOWY+'.':'RIGHT WHERE YOU LEFT OFF.',4);save();};
 const NOWY=new Date().getFullYear();
 /* LEAVE, SKIP: the first key of the bank */
-STX.word=()=>ST.dk?'SKIP':ST.g?'LEAVE':'FLY ON';
+STX.word=()=>ST.dk?'SKIP':ST.g||VIS.use?'LEAVE':'FLY ON';
 STX.quit=()=>{if(ST.dk){if(ST.ready<0){STX.out();return;}ST.dk.skip=1;}else if(ST.g)stGameEnd();else STX.out();};
 
 /* ----- docking: keep the cross in the ring. A bump costs nothing, and whoever lets go is helped ----- */
