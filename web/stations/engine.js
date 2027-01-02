@@ -218,8 +218,8 @@ function stShowTick(dt){const W=WK,s=W.show;stKeys(null,null);if(s.wind){windTic
   else if(s.p==='out'&&s.t>=DARK/2&&!s.off){if(s.f.tour){s.f.tour(s);return;}s.off=true;ST.bits=[];LOOK.cut=1;}if(s.p==='out'&&s.t>=DARK){W.show=null;hush();if(s.done)tell('THAT IS HOW IT WAS',s.f.n+', '+s.f.y,4);}}
 /* games: K: {n, btn, start(g), tick(dt,g), draw(g), words(g), cam(g), end(g), still: he cannot move}; best results in SAVE.pg['in-'+station] = {n, best, m: medal} */
 function stGame(K){closeCard();stClear();ST.say=null;melt();ST.g={K:K,t:0,c:{}};LOOK.cut=1;WK.news=null;WK.newsT=0;K.start(ST.g);}
-function stGameEnd(){const g=ST.g;if(!g)return;melt();ST.g=null;LOOK.cut=1;if(g.K.end)g.K.end(g);stClear();}
-function stBook(score,med,low){const k='in-'+ST.S.id,o=SAVE.pg[k]||(SAVE.pg[k]={n:0,best:null,m:0}),rec=o.best==null||(low?score<o.best:score>o.best);o.n++;if(rec)o.best=score;o.m=Math.max(o.m||0,med);save();/* for the LOGS: the card of the result opens right after this, and its title says it best */const n=ST.g&&ST.g.K&&ST.g.K.n||'GAME',w=ST.S.short||ST.S.n;setTimeout(()=>runLog('g',n+', '+w,CARD&&CARD.n&&/\d/.test(CARD.n)?CARD.n:String(score),med,''),60);return rec;}
+function stGameEnd(){const g=ST.g;if(!g)return;melt();ST.g=null;ST.gn=g.K.n;LOOK.cut=1;if(g.K.end)g.K.end(g);stClear();}
+function stBook(score,med,low,sub){/* sub: a second game in the same house keeps its own best */const k='in-'+ST.S.id+(sub?'-'+sub:''),o=SAVE.pg[k]||(SAVE.pg[k]={n:0,best:null,m:0}),rec=o.best==null||(low?score<o.best:score>o.best);o.n++;if(rec)o.best=score;o.m=Math.max(o.m||0,med);save();/* for the LOGS: the card of the result opens right after this, and its title says it best */const n=ST.g&&ST.g.K&&ST.g.K.n||ST.gn||'GAME',w=ST.S.short||ST.S.n;setTimeout(()=>runLog('g',n+', '+w,CARD&&CARD.n&&/\d/.test(CARD.n)?CARD.n:String(score),med,''),60);return rec;}
 
 /* ----- the picture ----- */
 /* up: what is up in the picture, for a camera that looks nearly straight down or up and is aimed by hand. Without it the picture spins there, and steering runs along a curve (the user saw it in HOLIDAY SNAPS) */
@@ -272,7 +272,7 @@ STX.draw=function(){if(ST.dk){dockDraw();return;}const S=ST.S,W=WK,s=W.show,D=ST
 
 /* ----- the words ----- */
 STX.words=function(){const W=WK,S=ST.S,g=ST.g;if(ST.dk){dockWords();return;}if(!S)return;if(W.show){const s=W.show,d=s.p==='on'&&s.q.dark?s.q.dark(s.t):0;/* lights that fail */if(d>0){ctx.fillStyle='rgba(2,3,8,'+d+')';ctx.fillRect(0,0,VW,VH);}showWords();return;}if(!W.fold&&G.state==='result'&&!DASH.on)return;
-  if(S.over&&!g)S.over();if(g){dashGame(g.K.n);g.K.words(g);if(!(CON.c&&CON.c.m))stMap();return;}
+  if(S.over&&!g)S.over();if(g){dashGame(g.K.n);g.K.words(g);if(!(CON.c&&(CON.c.m||CON.c.duo)))stMap();return;}
   /* names over what is found, "?" over what is not, in this room and through its openings */
   const z=PORT?4.8:4.4;ST.to=null;if(!W.map&&!ST.do)for(const t of S.things){if(t.hush)continue;const q=t.pos?t.pos():t.p,l=Math.hypot(...q.map((c,i)=>c-CAM.e[i]));if(t.mi!==ST.m&&!S.mods[ST.m].hs.some(L=>(L.a===t.mi||L.b===t.mi)&&l<9&&stSees(L,q)))continue;if(t.mi===ST.m&&t.w&&!t.w.on)continue;const s=onScreen(q[0],q[1]+(t.tag==null?.38:t.tag),q[2]);if(!s||s[0]<6||s[0]>VW-6||s[1]>dashY()-3||s[1]<topY()+10)continue;
     if(t.exit){if(l>6)continue;}else if(!stHas(t)){if(ST.odd===t&&!CARD&&s[1]<(PORT?84:68)&&ab(s[0]-VW/2)<60)continue;askTag(s[0],s[1],clamp(1.15-l/12,.5,1)*(ST.odd===t?1.3:1));continue;}if(t.mi!==ST.m||l>6)continue;const k=clamp(1.15-l/14,.6,1),n=t.tn||t.n,w=txw(n,z*k,700)+7*k,x=clamp(s[0]-w/2,2,VW-w-2);glass(x,s[1]-8*k,w,7.8*k,3*k,.7);tx(n,x+w/2,s[1]-2.5*k,z*k,t.exit?'#ffa63b':'#ffffff',{al:'center',w:700});}
