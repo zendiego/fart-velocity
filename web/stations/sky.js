@@ -5,7 +5,7 @@
 {const {person,emu}=KIT,W='#d6cfba',GR='#a8a89c',TAN='#c9b48a',BR='#9a6a34',WT='#eef0ee',BL='#4f7fb0',OR='#e08a2a';
 const sl=(skin,hair,o)=>CREW(BR,skin,'short',hair,Object.assign({sleeve:2,pants:BR,shoes:'#4a3a2a'},o)),BEAN=sl('#f0c8a0','#6a4a2a'),GARR=sl('#f0c8a0','#3a2a1a',{mustache:1}),LOUS=sl('#f0c8a0','#b08a4a');
 const SUIT={name:'',skin:'#f0c8a0',shirt:'#f4f6fa',sleeve:2,pants:'#f4f6fa',shoes:'#f4f6fa',bw:10,hair:'short',hairCol:'#6a4a2a',fem:0};
-const spaceman=o=>{person(SUIT,o);ball(0,.72,0,.27,'#f4f6fa',{k:'orb'});ball(0,.73,.1,.22,'#e9b93a',{k:'orb'});box(0,.05,-.24,.5,.55,.2,'#dfe3ea');};
+const spaceman=o=>{person(SUIT,o);helm(.705);box(0,.05,-.24,.5,.55,.2,'#dfe3ea');};
 /* walls of the workshop: panels, a ring of water lockers to run on, foam and lamps. The floor is a grid of triangles */
 const owsWall=(f,m)=>{if(isNaN(f.k)){if(f.n[1]<0)grid(f,m);else for(let i=0;i<8;i++){const a=i/8*TAU+.4;slab(cs(a)*2.2,sn(a)*2.2,.6,.16,.05,'#fffef2',1);}return;}
   const i=+f.k;slab(0,1.35,f.w*2.04,.84,.3,i%2?WT:'#dfe3df');for(const s of [-1,1])slab(s*f.w*.5,1.35,f.w*.92,.7,.32,i%2?'#e4e8ec':'#f4f5f2');for(const s of [-1,1])knob(s*f.w*.5,1.2,.05,.35,'#8a90a4');slab(0,-2.15,f.w*2,.4,.12,'#b9b29a');slab(0,2.15,.5,.1,.05,'#fffef2',1);

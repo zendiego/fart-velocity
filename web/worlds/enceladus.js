@@ -76,10 +76,10 @@ const facts={
 for(const k of Object.keys(facts)){facts[ID+k]=facts[k];delete facts[k];}
 const more=[];
 /* ---- the films and shows, in our own drawings ---- */
-const suitA=Object.assign({},SPACESUIT,{hair:'none',shirt:'#e8c04a',pants:'#3a3f56',bw:8}),suitB=Object.assign({},SPACESUIT,{hair:'none',shirt:'#e88a3e',pants:'#3a3f56',bw:8}),
+const suitA=Object.assign({},SPACESUIT,{shirt:'#e8c04a',pants:'#3a3f56',bw:8}),suitB=Object.assign({},SPACESUIT,{skin:'#8a5a3a',hairCol:'#1b1b22',shirt:'#e88a3e',pants:'#3a3f56',bw:8}),
   cox=Object.assign({},GENT,{shirt:'#2a3a5a',pants:'#3a4250',hair:'long',hairCol:'#3a2414',mustache:0}),kid=(s,p,h,o)=>Object.assign({},GENT,{shirt:s,pants:p,hairCol:h,mustache:0},o||{}),
   sean=kid('#4f8fe8','#5a5f70','#8a4a1c'),sid=kid('#e8a03c','#4a3a5a','#141414',{skin:'#8a5a3a',hair:'long'}),jet9=kid('#3fb8a8','#3a4a7a','#d8502a'),mindy=kid('#e86a9a','#6a4a8a','#e8c04a',{hair:'long'});
-const visor=()=>{ball(0,1.66,.02,.3,'#bfe6ff',{e:.05});ball(0,1.66,.1,.24,'#24406a',{z:.9});};
+const visor=()=>helm(1.655);
 const boat=(t)=>{/* a ship of our own, half battleship, half rocket */cap([-4.2,0,0],[3.6,0,0],.95,.8,'#6a7488');cap([3.6,0,0],[5.6,.1,0],.8,.25,'#6a7488');cap([-4,-.5,0],[4.6,-.35,0],.7,.35,'#a8403a');box(-.6,.7,0,1.6,.9,.9,'#8a94a8');box(-.7,1.6,0,.9,.9,.6,'#8a94a8');box(-.7,2.5,0,.3,.7,.3,'#aab4c4');for(const x of [1.3,-2.2]){box(x,.75,0,1,.35,.9,'#5a6478');for(const z of [-.22,0,.22])bar([x+.3,.95,z],[x+1.5,1.1,z],.05,'#3a4250');}for(let i=0;i<9;i++)ball(-3.4+i*.8,.18,.84,.06,'#ffd98a',{e:1});cyl(-4.9,-.4,0,.01,.01,'#000000');at(-4.4,0,0,()=>sol('disc',0,0,0,.7,.2,.7,'#3a3f56'),0,0,1.571);};
 const robot=(t,dead)=>{box(-.28,0,0,.2,.75,.24,'#4a5a48');box(.28,0,0,.2,.75,.24,'#4a5a48');box(0,.72,0,.85,.75,.5,'#6a7a5a');ball(0,1.66,0,.27,'#4a5a48',{y:.8});box(0,1.6,.22,.36,.1,.08,dead?'#2a2a2a':'#ff5a5a',1,dead?0:1);cap([.45,1.3,0],[.55,1,.5],.1,.08,'#4a5a48');cap([-.45,1.3,0],[-.5,.8,.2],.1,.08,'#4a5a48');bar([.5,1.05,.3],[.5,1.05,1],.06,'#2a2e28');};
 const peaks=(n,z,q,c)=>{for(let i=0;i<n;i++)at((-30+i*60/(n-1))*q,-8,z-(i*3)%7,()=>{cyl(0,0,0,6.4,10.5+4*((i*.61)%1),i%2?c||'#bfe2f2':'#dff3fc',.06);cyl(3.4,0,1,4,7+2*((i*.37)%1),i%2?'#dff3fc':c||'#bfe2f2',.08);});};

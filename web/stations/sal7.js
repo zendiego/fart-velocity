@@ -5,7 +5,7 @@
 {const {ruWall,person,emu}=KIT,GA='#9dbb55',BEI='#dccb9c',CE='#f2f2ec',FLR='#7a5f3c',cold=()=>!SAVE.warm7;
 const sl=(shirt,skin,hair,o)=>CREW(shirt,skin,'short',hair,Object.assign({sleeve:2,pants:shirt,shoes:'#6a5a4a'},o)),DZHA=sl('#3a5a9a','#e8b890','#2b1a10'),SAVI=sl('#4a6a5a','#f0c8a0','#6a4a2a'),KIZ=sl('#3a5a9a','#f0c8a0','#3a2618'),SOL=sl('#7a4a3a','#f0c8a0','#5a4a3a');
 const SUIT={name:'',skin:'#d9d4c4',shirt:'#e9e4d4',sleeve:2,pants:'#e9e4d4',shoes:'#e9e4d4',bw:10,hair:'short',hairCol:'#6a4a2a',fem:0};
-const spaceman=(o,c)=>{person(SUIT,o);ball(0,.72,0,.27,'#f4f6fa',{k:'orb'});ball(0,.73,.1,.22,'#24304a',{k:'orb'});box(0,.05,-.24,.5,.55,.2,'#dfe3ea');for(const s of [-1,1])box(s*.1,-.62,.1,.12,.05,.06,c||'#d8303a');};
+const spaceman=(o,c)=>{person(SUIT,o);helm(.705);box(0,.05,-.24,.5,.55,.2,'#dfe3ea');for(const s of [-1,1])box(s*.1,-.62,.1,.12,.05,.06,c||'#d8303a');};
 /* the knitted hat of Savinykh's wife */
 const hat=(c)=>{ball(0,.83,-.01,.185,c,{y:.75});for(const s of [-1,1])ball(s*.15,.68,0,.075,c,{y:1.3});ball(0,1,-.01,.05,'#f4f1e8');},inHat=(w,o,c)=>{person(w,o);hat(c||'#a8a29a');};
 /* frost: on every wall that one sees, always at the same places */
