@@ -1396,21 +1396,53 @@ function brd(x,y,z,w,h,d,col,L,o){o=o||{};const m=Math.min(w,h),F=z+d/2,lo=lum(c
   const gap=g*k*sum/n,T=sum*k+gap*(n-1);let Y=y+h/2+T/2;L.forEach((l,i)=>{const q=M0[i]*k;Y-=q;if(!i&&o.hd&&n>1){const b=m*.085,top=y+h-b,bot=Y-gap*.5;flat3(x,bot,F+t*4,w-2*b,top-bot,R*.6,o.hd,.3);}if(l&&l[0]!=='')txt3(l[0],x,Y,f,q,l[2],{e:l[3]==null?.35:l[3],max:W,d:.05});Y-=gap;});}
 
 /* ---------- WebGL ---------- */
-let PG,PS,UL={},US={},GB={},DB,QV,CAM=null;
+/* Shadows (the user's wish: they have to follow the land). Everything solid is drawn once more as seen from the Sun, into a map of depths, and the shader asks for each spot whether something stands between it and the Sun.
+   So a shadow lies on whatever is there: slopes, rims, rocks, other figures. sunOn(C, half width, half depth, strength) switches it on for the picture being drawn, after camera; C is the middle, in the axes of the picture, LIT the
+   way to the Sun there, the light too. The land only takes shadows (landM puts it off until flush, when everything that stands on it is known). SHD.f is the soft patch right below him, [x,y,z,strength,radius]: in the air it shows where he comes down.
+   Things that shine (e over .95) and see-through ones cast none. shadeEnd switches it off, as does every new picture (crisp, snap) */
+const SHD={on:false,sz:0,t:null,fb:null,q:[],cl:[],bf:[],f:null,k:1,m:null};let LIT=null;
+function shadeTex(n){if(SHD.sz===n)return;if(SHD.t)gl.deleteTexture(SHD.t);SHD.sz=n;SHD.t=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,SHD.t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,n,n);
+  for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL]])gl.texParameteri(gl.TEXTURE_2D,k,v);gl.activeTexture(gl.TEXTURE0);
+  if(!SHD.fb)SHD.fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,SHD.fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,SHD.t,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
+/* m times F: a matrix for what lies in the axes F (as for under) */
+const mulF=(m,F)=>{const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++)o[i*4+j]=m[j]*F[i*3]+m[4+j]*F[i*3+1]+m[8+j]*F[i*3+2]+(i===3?m[12+j]:0);return o;};
+function shadeEnd(){SHD.on=false;SHD.f=null;SHD.q.length=SHD.cl.length=0;LIT=SUN;if(gl){gl.useProgram(PG);gl.uniform2f(UL.SK,0,0);gl.uniform4f(UL.FO,0,0,0,0);}}
+function sunOn(C,R,D,k){gl.uniform3f(UL.S,...LIT);SHD.on=true;SHD.k=SHD.off?0:k;if(SHD.k<=0){SHD.k=0;return;}const n=SMALL()||FINE.out<.8?1024:2048;if(n!==SHD.sz)shadeTex(n);SHD.R=R;
+  const L=LIT,X=unit(cross3(ab(L[1])>.98?[0,0,1]:[0,1,0],L)),Y=cross3(L,X),m=SHD.m=new Float32Array(16),b=SHD.b=new Float32Array(16);[X.map(v=>v/R),Y.map(v=>v/R),L.map(v=>-v/D)].forEach((a,i)=>{const w=-dot3(a,C);for(let j=0;j<3;j++){m[j*4+i]=a[j];b[j*4+i]=a[j]*.5;}m[12+i]=w;b[12+i]=w*.5+.5;});m[15]=b[15]=1;}
+/* something baked that takes shadows, under the axes F; cast: it throws them too; sg: the level ground of a stage */
+function landM(R,F,cast,sg){if(SHD.on)SHD.q.push([R,F,cast,sg]);else landP([R,F,cast,sg]);}
+function landP(q){const [R,F,,sg]=q,f=SHD.f;if(SHD.on&&SHD.k)gl.uniformMatrix4fv(UL.LM,false,mulF(SHD.b,F));if(f){const b=v=>[0,1,2].map(i=>v[0]*F[i*3]+v[1]*F[i*3+1]+v[2]*F[i*3+2]);gl.uniform4f(UL.FO,...b([0,1,2].map(i=>f[i]-F[9+i])),f[3]);gl.uniform3f(UL.FU,...b([0,1,0]));gl.uniform1f(UL.FR,f[4]);}
+  if(sg){gl.uniform4f(UL.SG,...sg.d,MR+sg.L);gl.uniform2f(UL.SR,sg.r,sg.f);}showM(R,F);if(sg)gl.uniform2f(UL.SR,0,0);if(f)gl.uniform4f(UL.FO,0,0,0,0);}
+/* L: what has been put down, already on the graphics card */
+function shadeMap(L){const v=gl.getParameter(gl.VIEWPORT),U=UL;gl.bindFramebuffer(gl.FRAMEBUFFER,SHD.fb);gl.viewport(0,0,SHD.sz,SHD.sz);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(PD);UL=UD;gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.6,3);gl.uniform3f(UL.O,0,0,0);
+  for(const [R,F,cast] of SHD.q)if(cast){gl.uniformMatrix4fv(UL.V,false,mulF(SHD.m,F));for(const r of R)if(!r.see)drawKind(r.k,r.b,r.n);}
+  gl.uniformMatrix4fv(UL.V,false,SHD.m);for(const q of L)drawKind(...q);
+  gl.disable(gl.POLYGON_OFFSET_FILL);UL=U;gl.useProgram(PG);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(...v);gl.uniform2f(UL.SK,SHD.k,1.3/SHD.sz);}
+let PG,PD,PS,UL={},UD={},US={},GB={},DB,QV,CAM=null;
 if(gl){const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,'#version 300 es\nprecision highp float;\n'+s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o;},
     prog=(v,f,U,names)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);for(const n of names)U[n]=gl.getUniformLocation(p,n);return p;};
-  PG=prog(`layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in float t;layout(location=3)in vec3 X;layout(location=4)in vec3 Y;layout(location=5)in vec3 Z;layout(location=6)in vec3 P;layout(location=7)in vec4 C;layout(location=8)in float T;
-    uniform mat4 V;uniform vec3 O,E;uniform float K;uniform vec4 SG;uniform vec2 SR;uniform mat3 GX,GI;uniform vec3 GO;uniform vec4 GD;uniform float GM;out vec3 N,W;flat out vec4 c;
+  const VP=`layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in float t;layout(location=3)in vec3 X;layout(location=4)in vec3 Y;layout(location=5)in vec3 Z;layout(location=6)in vec3 P;layout(location=7)in vec4 C;layout(location=8)in float T;
+    uniform mat4 V;uniform vec3 O,E;uniform float K;uniform vec4 SG;uniform vec2 SR;uniform mat3 GX,GI;uniform vec3 GO;uniform vec4 GD;uniform float GM;uniform mat4 LM;out vec3 N,W,LP;flat out vec4 c;
     void main(){vec3 w,m;float xx=max(dot(X,X),1e-9),zz=max(dot(Z,Z),1e-9),yy=max(dot(Y,Y),1e-9);
       if(K>.5){float s=mix(1.,T,t),r=sqrt(xx);vec3 u=Y/sqrt(yy);w=P+Y*t+(X*p.x+Z*p.z+u*r*p.y)*s;m=X*n.x/xx+Z*n.z/zz+u*n.y/r;}
       else{float s=mix(1.,T,clamp(p.y,0.,1.)),q=n.x*n.x+n.z*n.z>.02?(1.-T)*(1.-abs(n.y)):0.;w=P+X*p.x*s+Y*p.y+Z*p.z*s;m=X*n.x/xx+Z*n.z/zz+Y*(n.y+q)/yy;}
       /* behind glass (within): whatever would stick out is pressed flat against it; pressed() is the same in script */
       if(GD.x>0.){vec3 q=GI*(w-GO);q.y=min(q.y,GD.y+GD.z*.97);float h=GD.z<.01?0.:max(0.,(q.y-GD.y)/GD.z),r=length(q.xz),l=GD.x*min(sqrt(max(0.,1.-h*h)),3.7*(1.-h));if(GD.w>-9.&&r>.001){float a=atan(q.x,q.z)-GD.w;a=atan(sin(a),cos(a));l*=1.-.16*exp(-a*a*11.);}
         float k=l*.7,x=min(1.,(r-k)/max(.01,GM-k)),e=.35*clamp((GM-l)/(.3*l),0.,1.);if(GM<=l){if(r>l)q.xz*=l/r;}else if(r>k)q.xz*=(k+(l-k)*x*(1.+e-e*x))/r;w=GO+GX*q;}
-      if(SR.y>0.){float l=length(w);vec3 d=w/l;float k=SR.x<0.?1.-smoothstep(-SR.x,SR.y,52.*asin(min(1.,abs(dot(d,SG.xyz))))):1.-smoothstep(SR.x,SR.y,104.*asin(min(1.,length(d-SG.xyz)*.5)));w=d*mix(l,SG.w,k);m=mix(m,d,k);}w+=O;N=m;W=w-E;c=C;gl_Position=V*vec4(w,1.);}`,
-    `in vec3 N,W;flat in vec4 c;uniform vec3 S,G;uniform float F,B;uniform vec3 NC;out vec4 o;
-    void main(){vec3 n=normalize(N);if(!gl_FrontFacing)n=-n;float l=max(0.,dot(n,S)),d=length(W)*F,f=1.-exp(-d*d);vec3 k=mix(vec3(.60,.64,.76),vec3(1.06,1.04,1.),l)+.07*max(0.,n.y);k*=NC;
-      if(B>.5){o=vec4(mix(c.rgb,G,f)*c.a,c.a);return;}vec3 q=mix(c.rgb*k,c.rgb,c.a);o=vec4(mix(q,G,f),1.);}`,UL,['V','O','E','K','S','G','F','B','GX','GI','GO','GD','GM','SG','SR','NC']);
+      if(SR.y>0.){float l=length(w);vec3 d=w/l;float k=SR.x<0.?1.-smoothstep(-SR.x,SR.y,52.*asin(min(1.,abs(dot(d,SG.xyz))))):1.-smoothstep(SR.x,SR.y,104.*asin(min(1.,length(d-SG.xyz)*.5)));w=d*mix(l,SG.w,k);m=mix(m,d,k);}w+=O;N=m;W=w-E;c=C;gl_Position=V*vec4(w,1.);
+#ifdef DP
+      if(C.a>.95)gl_Position=vec4(2.,2.,2.,1.);
+#else
+      LP=(LM*vec4(w+normalize(m)*.035,1.)).xyz;
+#endif
+    }`;
+  /* the same shapes seen from the Sun, for the shadows */PD=prog('#define DP 1\n'+VP,'void main(){}',UD,['V','O','E','K','S','GX','GI','GO','GD','GM','SG','SR']);
+  PG=prog(VP,
+    `in vec3 N,W,LP;flat in vec4 c;uniform vec3 S,G,E,FU;uniform float F,B;uniform vec3 NC;uniform highp sampler2DShadow SH;uniform vec2 SK;uniform vec4 FO;uniform float FR;out vec4 o;
+    /* how much of the Sun reaches this spot */float lit(){vec2 a=abs(LP.xy-.5)*2.;float e=max(a.x,a.y);if(e>=1.||LP.z>=1.||LP.z<=0.)return 1.;float t=SK.y,s=texture(SH,LP)*.2;s+=.2*(texture(SH,LP+vec3(t,t*.4,0.))+texture(SH,LP+vec3(-t*.4,t,0.))+texture(SH,LP+vec3(-t,-t*.4,0.))+texture(SH,LP+vec3(t*.4,-t,0.)));return 1.-SK.x*(1.-s)*(1.-smoothstep(.82,1.,e));}
+    void main(){vec3 n=normalize(N);if(!gl_FrontFacing)n=-n;float l=max(0.,dot(n,S)),d=length(W)*F,f=1.-exp(-d*d);if(SK.x>0.&&l>0.)l*=lit();vec3 k=mix(vec3(.60,.64,.76),vec3(1.06,1.04,1.),l)+.07*max(0.,n.y);k*=NC;
+      /* right below him */if(FO.w>0.){vec3 q=W+E-FO.xyz;float h=dot(q,FU);if(h<1.5)k*=mix(vec3(1.),vec3(.25,.3,.5),FO.w*(1.-smoothstep(.2*FR,FR,length(q-FU*h))));}
+      if(B>.5){o=vec4(mix(c.rgb,G,f)*c.a,c.a);return;}vec3 q=mix(c.rgb*k,c.rgb,c.a);o=vec4(mix(q,G,f),1.);}`,UL,['V','O','E','K','S','G','F','B','GX','GI','GO','GD','GM','SG','SR','NC','LM','SH','SK','FO','FU','FR']);
   PS=prog(`layout(location=0)in vec2 p;out vec2 u;void main(){u=p;gl_Position=vec4(p,.9999,1.);}`,
     `in vec2 u;uniform vec3 A,G;uniform vec4 Q;uniform vec3 R;out vec4 o;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
     void main(){float t=clamp((u.y-Q.x)/max(.2,1.-Q.x),0.,1.);vec3 c=mix(G,A,pow(t,.62));vec2 s=vec2(u.x*Q.y,u.y);
@@ -1421,6 +1453,7 @@ if(gl){const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,'#version 3
       o=vec4(c,1.);}`,US,['A','G','Q','R']);
   for(const k in GEO){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(GEO[k]),gl.STATIC_DRAW);GB[k]={b:b,n:GEO[k].length/7,v:gl.createVertexArray()};}
   DB=gl.createBuffer();QV=gl.createVertexArray();gl.bindVertexArray(QV);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  shadeTex(1);gl.useProgram(PG);gl.uniform1i(UL.SH,7);
   gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   gc.addEventListener('webglcontextlost',e=>e.preventDefault());gc.addEventListener('webglcontextrestored',()=>location.reload());}
 /* Behind glass: what fn draws stays inside a glass that stands in the axes of whatever is being drawn, however fat it is. g: {r: how far out from the middle, y: up to
@@ -1441,7 +1474,8 @@ function showB(R,x,y,z){gl.uniform3f(UL.O,x||0,y||0,z||0);for(const r of R)if(!r
 /* paint what has been put down since the last time; the see-through things last */
 /* painters of scripts that are loaded later (the comets of web/visitors.js): called where the see-through things are drawn */const PAINTERS=[];
 function flush(){const go=D=>{for(const k in D){const q=D[k];if(!q.n)continue;gl.bindBuffer(gl.ARRAY_BUFFER,DB);gl.bufferData(gl.ARRAY_BUFFER,q.a.subarray(0,q.n*STR),gl.DYNAMIC_DRAW);drawKind(k,DB,q.n);q.n=0;}};
-  go(LS.s);if(GLOQ.length)globePaint();gl.enable(gl.BLEND);gl.depthMask(false);if(RINGQ.length)ringPaint();if(LAVQ.length)lavaPaint();if(AURQ.length)auroraPaint();if(VORQ.length)vortexPaint();if(COIQ.length)coilPaint();if(SUNQ.length)sunPaint();for(const p of PAINTERS)p();gl.uniform1f(UL.B,1);for(const r of LATE)drawKind(r.k,r.b,r.n);LATE.length=0;go(LS.b);PANES.length=0;gl.uniform1f(UL.B,0);gl.depthMask(true);gl.disable(gl.BLEND);}
+  if(SHD.on){const L=[];let i=0;for(const k in LS.s){const q=LS.s[k];if(!q.n)continue;const b=SHD.bf[i]||(SHD.bf[i]=gl.createBuffer());i++;gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,q.a.subarray(0,q.n*STR),gl.DYNAMIC_DRAW);L.push([k,b,q.n]);q.n=0;}
+    if(SHD.k)shadeMap(L);for(const q of SHD.q)landP(q);SHD.q.length=0;if(SHD.k)gl.uniformMatrix4fv(UL.LM,false,SHD.b);for(const q of L)drawKind(...q);if(SHD.k)gl.uniform2f(UL.SK,0,0);}else go(LS.s);if(SHD.cl.length){const f=FOGS;fog([0,0,0],0);for(const D of SHD.cl)go(D.s);fog(...f);}if(GLOQ.length)globePaint();gl.enable(gl.BLEND);gl.depthMask(false);if(RINGQ.length)ringPaint();if(LAVQ.length)lavaPaint();if(AURQ.length)auroraPaint();if(VORQ.length)vortexPaint();if(COIQ.length)coilPaint();if(SUNQ.length)sunPaint();for(const p of PAINTERS)p();gl.uniform1f(UL.B,1);for(const r of LATE)drawKind(r.k,r.b,r.n);LATE.length=0;if(SHD.cl.length){const f=FOGS;fog([0,0,0],0);for(const D of SHD.cl)go(D.b);fog(...f);SHD.cl.length=0;}go(LS.b);PANES.length=0;gl.uniform1f(UL.B,0);gl.depthMask(true);gl.disable(gl.BLEND);}
 /* the rings of Saturn: a shader of their own, laid flat in the place of whatever is being drawn (as sol would be), R the radius of the planet. Widths and gaps are
    the true ones (Cassini Division, Encke Gap, the thin F ring outside), hundreds of fine bands come out as one gets nearer, ice glitters, faint spokes turn with the B ring,
    and the shadow of the planet lies across them. o.s is the way to the Sun in the axes of the planet, else that of the light; o.a how clear, o.h [colour, how much] haze.
@@ -1626,16 +1660,17 @@ let HASP=0;/* shape of a picture that takes only a corner of the big canvas (hol
 function camera(ex,ey,ez,yaw,pitch,fov,ax,ay,near,far){const asp=HASP||gc.width/gc.height,f=1/Math.tan(fov/2),cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),n=near||.3,F=far||2600,
     r=[cy,0,-sy],b=[sy*cp,-sp,cy*cp],u=[b[1]*r[2]-b[2]*r[1],b[2]*r[0]-b[0]*r[2],b[0]*r[1]-b[1]*r[0]],T=v=>-(v[0]*ex+v[1]*ey+v[2]*ez),sx=ax*2-1,s2=1-ay*2,a=(F+n)/(n-F),c=2*F*n/(n-F),R=[...r,T(r)],U=[...u,T(u)],B=[...b,T(b)],m=new Float32Array(16);
   for(let i=0;i<4;i++){m[i*4]=f/asp*R[i]-sx*B[i];m[i*4+1]=f*U[i]-s2*B[i];m[i*4+2]=a*B[i]+(i===3?c:0);m[i*4+3]=-B[i];}CAM={m:m,e:[ex,ey,ez],hy:s2+f*Math.tan(pitch),r:r,u:u,b:b,f:f,a:asp,sx:sx,s2:s2};lens(m,[ex,ey,ez]);}
-function lens(m,e){gl.useProgram(PG);gl.uniformMatrix4fv(UL.V,false,m);gl.uniform3f(UL.E,e[0],e[1],e[2]);gl.uniform3f(UL.O,0,0,0);gl.uniform3f(UL.S,...SUN);gl.uniform1f(UL.B,0);gl.uniform3f(UL.NC,1,1,1);}
+function lens(m,e){gl.useProgram(PG);gl.uniformMatrix4fv(UL.V,false,m);gl.uniform3f(UL.E,e[0],e[1],e[2]);gl.uniform3f(UL.O,0,0,0);gl.uniform3f(UL.S,...(LIT||SUN));gl.uniform1f(UL.B,0);gl.uniform3f(UL.NC,1,1,1);}
 /* a flat camera in the units of the display, for the planet far behind everything */
 function flatCam(){lens(new Float32Array([2/VW,0,0,0,0,-2/VH,0,0,0,0,-1/4000,0,-1,1,0,1]),[0,0,0]);}
-function fog(c,k){gl.uniform3f(UL.G,c[0],c[1],c[2]);gl.uniform1f(UL.F,k);}
+let FOGS=[[0,0,0],0];
+function fog(c,k){FOGS=[c,k];gl.uniform3f(UL.G,c[0],c[1],c[2]);gl.uniform1f(UL.F,k);}
 /* a point of the world on the display, or null behind the camera */
 function onScreen(x,y,z){const m=CAM.m,w=m[3]*x+m[7]*y+m[11]*z+m[15];if(w<.1)return null;return[((m[0]*x+m[4]*y+m[8]*z+m[12])/w+1)/2*VW,(1-(m[1]*x+m[5]*y+m[9]*z+m[13])/w)/2*VH,w];}
 function sky(top,hor,hy,stars,roll,sun){gl.useProgram(PS);gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(QV);gl.uniform3f(US.A,...top);gl.uniform3f(US.G,...hor);gl.uniform4f(US.Q,hy,gc.width/gc.height,roll||0,stars);gl.uniform3f(US.R,...(sun||[0,0,0]));gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);gl.useProgram(PG);}
 /* a small picture of one thing on nothing, as a 2D canvas */
 let SNAPPED=false;/* the big canvas still has the size of the small picture: crisp() puts it right */
-function snap(w,h,fn,cam){const c=document.createElement('canvas');c.width=w;c.height=h;if(!gl)return c;SNAPPED=true;gc.width=w;gc.height=h;gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);camera(...cam);fog([0,0,0],0);fn();flush();c.getContext('2d').drawImage(gc,0,0);return c;}
+function snap(w,h,fn,cam){const c=document.createElement('canvas');c.width=w;c.height=h;if(!gl)return c;SNAPPED=true;shadeEnd();gc.width=w;gc.height=h;gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);camera(...cam);fog([0,0,0],0);fn();flush();c.getContext('2d').drawImage(gc,0,0);return c;}
 
 /* ---------- people: joints, volume, a face; 1.8 m tall, looking along +z, feet at 0 ----------
    o.pose stand | fly | fall | cheer | sit | kick; o.b how full of food (0 to 2.4); o.sick 0 to 1; o.only / o.skip name parts:
@@ -4132,6 +4167,8 @@ let STG=null;
 function moonH(d){const h=rawH(d);if(!STG)return h;const k=dot3(d,STG.d);if(STG.b)return h+(STG.L-h)*smooth(STG.f,-STG.r,MR*ab(Math.asin(clamp(k,-1,1))));if(k<STG.k)return h;return h+(STG.L-h)*smooth(STG.f,STG.r,MR*Math.acos(Math.min(1,k)));}
 /* the same as a level track right round the planet, for the race with the sunrise; d is the pole of it */
 function trackOn(d,r,f){STG=null;const a=axes(d);let L=0;for(let i=0;i<60;i++)L+=rawH(unit(a.slice(0,3).map((v,k)=>v*cs(i*TAU/60)+a[6+k]*sn(i*TAU/60))))/60;STG={d:d,r:-r,f:f,L:L,b:1};furnBake();}
+/* which way the ground faces there */
+function landN(d){const A=axes(d),h=(x,z)=>moonH(unit(d.map((v,i)=>v*MR+A[i]*x+A[6+i]*z))),q=.3,a=(h(q,0)-h(-q,0))/2/q,b=(h(0,q)-h(0,-q))/2/q;return unit(d.map((v,i)=>v-A[i]*a-A[6+i]*b));}
 function stageOn(d,r,f){STG=d?{d:d,r:r,f:f,L:moonH(d),k:cs(f/MR)}:null;furnBake();}
 function furnBake(){if(!MB||!MB.done)return;if(MB.furn)for(const r of MB.furn)gl.deleteBuffer(r.b);MB.furn=bake(()=>{if(WD)WD.furnish();else furnish();});}
 /* the Moon on the real lay of the land, like the planets with map:true. pads: what needs level ground besides places and kiosks */
@@ -4413,8 +4450,17 @@ function moonAct(dt){const W=WK,A=ACT,c=cur(),long=W.air&&(WD&&WD.gas?W.r-W.g>3.
   A.k=clamp(A.k+(out?-dt*(off?9:5):dt*6),0,1);if(out&&A.k<=0){A.e=null;A.asked=false;A.line='';A.gap=W.air?.25:1+rnd()*5;}}
 
 /* a baked thing under a transform of its own, F as for under */
-function showM(R,F){const m=CAM.m,o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++)o[i*4+j]=m[j]*F[i*3]+m[4+j]*F[i*3+1]+m[8+j]*F[i*3+2]+(i===3?m[12+j]:0);const back=v=>[0,1,2].map(i=>v[0]*F[i*3]+v[1]*F[i*3+1]+v[2]*F[i*3+2]);
-  gl.uniformMatrix4fv(UL.V,false,o);gl.uniform3f(UL.E,...back(CAM.e.map((v,i)=>v-F[9+i])));gl.uniform3f(UL.S,...back(SUN));showB(R,0,0,0);gl.uniformMatrix4fv(UL.V,false,m);gl.uniform3f(UL.E,...CAM.e);gl.uniform3f(UL.S,...SUN);}
+function showM(R,F){const o=mulF(CAM.m,F),back=v=>[0,1,2].map(i=>v[0]*F[i*3]+v[1]*F[i*3+1]+v[2]*F[i*3+2]),l=LIT||SUN;
+  gl.uniformMatrix4fv(UL.V,false,o);gl.uniform3f(UL.E,...back(CAM.e.map((v,i)=>v-F[9+i])));gl.uniform3f(UL.S,...back(l));showB(R,0,0,0);gl.uniformMatrix4fv(UL.V,false,CAM.m);gl.uniform3f(UL.E,...CAM.e);gl.uniform3f(UL.S,...l);}
+/* the light and the shadows where he walks: they come from the Sun one sees in the sky of this world, never lower than 35 degrees by day (the eye wants to see something), at dusk in the star gazing as low as it goes.
+   On a stage and at the table the light is the old one. Haze makes shadows weak, under the ice of Europa there are none */
+const SUNW={d:null,w:null};
+function walkSun(S){const W=WK,id=WD?WD.id:'moon',K=sunK(),h=Math.max(0,W.r-W.g);if(S||LUNCH){LIT=SUN;SUNW.d=null;}
+  else{const s=sunSeen(),n=Math.hypot(s[0],s[2]),el=clamp(Math.asin(clamp(s[1],-1,1)),mixN(.61,.27,K),1.13),o=SUNW.d,t=n<.04&&o?o:unit([s[0]/(n||1)*cs(el),sn(el),s[2]/(n||1)*cs(el)]),cut=!o||SUNW.w!==id||LOOK.cut;
+    LIT=SUNW.d=cut?t:unit(o.map((v,i)=>v+(t[i]-v)*(1-Math.exp(-DT*3))+1e-6));SUNW.w=id;}
+  const on=!(WD&&WD.gas&&!S),k=!on||WD&&WD.roof||h>150?0:(1-K+K*(NS.fix?NS.day*(1-NS.ec):NS.day))*(WD&&WD.haze?clamp(1.06-WD.haze[1]*30,.4,1):1);
+  sunOn([0,W.r-Math.min(h,60)*.5,0],23+h*.5,70+h,k);
+  /* his own patch */SHD.f=null;if(!(W.pg&&W.pg.bare)&&!(S&&S.f.re&&WD&&WD.gas)&&!unseen(S)){if(W.golf)W.g=MR+moonH(upNow());const a=Math.max(0,W.r-W.g),big=W.ride&&!rolling()||shipUp()||lander1();SHD.f=[0,W.g,0,a<.05||SHD.off?.36:clamp(.3-a*.006,.16,.3),(W.golf?.16:big?1.7:.6)*(1+Math.min(1.2,a*.06))];}}
 /* where he looks (the user's wish): the head turns to something near him, stays a while, turns back or on to the next thing, no further than a neck goes; the eyes are
    there first. It gives way to the antics. gazeList: what there is to look at, [key, point as seen from him, weight]; a thing not found is looked at where its "?" is,
    so that his look says no more than the "?" does. GZ: y and p are the turn and the nod of the moment, tg what he looks at */
@@ -4479,13 +4525,13 @@ function drawWalk(){const W=WK,ch=cur();if(W.res!==FL.res)walkInit();if(W.trip&&
     /* under a ceiling (WD.roof: metres from the middle) it stays below it */if(WD&&WD.roof){const l=Math.hypot(ex,ey,ez);if(l>WD.roof)ey-=(l-WD.roof)*1.05;}
     /* over a rim that would stand in the way */let u=0;for(const f of [.25,.45,.65,.85]){const p=[ex*f,W.rc+.5+(ey-W.rc-.5)*f,ez*f],n=Math.hypot(...p),q=MR+moonH(toMoon(p.map(v=>v/n)))+.3-n;if(q>0)u=Math.max(u,q/f);}ey+=glide('mu',Math.min(9,u),DT);}
   let lk=glide('lk',W.sky?1:0,DT);if(W.sky&&lk>.9995)lk=LOOK.lk=1;const zo=W.sky&&scope9();if(lk>.004){const q=WD&&WD.gas?1.1:5,d=[sn(W.cam)*q,W.rc+(q<2?2.9:1.5),cs(W.cam)*q],n=Math.hypot(...d),g=MR+moonH(toMoon(d.map(v=>v/n)))+.7;if(n<g)d[1]+=g-n;ex+=(d[0]-ex)*lk;ey+=(d[1]-ey)*lk;ez+=(d[2]-ez)*lk;}
-  const sh=G.shake>0?(rnd()-.5)*.15:0,p1=-Math.atan2(ey-W.rc-1.1,dh),p0=(S?-.2:p1)+glide('pt',pnTilt(),DT*.6)+aimTilt([ex,ey,ez],p1,0)+glide('wt',WD&&WD.tilt&&!W.show?WD.tilt():0,DT*.5),pitch=p0+((W.sp||0)-p0)*lk;if(LUNCH){const b=bulk(ch,totals(ch).mf),K=kitCam(b,headY(null,ch)+hatY(ch),Math.tan(.38)*2,gc.width/gc.height),d=glide('dist',K[0],DT),y=glide('eye',K[3],DT);camera(0,W.r+y,d,0,0,.76,glide('ax',K[1],DT),glide('ay',K[2],DT)-y/Math.tan(.38)/d/2);}else camera(...hangCam(evCam(shotCam(S,zo&&lk===1?[ex,ey,ez,W.cam,W.sp,ZOO.fov(),ZOO.field().x/VW,ZOO.field().y/VH]:[ex+sh+pgView()[0],ey+pgView()[1],ez,cy,pitch,.8+(PORT?.42:.22)*lk,(.5-(PORT?.29:.13)*si)*DOCK.x,(PORT?.55:.58)*DOCK.y*(1-lk)+(zo?ZOO.field().y/VH:.5)*lk]))));const own=WD&&skyNow(S);nightTick(DT);if(WD){if(own)sky(rgb(own[2]),rgb(own[3]),CAM.hy,own[2]<'#1'?.6:0,0,0);else{const m=moodNow(),q=SKY0[WD.id];if(NS.k||m){let a=m?blend(m.o[0],m.t,m.k):q?q[0]:'#8a8f9c',b=m?blend(m.o[1],m.h,m.k):q?q[1]:'#c8ccd4';if(NS.k){const n=nightCol();a=blend(a,n[0],NS.k);b=blend(b,n[1],NS.k);}/* the true level of the land while looking up */sky(rgb(a),rgb(b),CAM.hy+(clamp(CAM.s2-CAM.f*Math.tan(Math.asin(clamp(-CAM.b[1],-.98,.98))),-2.6,.9)-CAM.hy)*NS.k,0,0,0);}else WD.sky();}fog([0,0,0],0);{const a=own?0:starry();if(a>.01)drawStars(glide('cl',W.sky?.42:0,DT),a);else if(own&&WD.stars)drawStars(0);}if(!own){dayAir();WD.far();skyFinds();if(WD.gas&&!LUNCH)shipOver();}flush();gl.clear(gl.DEPTH_BUFFER_BIT);}else sky(rgb('#04050c'),rgb('#080c20'),-1,0,0,0);if(!WD){drawStars(glide('cl',W.sky?.42:0,DT),NS.b?glare():null);if(!S){dayAir();skyFinds();}}if(WD&&WD.haze&&!own){const m=moodNow();let c=WD.haze[0],d=WD.haze[1];if(m){c=blend(c,m.f,m.k);d*=1+(m.d||0)*m.k;}if(NS.k){const n=nightCol();c=blend(c,n[2],NS.k);d+=((n[3]||d*.6)-d)*NS.k*(1-NS.day);}fog(rgb(c),d);}else fog([0,0,0],0);if(!own&&!S)dayLight();
+  const sh=G.shake>0?(rnd()-.5)*.15:0,p1=-Math.atan2(ey-W.rc-1.1,dh),p0=(S?-.2:p1)+glide('pt',pnTilt(),DT*.6)+aimTilt([ex,ey,ez],p1,0)+glide('wt',WD&&WD.tilt&&!W.show?WD.tilt():0,DT*.5),pitch=p0+((W.sp||0)-p0)*lk;if(LUNCH){const b=bulk(ch,totals(ch).mf),K=kitCam(b,headY(null,ch)+hatY(ch),Math.tan(.38)*2,gc.width/gc.height),d=glide('dist',K[0],DT),y=glide('eye',K[3],DT);camera(0,W.r+y,d,0,0,.76,glide('ax',K[1],DT),glide('ay',K[2],DT)-y/Math.tan(.38)/d/2);}else camera(...hangCam(evCam(shotCam(S,zo&&lk===1?[ex,ey,ez,W.cam,W.sp,ZOO.fov(),ZOO.field().x/VW,ZOO.field().y/VH]:[ex+sh+pgView()[0],ey+pgView()[1],ez,cy,pitch,.8+(PORT?.42:.22)*lk,(.5-(PORT?.29:.13)*si)*DOCK.x,(PORT?.55:.58)*DOCK.y*(1-lk)+(zo?ZOO.field().y/VH:.5)*lk]))));const own=WD&&skyNow(S);nightTick(DT);if(WD){if(own)sky(rgb(own[2]),rgb(own[3]),CAM.hy,own[2]<'#1'?.6:0,0,0);else{const m=moodNow(),q=SKY0[WD.id];if(NS.k||m){let a=m?blend(m.o[0],m.t,m.k):q?q[0]:'#8a8f9c',b=m?blend(m.o[1],m.h,m.k):q?q[1]:'#c8ccd4';if(NS.k){const n=nightCol();a=blend(a,n[0],NS.k);b=blend(b,n[1],NS.k);}/* the true level of the land while looking up */sky(rgb(a),rgb(b),CAM.hy+(clamp(CAM.s2-CAM.f*Math.tan(Math.asin(clamp(-CAM.b[1],-.98,.98))),-2.6,.9)-CAM.hy)*NS.k,0,0,0);}else WD.sky();}fog([0,0,0],0);{const a=own?0:starry();if(a>.01)drawStars(glide('cl',W.sky?.42:0,DT),a);else if(own&&WD.stars)drawStars(0);}if(!own){dayAir();WD.far();skyFinds();if(WD.gas&&!LUNCH)shipOver();}flush();gl.clear(gl.DEPTH_BUFFER_BIT);}else sky(rgb('#04050c'),rgb('#080c20'),-1,0,0,0);if(!WD){drawStars(glide('cl',W.sky?.42:0,DT),NS.b?glare():null);if(!S){dayAir();skyFinds();}}if(WD&&WD.haze&&!own){const m=moodNow();let c=WD.haze[0],d=WD.haze[1];if(m){c=blend(c,m.f,m.k);d*=1+(m.d||0)*m.k;}if(NS.k){const n=nightCol();c=blend(c,n[2],NS.k);d+=((n[3]||d*.6)-d)*NS.k*(1-NS.day);}fog(rgb(c),d);}else fog([0,0,0],0);if(!own&&!S)dayLight();walkSun(S);
   /* through the telescope nothing of the land stands in the way */if(MT.on||zo&&ZOO.z>1.15){flush();return;}
-  const q=W.q,V=[q[0],q[3],q[6],q[1],q[4],q[7],q[2],q[5],q[8],0,0,0];if(STG){gl.uniform4f(UL.SG,...STG.d,MR+STG.L);gl.uniform2f(UL.SR,STG.r,STG.f);}showM(MB.land,V);gl.uniform2f(UL.SR,0,0);if(MB.furn)showM(MB.furn,V);
+  const q=W.q,V=[q[0],q[3],q[6],q[1],q[4],q[7],q[2],q[5],q[8],0,0,0];landM(MB.land,V,0,STG);if(MB.furn)landM(MB.furn,V,1);
   if(S)stageEarth(S);else if(!WD){const e=toView(EARTHD).map(v=>v*260);earthAt(e[0],e[1],e[2],26,0,0,.05*(1-NS.ec),Object.assign(trueEarth(e),{night:1}));if(W.hid&&dot3(upNow(),EARTHD)>-.42){const p=onScreen(...e);if(p&&p[0]>0&&p[0]<VW&&p[1]>0&&p[1]<VH*.6){W.hid=false;chance(PL.rise,14);}}}
   const up=upNow(),see=(d,r)=>arc(up,d)<(r||34)+high*2;
   under(V,()=>{
-    for(const p of W.prints)if(see(p.d,24)){const g=MR+moonH(p.d)+.03,x=unit(cross3(p.d,p.f)),z=cross3(x,p.d);under([...x,...p.d,...z,...p.d.map(v=>v*g)],()=>{sol('disc',0,0,0,.075,.014,.15,TONE[WD?0:0]);});}
+    for(const p of W.prints)if(see(p.d,24)){const g=MR+moonH(p.d)+.03,n=p.n||(p.n=landN(p.d)),x=unit(cross3(n,p.f)),z=cross3(x,n);under([...x,...n,...z,...p.d.map(v=>v*g)],()=>{sol('disc',0,0,0,.075,.014,.15,TONE[WD?0:0]);});}
     drawSci(see);drawAlive(see);drawRem(see);drawHang();
     if(WD){if(WD.rings&&!own)rings3(WD.rings);{const r=rolling();if(!r||r.f.re&&!own)WD.live(see);}if(WD.gas&&!own)drift3();if(!rolling()){drawTech(see);lootBeams();}if(W.pg)W.pg.K.draw(W.pg,see);for(const b of W.bits)ball(b.p[0],b.p[1],b.p[2],b.r*Math.min(1,b.t*2.5),b.col,{e:.1});return;}
     const eye=toMoon(CAM.e);at(eye[0]+SUND[0]*900,eye[1]+SUND[1]*900,eye[2]+SUND[2]*900,()=>{ball(0,0,0,9-4.8*NS.b,'#fffdf2',{k:'orb',e:1});if(NS.b>.5)return;clear(.16,()=>ball(0,0,0,14,'#ffe9a8',{k:'orb',e:1}));clear(.07,()=>ball(0,0,0,24,'#ffe9a8',{k:'orb',e:1}));});
@@ -4499,8 +4545,6 @@ function drawWalk(){const W=WK,ch=cur();if(W.res!==FL.res)walkInit();if(W.trip&&
     if(see(PL.verne.d,44))W.men.forEach((m,i)=>{if(m>0)return;const d=manAt(i),w=MANS[i][2],a=G.t*w+i*2,h=.22*ab(sn(G.t*5+i));onMoon(d,()=>{const st={};for(const s of [-1,1])st[s]=[0,.12+.1*cs(G.t*5+s*1.57),.2*sn(G.t*5+s*1.57)];fig(MAN,{t:G.t+i,step:st,hand:{1:[.42,1.25,.25]}});bar([.42,.2,.28],[.42,2.3,.28],.025,'#8a5a2b');cap([.42,2.3,.28],[.42,2.55,.28],.07,.01,'#d8dce8');for(const s of [-1,1])cap([s*.08,1.9,0],[s*.2,2.2,-.05],.03,.015,'#b9c86a');},Math.atan2(-sn(a)*w,cs(a)*w),.85,h);});
     for(const b of W.bits)ball(b.p[0],b.p[1],b.p[2],b.r*Math.min(1,b.t*2.5),b.col,{e:.1});});
   under(V,drawBeams);musFly();
-  /* his shadow lies on the slope below him: the way to see where he will come down */
-  if(!(W.pg&&W.pg.bare)&&!(S&&S.f.re&&WD&&WD.gas)&&!unseen(S)){if(W.golf)W.g=MR+moonH(upNow());const h=(x,z)=>floorAt(toMoon(unit([x,W.g,z])),W.r)[0],gx=h(.4,0)-h(-.4,0),gz=h(0,.4)-h(0,-.4),a=W.r-W.g,s=(W.golf?.14:W.ride&&!rolling()?1.5:.55)*(1+Math.min(1,a*.06));clear(clamp(.4-a*.012,.2,.4),()=>at(0,W.g+.05,0,()=>sol('disc',0,0,0,s,.012,s,'#15182c'),0,Math.atan(clamp(gz/.8,-1,1)),-Math.atan(clamp(gx/.8,-1,1))));}
   if(LUNCH){at(0,W.r-.17,0,()=>{eater(ch,bulk(ch,totals(ch).mf));bits();});if(WD&&WD.gas){const b=bulk(ch,totals(ch).mf);probe(headY(null,ch)-headTop(ch)+(headBig(b)-1)*.3+b*.35,b);}flush();return;}
   if(S)under(stageAxes(),()=>playScene(S));if(S&&WD&&WD.gas&&(S.f.re||ownEye(S)||unseen(S))){/* he and what carries him would hang in the way */flush();return;}
   if(unseen(S)){flush();return;}
@@ -7591,11 +7635,10 @@ function ldDraw(){const L=LD,o=L.o,ch=cur(),wr=L.ph==='crash',M=wr?L.cr.me:null,
     cx=glide('ldx',wr?mixN(L.x,M.x+(L.x-M.x)*(M.rt>=0?PORT?.18:.3:.15),fo):L.x+clamp(L.vx*(PORT?.5:1.4),-14,14),DT*1.6),cy=glide('ldy',wr?mixN(hx+3.2,M.y+(M.rt>=0?(PORT?2.2:2.3):1.3+M.ch*(FLAT?2.2:1.2)),fo):sm?mixN(L.y+(PORT?-1:3),hx+V.up,wt):a>0?hx+a*.52+1:hx+2.6,DT*1.6),sh=G.shake>0?(rnd()-.5)*.5*G.shake:0;
   camera(cx+sh,cy+D*.13,D,0,-.12,.7,.5,PORT?.44:.54,1,3000);if(o.sky)o.sky();else sky(rgb('#04050c'),rgb('#0b1026'),-1,1,.3,0);fog([0,0,0],0);
   if(!o.sky)earthAt(cx-(PORT?90:330),cy+(PORT?250:170),-900,PORT?52:66,-.9+G.t*.02,.3,.05);if(o.haze)fog(rgb(o.haze[0]),o.haze[1]*.16);
-  showB(L.land,0,0,0);
+  {const h=wr?0:a;LIT=SUN;sunOn([L.x,hx+(wr?0:Math.min(h,60)*.5),0],(PORT?20:26)+h*.5,70+h,o.haze?.75:1);if(!wr)SHD.f=[L.x,hx,0,clamp(.42-h*.006,.12,.42),1.8+h*.02];landM(L.land,[1,0,0,0,1,0,0,0,1,0,0,0],0);}
   for(const p of L.pads){const on=(G.t*2.4+p.m*.3|0)&1;for(const s of [-1,1])ball(p.x+s*p.w/2,p.y+1.6,-3,.2,p.m===5?'#ff6b88':p.m===2?'#ffd23f':'#7cf0a0',{e:on?1:.15});}
   if(wr)crDraw();
-  else{const w=L.ph==='ready'?.12*sn(G.t*2):0;at(L.x,L.y+w,0,()=>craft3({rk:L.ph==='down'?.04:.25+.75*L.j,me:ch,b:(o.b||0)*L.gas*(L.ph==='down'?1-smooth(0,1.2,L.t):1),j:L.j,probe:L.ph!=='down'&&a>PROBE,pose:L.ph==='down'&&L.t>.5?'cheer':null,yaw:L.ph==='down'?0:clamp(L.vx*.12,-.9,.9)}),0,0,-L.a,/* high up a little larger than true, to be seen on a phone */1+mixN(.8,PORT?1.6:2.1,wt)*smooth(12,60,a));
-    clear(clamp(.42-a*.006,.12,.42),()=>at(L.x,hx+.09,0,()=>sol('disc',0,0,0,1.7+a*.02,.02,1.5,'#15182c'),0,0,Math.atan((ldH(L.x+1)-ldH(L.x-1))/2)));}
+  else{const w=L.ph==='ready'?.12*sn(G.t*2):0;at(L.x,L.y+w,0,()=>craft3({rk:L.ph==='down'?.04:.25+.75*L.j,me:ch,b:(o.b||0)*L.gas*(L.ph==='down'?1-smooth(0,1.2,L.t):1),j:L.j,probe:L.ph!=='down'&&a>PROBE,pose:L.ph==='down'&&L.t>.5?'cheer':null,yaw:L.ph==='down'?0:clamp(L.vx*.12,-.9,.9)}),0,0,-L.a,/* high up a little larger than true, to be seen on a phone */1+mixN(.8,PORT?1.6:2.1,wt)*smooth(12,60,a));}
   /* the veil of dust that hides the ground until the engine stops */
   if(L.ph==='fly'&&L.j>.05&&a<18)for(let i=0;i<4;i++){const f=(G.t*2.2+i/4)%1,w=2+f*13;clear(.3*L.j*(1-a/18)*(1-f),()=>{for(const s of [-1,1]){const x=L.x+s*w*.6;at(x,ldH(x)+.25,1.2,()=>ball(0,0,0,1,L.o.T[Math.min(3,L.o.T.length-1)],{x:w*.4,y:.22+.5*f,z:2.6}));}});}
   /* the neighbours give marks */
@@ -8428,7 +8471,7 @@ function offCaps(e,l,f){const C=BEV.C,N=[.46,1];if(!C||Math.hypot(...l)>40)retur
   /* feet above the words if there is room for the heads */const k=clamp((a-b)/.68,1,1.25),q=clamp(Math.min(.46,Math.max(.77-a/k,.09-b/k)),.27,.46);return[q,k];}
 /* he who watches would stand in the way, unless the picture is about him */
 function unseen(S){if(!S||S.big)return false;const L=SHOTS[S.f.id];if(!L)return true;let i=0;while(i<L.length-1&&S.t>=L[i+1][0])i++;const l=L[i][1]&&L[i][2];return !(Array.isArray(l)&&l[2]>-2);}
-const clearAir=fn=>{flush();fog([0,0,0],0);fn();flush();if(WD&&WD.haze&&!skyNow(WK.show&&WK.show.p==='on'?WK.show:null))fog(rgb(WD.haze[0]),WD.haze[1]);};
+const clearAir=fn=>{/* with shadows it is put by, flush draws it without haze */if(SHD.on){const o=LS;LS=newL();fn();SHD.cl.push(LS);LS=o;return;}flush();fog([0,0,0],0);fn();flush();if(WD&&WD.haze&&!skyNow(WK.show&&WK.show.p==='on'?WK.show:null))fog(rgb(WD.haze[0]),WD.haze[1]);};
 /* a ring that runs over the Earth of the scene from a hit, bits that fly from a blast, a bolt */
 function shock(u,v,t,r,c,d){d=d||1.4;if(t<0||t>d)return;const k=t/d;clear(.75*(1-k),()=>onEarth(u,v,.05,()=>at(0,0,0,()=>sol('hoop',0,0,0,r*Math.sqrt(k),r*.05,r*Math.sqrt(k),c||'#ffe0a0',1),0,1.571)));}
 function shards(p,t,n,v,r,cols,d){d=d||2.6;if(t<0||t>d)return;for(let i=0;i<n;i++){const a=i*2.4,u=1-2*(i+.5)/n,q=Math.sqrt(1-u*u),w=v*t*(.4+(i*37%10)/10);at(p[0]+cs(a)*q*w,p[1]+u*w,p[2]+sn(a)*q*w,()=>box(0,0,0,r*(1+i%3),r*.5,r*(1+i%2),cols[i%cols.length],1,i%3?.1:.8),t*(3+i%4),t*(2+i%5),0,1-t/d);}}
@@ -10657,9 +10700,8 @@ const moonMat=a=>{const c=cs(a),s=sn(a),X=SKYM[0],Z=SKYM[2];return[X.map((v,i)=>
 function moonTurn(a){STARRY.m=a?moonMat(a):SKYM;const d=sunDir();for(let i=0;i<3;i++)SUND[i]=d[i];for(const q of SIGHTS)q.d=q.n==='SUN'?d:toSky(q.v);}
 /* the way to the Sun from the eye, in the axes of the picture */
 const sunSeen=()=>WD?unit(sky300(sunDir()).map((v,i)=>v-CAM.e[i])):toView(sunDir());
-/* the light on the ground: its colour, and where it comes from */
-function dayLight(){const K=sunK();if(K<.01)return;const N=NS.N,ni=[.16,.19,.32],g=rgb(N.glow||'#ffe0b0'),du=g.map((v,i)=>.30+.24*v),L=NS.fix?NS.day*(1-.96*NS.ec):0,red=!WD?NS.ec:0,nc=[0,1,2].map(i=>{let v=NS.fix?ni[i]+(1-ni[i])*L:NS.day>0?du[i]+(1-du[i])*NS.day:ni[i]+(du[i]-ni[i])*NS.e;if(red)v+=([.5,.17,.1][i]-v)*red;return 1+(v-1)*K;});gl.uniform3f(UL.NC,...nc);
-  const k=K*(NS.fix?NS.day*(1-NS.ec):Math.max(NS.day,NS.e*.7));if(k>.01){const s=sunSeen();s[1]=Math.max(s[1],.16);const u=unit(s),q=unit(SUN.map((v,i)=>v+(u[i]-v)*k));gl.uniform3f(UL.S,...q);}}
+/* the colour of the light on the ground (where it comes from: walkSun) */
+function dayLight(){const K=sunK();if(K<.01)return;const N=NS.N,ni=[.16,.19,.32],g=rgb(N.glow||'#ffe0b0'),du=g.map((v,i)=>.30+.24*v),L=NS.fix?NS.day*(1-.96*NS.ec):0,red=!WD?NS.ec:0,nc=[0,1,2].map(i=>{let v=NS.fix?ni[i]+(1-ni[i])*L:NS.day>0?du[i]+(1-du[i])*NS.day:ni[i]+(du[i]-ni[i])*NS.e;if(red)v+=([.5,.17,.1][i]-v)*red;return 1+(v-1)*K;});gl.uniform3f(UL.NC,...nc);}
 /* the glow round the Sun, the blaze where there is no air, and the ring of light round a planet that hides it (web/sky.js) */
 function dayAir(){if(sunK()>.01&&!MT.on&&window.SKYP&&SKYP.ok&&SKYP.air)SKYP.air();}
 /* where things that hang in the sky are drawn: 300 m from the middle of the ball by day, at night that far from the eye, so that they stand where the stars say */
@@ -11936,9 +11978,9 @@ function stage(){const k=VH/FH;gc.style.height=k*100+'%';gc.width=Math.max(1,Mat
 /* a device that cannot keep up gets a coarser picture, the words stay sharp. The first screen and the kitchen count for themselves: a slow planet must not leave them
    blurred, and they show somebody close up and hardly move, so there 30 pictures a second are good enough. One long hitch counts little */
 const FINE={room:1,out:1},place=()=>G.state==='pick'||G.state==='kitchen'?'room':'out';let slow=0,slowAt='';
-function pace(ms){if(ms>400||WK.map===true)return;const k=place();if(k!==slowAt){slowAt=k;slow=16;}slow+=(Math.min(ms,100)-slow)*.04;if(slow>(k==='room'?42:27)&&FINE[k]>.45){FINE[k]*=.8;slow=16;}}
+function pace(ms){if(ms>400||WK.map===true)return;const k=place();if(k!==slowAt){slowAt=k;slow=16;}slow+=(Math.min(ms,100)-slow)*.04;if(slow>(k==='room'?42:27)&&FINE[k]>.45){FINE[k]*=.8;slow=16;}else if(k==='out'&&slow>36&&!SHD.off){/* too slow even so: no shadows but his own patch */SHD.off=true;slow=16;}}
 /* before every picture: is the canvas as large as it has to be here? snap() borrows it for the small pictures, and place() changes */
-function crisp(){const q=DECK.d*FINE[place()];if(SNAPPED||q!==DECK.q){SNAPPED=false;DECK.q=q;stage();}}
+function crisp(){shadeEnd();const q=DECK.d*FINE[place()];if(SNAPPED||q!==DECK.q){SNAPPED=false;DECK.q=q;stage();}}
 /* some phones tell the new size a moment after they have been turned */addEventListener('orientationchange',()=>{for(const t of [120,500])setTimeout(()=>{scrollTo(0,0);if(innerWidth!==fit.w||innerHeight!==fit.h)fit();},t);});
 addEventListener('resize',fit);renderPick();fit();if(document.fonts&&document.fonts.load){for(const w of [400,500,600])document.fonts.load(w+' 10px Jost');document.fonts.ready.then(()=>{PLATES={};PLN=0;});};
 let last=performance.now();
