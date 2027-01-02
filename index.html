@@ -869,6 +869,7 @@ const favCount=id=>IKEYS.filter(k=>ITEMS[k].includes(id)).length;
 let AC=null,muted=false,/* while a tape winds back */QUIET=false;
 function audioInit(){if(AC){if(AC.state!=='running'&&AC.resume)AC.resume().catch(()=>{});return;}try{AC=new (window.AudioContext||window.webkitAudioContext)();if(window.SND)SND.start(AC);}catch(e){}}
 /* the true sound of the game is in web/sound.js (CLAUDE.md, "The sound"): music, orchestra, machines, panels. It takes over beep, noise, SFX and music as soon as it is there; without it all is as plain as here */
+/* every key clicks: the sound hears of it first, as menus may keep a key to themselves */addEventListener('keydown',e=>{if(window.SND&&SND.keyD)SND.keyD(e);},true);addEventListener('keyup',e=>{if(window.SND&&SND.keyU)SND.keyU(e);},true);
 const AOUT=()=>window.SND&&SND.on?SND.noiseOut():AC.destination;
 function beep(f,d,type,vol,slide,delay){if(!AC||muted||QUIET)return;if(window.SND&&SND.on){SND.beep(f,d,type,vol,slide,delay);return;}const t=AC.currentTime+(delay||0),o=AC.createOscillator(),ga=AC.createGain();
   o.type=type||'square';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);
@@ -4520,6 +4521,8 @@ function apex(r,v){const E=.5*(v[0]*v[0]+v[1]*v[1]+v[2]*v[2])-MG*MR*MR/r,L=r*Mat
    held back. The tank fills again on the ground */
 /* on the way up, by whatever he has done so far */
 const rising=()=>WK.air&&(BOO.lv>0||WK.v[1]>.5);
+/* the sound of it: web/sound.js has the mighty one (thrust, which follows W.jet and the like by itself, and kick for each press); without it the old beeps. No key that pushes clicks (the user's wish) */
+const loud9=()=>!!(window.SND&&SND.on&&SND.kick),kick9=n=>{if(loud9()){if(n>1)SAVE.log.farts++;if(!QUIET)SND.kick(n);}else if(n>1)SFX.fart(n>3);else SFX.jump(false);},sput9=f=>{if(loud9())return;beep(f+rnd()*46,.19,'sawtooth',.075,-34);noise(.24,480,.09,.03);};
 const BOO={lv:0,ht:0,push:0,idle:0,k:0,w:null,n:0,at:-9,mem:0},BSTEP=['BOOST','JUMP','PUFF','THRUST','BLAST'],BCOL=['#ffffff','#ffffff','#c9e86a','#ffc04a','#ff8a5a'],BWORD=['','',['PFT!','PUFF!','POOF!'],['PRRRT!','FRRRP!','BRRRT!'],['BRAAAAP!','KA-PRRROOT!','THRRRRP!']],PUSH=.5,HELDT=.3;
 const boostHeld=()=>jumpDown||fartDown||!!KEYS.Space||!!KEYS.KeyG;
 /* the press was the beginning of a drag: the jump it set off stays a hop */
@@ -4527,7 +4530,7 @@ function unhop(){const W=WK;W.jb=0;if(W.air&&W.at<.3&&BOO.lv===1&&!(WD&&WD.gas))
 function boostOff(){BOO.lv=BOO.ht=BOO.push=BOO.idle=0;}
 /* what the button asks for, before he moves: true while the jet is to blow */
 function boostTick(dt,can){const W=WK,B=BOO,held=can&&boostHeld();if(!can){boostOff();return false;}B.ht=held?B.ht+dt:0;B.push=Math.max(0,B.push-dt);if(!held)W.dry=false;const long=held&&B.ht>HELDT&&!W.dry&&W.gas>0;
-  if(long&&W.air)B.lv=Math.max(B.lv,B.ht>.75?3:2);if(long||B.push>0)B.idle=0;else if((B.idle+=dt)>.3&&(B.lv>1||B.lv&&!(W.air&&W.v[1]>0))){B.lv=B.lv>2?B.lv-1:0;B.idle=.12;}return long||B.push>0;}
+  if(long&&W.air){const l=B.lv;B.lv=Math.max(l,B.ht>.75?3:2);if(B.lv>2&&l===2)kick9(3);}if(long||B.push>0)B.idle=0;else if((B.idle+=dt)>.3&&(B.lv>1||B.lv&&!(W.air&&W.v[1]>0))){B.lv=B.lv>2?B.lv-1:0;B.idle=.12;}return long||B.push>0;}
 /* a world with thick air and little pull (flap:true, Titan): he has wings, and a tap in the air is a beat of them. It costs no gas; held, the button farts as everywhere. glideTick: the air carries him */
 function flapTap(){const W=WK,B=BOO,a=WD.flap,u=B.push=0,v=[W.v[0],Math.min(3.3,Math.max(W.v[1],-.5)+a.up),W.v[2]],h=Math.hypot(v[0],v[2]),q=W.go?Math.min(a.top,h+a.on)/Math.max(h,.3):1;if(W.go&&h>.3){v[0]*=q;v[2]*=q;}B.lv=1;B.idle=0;B.at=G.t;B.mem=1;W.hold=0;W.fl=1;W.sq=.14;
   noise(.26,520,.13,.05);beep(150,.14,'sine',.07,-60);if(apex(W.r,v)<MR+CEIL)W.v=v;else{W.v[0]=v[0];W.v[2]=v[2];}B.n++;if(B.n%4===1)B.w={s:any(['FLAP!','WHOOSH!','FLUP!']),t:.7,d:B.n%8===1?1:-1,lv:2};if(W.r-W.g<2)dust(5,1);}
@@ -4536,7 +4539,7 @@ function glideTick(dt){const W=WK,a=WD.flap,k=Math.min(1,dt*3.5);if(W.v[1]<-a.si
 const wings3=(o,b,c)=>{for(const s of [-1,1]){const P=[[s*.14,1.38,-.16],[s*(.22+.72*o),1.5+.2*o+.35*b*o,-.22-.06*o],[s*(.26+1.72*o),1.5-.9*(1-o)+.72*b*o,-.3-.1*o]];for(let i=0;i<2;i++)cap(P[i],P[i+1],.045,.035,'#8a5a2b');
     for(let i=0;i<13;i++){const f=i/12,p=f<.5?lerp3(P[0],P[1],f*2):lerp3(P[1],P[2],f*2-1),l=(.5+.42*f-(i%2)*.06)*(.5+.5*o);cap(p,[p[0]+s*.24*f*o,p[1]-l*(1-.72*o)-.1*o,p[2]-.1-l*.85*o],.075,.085,c[i%2],1,.12);}}};
 function boostTap(){const W=WK,B=BOO;W.jb=W.hold=0;if(WD&&WD.flap&&W.air){flapTap();return;}if(W.gas<=.01){SFX.nope();SFX.nope();B.push=0;return;}
-  B.lv=Math.min(4,Math.max(2,B.lv+1));B.push=PUSH;B.idle=0;B.at=G.t;B.mem=B.lv;const v=[W.v[0],W.v[1]+.25+.12*B.lv,W.v[2]];if(apex(W.r,v)<MR+CEIL)W.v=v;if(W.jet>0)SFX.fart(B.lv>3&&B.n%3===0);beep(170+110*B.lv,.09,'square',.045,160);W.sq=.18;if(B.lv>3)G.shake=Math.max(G.shake,.1);
+  B.lv=Math.min(4,Math.max(2,B.lv+1));B.push=PUSH;B.idle=0;B.at=G.t;B.mem=B.lv;const v=[W.v[0],W.v[1]+.25+.12*B.lv,W.v[2]];if(apex(W.r,v)<MR+CEIL)W.v=v;kick9(B.lv);W.sq=.18;if(B.lv>3)G.shake=Math.max(G.shake,.1);
   B.n++;B.w={s:any(BWORD[B.lv]),t:.8,d:B.n%2?1:-1,lv:B.lv};const n=5+B.lv*3,q=1+B.lv*.55;for(let i=0;i<n;i++){const a=(i+rnd()*.6)/n*TAU;moonBit([cs(a)*.2,.65,sn(a)*.2],[W.v[0]+cs(a)*q,W.v[1]-1.5-rnd()*B.lv*.7,W.v[2]+sn(a)*q],.07+B.lv*.035+rnd()*.05,.7+B.lv*.12,any(GAS),{gr:.3+B.lv*.09,g:0});}
   if(!(WD&&WD.gas)&&W.r-W.g<3)dust(4+B.lv*3,1+B.lv*.4);}
 /* the step on the button */
@@ -4560,10 +4563,10 @@ const CEIL=26,BURN=4.6;let fartDown=false;
 /* something still to be found that hangs in the air close by, and he is below it: then the jet lifts him to it, steering or not */
 const above=()=>{if(!WD)return null;const u=upNow();for(const p of PLACES)if(p.up&&p.d&&!SAVE.found.includes(p.id)&&arc(u,p.d)<11&&WK.r+1<MR+moonH(p.d)+p.up+.6)return p;return null;};
 function jetTick(dt,wx,wz,m,on){const W=WK;if(!on||W.show||W.gas<=0){if(on&&W.gas<=0&&!W.dry&&!W.show){W.dry=true;SFX.nope();SFX.nope();}W.jet=Math.max(0,W.jet-dt*7);return;}
-  if(W.jet<=0){SFX.fart(false);W.sq=.25;W.spit=0;}W.jet=Math.min(1,W.jet+dt*9);W.gas=Math.max(0,W.gas-dt/BURN);W.at=Math.max(W.at,.3);
+  if(W.jet<=0){if(loud9())SAVE.log.farts++;else SFX.fart(false);W.sq=.25;W.spit=0;}W.jet=Math.min(1,W.jet+dt*9);W.gas=Math.max(0,W.gas-dt/BURN);W.at=Math.max(W.at,.3);
   const sp=W.v[0]*wx+W.v[2]*wz,near1=above()||LIFT.o&&sp<4,hi=near1||BOO.push>0,pw=[1,1,.85,1,1.4][BOO.lv],vc=Math.sqrt(MG*MR*MR/W.r),f=m>.2&&sp<(near1?3:Math.min(13,vc*1.01))?4.4*m:0,/* steering forward he keeps his height, up to the speed of an orbit, and then above the hills; with no one steering it is all lift */g=WD&&WD.gas?0:MG*MR*MR/(W.r*W.r)-(W.v[0]*W.v[0]+W.v[2]*W.v[2])/W.r,up=m>.2&&!hi?Math.max(-1.6,g+clamp(((sp>RUN+1?clamp((MR+9-W.r)*.7,0,3):W.r-W.g>4?0:1.4)-W.v[1])*2.5,-2,2.7)):Math.max(0,g)+2.7*pw,to=(k,q=1)=>[W.v[0]+wx*f*dt*k*q,W.v[1]+up*dt*k,W.v[2]+wz*f*dt*k*q];const top=Math.max(MR+CEIL,apex(W.r,to(0)));let k=1;while(k>.04&&apex(W.r,to(k))>top)k*=.6;if(k>.04)W.v=to(k);else if(up<0)W.v=to(1,0);
   /* where it blows: away from where he goes */W.jx+=((m>.2?wx:0)-W.jx)*Math.min(1,dt*9);W.jz+=((m>.2?wz:0)-W.jz)*Math.min(1,dt*9);
-  if((W.spit-=dt)<=0){W.spit=.13;beep(78+rnd()*46,.19,'sawtooth',.075,-34);noise(.24,480,.09,.03);}
+  if((W.spit-=dt)<=0){W.spit=.13;sput9(78);}
   for(let i=0;i<2;i++)moonBit([(rnd()-.5)*.25-W.jx*.4,.7,(rnd()-.5)*.25-W.jz*.4],[W.v[0]-W.jx*4.5+(rnd()-.5)*1.5,W.v[1]-3-rnd()*1.6,W.v[2]-W.jz*4.5+(rnd()-.5)*1.5],.1+rnd()*.08,.75,any(GAS),{gr:.55+.15*Math.max(0,BOO.lv-2),g:0});}
 /* ---------- where the camera looks ----------
    The user's wish: it finds its way back by itself. Three ways, all through steer(), which turns stick or keys into a direction for whoever goes about (on foot, buggy, probe, Earth orbit, and any new world that calls it):
@@ -4622,7 +4625,7 @@ function walkTick(dt){const W=WK;if(W.res!==FL.res)walkInit();W.cdt=dt;showTick(
   if(inVeh('lander'))rideTick(dt,wx,wz,m);else if(WD&&WD.gas)floatTick(dt,wx,wz,m,J);
   else if(!W.air){/* on his feet */
     const k=Math.min(1,dt*9),up1=m&&!W.race?clamp((floorAt(toMoon(unit([wx*.5,W.r,wz*.5])),W.r)[0]-W.r)/.5-.5,0,4):0,sl=fast/Math.sqrt(1+up1*up1);W.v[0]+=(wx*RUN*sl-W.v[0])*k;W.v[2]+=(wz*RUN*sl-W.v[2])*k;
-    if(W.jb>0){W.jb=0;W.air=true;W.at=0;W.v[1]=2.15+Math.max(0,W.vs*.6);W.hold=.24;W.top=W.r;W.r0=W.r;W.v0=W.v[1];W.trav=0;SFX.jump(false);dust(8,.9);boostOff();/* where the pull is strong a jump is over before the next press: that goes on where the last one left off */if(G.t-BOO.at<.7){BOO.lv=BOO.mem;boostTap();}else BOO.lv=1;BOO.at=G.t;BOO.mem=BOO.lv;}
+    if(W.jb>0){W.jb=0;W.air=true;W.at=0;W.v[1]=2.15+Math.max(0,W.vs*.6);W.hold=.24;W.top=W.r;W.r0=W.r;W.v0=W.v[1];W.trav=0;kick9(1);dust(8,.9);boostOff();/* where the pull is strong a jump is over before the next press: that goes on where the last one left off */if(G.t-BOO.at<.7){BOO.lv=BOO.mem;boostTap();}else BOO.lv=1;BOO.at=G.t;BOO.mem=BOO.lv;}
     else if(BOO.ht>HELDT&&J&&W.gas>.12){W.air=true;BOO.lv=2;W.at=0;W.hold=0;W.v[1]=.8;W.top=W.r;W.r0=W.r;W.v0=0;W.trav=0;dust(8,1);}
     else{BOO.lv=BOO.push=0;W.gas=Math.min(1,W.gas+dt/1.3);const r0=W.r,/* small bumps, steps and hilltops send him floating: the user finds that fun, keep it. Only at the launch base (BASE_R) nothing throws him up, not the edge of the pad either */calm=WD?!!WD.sole:!W.race&&arc(upNow(),SITE)<BASE_R,h0=calm?moonH(upNow()):0;roll3(W.v[0]*dt,W.v[2]*dt,0);W.v[1]=0;W.r=r0;bump();const [g,on]=floorAt(upNow(),W.r),vg=(calm?moonH(upNow())-h0:g-r0)/Math.max(dt,.001);W.vs=Math.max(Math.min(vg,3.2),W.vs-MG*dt);
       if(W.race?raceLip():r0-g>(WD&&WD.sole?2.2:.35)||!calm&&W.vs-vg>2.1){W.air=true;W.at=0;W.hold=0;W.v[1]=calm?0:Math.max(0,W.vs);W.top=W.r;W.r0=W.r;W.v0=0;W.trav=0;}
@@ -6520,7 +6523,7 @@ const KEYI={scope:'M3 15l12-7 2 4-12 6zM15 8l4-2 2 5-4 1M9 16l-3 5M10 15l4 6',up
   cam:'M3 8h4l2-3h6l2 3h4v11H3zM12 10a3.500 3.500 0 1 0 .01 0',pump:'M4 21h16M8 21v-8h8v8M12 13V4M6 4h12',shoe:'M4 8v8c5 0 8 3 16 2 0-4-6-3-9-10zM4 21h16',grab:'M7 13V6M10 11V4M13 11V4M16 13V6M7 13v3a5 5 0 0 0 9 0v-3',ear:'M7 9a5 5 0 1 1 10 0c0 4-4 4-4 8a3 3 0 0 1-5 2M10 10a2 2 0 1 1 4 0',drop:'M12 3c5 7 6 9 6 11a6 6 0 0 1-12 0c0-2 1-4 6-11z',wind:'M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h8'};
 function conTick(){const W=WK,pg=W.pg,sg=!pg&&inSt()&&ST.g,c=DECK.k?null:W.sit?GCON.sit:W.golf?GCON.golf:W.race?GCON.race:pg?pg.K.con:sg?sg.K.con:W.sky&&walking()&&scope9()?SKYP.con:null;CON.c=c||null;CON.P=c?W.sit||W.golf||W.race||pg||sg||null:null;CON.id=c?c.n:'';CON.s=c&&c.s?c.s[PORT?0:1]:0;CON.one=!!(sg&&c&&c.w!=null);CON.nk=!!(c&&(pg&&pg.K.jump==='-'||c.w===''));
   const key=c&&!CON.nk&&!(c.w==='BOOST'||!c.w&&(W.race||pg&&(pg.K.walk||pg.K.boo)))?c.k||'':'',k=[CON.id,key,CON.nk].join();if(k!==CON.k){CON.k=k;const m=$('moonui').classList;m.toggle('nb',!!(c&&c.nb));m.toggle('nd',!!(c&&c.up));if(inSt()&&!CON.one)keyWord(c&&c.up||'UP');const b=$('wjump'),g=!!(c&&(key||CON.nk));b.classList.toggle('gk',!!key);$('moonui').classList.toggle('nk',CON.nk);b.style.setProperty('--gk',c?LAMP[c.c]||c.c:'#fff');let s=b.querySelector('svg');if(key&&!s){b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg>');s=b.firstElementChild;}if(s){s.style.display=key?'':'none';if(key)s.firstElementChild.setAttribute('d',KEYI[key]);}}
-  {const o=orbB(),on=o?boostHeldO():!DECK.k&&!!(jumpDown||KEYS.Space||!key&&KEYS.KeyG)&&!CARD&&!W.map;if(CON.on!==on||CON.oo!==o){const b=$('wjump').classList.contains('boost')&&!key||o;if(CON.on!==on&&b&&window.SND&&SND.plunge)SND.plunge(on);if(on)CON.kt0=G.t;if(on&&key&&CON.on!==on&&window.SND&&SND.press)SND.press(KSND[c.kt||KEYT[c.k]]||'heavy');CON.on=on;CON.oo=o;$('wjump').classList.toggle('on',on&&!o);$('wfart').classList.toggle('on',on&&o);}}}
+  {const o=orbB(),on=o?boostHeldO():!DECK.k&&!!(jumpDown||KEYS.Space||!key&&KEYS.KeyG)&&!CARD&&!W.map;if(CON.on!==on||CON.oo!==o){const b=$('wjump').classList.contains('boost')&&!key||o;if(on)CON.kt0=G.t;if(on&&key&&CON.on!==on&&window.SND&&SND.press)SND.press(KSND[c.kt||KEYT[c.k]]||'heavy');CON.on=on;CON.oo=o;$('wjump').classList.toggle('on',on&&!o);$('wfart').classList.toggle('on',on&&o);}}}
 /* ---------- the key of a mini game ----------
    The user's wish: more engaging controls in the games too, not one square key for all. Each game gets the control its job calls for, painted under #wjump (which is only the word and the place to press) and moving with every press:
    KEYT says which for each picture of KEYI: round a lit button with the picture on it, up / down a throttle to push or pull, plunge a T-handle pushed into its box, wheel a hand wheel that turns on, tap a telegraph key, knife a knife switch that closes with a spark, iris the shutter of a camera.
@@ -6905,7 +6908,7 @@ function setWorld(id){const w=id&&id!=='moon'?WORLDS[id]:null;if(w===WD)return;
 function depart(to,meal){const W=WK;if(W.ride)return;closeMap();closeCard(1);STAYQ=[];if(W.trip||to===(WD?WD.id:'moon'))return;const n=WD?2:3;const rig=rigNow()||(to==='earth'?to:null);W.trip={to:to,rig:rig,sub:to==='sun'||!rig?null:WD&&WD.gas?'probe':'lander',star:to==='sun'||to==='edge'?to:null,from:WD?WD.id:'moon',ph:'count',t:0,n:n,c:n+1,meal:meal||null,z:meal?meal.z:3,dest:to};SAVE.aim=to;save();W.moved=true;W.newsT=0;W.lastT=0;if(G.state==='result')fold(true);
   if(!WD){const a=W.cam;W.q=axes(SITE);W.cam=0;W.hd=.3;W.r=MR+moonH(SITE)+.28;W.v=[0,0,0];W.air=false;W.g=W.r;LOOK.cut=1;}W.run=0;W.jet=0;}
 const gasBits=(n,dn)=>{const W=WK;for(let i=0;i<n;i++)moonBit([(rnd()-.5)*.3,.6,(rnd()-.5)*.3],[(rnd()-.5)*3,W.v[1]-dn-rnd()*2,(rnd()-.5)*3],.14+rnd()*.12,.8,any(GAS),{gr:.9,g:0});};
-const rumble=dt=>{const W=WK;if((W.spit-=dt)<=0){W.spit=.12;beep(66+rnd()*40,.2,'sawtooth',.09,-30);noise(.26,420,.12,.03);}};
+const rumble=dt=>{const W=WK;if((W.spit-=dt)<=0){W.spit=.12;sput9(66);}};
 function tripTick(dt){const W=WK,T=W.trip;T.t+=dt;W.gas=1;W.last=null;
   if(T.ph==='count'){const c=Math.ceil(T.n-T.t);if(c<T.c&&c>0){T.c=c;beep(440,.12,'square',.06);}if(T.t>=T.n){T.ph='up';T.t=0;T.r0=W.r;W.air=true;W.at=0;SFX.fart(true);G.shake=1;for(let k=0;k<60;k++){const a=rnd()*TAU,s=3+rnd()*6;moonBit([cs(a)*.5,.2,sn(a)*.5],[cs(a)*s,rnd()*1.2,sn(a)*s],.2+rnd()*.2,1.1+rnd()*.5,any(k%3?GAS:DUST),{gr:.9,g:0});}}}
   else if(T.ph==='up'){W.v=[0,10*T.t,0];W.r=T.r0+5*T.t*T.t;W.jet=1;G.shake=Math.max(G.shake,.04);gasBits(3,6);rumble(dt);if(!T.z&&T.t>.5+.8*T.meal.part){/* not even an orbit: up and down again */T.ph='hop';T.t=0;T.v=10*(.5+.8*T.meal.part);T.r1=W.r;SFX.nope();}
@@ -6917,7 +6920,7 @@ function tripTick(dt){const W=WK,T=W.trip;T.t+=dt;W.gas=1;W.last=null;
 /* floating in the clouds of a planet without ground: a probe kept up by his own gas carries him, the wind takes him along, gravity pulls him back down */
 const HOVER=1.5;
 function floatTick(dt,wx,wz,m,J){const W=WK,up=upNow(),g=MR+moonH(up),eq=g+HOVER+.18*sn(G.t*1.3),k=Math.min(1,dt*1.5),near1=W.show?-9:W.pg?9:Math.min(...loot().map(o=>arc(up,o.d)-4),...PLACES.filter(p=>p.d).map(p=>arc(up,p.d)-p.f),...filmsHere().map(p=>arc(up,p.d)-5)),/* the air is calm at every place, so that nobody is blown past it */calm=W.sky?0:smooth(-2,9,near1),w=toView(WD.wind(up)).map(v=>v*calm),mm=m?RUN*1.2/Math.sqrt(m):0;W.air=true;
-  if(W.jb>0){W.jb=0;if(W.r<eq+1.2&&!BOO.lv){W.v[1]=3.6;SFX.jump(false);W.sq=.18;BOO.lv=1;BOO.idle=0;}else boostTap();}
+  if(W.jb>0){W.jb=0;if(W.r<eq+1.2&&!BOO.lv){W.v[1]=3.6;kick9(1);W.sq=.18;BOO.lv=1;BOO.idle=0;}else boostTap();}
   W.v[0]+=(wx*mm+w[0]-W.v[0])*k;W.v[2]+=(wz*mm+w[2]-W.v[2])*k;
   W.v[1]+=(W.r>eq?-Math.min(MG*.045+.45,(W.r-eq)*3):(eq-W.r)*7)*dt;W.v[1]*=Math.exp(-dt*(W.r>eq+1?.8:2));
   J=J||BOO.push>0;jetTick(dt,wx,wz,m,J);if(!J)W.gas=Math.min(1,W.gas+dt/2.4);if(W.r>MR+CEIL&&W.v[1]>0)W.v[1]*=1-Math.min(1,dt*4);
@@ -7740,7 +7743,7 @@ function ldTick(dt){const L=LD,g=L.o.g;L.t+=dt;L.T+=dt;/* the blow itself in slo
   if(L.ph==='ready'){if(L.t>.5&&!L.out&&(l||r||up)){L.ph='fly';L.t=0;ldUI();}return;}
   if(L.ph==='fly'){const to=((r?1:0)-(l?1:0))*.62,on=up&&L.gas>0;L.a+=clamp(to-L.a,-2.1*dt,2.1*dt);L.j+=((on?1:0)-L.j)*Math.min(1,dt*14);
     if(on){const A=2.6*g;L.vx+=sn(L.a)*A*dt;L.vy+=cs(L.a)*A*dt;L.gas=Math.max(0,L.gas-dt/L.o.gas);
-      if((L.spit-=dt)<=0){L.spit=.13;beep(74+rnd()*46,.19,'sawtooth',.075,-34);noise(.24,480,.09,.03);}
+      if((L.spit-=dt)<=0){L.spit=.13;sput9(74);}
       for(let i=0;i<2;i++){const s=7+rnd()*4;ldBit(L.x-sn(L.a)*.2,L.y+.4,L.vx-sn(L.a)*s+(rnd()-.5)*1.5,L.vy-cs(L.a)*s,.18+rnd()*.12,.8,any(GAS));}
       const h=ldH(L.x),d=L.y-h;/* there is no air to billow in: the dust shoots out flat, in straight lines */if(d<30){const c=L.o.T[Math.min(3,L.o.T.length-1)],n=d<8?4:d<18?2:1;for(let i=0;i<n;i++){const s=rnd()<.5?-1:1,x=L.x+s*(.6+rnd()*2);ldBit(x,ldH(x)+.12,s*(13+rnd()*22)*(1.15-d/45),.3+rnd()*1.6,.07+rnd()*.09,.9,c,{gr:.12,g:.6,z:(rnd()-.5)*5,vz:(rnd()-.3)*16,dust:1});}}}
     else if(up&&!L.dry){SFX.nope();SFX.nope();}L.dry=up&&L.gas<=0;if(L.gas<.2&&L.gas>0&&(L.warn-=dt)<=0){L.warn=.6;beep(880,.08,'square',.04);}
@@ -7893,7 +7896,7 @@ const noPark=u=>arc(u,SITE)<6?'NOT ON THE LAUNCH PAD!':PL.picnic&&PL.picnic.d&&a
 function rideTick(dt,wx,wz,m){const W=WK,R=W.ride;W.jb=0;BOO.push=0;if(W.map||W.sky||!W.fold&&G.state==='result')return;const on=walking()&&W.gas>0&&boostHeld(),alt=W.r-W.g;BOO.lv=on?3:0;
   if(R.told>0&&W.air)R.told-=dt;let tx0=wx*.5,tz0=wz*.5;if(!m){const l=Math.hypot(W.v[0],W.v[2]),k=l>.05?Math.min(.42,l*.22)/l:0;tx0=-W.v[0]*k;tz0=-W.v[2]*k;}if(!W.air)tx0=tz0=0;const k=Math.min(1,dt*4.5);R.tx+=(tx0-R.tx)*k;R.tz+=(tz0-R.tz)*k;R.j+=((on?1:0)-R.j)*Math.min(1,dt*14);
   if(on){const A=2.6*MG,n=[R.tx,Math.sqrt(1-R.tx*R.tx-R.tz*R.tz),R.tz],to=(q,h)=>[W.v[0]+n[0]*A*dt*h,W.v[1]+n[1]*A*dt*q,W.v[2]+n[2]*A*dt*h],sp=v=>Math.hypot(v[0],v[2]),h=sp(to(1,1))>9&&sp(to(1,1))>sp(W.v)?0:1;/* never out of reach: near the ceiling only the push to the side is left, and not faster than an orbit */let q=1;while(W.v[1]>0&&q>.04&&apex(W.r,to(q,h))>MR+HIGHL)q*=.6;W.v=to(q>.04?q:0,h);W.gas=Math.max(0,W.gas-dt/BURNL);if(!W.air){W.air=true;W.at=0;}
-    if((W.spit-=dt)<=0){W.spit=.13;beep(74+rnd()*46,.19,'sawtooth',.075,-34);noise(.24,480,.09,.03);}for(let i=0;i<2;i++)moonBit([(rnd()-.5)*.3,.4,(rnd()-.5)*.3],[W.v[0]-R.tx*8+(rnd()-.5)*1.4,W.v[1]-6-rnd()*2,W.v[2]-R.tz*8+(rnd()-.5)*1.4],.14+rnd()*.1,.8,any(GAS),{gr:.8,g:0});if(alt<5)dust(2,1.6);}
+    if((W.spit-=dt)<=0){W.spit=.13;sput9(74);}for(let i=0;i<2;i++)moonBit([(rnd()-.5)*.3,.4,(rnd()-.5)*.3],[W.v[0]-R.tx*8+(rnd()-.5)*1.4,W.v[1]-6-rnd()*2,W.v[2]-R.tz*8+(rnd()-.5)*1.4],.14+rnd()*.1,.8,any(GAS),{gr:.8,g:0});if(alt<5)dust(2,1.6);}
   if(!W.air){W.gas=Math.min(1,W.gas+dt/2.5);W.v=[0,0,0];return;}
   W.v[1]-=MG*MR*MR/(W.r*W.r)*dt;roll3(W.v[0]*dt,W.v[2]*dt,W.v[1]*dt);W.trav=0;bump();const u=upNow(),[g,s]=floorAt(u,W.r);if(W.r>g)return;
   const hit=-W.v[1],side=Math.hypot(W.v[0],W.v[2]),no=noPark(u);W.r=g;
@@ -12056,7 +12059,7 @@ function gpTick(now,dt){let P=null;const act=p=>p.buttons.some(b=>b.pressed||b.v
   if(act(P))gpOn();if(!GMP.on)return;GMP.p=P;if(WK.map!=='atlas')GMP.g0=null;else if(!GMP.g0)GMP.g0={g:WK.goal};
   /* the sticks rest in the middle, more or less */const ax=i=>{const x=P.axes[i]||0,y=-(P.axes[i+1]||0),m=Math.hypot(x,y),k=m<.2?0:Math.min(1,(m-.2)/.72)/m;return[x*k,y*k];},[lx,ly]=ax(0),[rx,ry]=ax(2),tr=i=>P.buttons[i]?P.buttons[i].value||0:0;GMP.lx=lx;GMP.ly=ly;
   /* buttons: pressed now, and let go as the same key they began with */
-  r3Tick(now,!!P.buttons[11]&&P.buttons[11].pressed,Math.hypot(rx,ry));l3Tick(now,!!P.buttons[10]&&P.buttons[10].pressed,Math.hypot(lx,ly));for(let i=0;i<10;i++){const b=P.buttons[i],on=!!b&&(i===6||i===7?b.value>(i in GMP.b?.2:.4):b.pressed);if(on&&!(i in GMP.b)){GMP.b[i]='';GMP.t0=now;const k=gpKey(i);GMP.b[i]=k;if(k)gpSend(k);}else if(!on&&i in GMP.b){const k=GMP.b[i];delete GMP.b[i];if(k)gpSend(k,{up:true});}else if(on&&i===0&&GMP.b[0]==='Enter'&&now-GMP.t0>380&&now-(GMP.ta||0)>130&&kbLayer()===KL.kit){GMP.ta=now;gpSend('Enter',{repeat:true});}}
+  r3Tick(now,!!P.buttons[11]&&P.buttons[11].pressed,Math.hypot(rx,ry));l3Tick(now,!!P.buttons[10]&&P.buttons[10].pressed,Math.hypot(lx,ly));for(let i=0;i<10;i++){const b=P.buttons[i],on=!!b&&(i===6||i===7?b.value>(i in GMP.b?.2:.4):b.pressed);if(on&&!(i in GMP.b)){GMP.b[i]='';GMP.t0=now;const S9=window.SND&&SND.pad;if(S9)S9(i,0);const k=gpKey(i);GMP.b[i]=k;if(k)gpSend(k);if(S9)S9(i,1);}else if(!on&&i in GMP.b){const k=GMP.b[i];delete GMP.b[i];if(window.SND&&SND.pad)SND.pad(i,2);if(k)gpSend(k,{up:true});}else if(on&&i===0&&GMP.b[0]==='Enter'&&now-GMP.t0>380&&now-(GMP.ta||0)>130&&kbLayer()===KL.kit){GMP.ta=now;gpSend('Enter',{repeat:true});}}
   /* the four directions. A stick still held over when a menu comes up has to go back to the middle first */
   const pick=gpPick(),L=kbLayer(),ctx=pick?LD.on?'ld':(L?L.k:'')+LGB.on+WK.map:'',far=Math.hypot(lx,ly)>.3;if(ctx!==GMP.ctx){GMP.ctx=ctx;GMP.hold=far&&ctx!=='ld';}if(!far)GMP.hold=false;
   const h=ab(lx)>=ab(ly),th=k=>GMP.d[k]?.35:.55,st=(k,v,a)=>(pick&&!GMP.hold&&a||WK.golf&&/Up|Down/.test(k))&&v>(ctx==='ld'?.3:th(k)),D={ArrowLeft:st('ArrowLeft',-lx,h),ArrowRight:st('ArrowRight',lx,h),ArrowUp:st('ArrowUp',ly,!h&&ctx!=='ld'),ArrowDown:st('ArrowDown',-ly,!h&&ctx!=='ld')};['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].forEach((k,i)=>{const b=P.buttons[12+i],q=GMP.q||(GMP.q={}),on=!!b&&b.pressed;if(!on)delete q[i];else if(!(i in q))q[i]=gpQuick()&&gpFast(i);if(on&&!q[i])D[k]=true;});

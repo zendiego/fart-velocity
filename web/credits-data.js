@@ -143,6 +143,7 @@ const SRC=[
  ['The people who wrote the books and kept the letters','Without them nobody would know']]],
 ['MUSIC, LETTERS, VOICES',[
  ['Versilian Studios','VSCO 2 Community Edition, the instruments of the orchestra. CC0'],
+ ['Freesound and FSD50K','The clicks of the switches, recorded by Anthousai, BMacZero, cabled_mess, ChemiCatz, gflower, greenvwbeetle, hintringer, hmilleo, jameslovescode, jgrzinich, Juanele96, KieranKeegan, ldezem, Marissrar, michorvath, NHumphrey, OrbitalChiller, Plutoniumisotop, ramsamba, Reitanna, RoofDog, RossBell, supersound23, tenkism, weaveofkev and Yoyodaman234. CC0'],
  ['The Jost Project Authors','Jost, the letters on the panels. Copyright 2020, github.com/indestructible-type. SIL Open Font License 1.1, openfontlicense.org'],
  ['Qwen team','Qwen3-TTS, the computer voices. Apache License 2.0'],
  ['The makers of the movies and shows','They are only bowed to, in little scenes of our own. No pictures, music or words of theirs are used beyond a title or a short line']]]];
