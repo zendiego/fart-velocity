@@ -53,7 +53,7 @@ const gate=(z,back,c)=>at(0,0,z,()=>{for(const s of [-1,1]){at(s*2.5,0,0,()=>{bo
 /* a flat hexagon standing up, r from its middle to a corner */const hex9=(r,d,c,e)=>{for(let k=0;k<3;k++)at(0,0,0,()=>box(0,-r*.866,0,r,r*1.732,d,c,1,e),0,0,k*Math.PI/3);};
 const SET={};
 /* ---------- the great hall ---------- */
-const GH={R:23,RE:10.4,D:22.3,N:13};
+const GH={R:23,RE:10.4,D:22.3,N:14/* as many as there are doors: rockets and doors take turns */};
 /* rockets in a row between the doors, all at one scale of 1:8, so that one sees how large they were. [name, year of the first flight, metres, model in metres, feet at 0] */
 const W='#eef0f4',K='#1d1f24',O='#c8642a',GR='#5d6a52';
 const nose=(y,r,h,c)=>sol('cyl',0,y,0,r,h,r,c,0,.02),seg=(y,h,r,c,r2)=>sol('cyl',0,y,0,r,h,r,c,0,r2==null?1:r2/r),bells=(n,r,d,b)=>{for(let i=0;i<n;i++){const a=(i+.5)*TAU/n;sol('cyl',cs(a)*d,0,sn(a)*d,r,b,r,'#4a4d55',0,.55);}},fins=(n,r,w,h,y,c)=>{for(let i=0;i<n;i++)at(0,y,0,()=>box(r+w/2,0,0,w,h,.18,c),i*TAU/n+.4);};
@@ -72,9 +72,10 @@ const ROCKETS=[
  ['ATLAS',1962,29,()=>{bells(3,.5,.9,1.3);seg(1,2.6,2.2,'#9aa0ac',1.55);seg(3.6,15,1.53,'#d4d8e0');seg(18.6,3,1.53,'#d4d8e0',.95);seg(21.6,2.8,.95,K,.38);bar([0,24.2,0],[0,29,0],.17,'#d8262e');for(const s of [-1,1])bar([s*.36,24.4,0],[0,29,0],.07,'#d8262e');}],
  ['LONG MARCH 5',2016,57,()=>{bells(2,.9,1.1,2);seg(2,31,2.5,W);for(let i=0;i<4;i++)at(0,0,0,()=>side(4.3,1,24,1.68,W),i*TAU/4+.78);seg(33,11,2.5,W);seg(44,7,2.6,W);nose(51,2.6,6,W);seg(40,2,2.55,'#d8262e');}],
  ['R-7 SPUTNIK',1957,29,()=>{seg(1.5,24,1.3,'#b9bfae',1.45);booster7('#a9b09c',19.6);nose(25.5,1.35,3.9,'#dfe3ea');}],
- ['N1',1969,105,()=>{bells(24,.5,6.9,2);seg(2,30,8.4,'#a8aea0',5.2);for(let i=0;i<8;i++)seg(3+i*3.3,.5,8.3-i*.35,'#7c8376');seg(32,3,4.9,K);seg(35,20,5,'#a8aea0',3.6);seg(55,2.4,3.5,K);seg(57.4,14,3.5,'#a8aea0',3);seg(71.4,20,3,W);nose(91.4,3,6,W);seg(95,10,.4,W);}]];
+ ['N1',1969,105,()=>{bells(24,.5,6.9,2);seg(2,30,8.4,'#a8aea0',5.2);for(let i=0;i<8;i++)seg(3+i*3.3,.5,8.3-i*.35,'#7c8376');seg(32,3,4.9,K);seg(35,20,5,'#a8aea0',3.6);seg(55,2.4,3.5,K);seg(57.4,14,3.5,'#a8aea0',3);seg(71.4,20,3,W);nose(91.4,3,6,W);seg(95,10,.4,W);}],
+ ['STARSHIP',2023,121,()=>{bells(20,.55,3.8,1.5);bells(10,.55,2.3,1.5);seg(1.5,69.5,4.5,'#b8bec8');for(const y of [14,30,46,60])seg(y,.35,4.54,'#8d939e');for(let i=0;i<4;i++)at(0,66,0,()=>box(5.1,0,0,1.8,.5,1.5,K),i*TAU/4+.5);seg(69.5,1.8,4.55,K);seg(71.3,35,4.5,'#c3c9d2');nose(106.3,4.5,14.7,'#c3c9d2');at(0,0,2.3,()=>box(0,71.5,0,8,34,4.6,K));for(const q of [-1,1]){box(q*5.9,73,0,3.4,12,.6,K);box(q*4.6,107,0,3.2,7,.6,K);}}]];
 /* which goes where, counted from the right of the Saturn V, which stands straight ahead of whoever comes in */
-const ORDER=[0,12,2,3,4,6,9,11,7,8,5,10,1];
+const ORDER=[0,12,2,3,4,6,9,11,7,8,5,10,13,1];
 const ORBS=[['mercury',3.4,.34],['venus',4.9,.6],['mars',8,.46],['jupiter',11.2,1.75],['saturn',15.6,1.3],['uranus',18.6,.85],['neptune',20.6,.82]],OY=12.2;
 const orbAt=(i,t)=>{const r=ORBS[i][1],a=i*2.3+1+t*.55/Math.pow(r,.8);return[sn(a)*r,OY+.9*sn(a+i)*.6,cs(a)*r];};
 SET.great={sky:{h:'#0b1030',z:'#05061a',s:1,n:['#3a2a90','#8a2f6a',.75],g:[[.62,.62,-.5],[.5,.72,-.1],.42]},mir:1,fog:['#0b1030',.0035],sun:[.3,.86,.42],up:.2,
@@ -99,6 +100,7 @@ const hexm=(t,n)=>{for(let q=-2;q<=2;q++)for(let r=-2;r<=2;r++)if(ab(q+r)<=2&&(q
 const EMB={moon:()=>globe('moon'),mars:()=>globe('mars'),inner:t=>{at(-.45,0,0,()=>globe('venus'),t*.2,0,0,.72);at(.85,.1,.3,()=>globe('mercury'),t*.2,0,0,.4);},giants:()=>at(0,0,0,saturn,0,.25,0,.72),
  rocks:t=>{for(let i=0;i<5;i++)at(.75*sn(i*1.3+t*.4),.4*sn(i*2.1),.75*cs(i*1.3+t*.4),()=>ball(0,0,0,.3+.16*hsh(i),any(['#8a8378','#6d6762','#a09684'],i),{x:1.5,y:.8}),t+i,t*.5);},
  orbit:t=>{at(0,0,0,()=>globe('neptune'),0,0,0,.62);at(0,0,0,()=>{for(let i=0;i<3;i++)at(1.1*sn(t+i*2.1),0,1.1*cs(t+i*2.1),()=>{box(0,-.06,0,.14,.14,.14,STEEL);for(const s of [-1,1])box(s*.25,0,0,.3,.02,.14,'#3f6fe0',1,.3);},t);},0,.4);},
+ /* a reel of film */film:t=>at(0,0,0,()=>{for(const z of [-.16,.16])at(0,0,z,()=>{at(0,0,0,()=>{sol('hoop',0,0,0,.85,1,.85,'#ff9ecb',.6);for(let i=0;i<5;i++){const a=i*TAU/5;bar([0,0,0],[cs(a)*.82,0,sn(a)*.82],.12,STEEL);}},0,Math.PI/2);});at(0,0,-.15,()=>cyl(0,0,0,.55,.3,'#2b2d3a'),0,Math.PI/2);},.5*sn(t*.6),0,t*.8),
  eyes:t=>at(0,0,0,()=>hexm(t),sn(t*.5)*.7),holo:t=>{for(let i=0;i<3;i++)at(0,0,0,()=>sol('hoop',0,0,0,.95-.2*i,.3,.95-.2*i,'#5ff0e0',1),t*(.5+i*.2),t*(.8-i*.3)+i);ball(0,0,0,.3,'#c8fffa',{k:'ball',e:1});},
  deep:t=>at(0,0,0,()=>{for(let i=0;i<90;i++){const r=.06+i/90*.95,a=(i%2)*Math.PI+r*3.6+t*.5;ball(sn(a)*r,0,cs(a)*r,.07-.04*r,i%3?'#ff9ad8':'#b8d0ff',{e:1});}ball(0,0,0,.2,'#ffe9b0',{e:1});},0,.9),
  odd:t=>at(0,-.3,0,()=>{sol('cyl',0,0,0,.7,.35,.7,GOLD,.25,1.25);for(let i=0;i<7;i++){const a=i*TAU/7;at(sn(a)*.84,.3,cs(a)*.84,()=>{sol('cyl',0,0,0,.22,.5,.1,GOLD,.25,.05);ball(0,.52,0,.08,any(['#ff5a6a','#5ab8ff','#7dff8a'],i),{e:.8});},a);}},t*.5),
@@ -199,6 +201,18 @@ SET.odd={sky:{h:'#1a0f1c',z:'#0c0814'},mir:1,fog:['#1c0f12',.009],sun:[.25,.85,.
   /* lamps on chains */arches(L,11.8,()=>{bar([0,11.5,0],[0,6.6,0],.03,GOLD);sol('hoop',0,6.5,0,1.5,1,1.5,GOLD,.3);for(let k=0;k<8;k++){const a=k*TAU/8;bar([0,7.4,0],[cs(a)*1.5,6.5,sn(a)*1.5],.015,GOLD);cyl(cs(a)*1.5,6.52,sn(a)*1.5,.06,.25,'#f4ead0');}});},
  live(t,p,L,mir){arches(L,11.8,(i,z)=>{if(ab(z-p.z+8)>34)return;for(let k=0;k<8;k++){const a=k*TAU/8,f=.8+.2*sn(t*11+k*3+i);ball(cs(a)*1.5,6.9,sn(a)*1.5,.07*f,'#ffd880',{e:1,y:1.9});}halo(0,6.8,0,1.7,'#ffb050',.09);});
   for(let i=0;i<22;i++){const k=fr(t*.5+hsh(i)*9),s=i%2?1:-1;if(k<.3)clear(sn(k/.3*3.14),()=>{const x=s*(9.4+hsh(i)),z=p.z+3-28*hsh(i+4),y=.3+.7*hsh(i+6);ball(x,y,z,.05,'#ffffff',{e:1,y:4});ball(x,y,z,.05,'#ffffff',{e:1,x:4});});}}};
+/* ---------- movies in orbit: an open-air cinema among the stars ---------- */
+SET.film={sky:{h:'#3a1638',z:'#070416',s:1.25,n:['#8a2a6a','#2a3a9a',.8]},/* no polished floor: what hangs here is rich enough */fog:['#1c0a22',.0035],sun:[.25,.8,.55],up:.14,
+ floor(L){walkway(L,0,'#2a1020','#220c1a');},
+ base(L){edge(L,'#ff9ecb');box(0,-.001,-L/2,3,.02,L,'#8a1a3a');for(const s of [-1,1])box(s*1.55,0,-L/2,.08,.024,L,GOLD,1,.4);
+  for(const s of [-1,1]){/* a strip of film along either side, one picture behind the other */box(s*13,1.5,-L/2+2,.1,5,L+10,'#101018');for(let z=5,i=0;z>-L-2;z-=.95,i++)for(const y of [1.72,5.98])box(s*12.92,y,z,.06,.3,.45,'#f4e8d0',1,.35);
+   /* rows of seats that climb up behind it */for(let k=0;k<4;k++)box(s*(17+k*2.4),-.4+k*1.5,-L/2,2.4,.3,L+10,'#241028');for(let k=0;k<4;k++)for(let z=3;z>-L-3;z-=2.4)at(s*(17+k*2.4),-.1+k*1.5,z,()=>{box(0,0,0,1,.5,1.5,'#a8203c');box(s*.5,.3,0,.25,1.1,1.5,'#c82a4a');});}
+  arches(L,11.8,()=>{for(const s of [-1,1]){bar([s*10,0,0],[s*10,8.2,0],.1,GOLD);ball(s*10,8.3,0,.28,GOLD);at(s*10,7.2,0,()=>{box(0,0,0,.6,.5,.8,GRAPH);ball(-s*.35,.25,0,.2,'#fff4d0',{e:1});});}});
+  /* the great screen at the end, between its curtains */const z=-L-30;box(0,0,z-.6,46,25,.6,'#0c0c14');box(0,1.5,z-.2,40,21,.2,'#1a2a5a',1,.5);for(const s of [-1,1])for(let i=0;i<8;i++)cyl(s*(21+i*1.1),-1,z+.3,.8,26,i%2?'#8a1428':'#a81c34');for(let i=0;i<25;i++)ball((i-12)*2,23.8-1.2*ab(sn(i*1.57)),z+.6,1.25,i%2?'#a81c34':'#8a1428',{y:1.1});box(0,24.4,z+.6,52,.5,1,GOLD,1,.4);},
+ live(t,p,L,mir){/* the pictures on the strips run */for(const s of [-1,1])for(let i=0;i<12;i++){const u=t*.5+s*.2,z=p.z+9-(i-fr(u))*4.2;if(z>6||z<-L-3)continue;const q=i-Math.floor(u),c=any(['#3a6ae0','#e08a3a','#3ac0a0','#c84a8a','#8a6ae8','#d8c04a'],q);box(s*12.9,2.3,z,.05,3.4,3.7,dk(c,.45),1,.35);ball(s*12.85,3.2+1.6*hsh(q),z+1.6*(hsh(q+4)-.5),.45+.4*hsh(q+2),c,{x:.1,e:.8});for(let k=0;k<4;k++)ball(s*12.85,2.6+2.9*hsh(q*5+k),z+3.2*(hsh(q*7+k)-.5),.05,'#ffffff',{x:.4,e:1});}
+  /* on the great screen: a planet, and a small ship that never gets there */const Z=-L-29.8;at(0,0,Z,()=>{for(let i=0;i<40;i++){const x=19-38*fr(hsh(i)+t*.01*(1+hsh(i+2)));ball(x,2.5+19*hsh(i+5),.1,.1+.08*hsh(i+1),'#ffffff',{z:.3,e:1});}ball(9,13,.1,5.5,'#e0783a',{z:.05,e:.7});ball(7.6,14.4,.3,3.4,'#f0a05a',{z:.05,e:.8});at(9,13,.5,()=>sol('hoop',0,0,0,8.2,.5,8.2,'#ffe0a0',1),0,1.25,.3);const x=-16+17*fr(t*.06),y=9+1.2*sn(t*1.4);at(x,y,.7,()=>{cap([-1.6,0,0],[1.3,0,0],.55,.3,'#f4f6fa',1,.8);ball(.6,.2,.3,.3,'#5ab8ff',{e:1});for(const q of [-1,1])box(-1.5,q*.5-.2,0,.8,.4,.1,'#ff4a5a',1,.8);for(let k=0;k<6;k++)clear(.6-.09*k,()=>ball(-2.2-k*.65,.15*sn(t*7+k),0,.3+.12*k,'#9ae07a',{z:.3,e:.8}));},0,0,.15*cs(t*1.4));});
+  if(mir)return;/* the light of the projector over everybody's heads, dust in it, and two searchlights */clear(.05,()=>{for(const q of [-1,0,1])bar([0,9.5,p.z+14],[q*13,14,Z+1],.5,'#e8f0ff',2.6,1);});for(let i=0;i<26;i++){const k=fr(hsh(i)+t*.02);clear(.5*sn(k*3.14),()=>ball((hsh(i+2)-.5)*8,7+4*hsh(i+4),p.z+3-26*k,.03,'#ffffff',{e:1}));}
+  for(const s of [-1,1])at(s*26,0,-L*.5,()=>at(0,0,0,()=>beam9(0,0,0,55,.6,3.4,'#ffe0f0',.07),0,.35*sn(t*.3+s),.3*cs(t*.23+s)));}};
 /* ---------- the workshop: a hangar at full steam ---------- */
 SET.work={sky:{h:'#16345a',z:'#050a1a',s:.9},mir:1,fog:['#0c1626',.0055],sun:[.3,.85,.4],up:.12,
  floor(L){walkway(L,0,'#2c3440','#28303a');},
