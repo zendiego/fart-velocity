@@ -4977,7 +4977,7 @@ addEventListener('pointermove',e=>{const o=TAPS.get(e.pointerId);if(o)o.far=Math
 
 function walkTick(dt){const W=WK;if(W.res!==FL.res)walkInit();W.cdt=dt;showTick(dt);aliveTick(dt);remTick(dt);W.newsT-=dt;W.lastT-=dt;W.ow=Math.max(0,W.ow-dt);W.sq=Math.max(0,W.sq-dt);W.at+=dt;
   for(const b of W.bits){b.t-=dt;const l=Math.hypot(...b.p),g=b.g?MG*MR*MR/(l*l):0;for(let i=0;i<3;i++){b.v[i]-=b.p[i]/l*g*dt;b.p[i]+=b.v[i]*dt;}b.r+=b.gr*dt;if(b.g&&l<MR+3.5&&dot3(b.v,b.p)<0&&l<MR+moonH(b.p.map(v=>v/l)))b.t=0;}W.bits=W.bits.filter(b=>b.t>0);
-  if(W.goal&&!W.map&&(arc(upNow(),W.goal.d)<3&&(!W.goal.p.up||SAVE.found.includes(W.goal.p.id))||hasPart(W.goal.p.id)))W.goal=null;techTick();useTick();liftTick(dt);sciTick(dt);if(W.trip){tripTick(dt);return;}if(W.golf){golfTick(dt);return;}if(W.pg&&!pgTick(dt)){if(W.pg)W.g=MR+moonH(upNow());return;}const go=W.pg?W.pg.ph!=='ready':!W.race||raceTick(dt);if(!WD){padTick(dt);sunTick();askTick(dt);}finTick(dt);moonHint(dt);picnicTick(dt);pnBeans(dt);evTick(dt);lkTick(dt);if(W.sit){sitTick(dt);return;}if(hangTick(dt))return;
+  if(W.goal&&!W.map&&(arc(upNow(),W.goal.d)<3&&(!W.goal.p.up||SAVE.found.includes(W.goal.p.id))||hasPart(W.goal.p.id)))W.goal=null;techTick();useTick();liftTick(dt);sciTick(dt);/* before the games, which go their own way below: or the view of the card a game was started from stays for the whole game */evTick(dt);lkTick(dt);if(W.trip){tripTick(dt);return;}if(W.golf){golfTick(dt);return;}if(W.pg&&!pgTick(dt)){if(W.pg)W.g=MR+moonH(upNow());return;}const go=W.pg?W.pg.ph!=='ready':!W.race||raceTick(dt);if(!WD){padTick(dt);sunTick();askTick(dt);}finTick(dt);moonHint(dt);picnicTick(dt);pnBeans(dt);if(W.sit){sitTick(dt);return;}if(hangTick(dt))return;
   /* what the player wants: keys, or the finger */
   let ix=0,iy=0;if(walking()&&go&&!W.map&&!W.show){const K=(...k)=>k.some(c=>KEYS[c])?1:0;ix=K('ArrowRight','KeyD')-K('ArrowLeft','KeyA');iy=K('ArrowUp','KeyW')-K('ArrowDown','KeyS');if(STICK.id!==null){ix+=STICK.x;iy+=STICK.y;}}
   if(W.sky){lookTick(dt,ix,iy);ix=iy=0;}if(window.SKYP)SKYP.tick(dt);if(MT.on)MT.tick(dt);
@@ -8358,7 +8358,7 @@ function rideWords(){const W=WK,R=W.ride,C={al:'center',w:700,ol:1.4};if(!R&&W.m
    between, all given by trk(gate, share of the way to the next, metres to the side). A ramp is ground (floorAt) only during the race. SAVE.rover: best time */
 if(!SAVE.golf)SAVE.golf={n:0,best:0,far:0};if(!SAVE.rover)SAVE.rover={n:0,best:0};
 const forw=()=>[-sn(WK.cam),0,-cs(WK.cam)],faceTo=d=>{const v=toView(d);WK.cam=Math.atan2(-v[0],-v[2]);};
-function gameOn(){const W=WK;closeCard();W.moved=true;W.v=[0,0,0];W.vs=W.jb=W.run=W.jet=0;W.air=boostOff();W.newsT=W.lastT=0;if(G.state==='result')fold(true);STICK.id=null;STICK.x=STICK.y=0;$('wstick').classList.remove('on');ACT.e=null;ACT.line='';for(const k in KEYS)delete KEYS[k];jumpDown=fartDown=false;W.bits=[];LOOK.cut=1;}
+function gameOn(){const W=WK;closeCard();/* the camera belongs to the game from its first picture */Object.assign(LKV,{on:false,k:0,d:null,B:null});Object.assign(EVW,{on:false,k:0,o:null});W.hang=null;GMP.tl=0;AIM.tt=0;W.moved=true;W.v=[0,0,0];W.vs=W.jb=W.run=W.jet=0;W.air=boostOff();W.newsT=W.lastT=0;if(G.state==='result')fold(true);STICK.id=null;STICK.x=STICK.y=0;$('wstick').classList.remove('on');ACT.e=null;ACT.line='';for(const k in KEYS)delete KEYS[k];jumpDown=fartDown=false;W.bits=[];LOOK.cut=1;}
 function putAt(d){const W=WK;W.q=axes(d);W.r=W.rc=W.g=MR+moonH(d);W.v=[0,0,0];W.vs=0;W.air=false;LOOK.cut=1;}
 
 const SWEET=.024,FAIR=.075,MISS=.13,PACE=.72,TEE=near(PL.a14.d,-2.7,.6),HOLES=GREENS.map((d,i)=>({d:d,par:[2,2,3][i]})),SHEP=37,MAXS=9,BR=.11,
@@ -8455,7 +8455,7 @@ function golfWords(){const W=WK,g=W.golf,c=CLUBS[g.club],H=HOLES[g.h],C={al:'cen
   {const b=$('wjump'),l=g.ph==='up'?'POWER':g.ph==='back'||g.ph==='swing'?'HIT':g.ph==='card'?'OK':'SWING';keyWord(l);}
   if(!aim)return;
   /* how it goes, along the foot of the picture: it must not lie over golfer, ball, line or flag */
-  if(g.ph==='aim'&&g.told>6&&!g.msg)footNote([[TOUCHY?'DRAG: AIM. TWO FINGERS: TURN AND ZOOM THE VIEW':GMP.on?'LEFT STICK: AIM, CLUB. RIGHT STICK: CAMERA':'ARROWS: AIM, CLUB. DRAG THE MOUSE, Q, E: CAMERA. WHEEL: ZOOM','#fff'],[TOUCHY?'TAP: SWING. TAP: POWER. TAP: HIT ON THE LINE':kn('SPACE THREE TIMES: SWING, POWER, AND HIT ON THE LINE'),lime]]);
+  if(g.ph==='aim'&&(g.told>6||!g.n)&&!g.msg)footNote([[TOUCHY?'DRAG: AIM. TWO FINGERS: TURN AND ZOOM THE VIEW':GMP.on?'LEFT STICK: AIM, CLUB. RIGHT STICK: CAMERA':'ARROWS: AIM, CLUB. DRAG THE MOUSE, Q, E: CAMERA. WHEEL: ZOOM','#fff'],[TOUCHY?'TAP: SWING. TAP: POWER. TAP: HIT ON THE LINE':kn('SPACE THREE TIMES: SWING, POWER, AND HIT ON THE LINE'),lime]]);
   else if(g.ph==='aim'&&g.msg&&g.t>2.4)g.msg='';}
 function golfClub(k){const g=WK.golf;if(g&&g.ph==='aim'){g.club=(g.club+k+3)%3;SFX.blip();}}
 
