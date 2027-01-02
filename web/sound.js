@@ -915,7 +915,7 @@ const SND2={start(ac){if(X.load)return;X.load=1;X.vm=SAVE.vm==null?3:SAVE.vm;X.v
   press:k=>{if(X.on&&!muted&&ready)mech(k);},kick:n=>{if(X.on&&!muted&&ready)kick(n);},pad:pad9,keyD,keyU,
   lampOn:k=>{if(X.on&&!muted&&!WK.show)lamp(k,true);},
   /* a living machine makes its own noise (ALIVE: snd), in its own voice, and now and then it has something to say */
-  machine(id,n,f,L){if(!X.on||muted){f(n,L);return;}let q=X.src.get(id);if(q==null){q=/square/.test(f.toString());X.src.set(id,q);}X.who=q?id:null;try{f(n,L);}finally{X.who=null;}if(q&&R()<.5&&!rdBusy())droid(id,pick(['talk','talk','ask','happy','busy','hello']),.06*n,{t:now()+.2});},
+  machine(id,n,f,L){if(!X.on||muted){f(n,L);return;}let q=X.src.get(id);if(q==null){q=/square/.test(f.toString());X.src.set(id,q);}X.who=q?id:null;try{f(n,L);}finally{X.who=null;}if(q&&R()<.5&&!rdBusy()){/* its lamps flash along (L.q, see wakeTick) */const l=droid(id,pick(['talk','talk','ask','happy','busy','hello']),.06*n,{t:now()+.2});if(L&&L.q&&l>0)for(let i=0;i<l;i+=.14)L.q.push([G.t+.2+i,.09]);}},
   servo(n,v){if(X.on&&!muted&&n>.02&&v>.05){eng('servo',.1,cl(v,0,1));if(EN.servo)EN.servo.g.gain.setTargetAtTime(EK.servo.v*.5*n,now(),.1);}},
   film(m,fn){if(!X.on){fn();return;}X.film=m;try{fn();}finally{X.film=null;}},say:(w,m,v)=>{if(X.on&&!muted)droid(w,m,v||.07);},state:X};
 /* the sounds of the game that everybody hears all the time (SFX), except the fart, which is sacred */
