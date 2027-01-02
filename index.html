@@ -1424,7 +1424,7 @@ delete SAVE.wide;/* the old switch WIDE SCREEN: gone, turning the phone does it 
 const VIS={on:false,sc:false,ask:0},VISN=17;
 /* The eyepieces of the telescopes, in web/telescopes.js. SCO.on: one of them is at the eye, and frame() leaves out the world and runs SCO.frame. scoOpen(id) opens the telescope orb-id. SAVE.scope: the discoveries seen. SCON: how many there are, for the stats.
    SAVE.deep: what was found by searching the sky with them (web/deepsky.js), DEEPN how many there are. see: open right at one of those, for the museum */
-const SCO={on:false,ask:0},SCON=25,DEEPN=111;
+const SCO={on:false,ask:0},SCON=25,DEEPN=135;
 function scoOpen(id,back,see){if(SCO.on||SCO.ask)return;closeCard(1);STICK.id=null;for(const k in KEYS)delete KEYS[k];SCO.ask=1;
   fileNeed('telescopes',()=>{SCO.ask=0;if(SCO.on||!SCO.open)return;closeCard(1);dispatchEvent(new Event('blur'));hush();radHold();SCO.back=back||null;SCO.open(id,see);},()=>{SCO.ask=0;card({n:'THE LENS CAP IS STILL ON',facts:[['WAIT','The eyepieces are fetched from the internet when they are needed, and just now they did not come.']],btn:['TRY AGAIN',()=>{closeCard(1);scoOpen(id,back,see);}]});});}
 /* the comet desk. In the Visitor Centre it is the kiosk COMET WATCH, in the ISS a desk. hub: {ok(): still there to open it?, no(): it did not come}, only from the Visitor Centre, which goes on behind it */
