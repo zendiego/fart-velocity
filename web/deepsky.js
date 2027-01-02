@@ -204,12 +204,12 @@ const PR={};function prog(gl,k){if(PR[k])return PR[k];const sh=(t,q)=>{const o=g
   gl.attachShader(p,sh(gl.VERTEX_SHADER,'void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}'));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,'uniform vec2 R;uniform float T;uniform vec4 V,A[3],B[8];uniform vec2 O;out vec4 o;\n'+NO+KIND[k][0]+'void main(){vec2 p=(gl_FragCoord.xy-R*.5-O)/(.5*min(R.x,R.y))/V.z;vec3 c=vec3(0.);'+KIND[k][1]+'c=1.-exp(-c*1.35);o=vec4(pow(c,vec3(.92)),1.);}'));gl.linkProgram(p);const u={};for(const n of ['R','T','V','A','B','O'])u[n]=gl.getUniformLocation(p,n);return PR[k]={p:p,u:u};}
 const SCENES={lost(){for(const k in PR)delete PR[k];},flat:v=>!!FLATK[v.k],
   /* o: V [turn, tilt, closeness], t seconds */
-  gl(gl,w,h,v,t,V){const k=v.k,q=prog(gl,k),u=q.u,A=new Float32Array(12),B=new Float32Array(32),set=(i,a)=>a.forEach((x,j)=>{A[i*4+j]=x;});let V9=[V[0],V[1],V[2],0];
+  gl(gl,w,h,v,t,V,O){O=O||[0,0];const k=v.k,q=prog(gl,k),u=q.u,A=new Float32Array(12),B=new Float32Array(32),set=(i,a)=>a.forEach((x,j)=>{A[i*4+j]=x;});let V9=[V[0],V[1],V[2],0];
     if(k==='planets'){set(0,[...v.c,v.r]);if(v.two)set(1,[...v.two,v.far?1:0]);set(2,[v.psr?1:0,v.hide?1:0,v.fl?1:0,0]);const pm=v.p[0][2];v.p.forEach((p,i)=>{B.set([p[0],p[1]*1.15,t*.9*Math.pow(pm/p[2],v.p.length>1?.72:1)*(v.t?v.t*2:1)+i*2.1+V[0],p[3]],i*4);});V9[1]=clamp(.42+(V[1]-.9)*.6,.12,1);}
     else if(k==='pulsar'){set(0,[...v.c,1]);set(1,[v.sp,v.neb?1:0,v.mag?1:0,0]);}else if(k==='hole'){set(0,v.m===1?[.45,.62,1,1]:[1,.62,.38,1]);set(1,[v.m===1?1:0,clamp(.24+(V[1]-.9)*.7,-.9,.9),v.m===1?1.1:-2.4,0]);V9[0]=V[0]+.55+Math.sin(t*.1)*.25;}
     else if(k==='quasar'){set(0,[...v.c,1]);set(1,[v.lobes?1:0,v.lobes?.32+V[0]*.3:-.42+V[0]*.3,0,0]);}else if(k==='burst'||k==='merge')set(1,k==='burst'?[v.m,0,0,0]:[v.ns?1:0,v.slow?1:0,0,0]);
     else if(k==='lens'){set(1,[v.n,0,0,0]);V9[0]=V[0]*.55+Math.sin(t*.37)*.05;V9[1]=-(V[1]-.9)*.9+Math.cos(t*.29)*.04;}else if(k==='dwarf'){set(0,[...v.a,0]);set(1,[...v.b,v.two?1:0]);set(2,[v.ice?1:0,v.w?1:0,0,0]);}else if(k==='cmb')V9[1]=V[1]-.9+.28;
-    gl.viewport(0,0,w,h);gl.useProgram(q.p);gl.uniform2f(u.R,w,h);gl.uniform2f(u.O,0,-h*.02);gl.uniform1f(u.T,t);gl.uniform4fv(u.V,V9);gl.uniform4fv(u.A,A);gl.uniform4fv(u.B,B);gl.drawArrays(gl.TRIANGLES,0,3);},
+    gl.viewport(0,0,w,h);gl.useProgram(q.p);gl.uniform2f(u.R,w,h);gl.uniform2f(u.O,O[0],O[1]-h*.02);gl.uniform1f(u.T,t);gl.uniform4fv(u.V,V9);gl.uniform4fv(u.A,A);gl.uniform4fv(u.B,B);gl.drawArrays(gl.TRIANGLES,0,3);},
   pen(g,W,H,v,t,V,f){FLATK[v.k](g,W,H,t,V,f);},
   sound(v,t,o){if(v.z&&PLAY[v.z])PLAY[v.z](t,o);}};
 window.DEEP={L:L,FOUND:FOUND,draw:SCENES,of:id=>L.find(o=>o.id===id),
