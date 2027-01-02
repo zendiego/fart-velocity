@@ -236,7 +236,7 @@ const thing=id=>ST.S.things.find(t=>t.id===id);
 const bitsAt=(p,n,cols,v,r,t)=>{for(let i=0;i<n;i++)stBit(p.slice(),[(rnd()-.5)*v,(rnd()-.5)*v,(rnd()-.5)*v],r*(.6+rnd()*.8),any(cols),{t:t*(.6+rnd()*.6),gr:0,dr:.5});};
 /* a wobbling ball of water */
 const blob=(x,y,z,r,c,o)=>{const t=G.t*3;clear(o||.55,()=>ball(x,y,z,r,c||'#8fd4ff',{k:'orb',x:1+.08*sn(t),y:1+.08*sn(t*1.3+2),z:1+.08*sn(t*.8+4)}));clear(.8,()=>ball(x-r*.35,y+r*.4,z+r*.5,r*.16,'#ffffff',{k:'orb'}));};
-const gtr=()=>{/* a small guitar, upright, its face to +z */ball(0,-.16,0,.19,'#c98a45',{z:.36,y:.9});ball(0,.06,0,.145,'#c98a45',{z:.45,y:.9});cyl(0,0,0,.001,.001,'#000');at(0,-.06,.06,()=>cyl(0,0,0,.05,.012,'#2b1a10'),0,Math.PI/2);box(0,.16,.045,.05,.5,.03,'#5a3a22');box(0,.66,.045,.085,.14,.03,'#3a2416');box(0,-.24,.07,.12,.03,.02,'#3a2416');for(let i=-1;i<2;i++)box(i*.014,-.24,.085,.005,.95,.004,'#f4f4f4',1,.3);};
+const gtr=()=>at(0,-.1,0,gitA,0,0,1.5708);/* the small guitar, upright, its face to +z; played with git9 */
 /* what several stations have: walls with racks, walls of the Russian kind, somebody afloat, a suit, a toilet, a bed */
 const KIT={};{const B='#3a78c8';
 /* walls of the western half: racks with lids, blue rails, bags tied on, lamps along the ceiling corners */
