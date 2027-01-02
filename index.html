@@ -7410,7 +7410,7 @@ function topNow(){const W=WK;if(!(WD&&WD.gas))return W.v[1]>0?apex(W.r,W.v):W.r;
    (the user's wish: more natural to look at while hunting). headTape() draws that, TAPE.y is its lower edge: what wants to stand at the top of the picture stands below it */
 const DASH={on:false,k:'',sab:0,sat:0,n:''};
 /* how high the strip over the panel is: the thrust gauge of a landing by hand, or what a game wants there */
-const thrH=k=>k==='land'||k==='trip'&&brOn(WK.trip)?PORT?20:16:k?0:CON.s;
+const thrH=k=>k==='land'?PORT?25:FLAT?19:23:k==='trip'&&brOn(WK.trip)?PORT?20:16:k?0:CON.s;
 /* The bays are modules of one console (the user's wish, 2027-01-02: "a modular unit fitting together seamlessly like on the apollo console"): they fill a black tray that starts SEA.P from the edge, and the one seam between any two of them is SEA.g, nothing else.
    All keys of the bank have the same width, a full height or exactly half of it, and no bay ever moves: on foot, in orbit, films, games, trips and flights the bank, the use bay and BOOST are where they always were, and what is not needed is a blank plate. `plates` lists them for dashBase */
 const SEA={g:1,P:3.5};
@@ -7514,15 +7514,41 @@ function deckDraw(){const k=DECK.k,D=deckGeo(),g=ctx;
   C.tapes.forEach((t,i)=>{const X=D.j[0]+2.4+i*q;tx(t[0],X+(q-3)/2,y+4.200,PORT?4.200:3.600,'#fff',{al:'center',max:q-1.500});roller(X,y+6.800,q-3.400,h-8.300,t[1],t[2],t[3],t[4]);});
   const N=NT.length;if(nearing()&&FL.F0!=null){let j=0;NT.forEach((v,i)=>{if(FL.t>=v[0])j=i;});dashGoal({t:'TO THE LANDING',N:N,n:j+1,c:'#9be8a0',s:(j+1)+' OF '+N});return;}
   const p=FL.ph,next=MILES.find(m=>m.h>FL.h);dashGoal(p==='count'?{t:'COUNTDOWN',l:FL.t<0?'ALL ABOARD':'HOLD ON TO YOUR LUNCH'}:p==='dud'?{t:'NO LIFTOFF',l:'EAT MORE NEXT TIME'}:p==='up'?{t:'GOING UP',l:next?'NEXT: '+next.n:'NOTHING ABOVE YOU NOW'}:p==='orbit'?{t:'IN ORBIT',l:'ROUND AND ROUND'}:p==='moon'?{t:'TO THE MOON',l:'NO GAS LEFT TO BRAKE'}:{t:'COMING DOWN',l:'GRAVITY WINS AGAIN'});}
-/* what is left for the engine of the lander (the user's wish: big and bright, on phone and computer): a row of lamps that goes out from the right, green, then amber under a half, red and blinking in the last fifth */
-const thrCol=q=>q>.5?'#6fe857':q>.2?'#ffb52e':'#ff5440';
-function thrustBar([x,y,w,h]){const L=LD,q=L.gas,g=ctx,c=thrCol(q),go=L.ph==='fly'&&L.j>.1&&q>0,low=q<=.2,dim=low&&!CALM&&!((G.t*(q>0?4:3)|0)&1),z=h*.5,lw=PORT?33:66,nw=PORT?37:FLAT?34:40,X=x+lw+3,W=w-lw-nw-5,N=PORT?16:24,s=W/N;
-  tx(PORT?'THRUST':'THRUST LEFT',x+4,y+h*(PORT?.46:.68),PORT?6.600:z,'#ffffff',{w:700,max:lw-5});if(PORT)tx('LEFT',x+4,y+h*.82,5,'#b9bcc2',{w:600});
-  fixed('thr'+(W|0)+'_'+(h|0),X-1.5,y+1.6,W+3,h-3.200,()=>{recess(0,0,W+3,h-3.200,1.6);for(let i=0;i<N;i++){ctx.fillStyle='#1d1f23';rr(1.5+i*s+.4,1.5,s-.8,h-6.200,.7);ctx.fill();}});
-  const a=q*N;g.save();g.globalAlpha=dim?.45:1;if(a>0){g.fillStyle=c;g.globalAlpha*=go?.5:.28;rr(X-2.5,y+.6,a*s+4,h-1.200,2.4);g.fill();g.globalAlpha=dim?.45:1;}
-  if(q<=0&&!dim){g.fillStyle='#7a2018';for(let i=0;i<N;i++){rr(X+i*s+.4,y+3.100,s-.8,h-6.200,.7);g.fill();}}
-  for(let i=0;i<Math.ceil(a-.001);i++){const k=Math.min(1,a-i),G0=g.createLinearGradient(0,y+3,0,y+h-3);G0.addColorStop(0,'#ffffff');G0.addColorStop(.3,c);G0.addColorStop(1,c);g.fillStyle=go&&i>=a-1?'#ffffff':G0;rr(X+i*s+.4,y+3.100,Math.max(.8,(s-.8)*k),h-6.200,.7);g.fill();}
-  g.restore();/* what is left, on the same number drums as round BOOST: 999 to 000 */const nh=Math.min(h-5,12),cw=Math.min((nw-6)/3,nh*.8),t=q*999,d=Math.min(1,ab(t-(THRD.v||0))/6);THRD.v=t;drums9(x+w-4-cw*3,y+(h-nh)/2,cw*3,nh,t,3,{low:low,fast:go&&d>.2,c:c});}
+/* what is left for the engine of the lander (the user's wish: big and bright, on phone and computer; later: "like a green liquid flowing with bubbles and the liquid decreasing with markers like a beaker so its a glass tube look"): a glass tube of green liquid, flask9. Amber under 30 percent, red and blinking in the last fifth */
+const thrCol=q=>q>.3?'#6fe857':q>.2?'#ffb52e':'#ff5440';
+function thrustBar([x,y,w,h]){const L=LD,q=L.gas,go=L.ph==='fly'&&L.j>.1&&q>0,low=q<=.2,lw=PORT?33:66,nw=PORT?37:FLAT?34:40,z=Math.min(7.200,h*.5);
+  /* the warning stands in the label, so that the marks on the glass stay free */const n=q<=0?'EMPTY':low?'LOW':'LEFT',k=low?CALM||(G.t*(q>0?4:3)|0)&1?'#ff7a66':'#8a3a30':'';tx(PORT?'THRUST':'THRUST '+n,x+4,y+(PORT?h*.46:h/2+z*.36),PORT?6.600:z,PORT?'#ffffff':k||'#ffffff',{w:700,max:lw-5});if(PORT)tx(n,x+4,y+h*.82,5.400,k||'#b9bcc2',{w:low?700:600});
+  flask9('thr',x+lw+2,y+1.700,w-lw-nw-3,h-3.400,q,{flow:go?L.j:0,tilt:L.ph==='fly'?L.a:0,low:low,n:PORT?4:10});
+  /* what is left, on the same number drums as round BOOST: 999 to 000 */const nh=Math.min(h-5,12),cw=Math.min((nw-6)/3,nh*.8),t=q*999,d=Math.min(1,ab(t-(THRD.v||0))/6);THRD.v=t;drums9(x+w-4-cw*3,y+(h-nh)/2,cw*3,nh,t,3,{low:low,fast:go&&d>.2,c:thrCol(q)});}
+/* a glass tube lying in the panel, with liquid in it and marks as on a beaker. k: a name of its own, q how full from 0 to 1, o.flow how hard it is being drained (0 to 1), o.tilt lean of the craft: the liquid sloshes, o.low: warning, o.n: numbered marks, o.c: its colour when there is plenty [dark, full, bright].
+   The middle of the surface stands exactly at q. Bubbles rise all the time, many more while it flows; with reduced motion all of it stands still */
+const FLASK={},FLC=[[[10,92,34],[46,214,62],[176,255,128]],[[122,70,4],[255,176,40],[255,232,150]],[[110,16,10],[255,74,54],[255,178,150]]];
+function flask9(k,x,y,w,h,q,o){const g=ctx,c=h*.42,X=x+c,W=w-c*2,F=FLASK[k]||(FLASK[k]={t:G.t,f:0,n:0,b:[]}),dt=clamp(G.t-F.t,0,.1),fl=o.flow||0;F.t=G.t;q=clamp(q,0,1);
+  const blink=o.low&&!CALM&&!((G.t*(q>0?4:3)|0)&1),C=o.c||FLC[0],m1=smooth(.32,.28,q),m2=smooth(.22,.19,q),col=(i,a)=>'rgba('+[0,1,2].map(j=>Math.round(mixN(mixN(C[i][j],FLC[1][i][j],m1),FLC[2][i][j],m2)))+','+a+')';
+  /* the empty tube in its bed: dark glass, held by a steel collar at each end */
+  fixed('flA'+w.toFixed(1)+'_'+h.toFixed(1),x,y,w,h,()=>{const d=ctx;recess(0,0,w,h,h*.3);const A=d.createLinearGradient(0,0,0,h);for(const [u,v] of [[0,'#2c3a38'],[.16,'#131a1a'],[.55,'#0a0f0f'],[.86,'#1a2625'],[1,'#33433f']])A.addColorStop(u,v);d.fillStyle=A;rr(c*.5,.5,w-c,h-1,h*.3);d.fill();});
+  const e=X+W*q,top=y+.9,H=h-1.800;
+  g.save();rr(X-1,top,W+2,H,1.200);g.clip();
+  if(q>0){/* the surface: lower where the craft leans to, drawn up a little at the glass, with ripples while it flows */
+    const sl=swing('fl'+k,H*(.42-(o.tilt||0)*1.5)-fl*H*.2,6.500,.16),rp=CALM?0:H*(.025+.07*fl),T=G.t,sf=v=>{const u=v*2-1;return Math.max(X-2,e+u*sl*.5+(u*u-.33)*H*.17+rp*Math.sin(v*9-T*9));},N=12,
+      edge=()=>{for(let i=0;i<=N;i++)g.lineTo(sf(i/N),top+H*i/N);};
+    /* wet glass just left behind */if(q<1){const A=g.createLinearGradient(e,0,e+H*2.200,0);A.addColorStop(0,col(1,.3));A.addColorStop(1,col(1,0));g.fillStyle=A;g.fillRect(e-H*.5,top,H*2.700,H);}
+    g.beginPath();g.moveTo(X-2,top);edge();g.lineTo(X-2,top+H);g.closePath();const A=g.createLinearGradient(0,top,0,top+H);A.addColorStop(0,col(1,1));A.addColorStop(.2,col(2,1));A.addColorStop(.42,col(1,1));A.addColorStop(1,col(0,1));g.fillStyle=A;g.fill();
+    g.save();g.clip();
+    /* currents in it, drawn towards the engine at the left */F.f+=CALM?0:dt*(.5+fl*5);for(let i=0;i<4;i++){const Y=top+H*(.32+i*.18),p=F.f*(1+i*.23);g.beginPath();for(let u=X-2;u<=e+H;u+=H*.35){const v=(u-X)/H;g.lineTo(u,Y+H*.07*Math.sin(v*(.9+i*.2)+p+i*2)+H*.035*Math.sin(v*2.300+p*1.700));}g.strokeStyle=i&1?col(0,.34):col(2,.3);g.lineWidth=H*(i&1?.13:.09);g.stroke();}
+    /* bubbles */const B=F.b,mk=v=>B.push({x:rnd()*Math.max(1,W*q),y:v,r:H*(.04+.12*rnd()*rnd()+(fl>.1?.02*rnd():0)),v:.32+rnd()*.5,p:rnd()*9,t:.3+rnd()*.7});
+    if(!F.s){F.s=1;for(let i=0;i<W*q/6;i++)mk(rnd());}if(!CALM){F.n+=dt*W*q/H*(.7+4*fl);while(F.n>1){F.n--;if(B.length<130)mk(1.05);}}
+    for(let i=B.length;i--;){const b=B[i],R=b.r/H;if(!CALM){b.x-=dt*H*(.1+1.700*fl);if(b.y>R+.05)b.y=Math.max(R+.05,b.y-dt*b.v*(1+fl*.8));else{b.t-=dt;b.x+=dt*H*.5;}}if(b.t<0||b.x<-2||b.x>W*q+H*.6){B.splice(i,1);continue;}
+      const bx=X+b.x+(CALM?0:H*.05*Math.sin(G.t*5+b.p)),by=top+b.y*H;g.beginPath();g.arc(bx,by,b.r,0,TAU);g.fillStyle=col(2,.3);g.fill();g.strokeStyle='rgba(245,255,235,.8)';g.lineWidth=Math.max(.16,b.r*.2);g.stroke();g.beginPath();g.arc(bx-b.r*.35,by-b.r*.35,b.r*.26,0,TAU);g.fillStyle='#ffffff';g.fill();}
+    g.restore();
+    /* the rim of light along the surface */g.beginPath();edge();g.strokeStyle=col(2,.95);g.lineWidth=H*.085;g.stroke();
+    if(blink){g.fillStyle='rgba(0,0,0,.5)';g.fillRect(X-2,top,W+4,H);}}
+  else F.b.length=0;
+  g.restore();
+  /* marks burnt into the glass, its shine, and the collars */
+  const n=o.n||10;fixed('flB'+w.toFixed(1)+'_'+h.toFixed(1)+'_'+n,x,y,w,h,()=>{const d=ctx,m=5;for(let i=1;i<n*m;i++){const M=i%m===0,a=c+W*i/(n*m),l=H*(M?.36:.17);d.fillStyle='rgba(0,20,8,.55)';d.fillRect(a-.05,.9+H-l+.15,M?.75:.5,l);d.fillStyle=M?'#ffffff':'rgba(255,255,255,.75)';d.fillRect(a-(M?.25:.15),.9+H-l,M?.5:.3,l);if(M){const s=String(Math.round(i/m*100/n)),z=Math.min(5.600,H*.48),Y=.9+H*.55;d.lineJoin='round';tx(s,a+.25,Y+.25,z,'rgba(0,24,8,.75)',{al:'center',w:700});tx(s,a,Y,z,'#ffffff',{al:'center',w:700});}}
+    let A=d.createLinearGradient(0,0,0,h);for(const [u,v] of [[0,0],[.1,.1],[.15,.62],[.24,.3],[.3,.03],[.8,0],[.9,.2],[.95,.04],[1,0]])A.addColorStop(u,'rgba(255,255,255,'+v+')');d.fillStyle=A;rr(c*.8,.5,w-c*1.600,h-1,1);d.fill();
+    for(const s of [0,1]){const a=s?w-c-.6:.3,b=c+.3;A=d.createLinearGradient(0,0,0,h);for(const [u,v] of [[0,'#54575e'],[.2,'#d9dce1'],[.34,'#8d9198'],[.7,'#3b3d43'],[.92,'#17181b'],[1,'#3a3c41']])A.addColorStop(u,v);d.fillStyle=A;rr(a,-.2,b,h+.4,.8);d.fill();d.fillStyle='rgba(0,0,0,.55)';d.fillRect(a+b*.3,0,.35,h);d.fillRect(a+b*.66,0,.35,h);}});}
 const THRD={v:0};
 /* the reel of the tape player: the tape on it gets less as the film goes on */
 function reel(X,Y,R,t,u){const g=ctx,a=-t*1.7;g.fillStyle='#0a0b0d';g.beginPath();g.arc(X,Y,R,0,TAU);g.fill();g.fillStyle='#4a3026';g.beginPath();g.arc(X,Y,R*(.9-.42*u),0,TAU);g.fill();g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=.3;for(let r=.42;r<.88-.42*u;r+=.07){g.beginPath();g.arc(X,Y,R*r,0,TAU);g.stroke();}
