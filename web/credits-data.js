@@ -124,7 +124,7 @@ const SRC=[
  ['HOW SURE IS IT?','What the cards call REAL was looked up, in two places wherever possible. Where sources differ, or nobody knows, it says so. If a name is missing or spelled wrongly, that is our mistake and not meant.'],
  ['THE VOICES ON THE RADIO','Real words, spoken again by computer voices. No original recordings, and nobody\'s own voice was copied. What is made up is marked JUST A JOKE.']]],
 ['THE LAND AND THE SKY',[
- ['NASA, USGS Astrogeology Science Center','The heights and colours of Mercury, Venus, the Moon, Mars and the moons: LOLA, Clementine, MESSENGER, Magellan, MOLA, TES, Viking, Voyager, Galileo, Cassini, New Horizons. Public domain'],
+ ['NASA, USGS Astrogeology Science Center','The heights and colours of Mercury, Venus, the Moon, Mars and the moons: LOLA, Clementine, MESSENGER, Magellan, MOLA, TES, Viking, Voyager, Galileo, Cassini, Mars Express, Dawn, New Horizons. Public domain'],
  ['NASA Jet Propulsion Laboratory','The paths of the planets, and the HORIZONS system. Public domain'],
  ['NASA NSSDC','Planetary fact sheets. Public domain'],
  ['ESA and its missions','Rosetta, Huygens, Mars Express, Gaia, Hipparcos: what is known from them'],

@@ -213,10 +213,10 @@ const SPOT=()=>[...places.filter(p=>p.sea).map(p=>[p.d0||dirOf(p.la,p.lo),p.up?2
 const seaH=d=>{let h=1.1*sn(d[0]*7+1)*sn(d[1]*8+2)+.8*sn(d[2]*11+d[0]*6)*sn(d[1]*5)+.18*sn(d[0]*31)*sn(d[2]*27),m=0;for(const [c,r] of SP||(SP=SPOT())){const k=dot3(d,c);if(k<.97)continue;m=Math.max(m,smooth(r+4,r,MR*Math.acos(Math.min(1,k))));}return h*(1-m);};
 const seaT=(d,h)=>{const a=arc(d,pl('ven'));if(a<7&&sn(d[0]*40)*sn(d[2]*37)+sn(d[1]*44)>.5)return a<4?15:16;return 11+clamp(Math.round(1.6+h*.9+.5*sn(d[0]*23+d[1]*19)),0,3);};
 function grabGB(){const o=[];TONE.forEach((c,i)=>{const k='europa'+i;o.push(GB[k]);delete GB[k];});return o;}
-function freeHeld(k){const H=HELD[k];HELD[k]=null;if(!H||!H.M||!gl)return;for(const q of [H.M.furn,H.M.land])if(q)for(const r of q)gl.deleteBuffer(r.b);for(const g of H.G)if(g){gl.deleteBuffer(g.b);gl.deleteVertexArray(g.v);}}
+function freeHeld(k){const H=HELD[k];HELD[k]=null;if(!H||!H.M||!gl)return;for(const q of [H.M.furn,H.M.land])if(q)for(const r of q){gl.deleteBuffer(r.b);if(r.tex)gl.deleteTexture(r.tex);}for(const g of H.G)if(g){gl.deleteBuffer(g.b);gl.deleteVertexArray(g.v);}}
 const show=s=>{for(const p of places){if(!!p.sea===!!s){p.d=p.d0;delete p.m;}else{p.d=undefined;p.m=p.sea?SEAM:'THERE IS MORE ON THE ICE|SWIM UP THROUGH THE HOLE';}}};
 /* change the floor. The new ground is built little by little while the probe goes down (slow), or at once */
-function layer(s,slow){if(s===SEA&&WORLDS.europa.fl===s)return;if(STG)stageOn(null);const w=WORLDS.europa;HELD[SEA]=MB&&MB.done?{M:MB,G:grabGB(),S:SOLID}:null;{const c=CHART.europa;if(c)CH2[SEA]=c;if(CH2[s])CHART.europa=CH2[s];else delete CHART.europa;}SEA=w.fl=s;
+function layer(s,slow){if(s===SEA&&WORLDS.europa.fl===s)return;if(STG)stageOn(null);const w=WORLDS.europa;HELD[SEA]=MB&&MB.done?{M:MB,G:grabGB(),S:SOLID}:null;{const c=CHART.europa;if(c)CH2[SEA]=c;if(CH2[s])CHART.europa=CH2[s];else delete CHART.europa;}SEA=w.fl=s;w.grnd=s?2:3;
   show(s);for(const f of films9)f.w=s?'europa-ice':'europa';
   MG=s?.5:w.pull;RUN=s?3.4:w.run;w.stars=!s;w.haze=s?['#12486a',.019]:null;w.start=s?DOWN:ST0;NSKY.europa=s?null:NIGHT;w.roof=s?ROOFR-1.3:0;
   const H=HELD[s];HELD[s]=null;if(H){MB=H.M;H.G.forEach((g,i)=>{if(g)GB['europa'+i]=g;});SOLID=w.S=H.S;}else{MB=null;SOLID=w.S=[];w.solids();if(!s)for(const f of films9)solid(f.d,1.15,2.75);sciSolid(places.filter(p=>p.d));if(!slow)moonBuild(true);}
@@ -247,7 +247,7 @@ function surface(quiet){if(!SEA)return;const W=WK;if(DR){MB=null;if(DR.M)HELD[1]
 /* the shaft, seen from the side: he is at 0 */
 function drawDive(){const D=DR,K=3.1,y0=D.km*K,f=D.km/KM,wall=blend('#f4f0e6','#3f88b0',clamp(f*1.15,0,1)),wal2=blend('#dcc9ae','#235f88',clamp(f*1.1,0,1));
   under([...axes(DOWN),...DOWN.map(v=>v*D.r)],()=>{/* axes as in the picture: the camera looks along -z */at(-D.x,0,0,()=>{
-    for(let j=-5;j<8;j++){const k=Math.floor(y0/2.2)+j,y=y0-k*2.2;/* rows of blocks, deeper ones come from below */for(let i=0;i<9;i++){const x=(i-4)*2.5+(k%2?1.25:0),h=((k*7+i*13)%11+11)%11/11;box(x,y-1.1,-2.1-.5*h,2.46,2.16,1,h>.5?wall:blend(wall,wal2,.35+.5*h));if(h>.78)ball(x+.6,y,-1.5,.16,blend('#ffffff',wal2,.3),{e:.25});}
+    for(let j=-5;j<8;j++){const k=Math.floor(y0/2.2)+j,y=y0-k*2.2;/* rows of blocks, deeper ones come from below */for(let i=0;i<9;i++){const x=(i-4)*2.5+(k%2?1.25:0),h=((k*7+i*13)%11+11)%11/11;/* ice, not plates */skin(0,()=>box(x,y-1.1,-2.1-.5*h,2.46,2.16,1,h>.5?wall:blend(wall,wal2,.35+.5*h)));if(h>.78)ball(x+.6,y,-1.5,.16,blend('#ffffff',wal2,.3),{e:.25});}
       for(const s of [-1,1]){const h=((k*5+(s>0?3:0))%7+7)%7/7;cap([s*(5.5+.5*h),y-1.2,-1.2],[s*(5.4+.4*h),y+1.1,-1.1],1.35,1.25,s>0?wall:wal2,1);}}
     for(const l of D.L){const y=(D.km-l.k)*K;if(y<-16||y>12)continue;const o=l.ok?D.t-l.ok:0;if(o>.5)continue;at(l.x,y,0,()=>{cap([-l.s*.5,-.1,0],[l.s*.5,.1,0],l.s*(1-o),l.s*.8*(1-o),l.c,1);ball(l.s*.3,l.s*.5,.2,l.s*.5*(1-o),l.c);ball(-l.s*.35,-l.s*.4,.2,l.s*.45*(1-o),l.c);});}
     for(let k=5;k<KM;k+=5){const y=(D.km-k)*K;if(ab(y)<14)at(D.x-(PORT?1.75:2.5),y,-1.3,()=>{brd(0,-.5,0,2,1,.1,'#f4fbff',[[k+' KM',.1,'#24406a']]);});}
