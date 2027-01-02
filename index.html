@@ -15669,7 +15669,7 @@ function rdDelay(){const T=WK.trip,far=a=>a<90?a.toFixed(1)+' S':a<5400?Math.rou
   if(T&&T.ph!=='count'&&T.ph!=='up'&&T.ph!=='hop'&&P){if(homing(T.sc))return'';if(T.sc==='star'||T.sc==='laps')return far(499);if(T.sc==='far')return far(121*499);if(T.star)return'';const a=T.sc==='low'||T.sc==='dock'||T.sc==='fit'||T.sc==='orb1'||T.sc==='burn'||T.sc==='esc';if(T.sc==='fly')return'';id=T.z<3||a?T.from:T.to;t=a?P.t:P.t+(P.tof||0);RD.at={id:id,t:t};}
   else if(WD){id=WD.id;if(RD.at&&RD.at.id===id)t=RD.at.t;}else if(T||LD.on||onMoonNow()||FL.ph==='moon'&&(!nearing()||FL.t>16))id='moon';
   if(!id)return'';if(id==='moon')return far(1.3);const a=helio('earth',t),b=helio(id,t);return far(Math.hypot(a.x-b.x,a.y-b.y)*499);}
-function radTick(dt){if(paused)return;RD.t+=dt;rdLoad();const T=WK.trip,go=(G.state==='play'||G.state==='result')&&!WK.show&&!LUNCH;
+function radTick(dt){if(paused)return;if(radShut()){if(RD.cur)radHold();RD.last=null;RD.k=RD.h=0;return;}RD.t+=dt;rdLoad();const T=WK.trip,go=(G.state==='play'||G.state==='result')&&!WK.show&&!LUNCH;
   if(!RD.on){if(RD.cur||RD.cont||RD.q.length||RD.last)radStop(true);RD.k=0;RD.h=0;RD.key=null;RD.trip=null;return;}
   const key=LD.on?LD.o:T||FL.res;RD.due=1e9;
   /* eating, choosing, at the movies: nothing new, and the set is not seen, but who is talking may finish; at the movies only his sentence */
@@ -15836,14 +15836,21 @@ function radWave(x,y,w,h){const g=ctx,c=RD.cur,l=RD.last,N=Math.max(24,Math.min(
   g.beginPath();for(let i=0;i<N;i++){const X=x+w*i/(N-1),Y=y+h/2-clamp(RW[i],-1,1)*h*.46;if(i)g.lineTo(X,Y);else g.moveTo(X,Y);}g.lineJoin='round';g.strokeStyle='rgba(90,255,150,.28)';g.lineWidth=2;g.stroke();g.strokeStyle='#8dffb5';g.lineWidth=.65;g.stroke();g.restore();}
 /* the set on a phone (the user's wish: it took too much of the view): only a strip, as low as the words allow, down between or right above the keys.
    Who speaks and the mission share a line; once he has finished it says how old the signal is */
+/* every line has to be readable to its end (the user's wish, 2027-01-02: in the halls the bar at the foot lay over the lower lines). The Visitor Centre has panels of its own there, buttons of the page:
+   what they leave free is {x,y,w,b}, the corner at the lower left, or null where a window takes it all. Then whoever talks waits and says his sentence again afterwards, as with the logbook */
+function radRoom(){if(!VIS.on||VR.on)return{x:4,y:3+DASH.sat,w:VW-8,b:VH-4};if(WK.show||VIS.sc||CRD.on||!$('mus')||$('mus').classList.contains('hide'))return null;const R=RD.rm;if(R&&performance.now()-R.at<200&&R.vw===VW)return R.r;
+  const k=VW/wrap.clientWidth,o=rectOf(wrap),f={x:4,y:3+DASH.sat,w:VW-8,b:VH-4};for(const id of ['mbar','mcard','mtalk','mlist']){const e=$(id);if(!e||e.classList.contains('hide'))continue;const q=rectOf(e),x=(q.left-o.left)*k,y=(q.top-o.top)*k,w=q.width*k;if(w>VW*.6)f.b=Math.min(f.b,y-3);else f.w=Math.min(f.w,x-3-f.x);}
+  const r=f.w<108||f.b-f.y<(PORT?72:62)?null:f;RD.rm={at:performance.now(),vw:VW,r:r};return r;}
+const radShut=()=>VIS.on&&!VR.on&&!WK.show&&!radRoom();
 function radSmall(c,walk,res,tr){const g=ctx,l=c.l,z=PORT?6.2:5.4,lh=z*1.2,sm=PORT?4.7:4.3,e=RD.k*RD.k*(3-2*RD.k),H1=wrap.clientHeight/FH,foot=walk&&!LD.on&&!tr&&!res,P=$('wpad'),pad=foot&&!P.classList.contains('hide')&&P.offsetWidth>0,M=miniAt(),up=WK.hang&&WK.hang.on&&walk&&!LD.on;
   let sw=15,x=4,w=PORT?VW-8:130,bot=VH-4;
   if(DASH.on){const D=dashGeo();bot=D.y-4;if(!DECK.k&&(!WK.moved&&walking()||otOn()&&OT.t<9))bot-=40;if(PORT)w=VW-8;else{x=DECK.k==='land'?/* on the side he comes from, the pads stay in view */LD.dir<0?VW-134:4:D.m[0]+D.m[2]+5;w=170;}/* the countdown and LIFTOFF! in the middle stay free: in flight it stands at the left edge, above the ball */if(!PORT&&DECK.k==='fly'){x=4;w=116;bot-=12;}}
   else if(foot&&!up){if(PORT){bot=(pad?Math.min(M[1]-M[2],P.offsetTop/H1):M[1]-M[2])-5;/* the first hints stand there */if(!WK.moved&&walking())bot=Math.min(bot,VH-122);let r=VW,hi=bot;for(const id of ['wuse','wstory']){const b=$(id);if(pad&&b.offsetWidth){r=Math.min(r,(P.offsetLeft+b.offsetLeft)/H1);hi=Math.min(hi,(b.offsetTop+P.offsetTop)/H1-6);}}w=Math.min(w,r-8);if(w<100){w=VW-8;bot=hi;}}
     else{x=M[0]+M[2]+5;const R=Math.min(pad?P.offsetLeft/H1:VW,$('corner').offsetLeft/H1)-5;w=Math.min(170,R-x);if(w<92){x=4;w=130;bot=M[1]-M[2]-4;}}}
   else if(PORT&&res)bot=VH*DOCK.y-4;
+  const V=VIS.on?radRoom():null;if(V){x=V.x;w=PORT?V.w:Math.min(170,V.w);bot=V.b;}
   const lay=tw=>{const L=[''];for(const q of l.s.toUpperCase().split(' ')){const p=L[L.length-1];if(p&&txw(p+' '+q,z)>tw)L.push(q);else L[L.length-1]=p?p+' '+q:q;}return L;};let L=lay(w-sw-9);/* the oscilloscope is as wide as it can be without one more line of words */for(const k of [34,27,21])if(w-k-9>=90&&lay(w-k-9).length===L.length){sw=k;L=lay(w-k-9);break;}const tw=w-sw-9;
-  const two=!PORT&&w<150,h=Math.ceil(L.length*lh+(two?2:1)*(sm+1)+6);let y=bot-h;if(foot&&PORT&&!up)y=Math.max(y,60);if(!PORT&&!LD.on&&!foot)x-=(w+12)*(1-e);else g.globalAlpha=e;
+  const two=!PORT&&w<150,h=Math.ceil(L.length*lh+(two?2:1)*(sm+1)+6);let y=bot-h;if(foot&&PORT&&!up)y=Math.max(y,60);y=Math.max(y,V?V.y:topY()+2+DASH.sat);if(!PORT&&!LD.on&&!foot)x-=(w+12)*(1-e);else g.globalAlpha=e;
   if(PORT&&!LD.on&&!res&&!tr&&!walk){RD.h=(h+3)*e;y+=(h+8)*(1-e);}RD.box=[x,y,w,h];const v=RD.cur?RD.lv:0;
   glass(x,y,w,h,5);radWave(x+3,y+3,sw-2,h-6);if(RD.cur&&RD.cur.t>=0){g.fillStyle='#ff6a5e';g.beginPath();g.arc(x+5,y+5,1,0,TAU);g.fill();}
   const lx=x+sw+2,ly=y+2.5;lcd(lx,ly,w-sw-5,h-5);let n=c.over&&c!==RD.cur?999:Math.ceil(l.s.length*Math.min(1,c.t/(c.dur*.9))+1);L.forEach((s,i)=>{tx(s.slice(0,Math.max(0,n)),lx+2,ly+z*1.02+i*lh,z,l.m?'#fff':'#ffb7d2');n-=s.length+1;});
@@ -16042,12 +16049,14 @@ function antDraw(){const A=ANT,rd=radInit(),ok=rd&&DASH.on&&gl&&!VIS.on&&G.state
 /* the foot alone stands still: painted once for each size */
 function radFoot(g,x,y,R){const m=g.getTransform(),z=Math.hypot(m.a,m.b)||1,k=(R*z).toFixed(1),D=RDS;if(D.fk!==k){if(!radInit())return;const c=D.foot||(D.foot=document.createElement('canvas'));c.width=Math.ceil(1.3*R*z);c.height=Math.ceil(.42*R*z);const q=c.getContext('2d');q.setTransform(z,0,0,z,0,0);radDish(q,.65*R,.3*R,R,{az:0,el:0,k:0,up:-3,part:2});D.fk=k;D.key='';}g.drawImage(D.foot,x-.65*R,y-.3*R,D.foot.width/z,D.foot.height/z);}
 /* a small riveted set: loudspeaker at the left, the words on a lit strip, who says it, and whether that is history or a joke */
-function radDraw(){{/* MENU, FULL and RADIO fit beside what stands at the upper left of an upright phone; MENU has all the others */const f=PORT&&G.state!=='pick';if(f!==RD.few)$('corner').classList.toggle('few',RD.few=f);}antDraw();RD.h=0;const c=RD.cur||RD.last;if(!c||RD.k<=0||!gl)return;const g=ctx,l=c.l,walk=onMoonNow()||otOn(),res=G.state==='result'&&!((walk||WK.trip)&&WK.fold),tr=!!WK.trip&&!LD.on,z=PORT?6.6:5.6,lh=z*1.24,w=walk&&res?142:112,sw=23,tw=w-sw-14;
-  if(SMALL()){radSmall(c,walk,res,tr);return;}
-  const W=[''];for(const q of l.s.toUpperCase().split(' ')){const p=W[W.length-1];if(p&&txw(p+' '+q,z)>tw)W.push(q);else W[W.length-1]=p?p+' '+q:q;}
-  const sm=PORT?5.1:4.2,old=c.old,rows=old?3:2,wv=9,h=Math.max(30,W.length*lh+rows*(sm+1.3)+8.5)+wv+1,e=RD.k*RD.k*(3-2*RD.k);let x=4,y=VH-h-5,dx=-(w+12)*(1-e),dy=0;
-  if(DASH.on)y=dashY()-h-(DECK.k==='land'?7:19)-(!DECK.k&&!WK.moved&&walking()?16:0)/* the first hints stand there */;/* clear of the round instrument, which stands out above the panel except in a landing (the user saw them touch) */else if(walk&&!tr&&!res)y=33;else if(walk&&!tr){x=VW*DOCK.x/2-w/2;dx=0;dy=(h+12)*(1-e);}
-  if(WK.hang&&WK.hang.on&&walk&&!LD.on){/* out of the view */y=VH-h-5;}
+function radDraw(){{/* MENU, FULL and RADIO fit beside what stands at the upper left of an upright phone; MENU has all the others */const f=PORT&&G.state!=='pick';if(f!==RD.few)$('corner').classList.toggle('few',RD.few=f);}antDraw();RD.h=0;const c=RD.cur||RD.last;if(!c||RD.k<=0||!gl)return;const g=ctx,l=c.l,walk=onMoonNow()||otOn(),res=G.state==='result'&&!((walk||WK.trip)&&WK.fold),tr=!!WK.trip&&!LD.on,z=PORT?6.6:5.6,lh=z*1.24,sw=23;let w=walk&&res?142:112,tw=w-sw-14;
+  if(VIS.on&&!radRoom())return;if(SMALL()){radSmall(c,walk,res,tr);return;}
+  const V=radRoom();if(!V)return;const sm=PORT?5.1:4.2,old=c.old,rows=old?3:2,wv=9;let W,h;
+  /* as tall as its words need; where there is no room for that it gets wider instead */
+  for(const room=(VIS.on?V.b:DASH.on?dashY()-19-(!DECK.k&&!WK.moved&&walking()?16:0):V.b)-Math.max(V.y,topY()+2);;w+=14,tw+=14){W=[''];for(const q of l.s.toUpperCase().split(' ')){const p=W[W.length-1];if(p&&txw(p+' '+q,z)>tw)W.push(q);else W[W.length-1]=p?p+' '+q:q;}h=Math.max(30,W.length*lh+rows*(sm+1.3)+8.5)+wv+1;if(h<=room||w+14>Math.min(V.w,190))break;}
+  const e=RD.k*RD.k*(3-2*RD.k);let x=4,y=VH-h-5,dx=-(w+12)*(1-e),dy=0;
+  if(VIS.on)y=V.b-h;else if(DASH.on)y=dashY()-h-(DECK.k==='land'?7:19)-(!DECK.k&&!WK.moved&&walking()?16:0)/* the first hints stand there */;/* clear of the round instrument, which stands out above the panel except in a landing (the user saw them touch) */else if(walk&&!tr&&!res)y=33;else if(walk&&!tr){x=VW*DOCK.x/2-w/2;dx=0;dy=(h+12)*(1-e);}
+  if(WK.hang&&WK.hang.on&&walk&&!LD.on){/* out of the view */y=(DASH.on?dashY()-19:VH-5)-h;}
   const v=RD.cur?RD.lv:0,j=CALM?0:v*.5;x+=dx+(rnd()-.5)*j;y+=dy+(rnd()-.5)*j;RD.box=[x,y,w,h];
   /* a small dish of its own where there is no panel with the large one: it unfolds as the set comes in */if(!DASH.on&&(!PORT||!RD.h)){const k=clamp(RD.k*1.6-.6,0,1);radDish(g,x+w-12,y+.6,6,{az:CALM?-.8:-.8+Math.sin(G.t*.8)*.5,el:.6,k:k,up:(Math.min(1,RD.k*2)-1)*3,v:v,lock:1});}
   glass(x,y,w,h,5);const X=x+sw/2+3,Y=y+h/2-4,R=9;g.fillStyle='#050807';g.beginPath();g.arc(X,Y,R+1,0,TAU);g.fill();g.fillStyle='#232a28';g.beginPath();g.arc(X,Y,R,0,TAU);g.fill();
