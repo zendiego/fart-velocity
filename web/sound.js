@@ -709,6 +709,7 @@ const REAL=(h,on,j)=>({
   /* a typewriter */type(){h('tw1 tw2 tw3 tw4',0,1);h('body',.001,.24,1.1);h('bat',.002,.14,1.15);},
   /* MENU: two blades of steel, clack-clack */menu(){h('bl2 bl3',0,.8,.76);h('body',.001,.3);h('steel',.045,.12,1.3);},
   /* the shutter of an old reflex camera, mirror and all */cam(){h('cam1 cam2',0,.95);h('leaf',0,.3,.9);h('body',.034,.24,1.1);},upC(){h('cam3',0,.2,1.3);},
+  /* a whole photograph: the mirror goes up, the shutter falls, and the motor winds the film on */photo(){h('cam1 cam2',0,1.25);h('leaf',0,.45,.9);h('body',.034,.3,1.1);h('leaf',.07,.3,1.15);h('wnd1 wnd2',.24,.5,1.4);},
   /* WHERE NEXT?: the film is wound on to the next picture, up to the stop */wind(){h('bat',0,.3,1.1);h('wnd1 wnd2',.012,.95,1.25);},
   /* one picture further in the projector */next(){h('tri2',0,.9,1.18);h('micro',0,.3);},
   /* the gear lever of a bicycle */tab(){h('gr1 gr2',0,.62,1.1);h('notch',0,.3);},
@@ -742,7 +743,7 @@ function mech(kind,on,at){if(!C||!ready)return;if(!MP.micro)parts();if(!MX){MX=N
     slide(){h('tube',0,.3,on===false?.8:1);h('bat',.085,.34,1.2);},plunge(){if(on){h('pre',0,.26,.8);h('dome',.007,.78,.9);h('bat',.008,.34,.88);h('body',.007,.4,1.15);h('ping',.01,.07,.75);}else{h('dome',0,.38,1.28);h('micro',.003,.26,1.15);}},
     drum(){h('pre',0,on?.17:.07,on?.8:1.25);},slideT(){h('notch',0,.44,1.25);},pull(){for(let i=0;i<4;i++)h('notch',i*.019,.24+.05*i,.9+.07*i);h('bat',.082,.62,.82);h('body',.082,.3);},
     grip(){h('micro',0,.3,1.12);},back(){h('notch',0,.5,1.1);h('roc',.03,.56,.84);},
-    /* letting go */up(){h('micro',0,.3,1.25);},upK(){h('dome',0,.26,1.35);h('pre',.012,.1);},upH(){h('bat',0,.28,1.2);h('wood',.003,.2,1.2);},upP(){h('roc',0,.24,1.35);}};Object.assign(Y,{type:Y.key,menu:Y.lock,wind:Y.knob,next:Y.tab,wheel:Y.knob,launch:Y.heavy,pick:Y.push,upC:Y.upK});if(CK&&X.syn!==kind)Object.assign(Y,REAL(h,on,j));(Y[kind]||(()=>{}))();}
+    /* letting go */up(){h('micro',0,.3,1.25);},upK(){h('dome',0,.26,1.35);h('pre',.012,.1);},upH(){h('bat',0,.28,1.2);h('wood',.003,.2,1.2);},upP(){h('roc',0,.24,1.35);}};Object.assign(Y,{type:Y.key,menu:Y.lock,wind:Y.knob,next:Y.tab,wheel:Y.knob,photo:Y.cam,launch:Y.heavy,pick:Y.push,upC:Y.upK});if(CK&&X.syn!==kind)Object.assign(Y,REAL(h,on,j));(Y[kind]||(()=>{}))();}
 /* whatever pushes makes no click at all (the user's wish: "no you do not need the button sound when thrusting"): BOOST, UP and DOWN, THRUST, the key of a burn. burn9: such a key is what Enter, Space or A press now */
 const burn9=()=>LD.on?LD.ph==='fly'||LD.ph==='ready':!!(WK.trip&&WK.trip.ph==='space'&&/^(orb1|burn)$/.test(WK.trip.sc));
 const kindOf=b=>{const i=b.id,c=b.classList,$in=q=>!!b.closest(q);if(c.contains('boost')&&!c.contains('gk')||/^(wdown|ldf)$/.test(i)||i==='tgo'&&burn9()||c.contains('sl')||i==='menu'/* helpGo has its own */)return'';
@@ -836,7 +837,7 @@ function kickBuf(n,i){const sr=C.sampleRate,d=[.3,.34,.46,.7,1.25][n],P=THP,x=[.
   let m=0;for(const v of a)m=Math.max(m,Math.abs(v));const q=sr*.03|0;for(let j=0;j<a.length;j++)a[j]*=.95/m*(j>a.length-q?(a.length-j)/q:1);return B;}
 function kick(n,at){if(!C||!ready)return;const t=at||C.currentTime;if(!at&&t-kcT<.12&&n<=kcN)return;kcT=t;kcN=n;const i=kcI=(kcI+1)%2,k=n+'-'+i,s=C.createBufferSource(),v=[.26,.5,.6,.78,1][n],g=N.g(v*.52,N.fx);s.buffer=KB[k]||(KB[k]=kickBuf(n,i));s.playbackRate.value=.95+R()*.1;const w=N.g(.1+.05*n,N.fr);s.connect(g);g.connect(w);s.start(t);s.onended=()=>{g.disconnect();w.disconnect();};}let kcI=0;
 /* how hard he pushes just now */
-function power(){const W=WK;if(W.show||paused||LGB.on||VIS.on||SCO.on)return 0;if(LD.on)return LD.ph==='fly'?cl(LD.gas>0?LD.j||0:0,0,1)*.85:0;const T=W.trip;if(T)return T.ph==='space'?T.burn>0?.95*cl(T.th||0,0,1):0:T.ph==='up'?1:W.jet?.6:0;if(otOn())return !ST.dk&&boostHeldO()&&!CARD?inSt()?.3:.7:0;
+function power(){const W=WK;if(W.show||paused||LGB.on||VIS.on||SCO.on)return 0;if(LD.on)return LD.ph==='fly'?cl(LD.gas>0?LD.j||0:0,0,1)*.85:0;const T=W.trip;if(T)return T.ph==='space'?T.burn>0?.95*cl(T.th||0,0,1):0:T.ph==='up'?1:W.jet?.6:0;if(otOn())return !ST.dk&&boostHeldO()&&!CARD?inSt()?/* A and G work the key of a game too: CLICK, PUMP or STEP push nobody */ST.g&&CON.c&&(CON.one?CON.c.w!=='BOOST':CON.c.nb)?0:.3:.7:0;
   if(W.ride)return cl(W.ride.j||0,0,1)*.8;return walking()&&!W.map&&W.jet>0?cl(W.jet,0,1)*[.5,.5,.58,.78,1][BOO.lv]:0;}
 function thrusts(){const x=power();if(x>.25&&thX<.05&&C.currentTime-kcT>.3)kick(x>.6?3:2);thrust(x);}
 function engines(){const t=now();for(const k in EN){const E=EN[k];if(t-E.t>.12&&!E.off){E.g.gain.setTargetAtTime(0,t,.18);E.off=t;}else if(t-E.t<=.12&&E.off)E.off=0;if(E.off&&t-E.off>1.4){for(const [n] of E.o)n.stop(t);E.l.stop(t);E.w.stop(t);if(!offl)E.g.disconnect();delete EN[k];}}}
