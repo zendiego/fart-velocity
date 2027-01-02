@@ -1331,6 +1331,11 @@ const GEO=(()=>{const O={},V=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],X=(a,b)=>[a[
     for(let a=0;a<6;a++)for(let b=0;b<4;b++){const p=(a,b)=>{const u=a/6,x=x0+(x1-x0)*u,t=lip(x),e=Math.min(low(u),t-.02);return Z(x,t+(e-t)*b/4);};const P=[p(a,b),p(a,b+1),p(a+1,b+1),p(a+1,b)];/* one shade a tooth, turned a little to the front */const m=(x0+x1)/2;face(O.teeth,up>0?P:P.reverse(),0,0,[m*.5,.25,.85]);}}
   /* flat faces towards +z, for what is painted on a board (flat3) */O.qua=[];face(O.qua,[[-.5,0,0],[.5,0,0],[.5,1,0],[-.5,1,0]],0,0,[0,0,1]);/* and a quarter of a round edge, for the corners of a board */O.quc=[];for(let i=0;i<6;i++){const a=i*.2618,b=a+.2618,m=a+.1309;face(O.quc,[[Math.cos(a),Math.sin(a),-.5],[Math.cos(b),Math.sin(b),-.5],[Math.cos(b),Math.sin(b),.5],[Math.cos(a),Math.sin(a),.5]],0,0,[Math.cos(m),Math.sin(m),0]);}O.dsc=[];face(O.dsc,ring(24,1,0).map(p=>[p[0],-p[2],0]).reverse(),0,0,[0,0,1]);
   O.ring=tube(18,8,.42);O.hoop=tube(32,6,.06);
+  /* the saucer of the neighbours (saucer3): 'hul' the shell with a hole for the cockpit, 'tub' the hole seen from inside, 'gls' an open dome. P: [radius, height] from below round the outside, so the left of the way is always in the open */
+  const hollow=(L,P,n)=>{for(let i=0;i+1<P.length;i++){const [a,b]=[P[i],P[i+1]],l=Math.hypot(b[0]-a[0],b[1]-a[1]),u=(b[1]-a[1])/l,v=-(b[0]-a[0])/l,A=ring(n,a[0],a[1]),B=ring(n,b[0],b[1]);for(let k=0;k<n;k++){const j=(k+1)%n,q=(k+.5)/n*6.28319,F=[A[k],B[k],B[j],A[j]].filter((p,i,Q)=>!Q.slice(0,i).some(z=>Math.hypot(z[0]-p[0],z[1]-p[1],z[2]-p[2])<1e-6));face(L,F,0,0,[Math.cos(q)*u,v,Math.sin(q)*u]);}}};
+  O.hul=[];hollow(O.hul,[[0,-.58],[.55,-.56],[1.05,-.42],[1.66,-.09],[1.74,-.01],[1.66,.06],[1.2,.17],[1.02,.2],[1,.25],[.93,.25],[.9,.2]],36);
+  O.tub=[];hollow(O.tub,[[.9,.2],[.88,-.24],[0,-.25]],36);
+  O.gls=[];hollow(O.gls,[...Array(8)].map((_,i)=>[Math.cos(i*.2244),Math.sin(i*.2244)]),28);
   /* a mountain and the snow on it: the same rough cone, cut in a zigzag */
   {const n=11,r=rng(41),J=[0,.3,.55,.78].map(t=>[...Array(n)].map((_,k)=>[Math.pow(1-t,1.12)*(.8+r()*.4),t+(t?(r()-.5)*.08:0)])),p=(i,k,g)=>{if(i>3)return[0,1,0];const q=J[i][k%n],a=(k%n)/n*6.28319;return[Math.cos(a)*q[0]*(g||1),q[1]+(g?(k&1?-.09:.03):0),Math.sin(a)*q[0]*(g||1)];};
     O.rock=[];O.snow=[];for(let k=0;k<n;k++){for(let i=0;i<4;i++){const c=[0,(i+.2)*.2,0];if(i<3){face(O.rock,[p(i,k),p(i+1,k),p(i+1,k+1)],c);face(O.rock,[p(i,k),p(i+1,k+1),p(i,k+1)],c);}else face(O.rock,[p(3,k),p(4,0),p(3,k+1)],c);}
@@ -3356,7 +3361,64 @@ function walker(){at(0,-1.1,0,()=>{fig(SUIT,{pose:'stand',t:G.t,hand:{1:[.5,1.9+
 const LITTLE={name:'',skin:'#8ed84c',shirt:'#7a52d8',sleeve:2,pants:'#4b2fa0',shoes:'#ffd23f',bw:7,hair:'none',hairCol:'#4b8f22'};
 /* the neighbours: s is the mark they hold up, without it they hold their noses */
 function little(s,seat){fig(LITTLE,{pose:'stand',t:G.t,skip:seat?{legL:1,legR:1}:null,hand:s?{1:[.25,1.75,.28],'-1':[-.25,1.75,.28]}:{1:[.02,1.61,.2]}});for(const k of [-1,1]){bar([k*.05,1.76,0],[k*.12,1.98,0],.012,'#8ed84c');ball(k*.12,2.0,0,.035,'#ffd23f',{e:.8});}if(s){brd(0,1.95,.3,.92,.7,.05,'#ffffff',[[s,.09,'#24406a']]);}}
-function ufo(){sol('disc',0,-.1,0,1.7,.42,1.7,'#aeb6cc');sol('disc',0,-.02,0,1.35,.42,1.35,'#dfe5f0');sol('dome',0,-.18,0,.8,-.35,.8,'#7a84a0');for(let i=0;i<10;i++){const a=i*.6283+G.t*.8;ball(Math.cos(a)*1.5,.12,Math.sin(a)*1.5,.12,((i+(G.t*4|0))&1)?'#c9e86a':'#ff6b78',{e:1});}at(0,-.75,0,()=>little(0,1),0,0,0,.72);clear(.25,()=>sol('dome',0,.15,0,.72,.72,.72,'#bfffe0'));}
+/* ---------- the neighbours' saucer ---------- (the user's wish: "a proper spaceship interior with him sitting in it"; before, a head poked out of a disc)
+   A real cockpit under a clear dome: floor, seat, handlebar with a bell, dashboard, and what one takes along on a long trip. Nose at +z, 1.74 m out to the edge, rim of the cockpit at .25, top of the dome at 1.3.
+   o.t its time; o.see [x,y,z] what the pilot looks at, in the axes of the craft; o.wave 0 to 1 a hand up for it; o.open 0 to 1 the dome tips back on its hinge; o.shake 0 to 1 he holds on for dear life;
+   o.by someone else at the handlebar: looks for fig, or for a figure of another make a function (grips, t) drawn with the top of the seat at 0, grips {1:[x,y,z],'-1':...} in the same axes; o.empty nobody; o.c [shell, deck, seat] colours; o.plain no luggage */
+const SEAT3=[0,.06,-.24],PILOT3=.86;
+/* where the handlebar has its grips, when it is turned by w */
+const grip3=(s,w)=>[s*.17*cs(w),.43,.13-s*.17*sn(w)];
+function seat3(c){const d=dk(c,.72);cyl(0,-.25,-.24,.2,.05,'#5a5f70');cyl(0,-.2,-.24,.07,.17,'#aeb6c8');box(0,-.05,-.22,.42,.05,.4,'#3a3f55');
+  /* the cushion ends at the top of the seat, nobody sinks in */for(const x of [-.13,0,.13])cap([x,.015,-.37],[x,.015,-.08],.066,.066,c,.68);
+  at(0,.03,-.42,()=>{box(0,0,-.05,.4,.52,.06,'#3a3f55');for(const x of [-.12,0,.12])cap([x,.07,0],[x,.44,0],.066,.062,c,.7);for(const s of [-1,1])cap([s*.2,.06,.02],[s*.19,.4,.02],.04,.04,d);for(const s of [-1,1])bar([s*.06,.5,-.03],[s*.06,.6,-.03],.014,'#c3cad8');cap([-.09,.62,-.02],[.09,.62,-.02],.07,.07,d,.75);},0,-.05);
+  for(const s of [-1,1]){bar([s*.26,-.02,-.36],[s*.26,.13,-.34],.018,'#c3cad8');cap([s*.26,.15,-.4],[s*.26,.15,-.16],.03,.03,d);}}
+function dash3(t,w){const lit=(x,y,z,r,c,on)=>ball(x,y,z,r,on?c:dk(c,.38),{y:.6,e:on?1:0}),G='#7dff8a';
+  /* five desks in a half circle, screens tipped towards him */
+  for(let i=-2;i<=2;i++)at(0,0,0,()=>at(0,0,.66,()=>{box(0,-.25,.06,.37,.4,.22,i&1?'#3d4468':'#353b5c');box(0,-.25,-.06,.34,.05,.05,'#ffb03a',1,.7);
+    at(0,.14,-.06,()=>{box(0,0,.11,.38,.035,.26,'#20243c');const y=.036;
+      if(!i){/* the scope */cyl(0,y,.11,.118,.012,'#c3cad8');cyl(0,y+.008,.11,.1,.01,'#0c3a22',1,.6);for(const r of [.045,.085])at(0,y+.02,.11,()=>sol('hoop',0,0,0,r,.05,r,'#2f9a58',.8));const a=t*2.2;bar([0,y+.022,.11],[cs(a)*.095,y+.022,.11+sn(a)*.095],.006,G,.006,1);for(const [b,r] of [[.7,.06],[2.9,.08],[4.4,.04]]){const f=(((a-b)%6.2832)+6.2832)%6.2832;ball(cs(b)*r,y+.02,.11+sn(b)*r,.013*(1-f*.11),G,{y:.4,e:1-f*.13});}}
+      else if(i===1){/* the Earth, and the way there */box(0,y,.12,.28,.01,.16,'#0b1030');ball(-.07,y+.008,.12,.05,'#3f86e0',{y:.3,e:.8});ball(-.085,y+.016,.105,.022,'#5fc46a',{y:.4,e:.8});for(let k=0;k<4;k++)ball(.0+k*.032,y+.014,.12-.022*sn(k*.9),.007,'#ffd23f',{e:(t*3|0)%4===k?1:.35});ball(.12,y+.014,.13,.014,'#ff6b78',{e:1});}
+      else if(i===-1){/* how much is left in the tank */box(0,y,.12,.28,.01,.16,'#12301f');for(let k=0;k<6;k++){const h=.03+.1*ab(sn(t*(.7+k*.23)+k*1.7));box(-.1+k*.04,y+.008,.185-h/2,.026,.008,h,k>4?'#ffb03a':G,1,1);}}
+      else for(let k=0;k<9;k++){const on=(Math.sin(t*1.7+k*2.3+i)>.1);if(k<6)lit((k%3-1)*.09,y+.008,.16-(k/3|0)*.06,.022,['#ff6b78','#ffd23f','#7dff8a','#4de1ff','#ffb03a','#ff9ecb'][(k+i+2)%6],on);else bar([(k-7)*.09,y,.035],[(k-7)*.09,y+.045,.035+(on?.015:-.015)],.011,'#eef2fa');}
+    },0,-.42);}),i*.56);
+  /* the handlebar, with a bell */bar([0,-.12,.52],[0,.39,.17],.026,'#c3cad8');ball(0,.4,.16,.04,'#8a90a4');const L=grip3(-1,w),R=grip3(1,w),C=[0,.43,.17];for(const [s,P] of [[-1,L],[1,R]]){const u=unit([P[0]-C[0],0,P[2]-C[2]]),q=(k,y)=>[P[0]+u[0]*k,P[1]+(y||0),P[2]+u[2]*k];bar(C,q(-.04),.016,'#dfe5f0');cap(q(-.045),q(.06),.021,.021,'#e8503a');for(let k=0;k<3;k++)bar(q(.075),q(.1+.012*sn(t*3+k),-.05-.03*(k&1)),.005,['#ffd23f','#4de1ff','#ff9ecb'][k]);}
+  ball(.055,.46,.155,.026,'#ffd23f',{y:.7});
+  /* a cow that nods */at(.5,.24,.53,()=>{cyl(0,0,0,.05,.015,'#e9b93a');for(const x of [-.03,.03])for(const z of [-.018,.018])bar([x,.01,z],[x,.06,z],.009,'#ffffff');cap([-.035,.08,0],[.035,.08,0],.032,.03,'#ffffff');ball(-.01,.095,.02,.018,'#2b2d3a');at(.05,.1,0,()=>{ball(.018,.012,0,.026,'#ffffff');ball(.04,.004,0,.016,'#ff9db0');for(const s of [-1,1])ball(.008,.032,s*.022,.01,'#2b2d3a');},0,0,.3*sn(t*5)-.1);},2.5);
+  /* something to drink */cyl(-.53,.235,.5,.036,.085,'#f4f7fc',1.15);cyl(-.53,.315,.5,.036,.008,'#8ed84c',1,.5);bar([-.53,.28,.5],[-.5,.39,.48],.006,'#ff6b78');}
+function gear3(t){/* behind the seat: the tank with what drives the thing, a suitcase, a plant, and a thing to put out fires */
+  at(-.55,-.25,-.48,()=>{cyl(0,0,0,.13,.06,'#8a90a4');cyl(0,.5,0,.115,.05,'#5a6284');cyl(0,.06,0,.1,.24+.02*sn(t*1.3),'#a9c93f',1,.55);for(let k=0;k<5;k++){const f=(t*.5+k*.2)%1;ball(.05*sn(k*4),.1+.34*f,.05*cs(k*4),.016+.012*(1-f),'#e2ee80',{e:.8});}for(let k=0;k<3;k++)bar([cs(k*2.09)*.115,.05,sn(k*2.09)*.115],[cs(k*2.09)*.115,.5,sn(k*2.09)*.115],.012,'#c3cad8');cap([0,.55,0],[.16,.6,-.12],.025,.025,'#ff6b78');cap([.16,.6,-.12],[.3,.1,-.18],.025,.025,'#ff6b78');});
+  at(.5,-.25,-.5,()=>{box(0,0,0,.36,.26,.16,'#b5713a');for(const x of [-.11,.11])box(x,-.003,0,.035,.27,.168,'#7a4a2a');cap([-.05,.285,0],[.05,.285,0],.014,.014,'#7a4a2a');ball(0,.15,.082,.04,'#4de1ff',{z:.15});ball(.0,.15,.088,.02,'#ffd23f',{z:.2});box(.065,.03,.082,.05,.07,.01,'#ff9ecb');
+    at(0,.3,0,()=>{cap([-.13,.02,0],[.13,.02,0],.055,.055,'#7a52d8');for(const x of [-.07,.07])cyl(x,-.038,0,.06,.02,'#ffd23f');});},-.75);
+  at(.06,-.25,-.74,()=>{cyl(0,0,0,.05,.09,'#c8693a',1.3);for(let k=0;k<5;k++){const a=k*1.257,w=.02*sn(t*1.5+k);cap([0,.09,0],[cs(a)*.05+w,.22+.03*(k%2),sn(a)*.05],.02,.008,k&1?'#4fa84a':'#6ac45a');}ball(0,.25,0,.03,'#ff9ecb',{e:.2});});
+  at(.79,-.16,-.05,()=>{cap([0,.04,0],[0,.2,0],.045,.045,'#e03a3a');cyl(0,.24,0,.018,.04,'#2b2d3a');cap([0,.27,0],[-.05,.23,.02],.012,.016,'#2b2d3a');});
+  /* the family */at(-.82,-.02,.02,()=>{box(0,0,0,.2,.16,.015,'#e9b93a');box(0,.015,.005,.17,.13,.015,'#bfe6ff');for(let k=0;k<3;k++)ball(-.045+k*.045,.05+.02*(k&1),.014,.024,'#8ed84c',{z:.3});},1.571);}
+/* the neighbour himself, belted in, at the top of the seat */
+function pilot3(t,g,o){const k=o.wave||0,y=o.yaw||0,H={};for(const s of [-1,1])H[s]=[g[s][0],g[s][1]-.005,g[s][2]-.03];
+  if(k>0){const u=[.47,.98+.03*sn(t*9),.12],p=[u[0]+.07*sn(t*9),u[1],u[2]];H[1]=lerp3(H[1],p,k);}
+  fig(o.by||LITTLE,{pose:'sit',t:t,seat:.36,edge:.4,back:.17,look:y,nod:o.nod||0,hand:H});
+  if(!o.by)at(0,-.72,0,()=>at(0,1.655,.01,()=>{for(const s of [-1,1]){const a=.02*sn(t*3+s);bar([s*.05,.08,0],[s*.12+a,.3,0],.012,'#8ed84c');ball(s*.12+a,.32,0,.035,'#ffd23f',{e:.8});}
+    /* in a good mood */for(const s of [-1,1])cap([s*.02,-.062,.108],[s*.048,-.043,.102],.008,.007,dk('#8ed84c',.58));
+    /* radio on his ear */ball(.135,-.01,0,.035,'#2b2d3a',{x:.6});cap([.14,-.02,.01],[.06,-.085,.135],.007,.007,'#2b2d3a');ball(.055,-.088,.138,.016,'#ff6b78');},y,o.nod||0));
+  /* the belt */for(const s of [-1,1])cap([s*.1,.685,-.08],[s*.1,.715,.0],.022,.022,'#ffb03a',.5),cap([s*.1,.715,.0],[s*.09,.66,.085],.022,.022,'#ffb03a',.5),cap([s*.09,.66,.085],[s*.085,.58,.118],.022,.022,'#ffb03a',.5),cap([s*.085,.58,.118],[s*.02,.27,.135],.022,.022,'#ffb03a',.5),cap([s*.02,.27,.135],[s*.17,.12,.02],.022,.022,'#ffb03a',.5);box(0,.235,.145,.07,.07,.025,'#dfe5f0');}
+function saucer3(o){o=o||{};const t=o.t==null?G.t:o.t,C=o.c||['#c3cbdd','#dde4f2','#e8503a'],sh=o.shake||0,w=.22*sn(t*.9)+.1*sn(t*2.3)+sh*.35*sn(t*19),op=o.open||0;
+  sol('hul',0,0,0,1,1,1,C[0]);sol('tub',0,0,0,1,1,1,'#6672ae');
+  /* outside: a light deck with seams, lamps round the edge; below a hatch, feet folded in, and vents */
+  for(let i=0;i<12;i++){const a=(i+.5)*.5236,c=cs(a),s=sn(a);at(0,0,0,()=>{at(0,.118,1.43,()=>box(0,-.004,0,.5,.014,.38,C[1],.84),0,.235);at(0,-.255,1.36,()=>box(0,-.012,0,.44,.012,.5,i%3?dk(C[0],.86):dk(C[0],.72)),0,-.496);},a);ball(c*.965,.255,s*.965,.016,'#8a90a4');}
+  for(let i=0;i<14;i++){const a=i*.4488+t*.8;ball(cs(a)*1.73,0,sn(a)*1.73,.07,((i+(t*4|0))&1)?'#c9e86a':'#ff6b78',{e:1});}
+  cyl(0,-.62,0,.5,.07,dk(C[0],.62),1.12);cyl(0,-.635,0,.36,.05,'#c9e86a',1,.85);cyl(0,-.645,0,.24,.05,dk(C[0],.5));box(0,-.66,0,.2,.03,.05,'#ffb03a');for(let i=0;i<3;i++){const a=i*2.094+.5;at(cs(a)*.8,-.5,sn(a)*.8,()=>{cyl(0,-.05,0,.15,.06,'#8a90a4');cyl(0,-.06,0,.11,.03,'#3a3f55');},0);}
+  /* the plate at the back */at(0,.12,-1.42,()=>brd(0,0,0,.5,.17,.03,'#ffd23f',[['MOO 1',.02,'#24406a']],{r:'#24406a'}),3.1416);
+  /* the floor, a hoop of light round the wall */cyl(0,-.246,0,.8,.008,'#353b5c');for(let i=0;i<5;i++)box(0,-.237,-.44+i*.16,1.1-.1*ab(i-2),.008,.03,'#5a638f');at(0,.19,0,()=>sol('hoop',0,0,0,.87,.25,.87,'#bfffe0',.9));
+  seat3(C[2]);dash3(t,w);if(!o.plain)gear3(t);
+  const k=PILOT3,fn=typeof o.by==='function',g={};for(const s of [-1,1])g[s]=grip3(s,w).map((v,i)=>(v-SEAT3[i])/(fn?1:k));
+  if(fn)at(...SEAT3,()=>o.by(g,t));else if(!o.empty){const e=o.see,y=e?clamp(Math.atan2(e[0]-SEAT3[0],e[2]-SEAT3[2]),-1.25,1.25):.35*sn(t*.6),n=e?clamp(-Math.atan2(e[1]-.8,Math.hypot(e[0],e[2])),-.35,.4):.12+.08*sn(t*1.1);at(...SEAT3,()=>pilot3(t,g,{by:o.by,wave:o.wave,yaw:y,nod:n+sh*.25*sn(t*23)}),0,0,sh*.05*sn(t*17),k);}
+  /* the dome: a rim, two lights along the glass, dice that swing. It opens on a hinge at the back */
+  at(0,.25,-.95,()=>at(0,0,.95,()=>{sol('hoop',0,.012,0,.945,.4,.945,C[2]);
+    at(.36,.9,.2,()=>{const q=.25*sn(t*1.9);bar([0,.0,0],[0,-.05,0],.004,'#ffffff');for(const s of [-1,1])at(s*.035,-.06-.025*(s>0),0,()=>{box(0,-.04,0,.05,.05,.05,s>0?'#ffffff':'#ff9ecb');ball(0,-.013,.028,.009,'#2b2d3a');},.6*s,.3*s);},0,0,.25*sn(t*1.9));
+    clear(.13,()=>sol('gls',0,0,0,.94,1.05,.94,'#c8f2ff'));
+    clear(.5,()=>{const arc=(a,f,h,r)=>{let p=null;for(let i=0;i<=5;i++){const e=f+(h-f)*i/5,q=[cs(a)*cs(e)*.945,sn(e)*1.055,sn(a)*cs(e)*.945];if(p)bar(p,q,r,'#ffffff',r,.6);p=q;}};arc(2.3,.35,1.1,.017);arc(2.05,.5,.85,.01);arc(5.4,.4,.95,.013);});
+  }),0,-1.15*op);}
+/* as they all fly it */
+const ufo=o=>saucer3(o);
 /* o: chew, tuck (legs drawn up), nod, t */
 function cow(o){const q=o||{},t=q.t||0,tk=q.tuck||0,ch=q.chew?.025*sn(t*9):0;cap([-.5,0,0],[.45,.03,0],.36,.33,'#ffffff');for(const [x,y,z] of [[-.3,.2,.24],[.15,-.02,.31],[.3,.25,.1],[-.55,-.1,.2]])ball(x,y,z,.17,'#2b2d3a',{z:.6});for(const x of [-.55,.45])for(const z of [-.15,.15]){const e=x<0?-.45:.4;const X=x+e*(1+tk*.5),Y=-.75+.32*tk;cap([x,-.2,z],[X,Y,z],.09,.07,'#ffffff');ball(X+e*.05,Y-.05,z,.09,'#2b2d3a');}at(.62,.3,0,()=>at(-.62,-.3,0,()=>{cap([.75,.3,0],[1.05,.2,0],.2,.16,'#ffffff');ball(1.18,.16+ch,ch,.14,'#ff9db0');for(const z of [-1,1]){ball(.95,.38,z*.14,.045,'#2b2d3a');cap([.68,.45,z*.1],[.66,.66,z*.18],.04,.02,'#f0e3c0');cap([.62,.36,z*.18],[.56,.34+.05*sn(t*3+z),z*.36],.07,.04,'#2b2d3a');}}),0,0,-(q.nod||0));ball(0,-.33,0,.16,'#ff9db0');const w=o?.22*sn(t*2.7):0;bar([-.82,.1,0],[-1.15,.45,w],.03,'#ffffff');ball(-1.17,.48,w*1.05,.08,'#2b2d3a');}
 function saturn(){globe('saturn');rings(1);}
@@ -3627,7 +3689,7 @@ function moonEye(ch,t){const u=t-HITT,A=arrive(t),d=PORT?17:14,G2=G.t,hit=u>=0,s
   if(!hit)aim(...A.pos,A.o.map(v=>-v),()=>at(0,-1.6,0,()=>pod3({j:.5,in:inPod(ch,0,'fall')}),EYEW),PORT?.55:.68);
   /* the jury has come by saucer */
   const over=clamp((2-DOCK.x-DOCK.y)*3.6,0,1);/* and moves to where the panel leaves room */
-  if(u>.9)at(PORT?1.2-3*over:-6.6+1.5*over,(PORT?-6.3+(4.7+6.4*DOCK.y)*over:2.5+1.3*over)+(1-Math.min(1,(u-.9)*1.6))*(PORT?-6:9),PORT?1:-1,()=>{ufo();for(const [x,m] of [[-.75,'2'],[.75,'10']])at(x,.2,.3,()=>little(u>1.8?m:null),.1,0,0,.8);},.0,.1,.05*Math.sin(G2*1.4),PORT?.72:.95);
+  if(u>.9)at(PORT?1.2-3*over:-6.6+1.5*over,(PORT?-6.3+(4.7+6.4*DOCK.y)*over:2.5+1.3*over)+(1-Math.min(1,(u-.9)*1.6))*(PORT?-6:9),PORT?1:-1,()=>{ufo();/* two stand on the deck, clear of the dome */for(const [x,m] of [[-1.32,'2'],[1.32,'10']])at(x,.13,.2,()=>little(u>1.8?m:null),.1,0,0,.8);},.0,.1,.05*Math.sin(G2*1.4),PORT?.72:.95);
   bits();flush();}
 /* ---------- the approach ----------
    A flight that lands leaves the climb when the engine stops and goes the way of Apollo 11, one step after the other, without ever standing still. NT holds the
@@ -4112,6 +4174,7 @@ let SOLID=[];const solid=(d,r,t,b,id)=>SOLID.push({d:d,r:r,t:t,b:b||0,id:id,g:MR
 const SHROOM=[[0,0,3.4,2.2,'#e8505c'],[5,2,2.3,1.6,'#f0913c'],[-4.6,2.6,2.7,1.8,'#b06ad8'],[2.6,-5,4.6,2,'#e8505c'],[-3.4,-4.6,1.8,1.4,'#4fb8c8'],[-7.4,-1.6,3.6,1.6,'#f0913c'],[7.2,-2.6,3.2,1.5,'#4fb8c8'],[.6,6.6,1.5,1.2,'#b06ad8']];
 {const P=PL;solid(P.good.d,1.9,1.75,3.4,'good');solid(P.a11.d,1.75,1.75);solid(P.luno.d,1.2,1.5,0,'rv-luno');solid(near(P.hut.d,1.6,4.6),.7,1,0,'rv-hut');solid(near(P.india.d,2.2,2.2),.5,.7,0,'rv-india');solid(near(P.slim.d,1.7,1.7),.3,.4,0,'rv-slim');solid(P.hut.d,1.5,2.4);solid(P.cheese.d,2.1,1.9);solid(near(P.home.d,0,-2),2.1,2.0);
   solid(near(P.picnic.d,3.1,-4.3),1.4,3.1,0,'pot');solid(P.a12.d,.8,1.1);solid(P.slim.d,1,1.6);solid(P.india.d,1.05,1.5);solid(P.luna9.d,.7,.8);solid(P.ce6.d,1.15,1.7);for(const f of MF())solid(f.d,1.15,2.75);sciSolid(PLACES);
+  /* the saucer next door (saucerHome): its deck, and the dome in two steps, or one would fall through the glass onto the pilot */{const d=near(P.home.d,-4.5,1);solid(d,1.65,1.64);solid(d,.85,2.3);solid(d,.55,2.78);}
   for(const [x,z,h,r] of SHROOM){const d=near(P.verne.d,x,z);solid(d,r*.92,h+r*.42,5,'shroom');}
   const r=rng(31);for(let i=0,n=0;i<300&&n<26;i++){const d=unit([r()*2-1,r()*2-1,r()*2-1]),q=.5+r()*.8;if(SPOTS.some(p=>arc(d,p.d)<p.c*.8)||arc(d,START)<7||[...ROADL,...GREENS].some(p=>arc(d,p)<5.5))continue;solid(d,q*1.05,q*.95,0,'rock');n++;}}
 const flagUS=()=>{for(let i=0;i<7;i++)box(.55,i*.1,0,1.1,.1,.03,i%2?'#ffffff':'#d8303a');box(.25,.3,.005,.5,.4,.035,'#2a4a9a');};
@@ -7996,8 +8059,12 @@ function penguin(){const e=eyed(PL.ice.d);onMoon(PL.ice.d,()=>{const t=G.t%15;le
       for(const s of [-1,1]){cap([s*.38,.85,0],[s*(.62+.1*lie),.45+fl*s*(lie?s:1)+.1*lie,.05-.3*lie],.09,.05,'#2b2d3a',.5);ball(s*.18,.04+(st?.1*Math.max(0,sn(G.t*9+s*1.57)):0),.15-.3*lie,.14,'#ffb03b',{y:.4,z:1.4});}
       cap([-.25,.98,.05],[.25,.98,.05],.12,.12,'#e23b3b',1.1);cap([.18,.95,.1],[.24+.08*sn(G.t*4),.62,.16],.07,.06,'#e23b3b',.5);},0,1.35*lie),ry,0,wd);
     at(.85,0,.1,()=>plank('IS THIS|NORTH?',.95,'#ffffff','#18204a',.03),-.1);},Math.atan2(e[0],e[2]));}
+/* the saucer at home hovers, its nose to the meadow. Its pilot looks at whoever comes near, and waves at first and now and then */
+const HELLO={t:0,k:0};
+function saucerHome(d){const u=1.5+.03*sn(G.t*1.5),A=axes(d),me=WK.q&&WK.r?[0,1,2].map(i=>WK.q[3+i]*(WK.r+1.5)-d[i]*(MR+moonH(d)+u)):null,e=me&&[0,1,2].map(i=>dot3(me,A.slice(i*3,i*3+3))),l=e?Math.hypot(...e):99,on=l<9;
+  HELLO.t=on?HELLO.t+DT:0;const q=HELLO.t%13;HELLO.k+=clamp((on&&q>.6&&q<3.4?1:0)-HELLO.k,-DT*3,DT*3);onMoon(d,()=>at(0,0,0,()=>ufo({see:on?e:null,wave:HELLO.k}),0,.012*sn(G.t*.8),.015*sn(G.t*1.1)),0,1,u);}
 /* next door: the cow jumps, there and back, and two of them throw a ball, which takes its time up here */
-function nextDoor(){const D=PL.home.d,H=moonH(D);onMoon(near(D,-4.5,1),ufo,0,1,1.4+.12*sn(G.t*1.5));
+function nextDoor(){const D=PL.home.d,H=moonH(D);saucerHome(near(D,-4.5,1));
   {const n=Math.floor(G.t/9),t=G.t%9,b=n%2?-1:1,j=clamp((t-4.4)/2.6,0,1),up=j>0&&j<1,y=up?4*j*(1-j)*1.37:0,x=b*(-1.5+3*j),cr=smooth(3.9,4.3,t)*(1-smooth(4.4,4.5,t))+smooth(6.95,7.05,t)*(1-smooth(7.2,7.6,t)),turn=smooth(7.7,8.9,t)*3.1416;
     onMoon(near(D,2.8+x,3.2),()=>at(0,.9-.14*cr+y,0,()=>cow({chew:!up,tuck:up?sn(j*3.1416):0,nod:t<3.4?.22+.1*sn(G.t*1.3):up?-.25:0,t:G.t}),(b>0?0:3.1416)+turn+(up?0:.05*sn(G.t)),0,up?.35*cs(j*3.1416):0));}
   const P=[[-3.1,3.3],[-.7,4.6]],T=2.6,n=Math.floor(G.t/T),f=G.t/T-n,a=n%2,q=P.map(p=>near(D,...p)),hh=i=>moonH(q[i])-H+1.22;
