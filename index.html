@@ -1340,6 +1340,7 @@ const GEO=(()=>{const O={},V=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],X=(a,b)=>[a[
   const tube=(n,m,r)=>{const L=[];for(let i=0;i<n;i++)for(let j=0;j<m;j++){const p=(i,j)=>{const a=i/n*6.28319,b=(j+.5)/m*6.28319,q=1+Math.cos(b)*r;return[Math.cos(a)*q,Math.sin(b)*r,Math.sin(a)*q];},a=(i+.5)/n*6.28319;face(L,[p(i,j),p(i+1,j),p(i+1,j+1),p(i,j+1)],[Math.cos(a),0,Math.sin(a)]);}return L;};
   for(const [k,d] of [['ball',1],['puf',2],['orb',3],['globe',4]]){O[k]=[];for(const t of ico(d))face(O[k],t);}
   {const R=[];for(let i=0;i<=3;i++){const a=(i/3-1)*1.5708;R.push([i?Math.cos(a):0,Math.sin(a),0]);}for(let i=0;i<=3;i++){const a=i/3*1.5708;R.push([i<3?Math.cos(a):0,Math.sin(a),1]);}O.cap=[];lathe(O.cap,R,10);}
+  /* the same for bodies far away (FAR6): a limb with six sides, a ball with twenty faces, a little wider so that the outline stays */O.cap6=[];lathe(O.cap6,[[0,-1,0],[.8,-.72,0],[1.06,0,0],[1.06,0,1],[.8,.72,1],[0,1,1]],6);O.ball6=[];for(const t of ico(0))face(O.ball6,t.map(p=>p.map(v=>v*1.09)));
   O.cyl=[];lathe(O.cyl,[[0,0],[1,0],[1,1],[0,1]],14);/* a tyre with lugs, and a drum with eight sides, one of them to the front */O.tyre=[];lathe(O.tyre,[[0,0],[.7,0],[.9,.05],[.95,.16],[.95,.84],[.9,.95],[.7,1],[0,1]],18);for(let i=0;i<20;i++){const a=i/20*6.28319,b=a+.15,y0=i&1?.06:.46,P=(q,r,y)=>[Math.cos(q)*r,y,Math.sin(q)*r],A=[P(a,.93,y0),P(b,.93,y0),P(b,.93,y0+.48),P(a,.93,y0+.48)],B=[P(a+.02,1,y0+.03),P(b-.02,1,y0+.03),P(b-.02,1,y0+.45),P(a+.02,1,y0+.45)],m=P(a+.07,.9,y0+.24);face(O.tyre,B,m);for(let k=0;k<4;k++)face(O.tyre,[A[k],A[(k+1)%4],B[(k+1)%4],B[k]],m);}
   O.oct=[];{const R=[[0,0],[1,0],[1,1],[0,1]];lathe(O.oct,R,8);const c=Math.cos(Math.PI/8),q=Math.sin(Math.PI/8);for(let i=0;i<O.oct.length;i+=7)for(const j of [0,3]){const x=O.oct[i+j],z=O.oct[i+j+2];O.oct[i+j]=x*c-z*q;O.oct[i+j+2]=x*q+z*c;}}
   O.disc=[];lathe(O.disc,[[0,0],[1,0],[1,1],[0,1]],40);
@@ -1376,6 +1377,7 @@ const G3={},KERN3={};
 /* where shapes go: lists by kind, solid ones and see-through ones (AL < 1) */
 const newL=()=>({s:{},b:{},h:[]}),STR=17;let PANE='',LS=newL(),M=[1,0,0,0,1,0,0,0,1,0,0,0],AL=1;
 const BEV={rec:false};/* see "the best view" */let FLESH=0;/* 1 while a body is being drawn: its shapes are never taken for a thing in a hand (HANDS) */
+/* bodies farther than about 15 m are made of simpler shapes, hands and shoes too (HANDS.coarse), but not what is thicker than 20 cm, such as a full belly; never in what is baked, as one may walk up to that */let FAR6=false,BAKE6=0;const FARK6={cap:'cap6',ball:'ball6',orb:'puf',puf:'ball'};
 /* ---------- skins ----------
    What a thing is made of (the user's wish: nothing in the world is a bare box). Boxes, drums, discs and bowls get their surface in the shader, at no cost in shapes: seams between the plates, rivets, vents, hatches,
    solar cells, crinkled gold foil, glass, planks. They go by the colour and the size (skinOf), so old and new things have it by themselves; all measures are in metres and every line fades out when it gets finer than a dot of the picture.
@@ -1389,7 +1391,7 @@ function skinOf(c){const r=c[0],g=c[1],b=c[2],x=Math.max(r,g,b),n=Math.min(r,g,b
   /* ice, and the greys of rock and sand */if(h>178&&h<212&&s>.02&&x>.9||h>14&&h<62&&s>.05&&s<.3&&x<.86)return'';if(s<.3)return'm';if(h>=36&&h<46&&s>.68&&x>.7&&x<.93)return'f';if(h>=22.5&&h<37&&s>.38&&s<.78&&x<.76)return'w';if(h>=9&&h<23&&s>.45&&x<.89)return'';if(h>65&&h<165)return'';if(h>=8&&h<36&&s<.55)return'';return'm';}
 function skinFor(k,col,c,X,Y,Z,hollow){if(k==='cap')return HULL&&Math.min(X,Z)>.3?1:0;if(k!=='box'&&k!=='cyl'&&k!=='disc'&&k!=='dome'&&k!=='oct')return 0;const t=SKC[col]||(SKC[col]=(SUNC[col]?'s':skinOf(c))||'-');if(t==='-')return 0;const a=Math.min(X,Y,Z),z=Math.max(X,Y,Z),m=X+Y+Z-a-z;
   if(k==='dome')return t==='m'||t==='f'?(hollow?11:1):0;if(t==='s')return a<.13&&m>.25?2:m>.08?1:0;if(t==='d')return k==='box'&&a<.3*m&&m>.07&&m<1.9?z<3?6:0:m>.15?1:0;if(t==='f')return a>.26?3:1;if(t==='w')return m>.05&&m<4?8:0;return a<.045&&m>.1&&z<2?0:1;/* thin sheets are cloth, flags and paper */}
-function put(k,xx,xy,xz,yx,yy,yz,zx,zy,zz,px,py,pz,col,e,tp){if(BEV.rec){eyeNote(k,M,xx,xy,xz,yx,yy,yz,zx,zy,zz,px,py,pz);if(BEV.mute)return;}const k0=k;k+=PANE;const D=AL<1?LS.b:LS.s;let q=D[k];if(!q)q=D[k]={a:new Float32Array(STR*32),n:0,o:new Uint8Array(32)};if((q.n+1)*STR>q.a.length){const b=new Float32Array(q.a.length*2);b.set(q.a);q.a=b;const o=new Uint8Array(q.o.length*2);o.set(q.o);q.o=o;}q.o[q.n]=FLESH;
+function put(k,xx,xy,xz,yx,yy,yz,zx,zy,zz,px,py,pz,col,e,tp){if(BEV.rec){eyeNote(k,M,xx,xy,xz,yx,yy,yz,zx,zy,zz,px,py,pz);if(BEV.mute)return;}const k0=k;if(FAR6&&FLESH&&!PANE&&xx*xx+xy*xy+xz*xz<.04)k=FARK6[k]||k;k+=PANE;const D=AL<1?LS.b:LS.s;let q=D[k];if(!q)q=D[k]={a:new Float32Array(STR*32),n:0,o:new Uint8Array(32)};if((q.n+1)*STR>q.a.length){const b=new Float32Array(q.a.length*2);b.set(q.a);q.a=b;const o=new Uint8Array(q.o.length*2);o.set(q.o);q.o=o;}q.o[q.n]=FLESH;
   const a=q.a,c=rgb(col),m=M;let i=q.n++*STR;const v=(x,y,z,w)=>{a[i++]=m[0]*x+m[3]*y+m[6]*z+w*m[9];a[i++]=m[1]*x+m[4]*y+m[7]*z+w*m[10];a[i++]=m[2]*x+m[5]*y+m[8]*z+w*m[11];};
   v(xx,xy,xz,0);v(yx,yy,yz,0);v(zx,zy,zz,0);v(px,py,pz,1);a[i++]=c[0];a[i++]=c[1];a[i++]=c[2];a[i++]=AL<1?AL:e||(SKIN<0?-skinFor(k0,col,c,Math.hypot(xx,xy,xz),Math.hypot(yx,yy,yz),Math.hypot(zx,zy,zz),yy<0):-SKIN)||0;a[i]=tp==null?1:tp;}
 /* fn draws at (x,y,z), turned (ry), then tipped forward (rx), then rolled (rz), at scale s */
@@ -1554,7 +1556,7 @@ function pressed(g,m,p,az){const y=Math.min(p[1],g.y+g.h*.97),h=g.h<.01?0:Math.m
 function drawKind(k,buf,n,off,from){const cut=k.indexOf('|');if(cut>0){const [m,I,r,y,h,az,far]=PANES[+k.slice(cut+1)];k=k.slice(0,cut);gl.uniformMatrix3fv(UL.GX,false,m.slice(0,9));gl.uniformMatrix3fv(UL.GI,false,[I[0][0],I[1][0],I[2][0],I[0][1],I[1][1],I[2][1],I[0][2],I[1][2],I[2][2]]);gl.uniform3f(UL.GO,m[9],m[10],m[11]);gl.uniform4f(UL.GD,r,y,h,az);gl.uniform1f(UL.GM,far);}else gl.uniform4f(UL.GD,0,0,1,0);
   const g=GB[k];gl.bindVertexArray(g.v);gl.bindBuffer(gl.ARRAY_BUFFER,g.b);for(const [i,s,o] of [[0,3,0],[1,3,12],[2,1,24]]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,s,gl.FLOAT,false,28,o);}
   gl.bindBuffer(gl.ARRAY_BUFFER,buf);let o=(from||0)*STR*4;for(const [i,s] of [[3,3],[4,3],[5,3],[6,3],[7,4],[8,1]]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,s,gl.FLOAT,false,STR*4,o);gl.vertexAttribDivisor(i,1);o+=s*4;}
-  gl.uniform1f(UL.K,k==='cap'?1:0);if(UL.KD)gl.uniform1i(UL.KD,k==='box'?0:k==='cyl'||k==='disc'||k==='tyre'||k==='oct'?1:k==='cap'?3:2);if(off)for(const [a,m] of off)gl.drawArraysInstanced(gl.TRIANGLES,a,m,1);else gl.drawArraysInstanced(gl.TRIANGLES,0,g.n,n);}
+  gl.uniform1f(UL.K,k==='cap'||k==='cap6'?1:0);if(UL.KD)gl.uniform1i(UL.KD,k==='box'?0:k==='cyl'||k==='disc'||k==='tyre'||k==='oct'?1:k==='cap'||k==='cap6'?3:2);if(off)for(const [a,m] of off)gl.drawArraysInstanced(gl.TRIANGLES,a,m,1);else gl.drawArraysInstanced(gl.TRIANGLES,0,g.n,n);}
 /* What nobody can see is not sent to the graphics card (as behind the houses of Grand Fondo). Land and all that is baked on it lie in parts, r.pt = [first, how many, middle, radius]; drawPart leaves out those beside the picture and those below the horizon
    of a ball as low as the lowest ground (lo). m: the camera, or the Sun for the shadows, F the axes of the world. It must not change a single dot */
 const CULL={on:true};
@@ -1571,7 +1573,7 @@ function partsOf(k,q,C){const a=q.a,n=q.n,w=[],h=(i,j)=>Math.hypot(a[i*STR+j],a[
   a.set(A);return T.map(t=>[t.a,t.n,...sphere9(t.L)]);}
 /* a ball round others: [middle, radius] */
 function sphere9(L){const lo=[9e9,9e9,9e9],hi=[-9e9,-9e9,-9e9];for(const [p,r] of L)for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],p[i]-r);hi[i]=Math.max(hi[i],p[i]+r);}const c=lo.map((v,i)=>(v+hi[i])/2);let R=0;for(const [p,r] of L)R=Math.max(R,Math.hypot(p[0]-c[0],p[1]-c[1],p[2]-c[2])+r);return[c,R];}
-function bake(fn,C){const o=LS,m=M;LS=newL();M=[1,0,0,0,1,0,0,0,1,0,0,0];fn();HANDS.resolve(LS);const R=[];for(const p of ['s','b'])for(const k in LS[p]){const q=LS[p][k];if(!gl||!q.n)continue;const pt=C&&p==='s'&&k.indexOf('|')<0?partsOf(k,q,C):null,b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,q.a.subarray(0,q.n*STR),gl.STATIC_DRAW);R.push({k:k,b:b,n:q.n,see:p==='b',pt:pt});}LS=o;M=m;return R;}
+function bake(fn,C){const o=LS,m=M;LS=newL();M=[1,0,0,0,1,0,0,0,1,0,0,0];BAKE6++;try{fn();}finally{BAKE6--;}HANDS.resolve(LS);const R=[];for(const p of ['s','b'])for(const k in LS[p]){const q=LS[p][k];if(!gl||!q.n)continue;const pt=C&&p==='s'&&k.indexOf('|')<0?partsOf(k,q,C):null,b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,q.a.subarray(0,q.n*STR),gl.STATIC_DRAW);R.push({k:k,b:b,n:q.n,see:p==='b',pt:pt});}LS=o;M=m;return R;}
 const LATE=[];
 function showB(R,x,y,z,F){gl.uniform3f(UL.O,x||0,y||0,z||0);for(const r of R)if(!r.see)drawPart(r,F,CAM.m,MB&&MB.lo);gl.uniform3f(UL.O,0,0,0);for(const r of R)if(r.see)LATE.push(r);}
 /* paint what has been put down since the last time; the see-through things last */
@@ -1908,7 +1910,7 @@ const DONE={};
 function mesh(name,s,make){const k=name+(s>0?'L':'R');if(DONE[k])return k;let L=make();if(s>0)for(let i=0;i<L.length;i+=21)for(let j=0;j<7;j++){const q=L[i+7+j];L[i+7+j]=L[i+14+j];L[i+14+j]=q;}
   if(gl){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(L),gl.STATIC_DRAW);GB[k]={b:b,n:L.length/7,v:gl.createVertexArray()};}return DONE[k]=k;}
 /* how far away, in sizes of the thing that is being drawn */
-const far=()=>{if(!CAM)return 0;const e=CAM.e,s=Math.hypot(M[0],M[1],M[2])||1;return Math.hypot(M[9]-e[0],M[10]-e[1],M[11]-e[2])/s/CAM.f;},LOD=7;
+const far=()=>{if(!CAM)return 0;const e=CAM.e,s=Math.hypot(M[0],M[1],M[2])||1;return Math.hypot(M[9]-e[0],M[10]-e[1],M[11]-e[2])/s/CAM.f;},coarse=()=>!BAKE6&&far()>(SMALL()?5:7);/* 7 is 14 to 15 m with the camera of walking; on phones a little sooner */
 /* ---------- what a hand holds ---------- */
 const KIND={cap:1,cyl:1,box:1,disc:1,dome:1,ball:2,orb:2,globe:2,ring:3,hoop:3};
 /* the thing nearest to the place w (in the world), no further than rch. Gives {d: how far its skin is, t: rod | slab | ball | big, c: its middle near the hand, a: its axis or the way out of its face, R: how thick} in the axes of the figure */
@@ -1949,7 +1951,7 @@ function sense(h,g){const s=h.s,f=h.f,D=h.D,rest={k:'rest',u:un(ad(f,[0,-.25,.12
   /* up in the air: a wave */if(D[1]>g.S+.14)return{k:'open',u:un(ad(f,[0,.7,0])),n:[-s*.2,-.1,1],q:g.k};
   /* held out: an open palm, turned up a little */if(D[2]>.3||ab(D[0])>g.sx+.25)return{k:'cup',u:un(ad(f,[0,.1,.3])),n:un([-s*.55,.55,.25]),q:g.k*.8};return rest;}
 /* A and E shoulder and elbow are drawn by fig; r0, r1, col the forearm, hc the hand, gl the glove (0, 1, 2), paw 1 for dogs, z how large */
-function arm(h){h.m=M;h.al=AL;h.pane=PANE;h.lo=far()>LOD?1:0;(LS.h||(LS.h=[])).push(h);}
+function arm(h){h.m=M;h.al=AL;h.pane=PANE;h.lo=coarse()?1:0;(LS.h||(LS.h=[])).push(h);}
 /* the steps between two shapes */
 const Q3=q=>Math.round(clamp(q,0,1)*4)/4,mix=(k,q)=>q<=0||k==='rest'?'rest':q>=1?k:'rest>'+k+':'+q;
 function one(h,L){const z=h.z,H=h.H;h.f=un(ad(h.D,h.E,-1));const W=sense(h,h.g);let u=W.q<1?un(mx(sense(h,null).u,W.u,W.q)):W.u,n=W.n,k=W.k,q=W.q,p=H,g=0;if(W.q<1)n=mx([-h.s*.9,-.1,-.25],n,W.q);
@@ -1962,9 +1964,9 @@ function one(h,L){const z=h.z,H=h.H;h.f=un(ad(h.D,h.E,-1));const W=sense(h,h.g);
 function resolve(L){const Q=L.h;if(!Q||!Q.length)return;L.h=[];const m=M,a=AL,p=PANE,f=FLESH,o=LS,r=BEV.rec;LS=L;FLESH=1;BEV.rec=false;/* only so many look for things: the nearest */
   for(const h of Q){M=h.m;AL=h.al;PANE=h.pane;one(h,L);}M=m;AL=a;PANE=p;FLESH=f;LS=o;BEV.rec=r;}
 /* a shoe at the ankle F, its toe towards d, s the side; z how large */
-function foot(kind,F,d,s,z,col,out){const Z=un(d),x0=[1,0,0];let X=un(off(x0,Z));const q=s*(out==null?.1:out),c=Math.cos(q),e=Math.sin(q),Y=cr(Z,X),Z2=Z.map((v,i)=>v*c+X[i]*e),X2=X.map((v,i)=>v*c-Z[i]*e),lo=far()>LOD?1:0,b=kind==='foot'||kind==='paw',m=b&&s>0?1:-1,k=mesh('s'+(lo?'l':'')+kind,m,()=>b?bareFoot(kind,lo):shoe(kind,lo));
+function foot(kind,F,d,s,z,col,out){const Z=un(d),x0=[1,0,0];let X=un(off(x0,Z));const q=s*(out==null?.1:out),c=Math.cos(q),e=Math.sin(q),Y=cr(Z,X),Z2=Z.map((v,i)=>v*c+X[i]*e),X2=X.map((v,i)=>v*c-Z[i]*e),lo=coarse()?1:0,b=kind==='foot'||kind==='paw',m=b&&s>0?1:-1,k=mesh('s'+(lo?'l':'')+kind,m,()=>b?bareFoot(kind,lo):shoe(kind,lo));
   put(k,-X2[0]*z*m,-X2[1]*z*m,-X2[2]*z*m,Y[0]*z,Y[1]*z,Y[2]*z,Z2[0]*z,Z2[1]*z,Z2[2]*z,F[0],F[1],F[2],col);}
-return{arm:arm,resolve:resolve,foot:foot,mesh:mesh,hand:hand,paw:paw,SHAPE:SHAPE,SHOE:SHOE,skin:skin,ring:ring,DONE:DONE,touch:touch};})();
+return{arm:arm,coarse:coarse,resolve:resolve,foot:foot,mesh:mesh,hand:hand,paw:paw,SHAPE:SHAPE,SHOE:SHOE,skin:skin,ring:ring,DONE:DONE,touch:touch};})();
 /* what somebody wears on the feet, and the gloves of suits: [glove kind, colour]. c.shoe and c.glove say it, else it follows from the suit and the colours */
 Object.assign(CH.gagarin,{glove:'#5a4636',shoe:'boot'});Object.assign(CH.titov,{glove:'#5a4636',shoe:'boot'});Object.assign(CH.tereshk,{glove:'#5a4636',shoe:'boot'});for(const [k,v] of [['glam','pump'],['samba','pump'],['corsair','boot'],['norse','boot'],['napo','boot'],['goth','boot'],['rock','boot'],['sage','dress']])CH[k].shoe=v;
 const SUITS={merc:['boot',1,'#b9bfca'],apollo:['moon',2,'#e6e4dc'],emu:['moon',2,'#f0f1ee'],ace:['boot',1,'#2a2c34'],ocss:['boot',1,'#2b2d35'],sokol:['boot',1,'#a3acba'],shen:['boot',1,'#8f9aac']};
@@ -1976,7 +1978,7 @@ function rayHand(r,s,D,A,col,cuff,o9){const o=r.H&&r.H[s]||NO9,p=[D[0]+o[0],D[1]
   HANDS.arm({s:s,E:p.map((v,i)=>v-z[i]*.3),D:p,H:p,hc:col,gl:o9.gl||0,paw:o9.paw,z:1.72,cuff:cuff,hold:o9.hold,hd:[0,1.66,0],g:{ask:{k:RAYG[g],u:z,n:y.map(v=>-v)},k:1}});return p;}
 /* sitting: how far a belly of food b lifts him off a seat that lies at height y of the figure, and how far he reaches backwards */
 const bumUp=(c,b,y)=>{const R=(c.belly?.27:.12)+b*.33,cy=1.1+(c.tall||0)*.045+Math.max(0,R-.27)*.5;return Math.max(0,y+.01-(cy-R));},bumR=(c,b)=>{const R=(c.belly?.27:.12)+b*.33;return Math.max(.13,R*.82-.02);};
-function fig(c,o){if(BEV.rec===2)lkFront(0,1,0,.8);const f=FLESH,k=SKIN;FLESH=1;SKIN=0;fig1(c,o);FLESH=f;SKIN=k;}
+function fig(c,o){if(BEV.rec===2)lkFront(0,1,0,.8);const f=FLESH,k=SKIN,l=FAR6;FLESH=1;SKIN=0;FAR6=HANDS.coarse();fig1(c,o);FLESH=f;SKIN=k;FAR6=l;}
 /* what somebody holds is no part of the body */const flesh9=fn=>()=>{const f=FLESH;FLESH=0;fn();FLESH=f;};
 function fig1(c,o){o=o||{};if(o.pose==='sit'&&!o.low){const up=.72+(c.tall||0)*.045,v=bumUp(c,o.b||0,up),w=o.back==null?0:Math.max(0,bumR(c,o.b||0)-o.back);at(0,v-up,w,()=>{const h={};for(const k in o.hand||{})if(o.hand[k])h[k]=[o.hand[k][0],o.hand[k][1]+up-v,o.hand[k][2]-w];fig(c,Object.assign({},o,{low:1,hand:h,seat:o.seat==null?null:o.seat+v,edge:o.edge==null?null:o.edge-w}));});return;}if(c.dog){dogFig(c,o);return;}const ape=c.ape,Q=o.act,k0=Q?o.k:0,J={H:{},A:{},E:{},skin:c.skin};if(Q)J0.skin=c.skin;const t=o.t||0,pose=o.pose||'stand',b=o.b||0,on=k=>o.only?o.only===k:!(o.skip&&o.skip[k]),L=(c.tall||0)*.045,sick=o.sick||0,skin=sick>.02?blend(c.skin,'#9ccf5a',Math.min(.6,sick)):c.skin,hc=c.hairCol,fem=c.fem!=null?!!c.fem:c.hair==='long',
     rx=.105+.0105*c.bw,rz=rx*.66,hipY=(ape?.76:.92)+L,R=(c.belly?.27:.12)+b*.33,cy=1.1+L+Math.max(0,R-.27)*.5,cz=c.belly||b>.05?R*.18+.02:0,
@@ -2296,7 +2298,7 @@ const spark=(x,y,z,r)=>{if(r<.004)return;for(const [i,j] of [[1,0],[0,1],[.45,.4
    rx, rz half width and depth of the chest, hip its lower end, R, cy, cz the belly, fat how far it is out, fz(y) how far the front stands out, sp(x,y) a point on the front, bz(y) the back (negative),
    back: whether there is room behind him (not when sitting, nor under glass with the tube, which goes round the back), held: an antic has the hands full */
 const ringOf=(n,fn)=>{for(let i=0;i<n;i++)fn(i/n*TAU,i);},
-  feather=(p,q,r,c1,c2)=>{const v=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],m=p.map((x,i)=>x+v[i]*.55);cap(p,m,r*.3,r,c1,.35);cap(m,q,r,r*.75,c1,.35);ball(p[0]+v[0]*.93,p[1]+v[1]*.93,p[2]+v[2]*.93+r*.3,r*.62,c2,{z:.5});},
+  feather=(p,q,r,c1,c2)=>{const v=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],m=p.map((x,i)=>x+v[i]*.55);rod('cap6',p,m,r*.3,r,c1,.35);rod('cap6',m,q,r,r*.75,c1,.35);ball(p[0]+v[0]*.93,p[1]+v[1]*.93,p[2]+v[2]*.93+r*.3,r*.62,c2,{z:.5});},
   parrot=(t,f)=>{const b=.008*sn(t*3);cap([0,-.02+b,0],[0,.1+b,.02],.05,.045,'#2fae4a');ball(0,.17+b,.035,.05,'#e8303a');cap([0,.17+b,.075],[0,.145+b,.11],.02,.006,'#ffd23f');for(const s of [-1,1]){ball(s*.032,.185+b,.065,.011,'#15151c');const q=f?sn(t*f)*.14:0;if(f)cap([s*.04,.07,0],[s*.26,.1+q,-.03],.04,.015,s>0?'#ffd23f':'#2f6fe0',.4);else cap([s*.05,.08+b,0],[s*.045,-.03+b,-.02],.03,.018,'#2f6fe0',.6);}cap([0,-.03,-.03],[0,-.2,-.08],.028,.012,'#2f6fe0',.6);},
   saxo=()=>{const a='#e0b040',b='#ffd86a';cap([-.02,.3,-.1],[0,.3,0],.012,.014,'#1b1b22');cap([0,.3,0],[.02,.24,.02],.014,.018,b);cap([.02,.24,.02],[.05,-.14,.05],.022,.038,a);cap([.05,-.14,.05],[.1,-.2,.09],.04,.046,a);cap([.1,-.2,.09],[.16,-.14,.12],.046,.052,a);cap([.16,-.14,.12],[.2,.04,.15],.05,.085,b);ball(.205,.075,.153,.07,'#5a3a10',{y:.4});for(let i=0;i<5;i++)ball(.035+i*.004,.16-i*.065,.07+i*.004,.014,'#fff6d8');},
   moustache=(x,y)=>{for(const s of [-1,1]){cap([s*.006,y,.124],[s*.06,y-.006,.108],.016,.01,x);cap([s*.06,y-.006,.108],[s*.085,y+.022,.095],.01,.003,x);}},
