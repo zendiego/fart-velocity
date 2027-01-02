@@ -3872,7 +3872,7 @@ const drop=(dx,dy,vx,vy,t,col,r)=>puff(dx,dy,vx,vy,r||.09,0,t,col,{g:22});
 function poof(x,n,big){for(let k=0;k<n;k++)puff(x+(rnd()-.5)*.6,.15+rnd()*.3,(rnd()-.5)*(big?16:7),rnd()*(big?3:1.6),.16+rnd()*.14,big?1.5:.9,.5+rnd()*.6,DUST[(rnd()*3)|0]);}
 /* where a part of the body is while the whole of it tumbles by rot: metres from the feet */
 function bodyPos(p,rot){const v=PIV[p.k],x=v[0]*.82,y=v[1]-MID,c=Math.cos(rot),s=Math.sin(rot);return[x*c-y*s,MID+x*s+y*c];}
-function update(dt){G.t+=dt;MELT+=dt;voxTick(dt);rkTick(dt);TUBE.t+=dt;if(G.shake>0)G.shake-=dt;if(G.flash>0)G.flash-=dt;
+function update(dt){G.t+=dt;MELT+=dt;voxTick(dt);rmkTick(dt);rkTick(dt);TUBE.t+=dt;if(G.shake>0)G.shake-=dt;if(G.flash>0)G.flash-=dt;
   for(const c of cloudsV){c.x-=c.s*dt*.16;if(c.x<-34)c.x=34;}
   const Y=flyY(),ride=Math.max(0,Y-(FL.yl||0))*(.12+.84*smooth(4,14,Y));FL.yl=Y;if(FL.toot&&(FL.toot.t+=dt)>.75)FL.toot=null;
   for(const q of FL.puffs){if(q.ride)q.y+=ride;q.t-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;if(q.g)q.vy-=q.g*dt;else{const k=1-dt*1.5;q.vx*=k;q.vy*=q.ride?1-dt*.5:k;q.vz*=k;}q.r+=q.gr*dt;
@@ -5396,8 +5396,8 @@ function call3(kind,f,dl,vol){if(!AC||muted)return;const t=AC.currentTime+(dl||0
 function speak(c,far){const v=VOICE[c.id];if(!v)return;const n=Math.max(1,v[1]-(rnd()*2|0)),k=c.cat?'cat':c.ape?'ape':'dog',st=k==='cat'?.8:k==='ape'?.3:.24+rnd()*.05;Object.assign(VOX,{id:c.id,t:0,n:n,st:st,wd:v[2],p:null});for(let i=0;i<n;i++)call3(k,v[0]*(.94+rnd()*.12)*(k==='ape'?1+i*.12:1),i*st,far?.4:1);}
 const voxMouth=c=>VOX.id===c.id?VOX.m:0,nosing=()=>VOX.k>.05;
 /* what it may notice here: [key, point as seen from him, how often]; what is found is no news, but for what moves about */
-function noses(){const L=[],orb=otOn(),all=orb?UPS:[...PLACES,...filmsHere()];for(const q of gazeList()){const k=q[0],p=all.find(e=>e.id===k),d=Math.hypot(...q[1]),e=k==='earth';if(k==='ship'||d>(orb?30:p||/^a\d/.test(k)?21:13)&&!e)continue;if(p&&known(p)&&(orb||!ROV[k]))continue;
-    const key=/^a\d/.test(k)?'a'+q[3].map(v=>v.toFixed(3)):k,n=VOX.seen[(WD?WD.n:'')+key]||0;if(n<(e?1:2))L.push([key,q[1],e?300:d]);}return L.sort((a,b)=>a[2]-b[2]);}
+function noses(){const L=[],orb=otOn(),all=orb?UPS:[...PLACES,...filmsHere()];for(const q of gazeList()){const k=q[0],p=all.find(e=>e.id===k),d=Math.hypot(...q[1]),e=k==='earth';if(k==='ship'||d>(orb?30:p||/^a\d/.test(k)?21:13)&&!e)continue;const fo=p&&known(p)&&(orb||!ROV[k]);/* what is found: one more sniff */if(fo&&d>11)continue;
+    const key=/^a\d/.test(k)?'a'+q[3].map(v=>v.toFixed(3)):k,n=VOX.seen[(WD?WD.n:'')+key]||0;if(n<(e||fo?1:2))L.push([key,q[1],e?300:fo?d+100:d]);}return L.sort((a,b)=>a[2]-b[2]);}
 function voxTick(dt){const V=VOX,W=WK,c=cur(),K=VOICE[c.id],st=G.state,walk=walking(),orb=otOn(),quiet=W.show||CARD||LD.on||nearing()||rdBusy()||W.trip&&!orb;V.t+=dt;
   {const u=V.t/(V.st||.3),i=Math.floor(u),l=V.id==='felic'?.6:V.id==='ham'||V.id==='enos'?.28:.15;V.m=V.id&&i<V.n?.85*Math.max(0,sn(Math.min(1,(u-i)*V.st/l)*3.1416)):0;}
   /* one of the onlookers, now and then */if(st==='pick'&&!quiet&&(V.far-=dt)<=0){V.far=16+rnd()*26;const L=(LINED||[]).filter(q=>q!==c).slice(0,16).filter(q=>VOICE[q.id]);if(L.length&&V.t>2)speak(any(L),1);}
@@ -5408,6 +5408,60 @@ function voxTick(dt){const V=VOX,W=WK,c=cur(),K=VOICE[c.id],st=G.state,walk=walk
       GZ.tg=q[0];GZ.t=.5;V.tg.still=!(W.go>0);if(!V.tg.said&&V.tg.t>.45&&(ab(r)<1.3||V.tg.t>.9)){V.tg.said=1;if(!c.cat||rnd()<.3)speak(c);}if(V.tg.said===1&&!c.cat&&V.tg.t>2){V.tg.said=2;speak(c);}}}
   else if(free&&V.cool<=0&&(V.tick-=dt)<=0){V.tick=.4;if(ACT.e){/* an antic comes to its end first */}else{const q=noses().find(q=>!(W.go>0)||ab(wrapA(Math.atan2(q[1][0],q[1][2])-W.hd))<1.4);if(q){const g=gazeList().find(e=>e[1].every((v,i)=>ab(v-q[1][i])<1e-6));if(g){const k=(WD?WD.n:'')+q[0];V.seen[k]=(V.seen[k]||0)+1;V.tg={g:g[0],d:g[3],t:0,T:c.cat?3.6:3.1};}}}}
   if(V.tg)ACT.gap=Math.max(ACT.gap,1.2);V.k=clamp(V.k+(V.tg?dt*5:-dt*4),0,1);}
+/* ---------- they point things out (the user's wish: everybody one can play looks at interesting things, reacts and speaks up, and who has been to space adds something they know) ----------
+   rmkSee: what is worth a word here, [key, p, kinds, point as seen from him, found]; it goes by gazeList, so new things come by themselves. rmkPick finds the words in web/remarks.js (RMK.D), least lately said first.
+   On foot and in free flight a remark is an antic like any other, made on the spot (ACT.e[3]==='rm', rmkAct): he stands between the thing and the player (rmkYaw), one arm points, he looks at it, at you, and at it again. RMG: what the rest of him does.
+   Riding, and for dogs and the cat (who point with the nose, see VOX), only the look and the words (RMK.own). A thing not found yet: twice at most, never what it is. Something just identified: once more soon after the card is gone.
+   Silent during films, cards, games, landings, the map, while the news stand there and while the radio talks; rests 10 to 20 s between two, longer when nothing new is about. It never touches camera or controls */
+const RMK={D:null,ask:-1e9,cool:5,tick:0,seen:{},said:{},n:0,own:null,key:'',v:null,rel:0,cam:0,el:0,g:'',left:0,fresh:null,fn:-1};
+const RMG={point(a){},/* only as long as he looks at the thing: to the player the eyes stay free */shade(a,t,s){if(t<1.15)face(a,-s,[.12,.1,.16],HNDP('flat',[s*.9,.2,.1],[0,-1,0]));else hand(a,-s,[.06,-.5,.02]);},
+  think(a,t,s){face(a,-s,[.05,-.2,.17],HNDP('fist',[-.3,1,0],[0,0,-1]));a.tilt=s*.14;},
+  wow(a,t,s){if(t<1.5){for(const q of [-1,1])face(a,q,[.16,-.12,.07],HNDP('flat',[0,1,-.1],[-q,0,0]));a.mouth=.8;a.hop=.05*Math.max(0,sn(t*9));}else a.smile=1;},
+  jump(a,t,s){if(t<1.7){a.hop=.16*ab(sn(t*6.2));a.mouth=.6;hand(a,-s,[.2,.4+.08*sn(t*12),.08]);}a.smile=1;},
+  fold(a,t,s){hand(a,-s,[.1,-.28,.05]);a.cool=1;a.nod+=.1*sn(Math.min(t,2)*6);},
+  shrug(a,t,s){const k=smooth(.9,1.3,t)*(1-smooth(2.6,3,t));hand(a,-s,[.26,-.18+.1*k,.26],HNDP('open',[-s*.4,.1,1],[0,1,0]));a.tilt=-s*.12*k;},
+  salute(a,t,s){if(t<1.8)face(a,-s,[.18,.06,.07],HNDP('flat',[s*.7,.6,0],[0,-.5,.8]));else hand(a,-s,[.06,-.5,.02]);},
+  come(a,t,s){hand(a,-s,[.24,.1+.1*sn(t*7),.3-.08*sn(t*7)],HNDP('open',[0,1,.1],[0,0,-1]));a.smile=1;},
+  frame(a,t,s){if(t<1.6)for(const q of [-1,1])face(a,q,[.13,.02,.36],HNDP('gun',[0,1,0],[0,0,-1]));}};
+const rmkOn=()=>!!ACT.e&&ACT.e[3]==='rm';
+/* how he stands for it: between the thing and the player, so that one sees his face and where he points */
+const rmkYaw=eye=>{if(!rmkOn()||!RMK.v)return eye;return eye+clamp(wrapA(Math.atan2(RMK.v[0],RMK.v[2])-eye)*.5,-1.3,1.3);};
+function rmkAct(a,t){const R=RMK,T=ACT.e[0],r=R.rel,s=R.side||1,m=T*.6,you=smooth(1,1.35,t)*(1-smooth(m,m+.3,t)+smooth(m+.8,m+1.1,t)),near2=ab(r)<2.1;
+  a.look=clamp(r,-1.15,1.15)*(1-you)+clamp(R.cam,-1.15,1.15)*you;a.nod=clamp(-R.el,-.55,.4)*(1-you);
+  if(ACT.turn===false&&WK.run>.3){/* on the run only the arm */if(near2)rmkArm(a,s);return;}
+  const both9=R.g==='wow'||R.g==='frame';if(near2&&!(both9&&t<1.6))rmkArm(a,s);RMG[R.g](a,t,s);}
+function rmkArm(a,s){const R=RMK,c=cs(R.el*.9),d=[s*Math.max(.1,ab(sn(R.rel)))*c,clamp(sn(R.el*.9),-.5,.8),cs(R.rel)*c],u=unit(d);hand(a,s,[u[0]*s*.54,u[1]*.54,u[2]*.54],HNDP('point',u,[-s*.2,-1,0]));}
+/* the kinds of a thing, the surest first */
+function rmkKind(p,k,orb){const D=RMK.D,id=p?p.id||'':'',q=D.kind.get(id);if(orb)return[id,...(p.mv?['film']:[q||'orb','orb'])];if(!p)return[k==='earth'?'earth':k==='pn'?'picnic':/^a\d/.test(k)?'part':'film'];if(p.k&&!p.id)return['part'];if(p.by||FILMS.includes(p))return['film'];if(id==='picnic')return['picnic'];
+  const w=WD?WD.id:'moon',L=[id,'w:'+w];if(/-(temp|air|grav)$/.test(id))L.push('tool');else if(ROV[id])L.push('rover','made');else if(ALIVE[id])L.push('made');if(q)L.push(q);return L;}
+function rmkSee(){const orb=otOn(),all=orb?UPS:[...PLACES,...filmsHere()],L=[],w=orb?'o':WD?WD.id:'m',old=[];
+  for(const q of gazeList()){const k=q[0],p=all.find(e=>e.id===k),part=/^a\d+$/.test(k),d=Math.hypot(...q[1]);if(!p&&!part&&k!=='earth'&&k!=='pn'&&!/^.{2,}-/.test(k)||k==='ship'||k==='pad')continue;if(k==='picnic'&&!known(p)&&d>16)continue;
+    const fo=p?known(p):!part,far=orb?fo?26:42:k==='earth'?1e9:fo?14:25;if(d>far)continue;const key=w+(part?'a'+q[3].map(v=>v.toFixed(3)):k)+(fo?'+':'-'),S=RMK.seen[key],n=S?S.n:0,ago=S?G.t-S.t:1e9;
+    if(fo?n>=3||ago<(k==='earth'?400:240):n>=2||ago<50)continue;L.push([key,p,k,q[1],fo,(RMK.fresh===k?9:fo?k==='earth'?-2:0:4)-d/(k==='earth'?1e9:30)+(p&&ROV[p.id]?.5:0)+rnd()*.4-n]);}
+  return L.sort((a,b)=>b[5]-a[5]);}
+function rmkPick(c,o){const D=RMK.D,[,p,k,,fo]=o,ks=rmkKind(p,k,otOn()),w=otOn()?'orbit':WD?WD.id:'moon',bare=!otOn()&&!(WD&&(WD.gas||/^(mars|venus|titan)$/.test(w))),me=D.crew[c.id]||D.been[c.id],an=VOICE[c.id],L=[];
+  const fit=e=>{let b=0;for(const t of e[0].split(' ')){const [a,at9]=t.split('@');if(at9&&at9!==w&&!(at9==='0'&&bare))continue;if(a==='*')b=Math.max(b,1);else{const i=ks.indexOf(a);if(i===0&&p&&p.id===a)b=9;else if(i>=0)b=Math.max(b,a[1]===':'?3:4);}}return b;};
+  const add=(M,k9)=>{for(const e of M||[]){if(!fo!==(e[0]==='u'||M===D.hint||M===D.ask))continue;const b=e[0]==='u'?3:fit(e);if(b)L.push([e[1],b*k9]);}};
+  add(me&&me.L,1);if(!an){if(D.been[c.id]||c.id==='astro'){if(fo)add(D.know,.8);else add(D.hint,1);/* what is on the card of the place, once that is long gone */
+      if(fo&&p&&RMK.fresh!==k&&!otOn())for(const f of (typeof FACTS[p.id]==='object'&&FACTS[p.id]||[]))if(f[0]==='REAL'&&f[1].length<100)L.push([f[1].toUpperCase(),3.2]);}}
+  if(!an&&D.crew[c.id]&&!fo)add(D.ask,.6);if(an)add(c.cat?D.pur:c.ape?D.ape:D.nose,1);
+  let b=-1,r='';for(const [l,v] of L){const s=RMK.said[l],q=v*(.5+rnd())/(s?1+30/(1+(RMK.n-s)*.25):1);if(s&&RMK.n-s<Math.min(6,L.length-1))continue;if(q>b){b=q;r=l;}}if(r)RMK.said[r]=++RMK.n;return r;}
+function rmkTick(dt){const R=RMK,W=WK,c=cur(),orb=otOn(),walk=walking();if(R.own){const o=R.own;o.t+=dt;o.k=clamp(o.k+(o.t>o.T||CARD||W.show||VIS.on?-dt*5:dt*5),0,1);if(o.key)GZ.t=Math.max(GZ.t,.4);if(o.t>.3&&o.k<=0||!walk&&!orb)R.own=null;}
+  if(rmkOn()){/* where the thing is now, as he stands and as he moves */const q=gazeList().find(q=>q[0]===R.key);if(q){R.v=q[1];GZ.tg=q[0];GZ.t=.6;}const s=TURNS[orb?'orb':'walk'],y=s&&s.w?s.b:W.hd,v=R.v;R.rel=wrapA(Math.atan2(v[0],v[2])-y);R.cam=wrapA(toCam(0,0)-y);R.el=Math.atan2(v[1],Math.hypot(v[0],v[2]));if(!R.side||ab(R.rel)>.25&&ab(R.rel)<2.6)R.side=R.rel>=0?1:-1;if(CARD||rdBusy()&&ACT.t<.5)ACT.t=Math.max(ACT.t,ACT.e[0]-.2);}
+  if(!walk&&!orb){R.cool=Math.max(R.cool,3);return;}
+  {const n=SAVE.found.length;if(R.fn>=0&&n>R.fn){R.fresh=SAVE.found[n-1];R.left=45;R.cool=Math.min(R.cool,2.2);}R.fn=n;if(R.fresh&&!CARD&&(R.left-=dt)<=0)R.fresh=null;}
+  if(!R.D){if(G.t-R.ask>60||G.t<R.ask){R.ask=G.t;fileNeed('remarks',null,null);}return;}
+  if(R.fresh&&!CARD&&!ACT.e&&rmkNear())ACT.gap=Math.max(ACT.gap,.4);/* the word on what was just identified comes before any antics */
+  const free=!(W.show||CARD||LD.on||nearing()||LUNCH||rdBusy()||W.trip&&!orb||W.sit||W.golf||W.pg||W.race||W.sky||W.map||W.hang&&W.hang.on||W.pn&&W.pn.talk||W.rem||W.newsT>0||EVW.k||ST.on||SCO.on||!(W.moved||orb)||G.state==='result'&&!W.fold||orb&&OT.t<10);
+  if(!free){R.cool=Math.max(R.cool,1.8);return;}R.cool-=dt;if(R.cool<1.2&&!ACT.e&&rmkNear())ACT.gap=Math.max(ACT.gap,.4);
+  /* dogs and the cat have turned to something by themselves: the words come after the bark */const V=VOX,pet=VOICE[c.id]&&!c.ape;
+  if(pet){if(V.tg&&V.tg.said&&V.tg.t>.95&&!V.tg.rm&&!R.own){V.tg.rm=1;const o=rmkSee().find(q=>q[2]===V.tg.g),l=o&&rmkPick(c,o);if(l){rmkSeen(o[0]);R.key=o[2];const T=clamp(2.3+l.length*.05,2.8,6);R.own={l:l,t:0,T:T,k:0};V.tg.T=Math.max(V.tg.T,V.tg.t+T);}}return;}
+  if(R.cool>0||ACT.e||R.own||(R.tick-=dt)>0)return;R.tick=.3;const see=rmkSee(),o=see.find(q=>{const r=wrapA(Math.atan2(q[3][0],q[3][2])-W.hd);return!(W.go>0)&&!W.ride&&!orb||ab(r)<1.5;});if(!o)return;const l=rmkPick(c,o);if(!l){rmkSeen(o[0]);return;}
+  rmkSeen(o[0]);if(o[4]&&o[2]===R.fresh)R.fresh=null;const T=clamp(2.5+l.length*.056,3.2,8.5),me=R.D.crew[c.id]||R.D.been[c.id];R.key=o[2];R.v=o[3];R.side=0;R.g=any(me.g);if(!RMG[R.g])R.g='point';R.cool=(o[4]?14:9)+rnd()*9+T;GZ.tg=o[2];GZ.t=T;if(c.ape)speak(c);
+  if(W.ride){R.own={l:l,t:0,T:T,k:0,key:1};return;}
+  const A=ACT;A.key=c.id+(orb?'orbitup':'walkmoon');A.e=[T,l,rmkAct,'rm'];A.line=l;A.t=0;A.k=0;A.ran=A.asked=true;A.turn=!(W.go>0);A.pause=1+rnd()*2;}
+/* something new is near: the antics wait a moment for the remark */const rmkNear=()=>{const R=RMK;if(G.t-(R.nt||-9)>.5||G.t<R.nt){R.nt=G.t;R.nn=rmkSee().some(q=>!q[4]||q[2]===R.fresh);}return R.nn;};
+const rmkSeen=k=>{const s=RMK.seen[k]||(RMK.seen[k]={n:0,t:0});s.n++;s.t=G.t;};
 /* the word beside the muzzle, for whoever plays without sound */
 function voxWord(){const V=VOX,p=V.p;if(!V.id||!p||p[0]<0||p[0]>VW||CARD||WK.show||LD.on)return;const u=V.t/V.st,i=Math.min(V.n-1,Math.floor(u)),q=V.t-i*V.st;if(q>.75)return;const far=V.id!==cur().id,z=(PORT?6.4:5.6)*(far?.75:1)*(.7+.3*Math.min(1,q*14)),s=i%2?-1:1,g=ctx,w=txw(V.wd,z,700)/2+2;
   g.save();g.globalAlpha=Math.min(1,(.75-q)*5);g.translate(clamp(p[0]+s*(PORT?17:19)*(far?.5:1),w,VW-w),Math.max(z*2,p[1]-z*.9-i*1.5-q*5));g.rotate(s*.13);tx(V.wd,.5,.5,z,'#060708',{al:'center',w:700});tx(V.wd,0,0,z,'#ffe27a',{al:'center',w:700});g.restore();}
@@ -5446,7 +5500,7 @@ function drawWalk(){const W=WK,ch=cur();if(W.res!==FL.res)walkInit();if(W.trip&&
   if(LUNCH){at(0,W.r-.17,0,()=>{eater(ch,bulk(ch,totals(ch).mf));bits();});if(WD&&WD.gas){const b=bulk(ch,totals(ch).mf);probe(headY(null,ch)-headTop(ch)+(headBig(b)-1)*.3+b*.35,b);}flush();return;}
   if(S)under(stageAxes(),()=>playScene(S));if(S&&WD&&WD.gas&&(S.f.re||ownEye(S)||unseen(S))){/* he and what carries him would hang in the way */flush();return;}
   if(unseen(S)){flush();return;}
-  const Q=W.sit?pnGuest():walking()?acting():null,qk=W.sit?W.sit.k:ACT.k,R=W.run,/* the harder he boosts, the longer he makes himself: arms up, legs together */bk=glide('bo',W.air&&!S&&!W.sit&&!W.golf&&!W.pg?clamp((BOO.lv-1)/3,0,1):0,DT),st={},hd={},w=(ch.belly?.5:.33)+ch.bw*.008,F=W.air?1-ACT.k:0,ta=W.at,/* at his antics he faces the player; in a cabin only as far as its window goes */eyeA=toCam(0,0),tn=wrapA(toYou('walk',W.hd,shipUp()?W.hd+clamp(wrapA(eyeA-W.hd),-1.2,1.2):eyeA,walking()&&!W.sit&&!S&&showing()&&ACT.turn!==false)-W.hd),pat=W.air?0:Math.min(1,ab(TURNS.walk.v)/5)*(1-R);
+  const Q=W.sit?pnGuest():walking()?acting():null,qk=W.sit?W.sit.k:ACT.k,R=W.run,/* the harder he boosts, the longer he makes himself: arms up, legs together */bk=glide('bo',W.air&&!S&&!W.sit&&!W.golf&&!W.pg?clamp((BOO.lv-1)/3,0,1):0,DT),st={},hd={},w=(ch.belly?.5:.33)+ch.bw*.008,F=W.air?1-ACT.k:0,ta=W.at,/* at his antics he faces the player; in a cabin only as far as its window goes */eyeA=toCam(0,0),tn=wrapA(toYou('walk',W.hd,shipUp()?W.hd+clamp(wrapA(eyeA-W.hd),-1.2,1.2):rmkYaw(eyeA),walking()&&!W.sit&&!S&&showing()&&ACT.turn!==false)-W.hd),pat=W.air?0:Math.min(1,ab(TURNS.walk.v)/5)*(1-R);
   for(const s of [-1,1]){const a=W.ph+(s>0?0:3.1416);st[s]=[0,(.15+.15*cs(a))*R+F*(1-bk*.8)*(s>0?.24:.1)+.13*pat*Math.max(0,s*sn(G.t*17)),sn(a)*.36*R+F*(1-bk*.7)*(s>0?.22:-.2)];
     hd[s]=W.air?[s*(w+.2-.14*bk),1.38+.6*bk+.1*(1-bk)*sn(ta*3+s)+.03*bk*sn(G.t*50+s),.12]:R>.08?[s*w,.86+.3*R+.08*R*sn(a+3.1416),.05+.3*R*sn(a+3.1416)]:null;}
   const O={t:G.t,step:st,four:!(W.pg&&W.pg.K.hand),hand:W.pg&&W.pg.K.hand||(W.air||R>.08?hd:null)};if(W.pg&&W.pg.ph==='done'&&!W.pg.K.hand&&W.pg.med>=0)O.pose='cheer';const low=S?actFig(S,O):0;if(S);else if(!W.moved&&t>1.5&&!Q)O.pose='cheer';if(!W.moved&&t>.7&&t<=1.5)O.hand={1:[.62,1.25,.2]};if(W.trip)O.b=tripBelly(W.trip);const tub=WD&&WD.gas||shipUp();O.tube=!!tub;WORN=null;const gz=gazeAt(S);{const k=(1-(Q?qk:0))*Math.max(0,1-ab(tn));O.look=gz.look*k;O.nod=gz.nod*k;}O.gaze=gz.gaze;if(nosing())O.nose=VOX.tg&&VOX.tg.still?2:1;const lean=.16*R+(W.air?.1*F:0)+.5*W.jet*Math.min(1,Math.hypot(W.jx,W.jz));
@@ -12321,7 +12375,7 @@ function otDraw(){if(ST.on){STX.draw();return;}{const s=ofIs();if(s&&(s.p==='on'
   under([W.q[0],W.q[3],W.q[6],W.q[1],W.q[4],W.q[7],W.q[2],W.q[5],W.q[8],0,0,0],()=>{for(const b of W.bits)ball(b.p[0],b.p[1],b.p[2],b.r*Math.min(1,b.t*2),b.col,{e:.12});});
   if(W.v9){W.v9.me();flush();return;}
   /* he lies along the way he goes, head first */
-  const vh=Math.hypot(W.v[0],W.v[2]),want=vh>1.2||ab(W.v[1])>1.2?Math.min(2.5,Math.atan2(vh,W.v[1])*(W.v[1]<-1?1:.92)):.12,tl=glide('ot',want*Math.min(1,OT.v/6)+.1,DT*.8),Q=acting(),gz=gazeAt(),on=showing()&&OT.still>.1,eyeA=toCam(0,0),pw=toYou('orbw',W.hd+Math.PI,eyeA,on)-W.hd,pm=toYou('orb',W.hd,eyeA,on)-W.hd,gk=(1-(Q?ACT.k:0))*Math.max(0,1-ab(wrapA(pm)));
+  const vh=Math.hypot(W.v[0],W.v[2]),want=vh>1.2||ab(W.v[1])>1.2?Math.min(2.5,Math.atan2(vh,W.v[1])*(W.v[1]<-1?1:.92)):.12,tl=glide('ot',want*Math.min(1,OT.v/6)+.1,DT*.8),Q=acting(),gz=gazeAt(),on=showing()&&OT.still>.1,eyeA=toCam(0,0),pw=toYou('orbw',W.hd+Math.PI,eyeA,on)-W.hd,pm=toYou('orb',W.hd,rmkYaw(eyeA),on)-W.hd,gk=(1-(Q?ACT.k:0))*Math.max(0,1-ab(wrapA(pm)));
   musFly();at(0,r+.06*sn(G.t*1.7),0,()=>at(0,-1.5,0,()=>{/* the window is behind him, so that one looks over his shoulder; at his antics he turns round to it, and it to the camera */at(0,0,0,()=>pod3({bare:1,rk:rick('p',.1+.75*(OT.jet||0)),in:()=>at(0,0,0,()=>aboard(ch,0,OT.jet>.05?'stand':'float',{o:{look:gz.look*gk,nod:gz.nod*gk,gaze:gz.gaze},act:Q,k:ACT.k,yaw:0,flow:OT.jet>.05?.3+.7*OT.jet:0}),pm-pw)}),pw);if(OT.jet>.05)jet3(-1.3,.5+.7*OT.jet,1+.5*OT.jet);}),W.hd,tl*.6,0,.72);flush();
   const h=onScreen(0,r+1.1*cs(tl),0);if(h)BUB=[h[0]-(PORT?8:9),h[1]-2,PORT?6:5.6,4,VW*DOCK.x-4];}
 /* the words: how many are found, the way to the next one, how high and how fast, names, news */
@@ -12481,7 +12535,8 @@ function drawAll(){TRK.on=0;const k=cv.width/VW;ctx.setTransform(1,0,0,1,0,0);ct
   glumpWord();rickWord();
   if(LD.on){ldWords();return;}
   if(gl&&onMoonNow())walkWords();else if(gl&&otOn())otWords();else if(OT.res===FL.res&&FL.res&&ph==='orbit'&&OT.t<0)iris(OT.t);
-  if(ACT.line&&ACT.k>.3&&BUB&&!(walking()&&(LKV.on&&CARD||PORT&&WK.hang&&WK.hang.on||WK.trip||WK.sky||WK.rem||WK.pn&&WK.pn.talk))&&(G.state==='pick'||G.state==='result'&&ph==='escape'||walking()||otOn()||play&&ph!=='orbit'&&(ph!=='moon'||nearing())))bubble(ACT.line,BUB[0],BUB[1],BUB[2],BUB[3],BUB[4],clamp(ACT.k*1.5-.45,0,1));
+  if(ACT.line&&ACT.k>.3&&BUB&&!(walking()&&(LKV.on&&CARD||PORT&&WK.hang&&WK.hang.on||WK.trip||WK.sky||WK.rem||WK.pn&&WK.pn.talk))&&(G.state==='pick'||G.state==='result'&&ph==='escape'||walking()||otOn()||play&&ph!=='orbit'&&(ph!=='moon'||nearing())))bubble(ACT.line,BUB[0],BUB[1],BUB[2],BUB[3],BUB[4],clamp(ACT.k*1.5-.45,0,1),rmkOn()&&ACT.line.length>44?{w:16}:0);
+  if(RMK.own&&BUB&&!CARD&&!WK.map&&(walking()||otOn()))bubble(RMK.own.l,BUB[0],BUB[1],BUB[2],BUB[3],BUB[4],clamp(RMK.own.k*1.5-.45,0,1),RMK.own.l.length>44?{w:16}:0);
   if(!play)return;const r=FL.res,ch=cur(),gold='#ffd23f',lime='#c9e86a',red='#ff9a9a',bl=n=>((G.t*n|0)&1)?gold:'#ffffff',C={al:'center'};
   if(ph==='orbit'){head('ORBIT ACHIEVED!',PORT?30:24,PORT?21:20,bl(6),[[ch.name+' IS CIRCLING THE EARTH AT '+fmtAlt(r.apo),lime],[fmtV(r.vmax)+' - ONE LAP EVERY '+Math.round(2*Math.PI*Math.sqrt(Math.pow(RE+r.apo,3)/MU)/60)+' MINUTES','#fff']]);return;}
   if(ph==='moon'){const y=PORT?30:24;iris();
