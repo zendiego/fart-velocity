@@ -284,7 +284,7 @@ const DESKF={
  draw(){free(()=>{if(VIS.sc){SUN[0]=.45;SUN[1]=.62;SUN[2]=.64;shot(VIS.sc.cam,WK.show.t);VIS.sc.draw(WK.show.t);flush();}else desk();});},
  words(){if(VIS.sc){showWords();return;}tags9();},
  /* Enter, Tab and the white ring (KL) */layer:()=>DESK9,/* the shoulder buttons of a controller: the next part of the list */lr(d){if(VIS.sc)return false;const i=secNext(ROWS,S.i,d);KB.at=null;SFX.blip();pick(i);return true;},
- key(k,rep){if(VIS.sc){if(rep)return true;if(k==='Space'||k==='Enter')holdShow(!WK.show.hold);else if(k==='KeyR')rewDown();else if(k==='Home')wind();else if(k==='KeyS')stopShow();else if(k==='Escape')endShow();else if(k==='KeyH'||k==='KeyT')return true;else return /^Arrow/.test(k);return true;}
+ key(k,rep){if(VIS.sc){if(rep)return true;if(k==='Space'||k==='Enter')playDown();else if(k==='KeyR')rewDown();else if(k==='MediaFastForward')windDown(1);else if(k==='Home')wind();else if(k==='KeyS')stopShow();else if(k==='Escape')endShow();else if(k==='KeyH'||k==='KeyT')return true;else return /^Arrow/.test(k);return true;}
   const m={ArrowUp:()=>pick(S.i-1),ArrowDown:()=>pick(S.i+1),ArrowLeft:()=>press9('vbk'),ArrowRight:()=>press9('vfw'),Space:()=>press9('vst'),Enter:()=>press9('vwatch'),KeyV:()=>press9('vwatch'),KeyZ:()=>press9('vzo'),Escape:()=>press9('vout')}[k];if(m){if(!rep||/^Arrow(Up|Down)/.test(k))m();return true;}return false;}};
 window.VISL=P;/* for the names in the LOGS */
 function leave(){melt();VIS.on=false;VIS.sc=false;box9.classList.add('hide');$('wrap').classList.remove('vdesk');DECK.re=1;LOOK.cut=1;Object.assign(VIS,was);was=null;const b=VIS.back9;VIS.back9=null;if(b)b();}
