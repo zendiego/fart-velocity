@@ -125,6 +125,7 @@ Object.assign(Z,{field:field,max:zMax,F0:F0,dir:dirS,
   fov:()=>2*Math.atan(Math.tan(F0()/2)*Math.exp(-Z.z)),mag:()=>Math.exp(Z.z),on:()=>Z.zt>.02||Z.z>.25,
   go(s){s=s||sighted()||nearest();if(!s||!S.ok)return false;closeCard();Z.lock(s);Z.zt=zMax(s);Z.fl=1;Z.v=0;Z.T=0;Z.foc=0;if(CALM){Z.cut=.5;}else if(window.SND&&SND.plunge)SND.plunge(true);SFX.blip();return true;},
   lock(s){if(Z.s===s)return;Z.s=s;const d=toView(dirS(s)),c=WK,f=Math.tan(Z.fov()/2),v=[-sn(c.cam)*cs(c.sp),sn(c.sp),-cs(c.cam)*cs(c.sp)],r=[cs(c.cam),0,-sn(c.cam)],u=cross3(r,v).map(q=>q),w=Math.max(.2,dot3(d,v));Z.o=[dot3(d,r)/w/f,dot3(d,u)/w/f];Z.n0=s.n;const e=eyeOf(s);if(e&&e.p)need(e.p);},
+  /* the fader: straight to that magnification */set(z){if(!S.ok||!WK.sky)return;if(!Z.s&&z>0){const s=sighted();if(s)Z.lock(s);}Z.fl=0;Z.zt=clamp(z,.03,Z.s?zMax(Z.s):3.1);Z.nd=.5;},
   out(){if(!Z.on())return false;closeCard();Z.zt=0;Z.v=0;Z.fl=-1;Z.T=0;SFX.blip();if(CALM)Z.cut=.5;return true;},
   by(d){/* zooming by hand */if(!S.ok||!WK.sky)return;if(!Z.s&&d>0){const s=sighted();if(s)Z.lock(s);}Z.fl=0;const m=Z.s?zMax(Z.s):3.1;Z.zt=clamp(Z.zt+d*Math.max(1,m/5),0,m);Z.nd=.5;},
   reset(){Object.assign(Z,{z:0,zt:0,v:0,s:null,k:0,fl:0,cut:0,free:null});},
@@ -248,5 +249,5 @@ S.key=(g,X,Y,s,p,hot,col)=>{const on=Z.on(),e=swing('sct',on?1:0,11,.6)*3.6*s+p*
     g.save();g.clip();const u=CALM?.4:(G0()*.28)%1*3-1;g.fillStyle='rgba(255,255,255,.75)';g.beginPath();g.moveTo(x-rx*2+u*rx*2,-ry);g.lineTo(x-rx*1.2+u*rx*2,-ry);g.lineTo(x+rx*.3+u*rx*2,ry);g.lineTo(x-rx*.5+u*rx*2,ry);g.fill();g.restore();
     /* light from the lens */const B=(CALM?.5:Math.pow(Math.max(0,sn(G0()*.28*TAU-1.1)),14))+k*.5;g.globalCompositeOperation='lighter';const L=g.createRadialGradient(x,-ry*.3,0,x,-ry*.3,9*s);L.addColorStop(0,`rgba(190,225,255,${.75*B})`);L.addColorStop(1,'rgba(120,170,255,0)');g.fillStyle=L;g.fillRect(x-9*s,-ry-9*s,18*s,26*s);g.strokeStyle=`rgba(235,246,255,${Math.min(1,B)})`;g.lineWidth=.5*s;const l=6.500*s*B;g.beginPath();g.moveTo(x-l,-ry*.3);g.lineTo(x+l,-ry*.3);g.moveTo(x,-ry*.3-l);g.lineTo(x,-ry*.3+l);g.stroke();g.globalCompositeOperation='source-over';}};
 const G0=()=>G.t;
-S.dash=()=>{const w=Z.on()?'ZOOM OUT':'TELESCOPE';keyWord(w);const c=!MT.on&&(lapse()||NS.T&&!Z.on());if(DASH.on){dashBase(c?'THE CLOCK':'MAGNIFIES');conDraw();(c?lapseClock:S.nums)(dashGeo().a);}};
+S.dash=()=>{const w=Z.on()?'ZOOM OUT':'TELESCOPE';keyWord(w);const c=!MT.on&&(lapse()||NS.T&&!Z.on());if(DASH.on){dashBase(c?'THE CLOCK':'MAGNIFIES');conDraw();(c?lapseClock:S.nums)(dashGeo().a);if(Z.on()&&!lapse()&&!MT.on){const D=dashGeo(),q=PORT?D.g:D.goal;if(q)PORT?fadAt('zoom',q[0]+3,q[1]+2,q[2]-6,q[3]-4,26,'#ffd79a'):fadAt('zoom',q[0]+4,q[1]+21.5,q[2]-8,q[3]-24,26,'#ffd79a');}}};
 })();
