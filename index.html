@@ -14758,6 +14758,8 @@ void cap(vec3 o,vec3 d,vec3 a,vec3 b,float r,int m,float t0){vec3 ba=b-a,oa=o-a;
 vec3 ry(vec3 p,vec2 c){return vec3(c.x*p.x-c.y*p.z,p.y,c.y*p.x+c.x*p.z);}
 vec3 rx(vec3 p,vec2 c){return vec3(p.x,c.x*p.y-c.y*p.z,c.y*p.y+c.x*p.z);}
 /* 1 dark housing, 2 light paint, 3 steel, 4 rubber, 5 net, 6 rib, 7 rim, 8 feed, 9 gear, 10 foot */
+/* how far the net reaches at an angle: it hangs in between the tips of the ribs */
+float hem(vec2 p){float u=abs(fract(atan(p.y,p.x)/.5235988-.25)-.5)*2.;return 1.-.085*(1.-u*u);}
 void scene(vec3 o,vec3 d,float t0,bool net){T1=d.y<0.?(-.02-o.y)/d.y:1e5;M1=0;
   if(part!=1.){cyl(o,d,.56,-.02,.065,10,t0);cyl(o,d,.36,.065,.15,1,t0);}if(part>1.5)return;
   vec3 a=o;a.y-=P.w;float dd=dot(d.xz,d.xz),dm=abs(o.x*d.z-o.z*d.x);bool near=dm*dm<.29*dd||dd<.01;if(near){/* whoever passes the mount by needs none of it */
@@ -14771,19 +14773,18 @@ void scene(vec3 o,vec3 d,float t0,bool net){T1=d.y<0.?(-.02-o.y)/d.y:1e5;M1=0;
   vec3 gx=vec3(g.y,g.x,g.z),ex=vec3(e.y,e.x,e.z);
   cyl(gx,ex,.055,-.33,.33,3,t0);cyl(gx,ex,.115,.30,.43,1,t0);cyl(gx,ex,.10,-.345,-.30,3,t0);
   box(y,e,vec3(.37,.88,-.02),vec3(.055,.11,.07),1,t0);
-  cap(y,e,vec3(-.315,1.1,-.06),vec3(-.35,.86,-.1),.016,4,t0);cap(y,e,vec3(-.35,.86,-.1),vec3(-.28,.67,-.1),.016,4,t0);cap(a,d,vec3(-.24,.55,.17),vec3(-.27,.38,.14),.016,4,t0);cap(a,d,vec3(-.27,.38,.14),vec3(-.2,.2,.1),.016,4,t0);
+  cap(y,e,vec3(-.315,1.1,-.06),vec3(-.35,.86,-.1),.016,12,t0);cap(y,e,vec3(-.35,.86,-.1),vec3(-.28,.67,-.1),.016,12,t0);cap(a,d,vec3(-.24,.55,.17),vec3(-.27,.38,.14),.016,12,t0);cap(a,d,vec3(-.27,.38,.14),vec3(-.2,.2,.1),.016,12,t0);
   }/* what nods: z runs along the axis of the bowl */vec3 b=rx(g,ce),f=rx(e,ce);
   box(b,f,vec3(0,0,-.05),vec3(.16,.10,.13),2,t0);box(b,f,vec3(0,0,-.27),vec3(.11,.13,.10),1,t0);
   vec3 cz=vec3(b.x,b.z,b.y),dz=vec3(f.x,f.z,f.y);cyl(cz,dz,.13,.08,OFF+.03,3,t0);
-  cap(b,f,vec3(.06,.08,-.3),vec3(.12,.16,-.05),.014,4,t0);cap(b,f,vec3(.12,.16,-.05),vec3(.10,.13,OFF+.02),.014,4,t0);
+  cap(b,f,vec3(.06,.08,-.3),vec3(.12,.16,-.05),.014,12,t0);cap(b,f,vec3(.12,.16,-.05),vec3(.10,.13,OFF+.02),.014,12,t0);
   b.z-=OFF;cz.y-=OFF;{vec3 m=b-vec3(0,0,.5*hh);float w=dot(m,f),R2=max(rm*rm+.25*hh*hh,(foc+.2-.5*hh)*(foc+.2-.5*hh))+.03;if(dot(m,m)-w*w>R2)return;}
   /* the bowl, a true parabola: z = hh (r / rm)^2 */
-  float kk=hh/(rm*rm);{float A=kk*dot(f.xy,f.xy),B=kk*dot(b.xy,f.xy)-.5*f.z,C=kk*dot(b.xy,b.xy)-b.z,q=B*B-A*C;if(q>0.&&A>1e-7&&net){q=sqrt(q);for(float s=-1.;s<2.;s+=2.){float t=(-B+s*q)/A;vec3 p=b+f*t;if(p.z>0.&&p.z<hh)hit(t,t0,normalize(vec3(-2.*kk*p.xy,1)),5,p);}}}
+  float kk=hh/(rm*rm);{float A=kk*dot(f.xy,f.xy),B=kk*dot(b.xy,f.xy)-.5*f.z,C=kk*dot(b.xy,b.xy)-b.z,q=B*B-A*C;if(q>0.&&A>1e-7&&net){q=sqrt(q);for(float s=-1.;s<2.;s+=2.){float t=(-B+s*q)/A;vec3 p=b+f*t;float h=hem(p.xy);if(p.z>0.&&p.z<hh*h*h)hit(t,t0,normalize(vec3(-2.*kk*p.xy,1)),5,p);}}}
   /* ribs: fins behind the net, deep in the middle, thin at the rim */
-  for(int i=0;i<6;i++){float w=(float(i)+.25)*.5235988;vec2 n=vec2(-sin(w),cos(w)),u=vec2(cos(w),sin(w));float v=dot(f.xy,n);if(abs(v)<1e-5)continue;float t=-dot(b.xy,n)/v;vec3 p=b+f*t;float r=abs(dot(p.xy,u))/rm,z=hh*r*r,dp=.03+.10*(1.-r)*P.z;if(r<1.&&r>.1&&p.z<z&&p.z>z-dp)hit(t,t0,vec3(-sign(v)*n,0),6,p);}
-  /* a hoop behind the net and the rim, a channel with a lip */
-  for(int i=0;i<2;i++){float r=i==0?rm:rm*.62,zz=i==0?hh:hh*.3844;float a2=dot(f.xy,f.xy),b2=dot(b.xy,f.xy),c2=dot(b.xy,b.xy)-r*r,q=b2*b2-a2*c2;if(q>0.&&a2>1e-7){q=sqrt(q);for(float s=-1.;s<2.;s+=2.){float t=(-b2+s*q)/a2;vec3 p=b+f*t;if(p.z>zz-(i==0?.035:.055)&&p.z<zz+(i==0?.022:0.))hit(t,t0,vec3(-sign(s)*p.xy/r*-1.,0),i==0?7:6,p);}}}
-  if(abs(f.z)>1e-5){float t=(hh+.022-b.z)/f.z;vec3 p=b+f*t;float r=length(p.xy);if(r<rm+.004&&r>rm-.03*(.4+.6*P.z))hit(t,t0,vec3(0,0,-sign(f.z)),7,p);}
+  for(int i=0;i<6;i++){float w=(float(i)+.25)*.5235988;vec2 n=vec2(-sin(w),cos(w)),u=vec2(cos(w),sin(w));float v=dot(f.xy,n);if(abs(v)<1e-5)continue;float t=-dot(b.xy,n)/v;vec3 p=b+f*t;float r=abs(dot(p.xy,u))/rm,z=hh*r*r,dp=r>.975?.045:.028+.10*(1.-r)*P.z;if(r>.975)z+=.018;if(r<1.02&&r>.1&&p.z<z&&p.z>z-dp)hit(t,t0,vec3(-sign(v)*n,0),6,p);}
+  /* a hoop behind the net, as the spreader of an umbrella */
+  {float r=rm*.62,zz=hh*.3844,a2=dot(f.xy,f.xy),b2=dot(b.xy,f.xy),c2=dot(b.xy,b.xy)-r*r,q=b2*b2-a2*c2;if(q>0.&&a2>1e-7){q=sqrt(q);for(float s=-1.;s<2.;s+=2.){float t=(-b2+s*q)/a2;vec3 p=b+f*t;if(p.z>zz-.05&&p.z<zz-.01)hit(t,t0,vec3(p.xy/r,0),6,p);}}}
   /* four thin struts into the one point, and the feed there; a cable runs along one of them */
   for(int i=0;i<4;i++){float w=(float(i)+.5)*1.5707963,r=.9;vec2 u=vec2(cos(w),sin(w));vec3 q=vec3(u*rm*r,hh*r*r);cap(b,f,q,vec3(u*.045,foc+.05),.0135,i==0?11:3,t0);}
   cz=vec3(b.x,b.z,b.y);cyl(cz,dz,.058,foc-.02,foc+.15,8,t0);cyl(cz,dz,.088,foc-.045,foc-.02,3,t0);cyl(cz,dz,.03,foc-.12,foc-.045,8,t0);cyl(cz,dz,.04,foc+.15,foc+.18,3,t0);}
@@ -14801,16 +14802,18 @@ vec4 ray(vec2 q){float sp=sin(T),cp=cos(T);vec3 d=vec3(0,-sp,-cp),o=vec3(q.x,0,0
     if(dot(nw,d)>0.)nw=-nw;
     float w=ns(l*9.+3.),fi=ns(l*46.),rough=.35,met=0.;vec3 c;float A=1.;
     if(m==1)c=vec3(.060,.064,.070);else if(m==2){c=vec3(.50,.50,.47);rough=.2;}else if(m==3){c=vec3(.42,.43,.44);met=.75;rough=.7;}else if(m==4){c=vec3(.022);rough=.25;}
-    else if(m==5){c=vec3(.50,.39,.23);met=.45;rough=.45;}else if(m==6){c=vec3(.36,.34,.30);met=.4;}else if(m==7){c=vec3(.50,.49,.46);met=.4;rough=.5;}else if(m==8)c=vec3(.52,.50,.45);else if(m==9){c=vec3(.30);met=.6;rough=.6;}else if(m==11)c=vec3(.13);else{c=vec3(.105,.11,.118);}
+    else if(m==5){c=vec3(.205,.135,.085);met=.35;rough=.45;}else if(m==6){c=vec3(.50,.50,.48);met=.5;}else if(m==7){c=vec3(.50,.49,.46);met=.4;rough=.5;}else if(m==8)c=vec3(.52,.50,.45);else if(m==9){c=vec3(.30);met=.6;rough=.6;}else if(m==11)c=vec3(.13);else if(m==12)c=vec3(.62,.61,.57);else{c=vec3(.105,.11,.118);}
     /* dust, rubbed edges, streaks */c*=.80+.34*w;c=mix(c,vec3(.32,.30,.27),.16*smoothstep(.45,.85,w)*(m==4?.5:1.));if(m==2||m==1)c=mix(c,vec3(.42),.35*smoothstep(.78,.9,fi)*smoothstep(.5,.7,w));
     if(m==9){/* teeth of the bearing ring; they stand still while the table turns over them */float g=atan(l.z,l.x);if(abs(n.y)<.5)c*=.45+.75*smoothstep(-.3,.5,sin(g*44.));}
     if(m==1&&abs(n.y)<.5&&l.y>.3&&l.y<.53&&length(l.xz)<.1)c*=.6+.55*step(.45,fract(l.y*22.));
     if((m==10||m==1)&&n.y>.5){/* bolts */float r=length(l.xz),g=atan(l.z,l.x)/6.2831853*(m==10?12.:10.),R0=m==10?.47:.30;vec2 bp=vec2((fract(g)-.5)/(m==10?12.:10.)*6.2831853*R0,r-R0);float b=length(bp);if(r>.2){c=mix(c,vec3(.02),smoothstep(.040,.034,b));if(b<.028){c=vec3(.38);met=.7;nw=normalize(nw+vec3(bp.x,0,bp.y)*12.);}}}
     if(m==2&&abs(n.x)>.5){/* bolts and a lightening hole in the arms of the yoke */vec2 v=l.yz;float b=min(length(vec2(abs(v.y)-.06,v.x+.07)),length(vec2(abs(v.y)-.055,v.x-.13)));c*=1.-.75*smoothstep(.02,.012,b);}
     if(m==5){float r=length(l.xy)/rm,g=atan(l.y,l.x);float fold=1.-P.z;/* the net: panels between the ribs, a fine weave, pleats while it is folded */float pl=sin(g*12.+1.57);nw=normalize(nw+ry(rx(vec3(-sin(g),cos(g),0)*cos(g*12.)*fold*.9,vec2(ce.x,-ce.y)),vec2(ca.x,-ca.y)));c*=1.-.45*fold*smoothstep(.2,-.9,pl);
-      float se=abs(fract(g/.5235988-.25+.5)-.5)*.5235988*r*rm;c*=1.-.55*smoothstep(.016,.004,se);float hp=min(abs(r-.35),abs(r-.68));c*=1.-.28*smoothstep(.012,.003,hp);
+      float u9=abs(fract(g/.5235988-.25)-.5),se=(.5-u9)*.5235988*r*rm;bool bk=rx(ry(d,ca),ce).z>0.;
+      /* seen from behind the ribs lie on it as bright tubes, in front it is a seam */float rb=smoothstep(.019,.011,se);c=bk?mix(c,vec3(.52,.52,.50),rb):c*(1.-.5*smoothstep(.016,.004,se));
+      /* it sags between them, and has a hem */nw=normalize(nw+ry(rx(vec3(-sin(g),cos(g),0)*(fract(g/.5235988-.25)-.5)*.55*r*P.z,vec2(ce.x,-ce.y)),vec2(ca.x,-ca.y)));float he=hem(l.xy)-r;c*=1.-.35*smoothstep(.03,.015,he);float hp=min(abs(r-.35),abs(r-.68));c*=1.-.28*smoothstep(.012,.003,hp);
       float we=sin(l.x*Q.w)*sin(l.y*Q.w);c*=1.+.16*we*smoothstep(260.,120.,Q.w);c*=.9+.2*ns(vec3(floor(g/.5235988-.25),floor(r*3.),2.)*7.);
-      float gr=abs(dot(nw,d));A=clamp(1.-exp(-(dot(n,rx(ry(d,ca),ce))<0.?1.25:.95)/max(gr,.12)),0.,.97);A=mix(.97,A,P.z);}
+      float gr=abs(dot(nw,d));A=clamp(1.-exp(-(rx(ry(d,ca),ce).z<0.?1.5:1.2)/max(gr,.12)),0.,.97);A=mix(.97,A,P.z);A=max(A,.97*max(bk?rb:0.,smoothstep(.028,.016,he)));}
     /* the Sun, with the shadows of everything else; net lets a third of it through */
     float nl=dot(nw,S),sh=1.;bool thin=m==5;if(thin)nl=max(nl,-nl*.35);if(nl>0.){scene(thin?p+S*.05:p+nw*.006,S,thin?.05:.012,true);if(M1!=0)sh=M1==5?.42:.12;}
     vec3 R=reflect(d,nw),H=normalize(S-d);float sp=pow(max(dot(nw,H),0.),mix(18.,90.,rough))*mix(.3,1.6,rough);float fr=.04+.5*pow(1.-max(dot(nw,-d),0.),4.);
